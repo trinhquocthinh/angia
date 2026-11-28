@@ -54,7 +54,7 @@ export const householdInviteLinkAuthCases = [
       await page.getByLabel('Tên nhà', { exact: true }).fill('Nhà Hoa');
       await page.getByRole('button', { name: 'Tạo nhà', exact: true }).click();
       await expect(page).toHaveURL(/\/$/);
-      await expect(page.getByRole('link', { name: 'Nhà', exact: true }).first()).toBeVisible();
+      await expect(page.getByRole('link', { name: /^Nhà(?: của tôi)?$/ }).first()).toBeVisible();
       expect(state.registrations[0]).toMatchObject({ invitationToken });
       expect(state.household.writes).toEqual([{ body: { name: 'Nhà Hoa', invitationToken }, csrf: 'csrf' }]);
       expect(state.accepts).toHaveLength(0);

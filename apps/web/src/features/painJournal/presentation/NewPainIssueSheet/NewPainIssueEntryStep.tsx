@@ -1,4 +1,5 @@
 import { BodyMap2D } from '../BodyMap2D/BodyMap2D';
+import { BodyRegionIcon } from '../BodyRegionIcon';
 import type { BodyLocation } from '@angia/contracts';
 import type { FirstEntryFieldsProps } from './newPainIssueTypes';
 import { describeBodyLocation } from '../BodyMap2D/describeBodyLocation';
@@ -16,7 +17,10 @@ export function NewPainIssueEntryStep({ selected, values, onChange, onChangeRegi
       </div>
       <div className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-accent/30 bg-accent-soft/75 px-4 py-3">
-          <p className="text-body font-semibold text-accent">{describeBodyLocation(selected)}</p>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <BodyRegionIcon region={selected.region} side={selected.side} size={32} />
+            <p className="text-body font-semibold text-accent">{describeBodyLocation(selected)}</p>
+          </div>
           <button
             type="button"
             className="inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-border/45 bg-surface px-3.5 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft"

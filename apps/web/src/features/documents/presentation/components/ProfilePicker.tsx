@@ -1,10 +1,19 @@
 import { Link } from '@tanstack/react-router';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import type { HealthProfile } from '@src/features/profiles/application/ports';
+import { ProfileAgeAvatar } from '@src/features/profiles/presentation/components/ProfileAgeAvatar';
 import { ChoiceChip } from './ChoiceChip';
 import { PickerCard } from './PickerCard';
 
-function ProfileChipMark({ selected, name }: { selected: boolean; name: string }) {
+function ProfileChipMark({
+  selected,
+  name,
+  birthYear,
+}: {
+  selected: boolean;
+  name: string;
+  birthYear: number | null;
+}) {
   if (selected)
     return (
       <span className="angia-modal-pop text-on-accent">
@@ -13,10 +22,10 @@ function ProfileChipMark({ selected, name }: { selected: boolean; name: string }
     );
   return (
     <span
-      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface text-caption font-bold text-accent"
+      className="inline-flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface text-caption font-bold text-accent"
       aria-hidden="true"
     >
-      {name.slice(0, 1)}
+      <ProfileAgeAvatar displayName={name} birthYear={birthYear} size={24} />
     </span>
   );
 }
@@ -35,7 +44,7 @@ export function ProfilePicker({
 }) {
   const waiting = profiles.filter((profile) => profile.consentStatus !== 'confirmed');
   return (
-    <PickerCard icon="supervisor_account" title="Của ai?" hint="Bắt buộc" required>
+    <PickerCard iconSrc="/images/today/today-family-profiles.svg" title="Của ai?" hint="Bắt buộc" required>
       {profiles.length === 0 && (
         <p className="text-caption text-text-secondary">
           Chưa có hồ sơ.{' '}
@@ -55,7 +64,7 @@ export function ProfilePicker({
             disabled={!ready || locked}
             onClick={() => onSelect(profile.id)}
           >
-            <ProfileChipMark selected={selected} name={profile.displayName} />
+            <ProfileChipMark selected={selected} name={profile.displayName} birthYear={profile.birthYear} />
             <span className="break-words">{profile.displayName}</span>
             {!ready && <span className="font-normal">· chưa xác nhận</span>}
           </ChoiceChip>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <ellipse cx="24" cy="43" rx="12" ry="2.2" fill="#B54708" fill-opacity="0.16" />
+  <rect x="21.8" y="4" width="4.4" height="7.6" rx="2.2" fill="url(#n-ray)" />
+  <rect x="21.8" y="36.4" width="4.4" height="7.6" rx="2.2" fill="url(#n-ray)" />
+  <rect x="4" y="21.8" width="7.6" height="4.4" rx="2.2" fill="url(#n-ray)" />
+  <rect x="36.4" y="21.8" width="7.6" height="4.4" rx="2.2" fill="url(#n-ray)" />
+  <rect x="9.6" y="9.2" width="4.4" height="7.4" rx="2.2" transform="rotate(-45 11.8 12.9)" fill="url(#n-ray)" />
+  <rect x="34" y="31.4" width="4.4" height="7.4" rx="2.2" transform="rotate(-45 36.2 35.1)" fill="url(#n-ray)" />
+  <rect x="34" y="9.2" width="4.4" height="7.4" rx="2.2" transform="rotate(45 36.2 12.9)" fill="url(#n-ray)" />
+  <rect x="9.6" y="31.4" width="4.4" height="7.4" rx="2.2" transform="rotate(45 11.8 35.1)" fill="url(#n-ray)" />
+  <circle cx="24" cy="24" r="11.6" fill="url(#n-sun)" />
+  <circle cx="24" cy="24" r="11.1" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1" />
+  <ellipse cx="19.6" cy="18.8" rx="4.6" ry="2.5" transform="rotate(-28 19.6 18.8)" fill="#FFFFFF" fill-opacity="0.65" />
+  <circle cx="29.4" cy="29.6" r="1.4" fill="#FFF2B2" fill-opacity="0.4" />
+  <defs>
+    <linearGradient id="n-ray" x1="10" y1="6" x2="38" y2="42" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE680" />
+      <stop offset="1" stop-color="#F29416" />
+    </linearGradient>
+    <radialGradient id="n-sun" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(19.2 18.2) rotate(50) scale(20)">
+      <stop stop-color="#FFFBE0" />
+      <stop offset="0.42" stop-color="#FFD242" />
+      <stop offset="0.82" stop-color="#F59718" />
+      <stop offset="1" stop-color="#D96B0B" />
+    </radialGradient>
+  </defs>
+</svg>

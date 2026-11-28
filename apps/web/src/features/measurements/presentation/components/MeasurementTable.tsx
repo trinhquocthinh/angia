@@ -53,7 +53,7 @@ export function MeasurementTable({ kind, measurements, loading, error, retry }: 
       </div>
     );
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border/35 bg-bg">
+    <div className="w-full max-w-full overflow-x-auto rounded-2xl border border-border/35 bg-bg">
       <table className="w-full min-w-[480px] text-body">
         <caption className="sr-only">Bảng số đo đã duyệt, mới nhất trước</caption>
         <thead className="border-b border-border/35 bg-surface-container text-caption uppercase tracking-wider text-text-secondary">

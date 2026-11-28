@@ -64,6 +64,9 @@ describe('Kết quả cận lâm sàng (Design §6, E5-S2-T1)', () => {
     expect(html).toContain('aria-label="Nhóm chỉ số"');
     expect(html).toContain('href="#lab-group-glucose"');
     expect(html).toContain('id="lab-group-glucose"');
+    expect(html).toContain('/images/lab-groups/glucose.svg');
+    expect(html).toContain('/images/lab-groups/kidney.svg');
+    expect(html).toContain('/images/lab-groups/other.svg');
     expect(html).toContain('Đường huyết trung bình khoảng 2–3 tháng gần đây');
     expect(html.match(/↑ Trên khoảng in trên phiếu/g)).toHaveLength(2);
     expect(html).not.toContain('Dưới khoảng');

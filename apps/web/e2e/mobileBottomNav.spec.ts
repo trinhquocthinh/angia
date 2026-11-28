@@ -1,5 +1,39 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { householdStartFixture } from './householdStartFixture.js';
+
+const mainLabels = (desktop: boolean) =>
+  desktop
+    ? (['Liều hôm nay', 'Hồ sơ gia đình', 'Giấy tờ chờ duyệt', 'Nhà của tôi'] as const)
+    : (['Hôm nay', 'Hồ sơ', 'Giấy tờ', 'Nhà'] as const);
+const memberLabels = (desktop: boolean) =>
+  desktop ? ['Liều hôm nay', 'Hồ sơ của tôi', 'Nhà của tôi'] : ['Hôm nay', 'Hồ sơ của tôi', 'Nhà'];
+const visibleNav = (page: Page) =>
+  page.getByRole('navigation', { name: 'Điều hướng chính' }).filter({ visible: true });
+
+async function expectMainNavFlow(page: Page) {
+  const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
+  const [today, profiles, documents, household] = mainLabels(desktop);
+  const nav = visibleNav(page);
+  await expect(nav.getByRole('link')).toHaveText([today, profiles, documents, household]);
+  await expect(nav.locator('[aria-current="page"]')).toHaveText(today);
+  if (!desktop) await expect(page.getByRole('link', { name: 'AN GIA', exact: true })).toBeVisible();
+  await nav.getByRole('link', { name: profiles, exact: true }).click();
+  await expect(page).toHaveURL(/\?view=profiles$/);
+  await expect(nav.locator('[aria-current="page"]')).toHaveText(profiles);
+  await nav.getByRole('link', { name: today, exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(nav.locator('[aria-current="page"]')).toHaveText(today);
+  await nav.getByRole('link', { name: documents, exact: true }).click();
+  await expect(nav.locator('[aria-current="page"]')).toHaveText(documents);
+  await page.getByRole('link', { name: 'Chụp / chọn ảnh', exact: true }).click();
+  await expect(page).toHaveURL(/\/upload$/);
+  await page.getByRole('button', { name: 'Tôi đã hiểu', exact: true }).click();
+  await expect(nav.locator('[aria-current="page"]')).toHaveText(documents);
+  await nav.getByRole('link', { name: household, exact: true }).click();
+  await expect(page).toHaveURL(/\/family\/home$/);
+  await expect(nav.locator('[aria-current="page"]')).toHaveText(household);
+  if (!desktop) await expect(page.getByRole('link', { name: 'AN GIA', exact: true })).toBeVisible();
+}
 
 for (const theme of ['light', 'dark']) {
   test.describe(`E30-S1-T1 — ${theme}`, () => {
@@ -11,24 +45,7 @@ for (const theme of ['light', 'dark']) {
       const state = await householdStartFixture(page);
       state.family = true;
       await page.goto('/');
-      const nav = page.getByRole('navigation', { name: 'Điều hướng chính' }).filter({ visible: true });
-      await expect(nav.getByRole('link')).toHaveText(['Hôm nay', 'Hồ sơ', 'Giấy tờ', 'Nhà']);
-      await expect(nav.locator('[aria-current="page"]')).toHaveText('Hôm nay');
-      await nav.getByRole('link', { name: 'Hồ sơ', exact: true }).click();
-      await expect(page).toHaveURL(/\?view=profiles$/);
-      await expect(nav.locator('[aria-current="page"]')).toHaveText('Hồ sơ');
-      await nav.getByRole('link', { name: 'Hôm nay', exact: true }).click();
-      await expect(page).toHaveURL(/\/$/);
-      await expect(nav.locator('[aria-current="page"]')).toHaveText('Hôm nay');
-      await nav.getByRole('link', { name: 'Giấy tờ', exact: true }).click();
-      await expect(nav.locator('[aria-current="page"]')).toHaveText('Giấy tờ');
-      await page.getByRole('link', { name: 'Chụp / chọn ảnh', exact: true }).click();
-      await expect(page).toHaveURL(/\/upload$/);
-      await page.getByRole('button', { name: 'Tôi đã hiểu', exact: true }).click();
-      await expect(nav.locator('[aria-current="page"]')).toHaveText('Giấy tờ');
-      await nav.getByRole('link', { name: 'Nhà', exact: true }).click();
-      await expect(page).toHaveURL(/\/family\/home$/);
-      await expect(nav.locator('[aria-current="page"]')).toHaveText('Nhà');
+      await expectMainNavFlow(page);
     });
 
     for (const linked of [false, true]) {
@@ -40,12 +57,14 @@ for (const theme of ['light', 'dark']) {
           if (/source-documents|review-queue/.test(request.url())) queueReads.push(request.url());
         });
         await page.goto('/');
-        const nav = page.getByRole('navigation', { name: 'Điều hướng chính' }).filter({ visible: true });
-        await expect(nav.getByRole('link')).toHaveText(['Hôm nay', 'Hồ sơ của tôi', 'Nhà']);
+        const nav = visibleNav(page);
+        await expect(nav.getByRole('link')).toHaveText(
+          memberLabels((page.viewportSize()?.width ?? 0) >= 1024),
+        );
         await nav.getByRole('link', { name: 'Hồ sơ của tôi', exact: true }).click();
         await expect(page).toHaveURL(/\/my-profile$/);
         await expect(nav.locator('[aria-current="page"]')).toHaveText('Hồ sơ của tôi');
-        await expect(nav.getByRole('link', { name: 'Giấy tờ' })).toHaveCount(0);
+        await expect(nav.getByRole('link', { name: /Giấy tờ/ })).toHaveCount(0);
         expect(queueReads).toEqual([]);
       });
     }

@@ -24,7 +24,7 @@ export function RoleNavigation({ personal = false, pendingCount, variant }: Prop
           className="role-navigation-item"
         >
           <img className="role-navigation-icon" src={item.icon} alt="" width="28" height="28" />
-          <span>{item.label}</span>
+          <span>{variant === 'topbar' ? item.desktopLabel : item.label}</span>
           {item.id === 'documents' && pendingCount !== undefined && pendingCount > 0 && (
             <span className="role-navigation-badge">
               <span aria-hidden="true">{pendingCount}</span>

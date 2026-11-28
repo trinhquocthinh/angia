@@ -9,7 +9,9 @@ import { useHouseholdInvitationLink } from '../../application/useHouseholdInvita
 import { inspectHouseholdInvitation } from '../../infrastructure/inspectHouseholdInvitation';
 import { acceptHouseholdInvitation } from '../../infrastructure/acceptHouseholdInvitation';
 import { HouseholdInvitationLinkContent } from './HouseholdInvitationLinkContent';
+import '@src/shared/styles/reminders.css';
 import '../start/household-start.css';
+import './household-invite-link.css';
 
 const repository = createProfilesRepository();
 type Session = NonNullable<ReturnType<typeof useCurrentSession>['data']>;
@@ -41,7 +43,7 @@ export function SignedInHouseholdInvitation({ session }: { session: Session }) {
     leave: () => navigate({ to: '/', replace: true }),
   });
   return (
-    <ProfileFrame session={session} profiles={[]} logout={logout}>
+    <ProfileFrame session={session} profiles={[]} logout={logout} mobileTitle="Lời mời vào nhà">
       <div className={`household-start${model.phase === 'found_family' ? ' household-start-creating' : ''}`}>
         <HouseholdInvitationLinkContent model={model} csrfToken={session.csrfToken} refresh={refresh} />
       </div>

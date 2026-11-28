@@ -10,6 +10,7 @@ const sections: ReadonlyArray<{
     | '/profiles/$profileId/reminders'
     | '/profiles/$profileId'
     | '/profiles/$profileId/lab-results'
+    | '/profiles/$profileId/temperatures'
     | '/profiles/$profileId/pain'
     | '/profiles/$profileId/timeline'
     | '/profiles/$profileId/revisits'
@@ -24,6 +25,7 @@ const sections: ReadonlyArray<{
   { to: '/profiles/$profileId/reminders', label: 'Nhắc thuốc', icon: 'notifications' },
   { to: '/profiles/$profileId', label: 'Diễn biến sức khỏe', icon: 'monitor_heart' },
   { to: '/profiles/$profileId/lab-results', label: 'Kết quả xét nghiệm', icon: 'science' },
+  { to: '/profiles/$profileId/temperatures', label: 'Nhiệt độ', icon: 'thermostat' },
   { to: '/profiles/$profileId/pain', label: 'Sổ đau nhức', icon: 'accessibility_new' },
   { to: '/profiles/$profileId/timeline', label: 'Dòng thời gian', icon: 'history' },
   { to: '/profiles/$profileId/revisits', label: 'Lịch tái khám', icon: 'event' },

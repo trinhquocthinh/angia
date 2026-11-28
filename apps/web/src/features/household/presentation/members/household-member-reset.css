@@ -13,14 +13,20 @@
   min-height: 52px;
   margin-top: 4px;
   border-radius: 16px;
-  border: 2px solid var(--color-accent);
+  border: 1.5px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
   background: var(--color-accent-soft);
   color: var(--color-accent);
   font-size: var(--font-body);
   line-height: var(--line-body);
+  gap: 10px;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    border-color 150ms ease-out;
 }
 .member-reset-trigger:hover:not(:disabled) {
   background: var(--color-accent);
+  border-color: var(--color-accent);
   color: var(--color-on-accent);
 }
 .member-reset-dialog {

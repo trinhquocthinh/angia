@@ -46,6 +46,7 @@ import { Route as ProfilesProfileIdPainRouteImport } from './routes/profiles.$pr
 import { Route as ProfilesProfileIdRemindersRouteImport } from './routes/profiles.$profileId_.reminders'
 import { Route as ProfilesProfileIdRevisitsRouteImport } from './routes/profiles.$profileId_.revisits'
 import { Route as ProfilesProfileIdSummaryRouteImport } from './routes/profiles.$profileId_.summary'
+import { Route as ProfilesProfileIdTemperaturesRouteImport } from './routes/profiles.$profileId_.temperatures'
 import { Route as ProfilesProfileIdTimelineRouteImport } from './routes/profiles.$profileId_.timeline'
 import { Route as ProfilesProfileIdPainIssueIdRouteImport } from './routes/profiles.$profileId_.pain_.$issueId'
 import { Route as ProfilesProfileIdPrescriptionsIndexRouteImport } from './routes/profiles.$profileId_.prescriptions.index'
@@ -244,6 +245,12 @@ const ProfilesProfileIdSummaryRoute =
     path: '/profiles/$profileId/summary',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ProfilesProfileIdTemperaturesRoute =
+  ProfilesProfileIdTemperaturesRouteImport.update({
+    id: '/profiles/$profileId_/temperatures',
+    path: '/profiles/$profileId/temperatures',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ProfilesProfileIdTimelineRoute =
   ProfilesProfileIdTimelineRouteImport.update({
     id: '/profiles/$profileId_/timeline',
@@ -307,6 +314,7 @@ export interface FileRoutesByFullPath {
   '/profiles/$profileId/reminders': typeof ProfilesProfileIdRemindersRoute
   '/profiles/$profileId/revisits': typeof ProfilesProfileIdRevisitsRoute
   '/profiles/$profileId/summary': typeof ProfilesProfileIdSummaryRoute
+  '/profiles/$profileId/temperatures': typeof ProfilesProfileIdTemperaturesRoute
   '/profiles/$profileId/timeline': typeof ProfilesProfileIdTimelineRoute
   '/profiles/$profileId/pain/$issueId': typeof ProfilesProfileIdPainIssueIdRoute
   '/profiles/$profileId/prescriptions/$prescriptionId': typeof ProfilesProfileIdPrescriptionsPrescriptionIdRoute
@@ -350,6 +358,7 @@ export interface FileRoutesByTo {
   '/profiles/$profileId/reminders': typeof ProfilesProfileIdRemindersRoute
   '/profiles/$profileId/revisits': typeof ProfilesProfileIdRevisitsRoute
   '/profiles/$profileId/summary': typeof ProfilesProfileIdSummaryRoute
+  '/profiles/$profileId/temperatures': typeof ProfilesProfileIdTemperaturesRoute
   '/profiles/$profileId/timeline': typeof ProfilesProfileIdTimelineRoute
   '/profiles/$profileId/pain/$issueId': typeof ProfilesProfileIdPainIssueIdRoute
   '/profiles/$profileId/prescriptions/$prescriptionId': typeof ProfilesProfileIdPrescriptionsPrescriptionIdRoute
@@ -394,6 +403,7 @@ export interface FileRoutesById {
   '/profiles/$profileId_/reminders': typeof ProfilesProfileIdRemindersRoute
   '/profiles/$profileId_/revisits': typeof ProfilesProfileIdRevisitsRoute
   '/profiles/$profileId_/summary': typeof ProfilesProfileIdSummaryRoute
+  '/profiles/$profileId_/temperatures': typeof ProfilesProfileIdTemperaturesRoute
   '/profiles/$profileId_/timeline': typeof ProfilesProfileIdTimelineRoute
   '/profiles/$profileId_/pain_/$issueId': typeof ProfilesProfileIdPainIssueIdRoute
   '/profiles/$profileId_/prescriptions/$prescriptionId': typeof ProfilesProfileIdPrescriptionsPrescriptionIdRoute
@@ -439,6 +449,7 @@ export interface FileRouteTypes {
     | '/profiles/$profileId/reminders'
     | '/profiles/$profileId/revisits'
     | '/profiles/$profileId/summary'
+    | '/profiles/$profileId/temperatures'
     | '/profiles/$profileId/timeline'
     | '/profiles/$profileId/pain/$issueId'
     | '/profiles/$profileId/prescriptions/$prescriptionId'
@@ -482,6 +493,7 @@ export interface FileRouteTypes {
     | '/profiles/$profileId/reminders'
     | '/profiles/$profileId/revisits'
     | '/profiles/$profileId/summary'
+    | '/profiles/$profileId/temperatures'
     | '/profiles/$profileId/timeline'
     | '/profiles/$profileId/pain/$issueId'
     | '/profiles/$profileId/prescriptions/$prescriptionId'
@@ -525,6 +537,7 @@ export interface FileRouteTypes {
     | '/profiles/$profileId_/reminders'
     | '/profiles/$profileId_/revisits'
     | '/profiles/$profileId_/summary'
+    | '/profiles/$profileId_/temperatures'
     | '/profiles/$profileId_/timeline'
     | '/profiles/$profileId_/pain_/$issueId'
     | '/profiles/$profileId_/prescriptions/$prescriptionId'
@@ -569,6 +582,7 @@ export interface RootRouteChildren {
   ProfilesProfileIdRemindersRoute: typeof ProfilesProfileIdRemindersRoute
   ProfilesProfileIdRevisitsRoute: typeof ProfilesProfileIdRevisitsRoute
   ProfilesProfileIdSummaryRoute: typeof ProfilesProfileIdSummaryRoute
+  ProfilesProfileIdTemperaturesRoute: typeof ProfilesProfileIdTemperaturesRoute
   ProfilesProfileIdTimelineRoute: typeof ProfilesProfileIdTimelineRoute
   ProfilesProfileIdPainIssueIdRoute: typeof ProfilesProfileIdPainIssueIdRoute
   ProfilesProfileIdPrescriptionsPrescriptionIdRoute: typeof ProfilesProfileIdPrescriptionsPrescriptionIdRoute
@@ -836,6 +850,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfilesProfileIdSummaryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profiles/$profileId_/temperatures': {
+      id: '/profiles/$profileId_/temperatures'
+      path: '/profiles/$profileId/temperatures'
+      fullPath: '/profiles/$profileId/temperatures'
+      preLoaderRoute: typeof ProfilesProfileIdTemperaturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profiles/$profileId_/timeline': {
       id: '/profiles/$profileId_/timeline'
       path: '/profiles/$profileId/timeline'
@@ -905,6 +926,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfilesProfileIdRemindersRoute: ProfilesProfileIdRemindersRoute,
   ProfilesProfileIdRevisitsRoute: ProfilesProfileIdRevisitsRoute,
   ProfilesProfileIdSummaryRoute: ProfilesProfileIdSummaryRoute,
+  ProfilesProfileIdTemperaturesRoute: ProfilesProfileIdTemperaturesRoute,
   ProfilesProfileIdTimelineRoute: ProfilesProfileIdTimelineRoute,
   ProfilesProfileIdPainIssueIdRoute: ProfilesProfileIdPainIssueIdRoute,
   ProfilesProfileIdPrescriptionsPrescriptionIdRoute:

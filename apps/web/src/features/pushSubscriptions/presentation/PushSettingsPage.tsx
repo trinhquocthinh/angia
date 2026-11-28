@@ -4,6 +4,7 @@ import { useProfilesWorkspace } from '@src/features/profiles/application/useProf
 import { createProfilesRepository } from '@src/features/profiles/infrastructure/createProfilesRepository';
 import { ProfileFrame } from '@src/features/profiles/presentation/components/ProfileFrame';
 import { PushSettingsPanel } from './PushSettingsPanel';
+import './push-settings.css';
 const profilesRepository = createProfilesRepository();
 export function PushSettingsPage() {
   const session = useCurrentSession(fetchCurrentSession);

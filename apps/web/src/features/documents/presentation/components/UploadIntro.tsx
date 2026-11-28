@@ -1,5 +1,3 @@
-import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
-import { ProfileSectionIcon } from '@src/features/profiles/presentation/components/ProfileSectionIcon';
 import { revealStyle } from '@src/shared/ui/revealStyle';
 
 // Không dùng các tuyên bố trong bản Stitch chưa đúng thực tế (mã hóa đầu cuối, AI nội bộ, mã phiên, chuẩn HL7, tên gói).
@@ -8,7 +6,14 @@ export function UploadIntro() {
     <>
       <div className="angia-modal-reveal flex items-center gap-4" style={revealStyle(0)}>
         <span className="doc-clay-emblem" aria-hidden="true">
-          <ProfileSectionIcon name="folder_open" size={42} />
+          <img
+            src="/images/documents/doc-upload-hero.svg"
+            alt=""
+            width={40}
+            height={40}
+            loading="lazy"
+            aria-hidden="true"
+          />
         </span>
         <div className="min-w-0 flex-1 space-y-1">
           <p className="inline-flex items-center gap-2 text-caption font-semibold tracking-wider text-secondary uppercase">
@@ -28,8 +33,15 @@ export function UploadIntro() {
         className="angia-modal-reveal flex items-start gap-3.5 rounded-3xl border border-accent/18 bg-accent-soft p-4 shadow-stitch-sm sm:items-center sm:p-5"
         style={revealStyle(1)}
       >
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent text-on-accent shadow-stitch-sm">
-          <AdminIcon name="shield" size={20} />
+        <span className="doc-clay-tile-sm" aria-hidden="true">
+          <img
+            src="/images/documents/doc-privacy-shield.svg"
+            alt=""
+            width={24}
+            height={24}
+            loading="lazy"
+            aria-hidden="true"
+          />
         </span>
         <p className="text-body text-text-primary">
           <strong className="font-semibold text-accent">Bảo vệ quyền riêng tư gia đình:</strong> Chỉ chụp

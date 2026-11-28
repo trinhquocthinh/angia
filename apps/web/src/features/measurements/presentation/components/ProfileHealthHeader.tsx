@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
+import { ProfileAgeAvatar } from '@src/features/profiles/presentation/components/ProfileAgeAvatar';
 import { ProfileSectionIcon } from '@src/features/profiles/presentation/components/ProfileSectionIcon';
 import '@src/features/profiles/presentation/profiles.css';
 import { canManageProfileGuardians } from '@src/features/profiles/application/canManageProfileGuardians';
@@ -28,19 +29,19 @@ export function ProfileHealthHeader({ profile, session, latest, active = 'health
   const age = profile.birthYear ? currentVietnamYear() - profile.birthYear : null;
   const confirmed = profile.consentStatus === 'confirmed';
   return (
-    <div className="flex flex-col gap-4">
-      <section className="@container profile-bento-card p-5 lg:p-6">
+    <div className="flex min-w-0 max-w-full flex-col gap-4">
+      <section className="@container profile-bento-card min-w-0 max-w-full p-4 sm:p-5 lg:p-6">
         <div className="flex flex-col justify-between gap-4 @5xl:flex-row @5xl:items-center">
-          <div className="flex min-w-0 items-center gap-4">
+          <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
             <span className="profile-ceramic-avatar profile-ceramic-avatar-lg" aria-hidden="true">
-              {profile.displayName.slice(0, 1)}
+              <ProfileAgeAvatar displayName={profile.displayName} birthYear={profile.birthYear} size={68} />
               {confirmed && (
                 <span className="profile-ceramic-badge">
                   <AdminIcon name="verified_user" size={15} />
                 </span>
               )}
             </span>
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="auth-heading break-words text-heading-1 font-semibold tracking-tight text-text-primary">
                   {profile.displayName}
@@ -54,7 +55,7 @@ export function ProfileHealthHeader({ profile, session, latest, active = 'health
               {showsVitals && latest !== undefined && <LatestReading latest={latest} />}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 self-start @5xl:shrink-0 @5xl:flex-nowrap @5xl:self-center">
+          <div className="flex w-full flex-wrap items-center gap-2 border-t border-border/35 pt-3 @5xl:w-auto @5xl:shrink-0 @5xl:flex-nowrap @5xl:self-center @5xl:border-t-0 @5xl:pt-0">
             <ProfileEditControls profile={profile} session={session} />
             {actions}
             <VisitSummaryLink profileId={profile.id} />
@@ -75,7 +76,19 @@ export function ProfileHealthHeader({ profile, session, latest, active = 'health
 function LatestReading({ latest }: { latest: Measurement | null }) {
   return (
     <p className="flex flex-wrap items-center gap-1.5 text-caption text-text-secondary">
-      <ProfileSectionIcon name="monitor_heart" size={18} />
+      {latest?.kind === 'glucose' ? (
+        <img
+          src="/images/profile-sections/metric-glucose.svg"
+          alt=""
+          width={18}
+          height={18}
+          loading="lazy"
+          aria-hidden="true"
+          className="profile-clay-icon h-[18px] w-[18px]"
+        />
+      ) : (
+        <ProfileSectionIcon name="monitor_heart" size={18} />
+      )}
       {latest ? (
         <>
           <strong className="tabular-nums text-text-primary">{readingText(latest)}</strong> ·{' '}

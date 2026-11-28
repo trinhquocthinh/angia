@@ -44,7 +44,7 @@ export function InvitationResponseActions({
           type="button"
           disabled={pending}
           onClick={() => onDecision('declined')}
-          className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-accent-soft px-5 py-3 text-caption font-semibold disabled:opacity-55"
+          className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-border bg-accent-soft px-5 py-3 text-caption font-semibold text-text-primary transition-colors hover:bg-choice-soft disabled:opacity-55"
         >
           <InvitationIcon name="close" />
           Không đồng ý

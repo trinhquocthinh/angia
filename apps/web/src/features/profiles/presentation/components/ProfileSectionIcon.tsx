@@ -1,6 +1,6 @@
 const ICON_SRC = {
   medication: '/images/profile-sections/medications-3d.png',
-  notifications: '/images/account-menu/notification-bell-3d.png',
+  notifications: '/images/profile-sections/reminders-3d.svg',
   monitor_heart: '/images/profile-sections/health-3d.png',
   science: '/images/profile-sections/lab-results-3d.png',
   thermostat: '/images/profile-sections/temperatures-3d.png',

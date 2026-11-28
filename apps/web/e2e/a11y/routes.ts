@@ -58,6 +58,7 @@ export const routes = [
   { path: '/profiles/$profileId/reminders', access: 'main' },
   { path: '/profiles/$profileId/revisits', access: 'main' },
   { path: '/profiles/$profileId/summary', access: 'main' },
+  { path: '/profiles/$profileId/temperatures', access: 'main' },
   { path: '/profiles/$profileId/timeline', access: 'main' },
   { path: '/profiles/$profileId/pain/$issueId', access: 'main' },
   { path: '/profiles/$profileId/prescriptions/$prescriptionId', access: 'main' },

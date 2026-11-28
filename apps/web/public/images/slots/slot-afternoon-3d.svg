@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <ellipse cx="24" cy="41.8" rx="15.5" ry="2.4" fill="#145042" fill-opacity="0.16" />
+  <rect x="22.2" y="6.2" width="3.6" height="6.2" rx="1.8" fill="url(#a-ray)" />
+  <rect x="11.8" y="10.4" width="3.6" height="6" rx="1.8" transform="rotate(-40 13.6 13.4)" fill="url(#a-ray)" />
+  <rect x="32.6" y="10.4" width="3.6" height="6" rx="1.8" transform="rotate(40 34.4 13.4)" fill="url(#a-ray)" />
+  <circle cx="24" cy="24.5" r="10.6" fill="url(#a-sun)" />
+  <ellipse cx="20.4" cy="20.2" rx="4" ry="2.1" transform="rotate(-24 20.4 20.2)" fill="#FFFFFF" fill-opacity="0.52" />
+  <path
+    d="M12.5 34.5H36.8C39.6 34.5 41.8 32.4 41.8 29.7C41.8 27.3 40 25.3 37.6 24.9C36.8 22 34.1 19.8 30.8 19.8C28.2 19.8 25.9 21.2 24.7 23.3C23.8 22.9 22.8 22.7 21.8 22.7C18.5 22.7 15.8 25.2 15.5 28.4C12.8 28.7 10.6 30.7 10.6 32.8C10.6 33.8 11.4 34.5 12.5 34.5Z"
+    fill="url(#a-cloud)"
+  />
+  <ellipse cx="20.4" cy="26.3" rx="3.2" ry="1.3" transform="rotate(-12 20.4 26.3)" fill="#FFFFFF" fill-opacity="0.58" />
+  <rect x="7" y="35.6" width="34" height="4.4" rx="2.2" fill="url(#a-horizon)" />
+  <rect x="13" y="36.8" width="14" height="1.2" rx="0.6" fill="#FFFFFF" fill-opacity="0.35" />
+  <defs>
+    <linearGradient id="a-ray" x1="24" y1="6" x2="24" y2="18" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFC78E" />
+      <stop offset="1" stop-color="#E86A33" />
+    </linearGradient>
+    <radialGradient id="a-sun" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(20 19.5) rotate(50) scale(17.5)">
+      <stop stop-color="#FFE6C2" />
+      <stop offset="0.46" stop-color="#FF944D" />
+      <stop offset="1" stop-color="#D44924" />
+    </radialGradient>
+    <linearGradient id="a-cloud" x1="16" y1="20" x2="34" y2="35" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF5EE" />
+      <stop offset="0.6" stop-color="#F6D7C5" />
+      <stop offset="1" stop-color="#D9A38C" />
+    </linearGradient>
+    <linearGradient id="a-horizon" x1="7" y1="35.6" x2="41" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4B9582" />
+      <stop offset="1" stop-color="#1E5648" />
+    </linearGradient>
+  </defs>
+</svg>

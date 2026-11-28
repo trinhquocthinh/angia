@@ -176,6 +176,16 @@
   box-shadow: none;
 }
 
+.upload-mobile-camera-btn {
+  display: none;
+}
+
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  .upload-mobile-camera-btn {
+    display: inline-flex;
+  }
+}
+
 @media (max-width: 767px) {
   .doc-bento-card {
     border-radius: 20px;

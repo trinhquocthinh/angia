@@ -27,7 +27,7 @@ export function ProfileHealthContent({
   const series = useMeasurementSeries(repository, session, profile.id, kind, weeks, profile);
   const rows = measurements.data?.pages.flatMap((page) => page.items) ?? [];
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 max-w-full flex-col gap-6">
       <ProfileHealthHeader
         session={session}
         profile={profile}

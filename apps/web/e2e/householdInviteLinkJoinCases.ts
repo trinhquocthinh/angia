@@ -19,7 +19,7 @@ export const householdInviteLinkJoinCases = [
         await expect(
           role === 'member'
             ? page.getByText(state.household.name, { exact: true }).first()
-            : page.getByRole('link', { name: 'Nhà', exact: true }).first(),
+            : page.getByRole('link', { name: /^Nhà(?: của tôi)?$/ }).first(),
         ).toBeVisible();
         expect(state.inspections).toEqual([{ token: invitationToken }]);
         expect(state.accepts).toEqual([{ body: { token: invitationToken }, csrf: 'csrf' }]);
@@ -38,7 +38,7 @@ export const householdInviteLinkJoinCases = [
       await page.getByLabel('Tên nhà', { exact: true }).fill(' Nhà Hoa ');
       await page.getByRole('button', { name: 'Tạo nhà', exact: true }).click();
       await expect(page).toHaveURL(/\/$/);
-      await expect(page.getByRole('link', { name: 'Nhà', exact: true }).first()).toBeVisible();
+      await expect(page.getByRole('link', { name: /^Nhà(?: của tôi)?$/ }).first()).toBeVisible();
       expect(state.household.writes).toEqual([{ body: { name: 'Nhà Hoa', invitationToken }, csrf: 'csrf' }]);
       expect(state.accepts).toHaveLength(0);
     });

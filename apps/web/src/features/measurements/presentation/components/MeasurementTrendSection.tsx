@@ -18,6 +18,23 @@ const TITLE: Record<MeasurementKind, string> = {
   glucose: 'Diễn biến đường huyết (mmol/L)',
 };
 
+function MeasurementKindIcon({ kind }: { kind: MeasurementKind }) {
+  if (kind === 'glucose') {
+    return (
+      <img
+        src="/images/profile-sections/metric-glucose.svg"
+        alt=""
+        width={34}
+        height={34}
+        loading="lazy"
+        aria-hidden="true"
+        className="profile-clay-icon h-[34px] w-[34px]"
+      />
+    );
+  }
+  return <ProfileSectionIcon name="monitor_heart" size={34} />;
+}
+
 // Khung "Diễn biến … N tuần" chuẩn 3D Bento v2.0 (Stitch c5e09b60) kèm nền giai đoạn dùng thuốc.
 export function MeasurementTrendSection({
   kind,
@@ -29,10 +46,10 @@ export function MeasurementTrendSection({
   return (
     <section
       aria-labelledby="measurement-trend-title"
-      className="profile-bento-card flex flex-col gap-4 p-5 lg:p-6"
+      className="profile-bento-card flex min-w-0 max-w-full flex-col gap-4 p-4 sm:p-5 lg:p-6"
     >
-      <div className="flex items-center gap-3">
-        <ProfileSectionIcon name="monitor_heart" size={34} />
+      <div className="flex min-w-0 items-center gap-3">
+        <MeasurementKindIcon kind={kind} />
         <h2 id="measurement-trend-title" className="auth-heading text-heading-2 font-semibold text-accent">
           {TITLE[kind]} {weeks} tuần
         </h2>

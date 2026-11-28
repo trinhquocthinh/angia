@@ -14,6 +14,7 @@ type TabDef = {
     | 'pain'
     | 'medications'
     | 'lab-results'
+    | 'temperatures'
     | 'revisits'
     | 'documents'
     | 'guardians';
@@ -24,6 +25,7 @@ type TabDef = {
     | '/profiles/$profileId/pain'
     | '/profiles/$profileId/medications'
     | '/profiles/$profileId/lab-results'
+    | '/profiles/$profileId/temperatures'
     | '/profiles/$profileId/revisits'
     | '/profiles/$profileId/documents'
     | '/profiles/$profileId/guardians';
@@ -42,6 +44,7 @@ const LINKED_TABS: readonly TabDef[] = [
     to: '/profiles/$profileId/lab-results',
     icon: 'science',
   },
+  { key: 'temperatures', label: 'Nhiệt độ', to: '/profiles/$profileId/temperatures', icon: 'thermostat' },
   { key: 'revisits', label: 'Lịch tái khám', to: '/profiles/$profileId/revisits', icon: 'event' },
   {
     key: 'documents',
@@ -92,10 +95,11 @@ export function ProfileTabs({
               <ProfileSectionIcon name={tab.icon} size={22} />
             ) : (
               <img
-                src="/images/account-menu/profile-card-3d.png"
+                src="/images/profile-sections/tab-directory.svg"
                 alt=""
                 width="22"
                 height="22"
+                loading="lazy"
                 className="profile-clay-icon h-[22px] w-[22px]"
               />
             )}

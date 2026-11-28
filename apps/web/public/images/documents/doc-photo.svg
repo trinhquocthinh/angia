@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none">
+  <rect x="3" y="4.5" width="22" height="19" rx="4.2" fill="url(#ph-frame)" />
+  <ellipse cx="10.5" cy="6.6" rx="4.8" ry="0.9" fill="#FFFFFF" fill-opacity="0.48" />
+  <rect x="5.4" y="7.2" width="17.2" height="13.6" rx="2.4" fill="url(#ph-canvas)" />
+  <circle cx="10.2" cy="11.2" r="2" fill="url(#ph-sun)" />
+  <circle cx="9.6" cy="10.6" r="0.55" fill="#FFFFFF" fill-opacity="0.88" />
+  <path
+    d="M6.4 19.8L11.6 14.3C12.2 13.7 13.1 13.7 13.7 14.3L16 16.7L17.9 14.9C18.5 14.3 19.4 14.3 20 14.9L21.8 16.8V19.6C21.8 20.1 21.4 20.5 20.9 20.5H7.1C6.5 20.5 6.1 20.1 6.4 19.8Z"
+    fill="url(#ph-hill)"
+  />
+  <defs>
+    <linearGradient id="ph-frame" x1="3" y1="4.5" x2="25" y2="23.5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#bbf0e0" />
+      <stop offset="1" stop-color="#529c89" />
+    </linearGradient>
+    <linearGradient id="ph-canvas" x1="5.4" y1="7.2" x2="22.6" y2="20.8" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#e3f5ef" />
+    </linearGradient>
+    <linearGradient id="ph-sun" x1="8.2" y1="9.2" x2="12.2" y2="13.2" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE082" />
+      <stop offset="1" stop-color="#E88424" />
+    </linearGradient>
+    <linearGradient id="ph-hill" x1="6.4" y1="13.8" x2="21.8" y2="20.5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2e7866" />
+      <stop offset="1" stop-color="#004135" />
+    </linearGradient>
+  </defs>
+</svg>

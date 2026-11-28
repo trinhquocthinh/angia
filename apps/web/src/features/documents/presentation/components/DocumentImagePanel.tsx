@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
-import { ProfileSectionIcon } from '@src/features/profiles/presentation/components/ProfileSectionIcon';
 import type { SourceDocument } from '../../application/reviewPorts';
 import { documentImageUrl } from '../../infrastructure/createReviewRepository';
 import { DocumentIcon } from './DocumentIcon';
@@ -39,9 +37,9 @@ export function DocumentImagePanel({ document }: { document: SourceDocument }) {
       className="review-image-panel flex flex-col gap-3 overflow-hidden rounded-3xl bg-surface p-3.5 shadow-card"
     >
       <div className="flex items-center justify-between gap-2 px-1 text-text-secondary">
-        <span className="flex items-center gap-2 text-body font-semibold text-accent">
-          <span className="doc-clay-tile-sm" aria-hidden="true">
-            <ProfileSectionIcon name="folder_open" size={24} />
+        <span className="flex items-center gap-2.5 text-body font-semibold text-accent">
+          <span className="profile-porcelain-tile h-10 w-10 rounded-xl" aria-hidden="true">
+            <img src="/images/documents/doc-photo.svg" alt="" width={24} height={24} loading="lazy" />
           </span>
           Hình chụp giấy tờ
         </span>
@@ -60,9 +58,15 @@ export function DocumentImagePanel({ document }: { document: SourceDocument }) {
       )}
       {document.hasImage && (
         <p className="flex items-center gap-2 rounded-xl bg-accent-soft/75 px-3 py-2 text-caption text-text-secondary">
-          <span className="text-accent">
-            <AdminIcon name="shield" size={16} />
-          </span>
+          <img
+            src="/images/profiles/profile-shield-check.svg"
+            alt=""
+            width={18}
+            height={18}
+            loading="lazy"
+            aria-hidden="true"
+            className="shrink-0"
+          />
           Đây là bản đã che. AN GIA không lưu ảnh chưa che.
         </p>
       )}

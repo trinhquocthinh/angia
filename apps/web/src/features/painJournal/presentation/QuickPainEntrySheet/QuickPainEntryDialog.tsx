@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { ModalDialog } from '@src/shared/ui/ModalDialog';
 import { describeBodyLocation } from '../BodyMap2D/describeBodyLocation';
+import { BodyRegionIcon } from '../BodyRegionIcon';
 import { FirstPainEntryFields } from '../NewPainIssueSheet/FirstPainEntryFields';
 import { QuickPainEntryFooter } from './QuickPainEntryFooter';
 import { useQuickPainEntrySheet } from './useQuickPainEntrySheet';
@@ -12,8 +13,12 @@ export function QuickPainEntryDialog(props: QuickPainEntryProps) {
   return (
     <ModalDialog labelledBy={id} onCancel={props.onClose} pending={state.pending} width="lg">
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border/35 px-5 py-4">
-        <h2 id={id} className="auth-heading text-heading-2 font-semibold text-accent">
-          Ghi mức · {describeBodyLocation(props.issue)}
+        <h2
+          id={id}
+          className="auth-heading flex min-w-0 items-center gap-2.5 text-heading-2 font-semibold text-accent"
+        >
+          <BodyRegionIcon region={props.issue.region} side={props.issue.side} size={30} />
+          <span className="truncate">Ghi mức · {describeBodyLocation(props.issue)}</span>
         </h2>
         <button
           type="button"

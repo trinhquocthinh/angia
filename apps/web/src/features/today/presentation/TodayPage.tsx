@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import { useCurrentSession } from '@src/features/auth/application/useCurrentSession';
 import { fetchCurrentSession } from '@src/features/auth/infrastructure/fetchCurrentSession';
 import { useProfilesWorkspace } from '@src/features/profiles/application/useProfilesWorkspace';
@@ -7,9 +6,12 @@ import { createProfilesRepository } from '@src/features/profiles/infrastructure/
 import { ProfileFrame } from '@src/features/profiles/presentation/components/ProfileFrame';
 import { HomePage } from '@src/features/profiles/presentation/HomePage';
 import { Button } from '@src/shared/ui/button/Button';
+import { TodayHeader } from './TodayHeader';
 import { TodayProfiles } from './TodayProfiles';
 import { TodaySelf } from './TodaySelf';
 import '@src/features/profiles/presentation/profiles.css';
+import '@src/shared/styles/reminders.css';
+import './today.css';
 
 const repository = createProfilesRepository();
 
@@ -23,22 +25,13 @@ export function TodayPage() {
   const main = session.role === 'main';
   const profiles = main && workspace.profiles.isSuccess ? workspace.profiles.data : [];
   return (
-    <ProfileFrame session={session} profiles={profiles} logout={workspace.logout} mobileTitle="Hôm nay">
-      <div className="mx-auto flex max-w-[720px] flex-col gap-6 pb-24 font-sans text-body ">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-heading-1 font-semibold">Liều hôm nay</h1>
-          <Link
-            to="/"
-            search={{ view: 'profiles' }}
-            className="inline-flex min-h-12 items-center rounded-xl border border-border px-4 py-2 text-button-secondary font-semibold focus-visible:outline-3 focus-visible:outline-focus"
-          >
-            {main ? 'Hồ sơ gia đình' : 'Quản lý liên kết hồ sơ'}
-          </Link>
-        </header>
+    <ProfileFrame session={session} profiles={profiles} logout={workspace.logout}>
+      <div className="today-shell flex flex-col gap-5 font-sans text-body">
+        <TodayHeader familyName={session.family.name} main={main} />
         {main ? (
           workspace.profiles.isError ? (
-            <div role="alert" className="flex flex-col items-start gap-4">
-              <p>Không thể tải hồ sơ gia đình.</p>
+            <div role="alert" className="today-status-card flex flex-col items-start gap-4">
+              <p className="text-danger">Không thể tải hồ sơ gia đình.</p>
               <Button
                 variant="secondary"
                 disabled={workspace.profiles.isFetching}
@@ -48,7 +41,13 @@ export function TodayPage() {
               </Button>
             </div>
           ) : workspace.profiles.isPending ? (
-            <p role="status">Đang tải hồ sơ gia đình…</p>
+            <div className="today-status-card flex flex-col gap-3">
+              <p role="status" className="text-text-secondary">
+                Đang tải hồ sơ gia đình…
+              </p>
+              <div className="reminder-skeleton-bar w-2/3" aria-hidden="true" />
+              <div className="reminder-skeleton-bar w-1/2" aria-hidden="true" />
+            </div>
           ) : (
             <TodayProfiles
               key={`${session.account.id}:${session.family.id}:${session.account.healthProfileId}`}
