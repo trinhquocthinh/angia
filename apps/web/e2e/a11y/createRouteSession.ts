@@ -12,6 +12,7 @@ export function createRouteSession(access: RouteAccess): components['schemas']['
     role: access === 'noFamily' ? null : session.role,
     authMethod: enrollment ? 'oidc' : 'local',
     hasLocalCredential: !enrollment,
+    onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
     emailStatus: { email: null, emailVerified: false, pendingEmail: null },
     features: { redactionSuggestions: false, localEnrollmentEnabled: enrollment },
   };

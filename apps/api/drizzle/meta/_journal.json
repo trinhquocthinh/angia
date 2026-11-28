@@ -379,6 +379,13 @@
       "when": 1795329150358,
       "tag": "0053_admin_audit_stats_read",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1795868087310,
+      "tag": "0054_account_onboarding",
+      "breakpoints": true
     }
   ]
 }

@@ -17,6 +17,7 @@ export const meContextResponseSchema = z
     authMethod: z.enum(['local', 'oidc']),
     hasLocalCredential: z.boolean(),
     emailStatus: accountEmailResponseSchema,
+    onboardingCompletedAt: z.iso.datetime().nullable(),
     // SPEC-083: true khi API có cấu hình OCR_MASK_URL → web hiện nút "Gợi ý vùng che".
     features: z.object({ redactionSuggestions: z.boolean(), localEnrollmentEnabled: z.boolean() }),
   })

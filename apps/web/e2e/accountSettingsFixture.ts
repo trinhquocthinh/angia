@@ -55,6 +55,7 @@ async function handleApiRoute(route: Route, state: AccountSettingsFixtureState) 
         csrfToken: 'csrf-settings',
         authMethod: state.hasLocalCredential ? 'local' : 'oidc',
         hasLocalCredential: state.hasLocalCredential,
+        onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
         emailStatus: state.emailStatus,
         features: { redactionSuggestions: false, localEnrollmentEnabled: false },
       },

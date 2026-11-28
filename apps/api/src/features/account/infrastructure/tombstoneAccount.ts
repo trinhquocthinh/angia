@@ -41,6 +41,7 @@ export async function tombstoneAccount(
       mustChangePassword: false,
       tempPasswordExpiresAt: null,
       lockReason: null,
+      onboardingCompletedAt: null,
       displayName: '',
       isSystemAdmin: false,
       deletedAt: sql`now()`,

@@ -18,6 +18,7 @@ const baseSession: Session = {
   csrfToken: 'csrf-1',
   authMethod: 'local',
   hasLocalCredential: true,
+  onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
   emailStatus: { email: 'lan@example.com', emailVerified: false, pendingEmail: null },
   features: { redactionSuggestions: false, localEnrollmentEnabled: false },
 };
@@ -115,6 +116,7 @@ it('chủ hộ thấy ô chọn hồ sơ cần tải và tài khoản chỉ OIDC
     {
       ...baseSession,
       family: { id: 'fam-1', name: 'Nhà An', isOwner: true },
+      onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
       emailStatus: { email: null, emailVerified: false, pendingEmail: null },
     },
     false,
@@ -138,6 +140,7 @@ it('chủ hộ thấy ô chọn hồ sơ cần tải và tài khoản chỉ OIDC
     family: null,
     role: null,
     hasLocalCredential: false,
+    onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
     emailStatus: { email: null, emailVerified: false, pendingEmail: null },
   });
   expect(waitingHtml).toContain('Chưa có nhà');
@@ -153,6 +156,7 @@ it('chủ hộ thấy ô chọn hồ sơ cần tải và tài khoản chỉ OIDC
 it('TC-928: email đã xác minh và pendingEmail hiển thị đúng chip, câu thông báo và nút hành động', () => {
   const verifiedHtml = renderView({
     ...baseSession,
+    onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
     emailStatus: { email: 'lan@example.com', emailVerified: true, pendingEmail: null },
   });
   expect(verifiedHtml).toContain('Đã xác minh');
@@ -163,6 +167,7 @@ it('TC-928: email đã xác minh và pendingEmail hiển thị đúng chip, câu
 
   const pendingHtml = renderView({
     ...baseSession,
+    onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
     emailStatus: {
       email: 'old@example.com',
       emailVerified: true,

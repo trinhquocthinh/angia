@@ -29,6 +29,7 @@ async function meWith(
   emailStatus = { email: null as string | null, emailVerified: false, pendingEmail: null as string | null },
   context: SessionContext = session,
   isOwner = false,
+  onboardingCompletedAt: Date | null = null,
 ) {
   const app = new OpenAPIHono<AppEnv>();
   app.use('*', async (c, next) => {
@@ -39,7 +40,7 @@ async function meWith(
     features: { redactionSuggestions, localEnrollmentEnabled },
     lookupLocalCredential: async (accountId) => {
       expect(accountId).toBe(session.account.id);
-      return { hasLocalCredential, ...emailStatus, isOwner };
+      return { hasLocalCredential, ...emailStatus, isOwner, onboardingCompletedAt };
     },
   });
   return (await app.request('/api/me')).json();
@@ -116,4 +117,15 @@ describe('GET /api/me — phân biệt Chủ hộ (US-068)', () => {
   it('giữ family và role null khi chưa có nhà', async () => {
     expect(await meWith(false)).toMatchObject({ family: null, role: null });
   });
+});
+
+describe('GET /api/me — trạng thái tour', () => {
+  it.each([null, new Date('2026-11-01T00:00:00.000Z')])(
+    'TC-865: trả mốc tour dạng ISO hoặc null (%s)',
+    async (date) => {
+      expect(await meWith(false, false, false, undefined, session, false, date)).toMatchObject({
+        onboardingCompletedAt: date?.toISOString() ?? null,
+      });
+    },
+  );
 });

@@ -161,4 +161,15 @@ describe('SPEC-073: ràng buộc và hàm dọn tài khoản an toàn', () => {
         .deleted_at,
     ).toBeNull();
   });
+  it('TC-865: xoá tài khoản xoá mốc tour và constraint cấm ghi lại', async () => {
+    const f = await accountDeletionFixture(t);
+    await t.owner.query('UPDATE accounts SET onboarding_completed_at=now() WHERE id=$1', [
+      f.member.accountId,
+    ]);
+    expect((await requestAccountDeletion(t, f.member)).status).toBe(204);
+    await expectAccountTombstone(t, f.member.accountId);
+    await expect(
+      t.owner.query('UPDATE accounts SET onboarding_completed_at=now() WHERE id=$1', [f.member.accountId]),
+    ).rejects.toMatchObject({ code: '23514', constraint: 'accounts_deleted_anonymized' });
+  });
 });

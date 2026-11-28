@@ -73,6 +73,7 @@ function handleMe(route: Route, state: AccountDataDeletionState) {
       csrfToken: 'csrf-e2e',
       authMethod: state.hasLocalCredential ? 'local' : 'oidc',
       hasLocalCredential: state.hasLocalCredential,
+      onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
       emailStatus: { email: 'lan@example.com', emailVerified: true, pendingEmail: null },
       features: { redactionSuggestions: false, localEnrollmentEnabled: false },
     },

@@ -55,6 +55,7 @@ async function householdRoute(route: Route, state: State) {
             csrfToken: 'csrf',
             authMethod: state.admin ? 'oidc' : 'local',
             hasLocalCredential: true,
+            onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
             emailStatus: { email: null, emailVerified: false, pendingEmail: null },
             features: { redactionSuggestions: false, localEnrollmentEnabled: false },
           }

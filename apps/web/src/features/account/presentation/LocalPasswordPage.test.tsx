@@ -37,6 +37,7 @@ function renderPage(hasLocalCredential: boolean, adminWithoutFamily: boolean) {
     csrfToken: 'csrf',
     authMethod: 'oidc',
     hasLocalCredential,
+    onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
     emailStatus: { email: null, emailVerified: false, pendingEmail: null },
     features: { localEnrollmentEnabled: true, redactionSuggestions: false },
   });

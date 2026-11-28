@@ -1,3 +1,4 @@
+import { createGuideRepository } from '@src/features/guide/infrastructure/createGuideRepository.js';
 import type { RateLimitDependencies } from '@src/shared/rateLimit/application/ports.js';
 import { createProfileTestAccountDeletionDependencies } from './createProfileTestAccountDeletionDependencies.js';
 import { createProfileTestDataExportDependencies } from './createProfileTestDataExportDependencies.js';
@@ -92,6 +93,12 @@ const healthDataRepositories = (database: Database) => ({
   visitSummary: createVisitSummaryRepository(database),
 });
 
+function profileTestAccount(options: ProfileTestOptions) {
+  const account = createStubAccountDeps();
+  if (options.accountRateLimit) account.rateLimit = options.accountRateLimit;
+  return account;
+}
+
 function buildApp(
   database: Database,
   appBaseUrl: string,
@@ -99,11 +106,11 @@ function buildApp(
   boss: PgBoss,
   options: ProfileTestOptions,
 ) {
-  const account = createStubAccountDeps();
-  if (options.accountRateLimit) account.rateLimit = options.accountRateLimit;
+  const account = profileTestAccount(options);
   const quota = { ...TEST_QUOTA_POLICY, limits: { ...TEST_QUOTA_POLICY.limits, ...options.quota } };
   const stub = createStubAuthDeps();
   return createApp({
+    guide: { repository: createGuideRepository(database) },
     accountDeletion: createProfileTestAccountDeletionDependencies(database, boss, memory.profileStorage),
     householdLeave: {
       repository: createHouseholdLeaveRepository(database, boss),
