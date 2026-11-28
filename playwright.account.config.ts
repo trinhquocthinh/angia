@@ -24,6 +24,7 @@ export default defineConfig({
     '**/profileDirectory.spec.ts',
     '**/reminders.spec.ts',
     '**/accountDataDeletion.spec.ts',
+    '**/onboardingTour.spec.ts',
   ],
   testIgnore: '**/._*',
   forbidOnly: Boolean(process.env.CI),
