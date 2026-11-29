@@ -1,5 +1,5 @@
 import { revealStyle } from '@src/shared/ui/revealStyle';
-import { useId, useState, type DragEvent } from 'react';
+import { useId, useState, type ChangeEvent, type DragEvent } from 'react';
 import { UploadDropContent } from './UploadDropContent';
 
 export const ACCEPT =
@@ -7,10 +7,49 @@ export const ACCEPT =
 
 const ZONE_STATE = {
   disabled: 'cursor-not-allowed border-border bg-surface opacity-70',
-  idle: 'cursor-pointer border-border/80 bg-surface hover:border-secondary hover:bg-surface',
+  idle: 'border-border/80 bg-surface hover:border-secondary hover:bg-surface',
   // Con không nhận sự kiện kéo để dragleave không nháy khi lướt qua chữ/biểu tượng.
   over: 'scale-[1.01] cursor-copy border-accent bg-accent-soft/50 shadow-stitch-md *:pointer-events-none',
 };
+
+function UploadFileInputs({
+  libraryInputId,
+  cameraInputId,
+  disabled,
+  onFiles,
+}: {
+  libraryInputId: string;
+  cameraInputId: string;
+  disabled: boolean;
+  onFiles: (files: File[]) => void;
+}) {
+  const pickFromInput = (event: ChangeEvent<HTMLInputElement>) => {
+    onFiles([...(event.target.files ?? [])]);
+    event.target.value = '';
+  };
+  return (
+    <>
+      <input
+        id={libraryInputId}
+        type="file"
+        multiple
+        accept={ACCEPT}
+        disabled={disabled}
+        className="sr-only"
+        onChange={pickFromInput}
+      />
+      <input
+        id={cameraInputId}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        disabled={disabled}
+        className="sr-only"
+        onChange={pickFromInput}
+      />
+    </>
+  );
+}
 
 export function UploadDropZone({
   disabled,
@@ -22,15 +61,15 @@ export function UploadDropZone({
   blockedReason?: string | null;
   onFiles: (files: File[]) => void;
 }) {
-  const inputId = useId();
+  const libraryInputId = useId();
+  const cameraInputId = useId();
   const [over, setOver] = useState(false);
   const drag = (event: DragEvent, active: boolean) => {
     event.preventDefault();
     setOver(active && !disabled);
   };
   return (
-    <label
-      htmlFor={inputId}
+    <div
       onDragEnter={(event) => drag(event, true)}
       onDragOver={(event) => drag(event, true)}
       onDragLeave={(event) => drag(event, false)}
@@ -44,19 +83,19 @@ export function UploadDropZone({
         ZONE_STATE[disabled ? 'disabled' : over ? 'over' : 'idle']
       }`}
     >
-      <input
-        id={inputId}
-        type="file"
-        multiple
-        accept={ACCEPT}
+      <UploadFileInputs
+        libraryInputId={libraryInputId}
+        cameraInputId={cameraInputId}
         disabled={disabled}
-        className="sr-only"
-        onChange={(event) => {
-          onFiles([...(event.target.files ?? [])]);
-          event.target.value = '';
-        }}
+        onFiles={onFiles}
       />
-      <UploadDropContent over={over} disabled={disabled} blockedReason={blockedReason} />
-    </label>
+      <UploadDropContent
+        over={over}
+        disabled={disabled}
+        blockedReason={blockedReason}
+        libraryInputId={libraryInputId}
+        cameraInputId={cameraInputId}
+      />
+    </div>
   );
 }

@@ -41,7 +41,7 @@ export function ProfileFrame({
   );
   return (
     <div
-      className={`flex min-h-dvh flex-col bg-bg text-text-primary${showNavigation ? ' profile-frame-navigation' : ''}`}
+      className={`flex min-h-dvh w-full max-w-full flex-col overflow-x-clip bg-bg text-text-primary${showNavigation ? ' profile-frame-navigation' : ''}`}
     >
       <ProfileTopbar
         profiles={profiles}

@@ -44,6 +44,7 @@ async function securityRoute(route: Route, state: State) {
         csrfToken: 'csrf',
         authMethod: state.enrollment ? 'oidc' : 'local',
         hasLocalCredential: !state.enrollment || state.hasLocalCredential,
+        onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
         emailStatus: { email: null, emailVerified: false, pendingEmail: null },
         features: { redactionSuggestions: false, localEnrollmentEnabled: state.enrollment },
       },

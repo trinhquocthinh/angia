@@ -20,6 +20,7 @@ describe('Ngữ cảnh enrollment qua role app và HTTP', () => {
     const lookup = createLocalCredentialLookup(createDatabase(t.pool));
     expect(await lookup(id)).toEqual({
       isOwner: false,
+      onboardingCompletedAt: null,
       hasLocalCredential: false,
       email: null,
       emailVerified: false,
@@ -40,6 +41,7 @@ describe('Ngữ cảnh enrollment qua role app và HTTP', () => {
     ]);
     expect(await lookup(id)).toEqual({
       isOwner: false,
+      onboardingCompletedAt: null,
       hasLocalCredential: true,
       email: null,
       emailVerified: false,
@@ -102,5 +104,14 @@ describe('Ngữ cảnh enrollment qua role app và HTTP', () => {
     } finally {
       await disabled.close();
     }
+  });
+  it('TC-865: lookup đọc mốc tour mới nhất dưới dạng Date hoặc null', async () => {
+    const id = await seedAccount(t.owner);
+    const lookup = createLocalCredentialLookup(createDatabase(t.pool));
+    expect((await lookup(id)).onboardingCompletedAt).toBeNull();
+    const completedAt = new Date('2026-11-01T00:00:00.000Z');
+    await t.owner.query('UPDATE accounts SET onboarding_completed_at=$2 WHERE id=$1', [id, completedAt]);
+    expect((await lookup(id)).onboardingCompletedAt).toEqual(completedAt);
+    expect((await lookup(randomUUID())).onboardingCompletedAt).toBeNull();
   });
 });

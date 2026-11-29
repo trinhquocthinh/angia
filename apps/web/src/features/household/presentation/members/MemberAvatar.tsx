@@ -15,7 +15,7 @@ export function MemberAvatar({
       data-tone={tone}
       aria-hidden="true"
     >
-      <MemberClayGlyph name={`member-avatar-${tone}`} size={size === 'lg' ? 96 : 44} />
+      <MemberClayGlyph name={`member-avatar-${tone}`} size={size === 'lg' ? 64 : 48} />
     </span>
   );
 }

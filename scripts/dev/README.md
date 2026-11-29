@@ -19,6 +19,7 @@ Các trường hợp để duyệt UI:
 
 | Tài khoản  | Trường hợp                            | Cách mở                                                             |
 | ---------- | ------------------------------------- | ------------------------------------------------------------------- |
+| Main       | Liều hôm nay trên hồ sơ của chủ nhà   | Mở trang `/` (tự chọn hồ sơ liên kết của Main đã đồng thuận)        |
 | Main       | Chưa cấu hình khung giờ/người nhận    | Hồ sơ **Mẫu UI · Chưa thiết lập** → Nhắc thuốc                      |
 | Main       | Đủ 4 buổi và người nhận               | Hồ sơ **Mẫu UI · Có lời nhắc** → Nhắc thuốc                         |
 | Main       | Trẻ nhận nhắc qua giám hộ             | Hồ sơ **Mẫu UI · Bé An** → Nhắc thuốc                               |

@@ -1,4 +1,3 @@
-import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import type { HealthProfile } from '../../application/ports';
 import { formatWithdrawnAt } from '../../application/formatWithdrawnAt';
 
@@ -17,11 +16,16 @@ type Props = {
   };
 };
 
-// Trạng thái đồng thuận gọn gàng (Bento v2.0): giữ đầy đủ ngữ nghĩa pháp lý nhưng nén gọn chữ.
+// Trạng thái đồng thuận dạng ô Bento gọn trong thẻ hồ sơ (Stitch 3D Bento v2.0).
 export function ProfileConsentStatus({ profile }: Props) {
   const confirmed = profile.consentStatus === 'confirmed';
   const withdrawn = profile.consentStatus === 'withdrawn' || profile.consentStatus === 'declined';
-  const tone = confirmed ? 'confirmed' : withdrawn ? 'danger' : 'warning';
+  const icon = confirmed
+    ? '/images/profiles/profile-shield-check.svg'
+    : withdrawn
+      ? '/images/profiles/profile-consent-alert.svg'
+      : '/images/profiles/profile-consent-wait.svg';
+  const toneClass = confirmed ? 'text-accent' : withdrawn ? 'text-danger' : 'text-warning';
   const metaParts = confirmed
     ? [
         profile.consentRespondentName
@@ -35,14 +39,24 @@ export function ProfileConsentStatus({ profile }: Props) {
     : [];
 
   return (
-    <div className="mt-3.5 flex flex-col gap-1.5 rounded-2xl bg-accent-soft/80 px-3.5 py-2.5">
+    <div className="profile-card-well mt-4 flex flex-col gap-1.5 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={`profile-consent-pill profile-consent-pill-${tone} px-0 py-0 bg-transparent`}>
-          <AdminIcon name={confirmed ? 'verified_user' : withdrawn ? 'info' : 'pending_actions'} size={17} />
+        <span className={`inline-flex items-center gap-1.5 text-caption font-semibold ${toneClass}`}>
+          <img
+            src={icon}
+            alt=""
+            width={16}
+            height={16}
+            loading="lazy"
+            aria-hidden="true"
+            className="shrink-0"
+          />
           {labels[profile.consentStatus]}
         </span>
         {confirmed && profile.consentBasis === 'guardian' && (
-          <span className="text-caption font-medium text-text-secondary">Giám hộ</span>
+          <span className="rounded-md bg-surface-container px-2 py-0.5 text-caption font-medium text-text-secondary">
+            Giám hộ
+          </span>
         )}
       </div>
       {confirmed && metaParts.length > 0 && (

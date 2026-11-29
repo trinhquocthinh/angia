@@ -73,6 +73,7 @@ __metadata:
     "@types/react-dom": "npm:19.3.0"
     "@types/three": "npm:0.186.0"
     "@vitejs/plugin-react": "npm:6.1.1"
+    driver.js: "npm:1.14.0"
     echarts: "npm:6.1.0"
     echarts-for-react: "npm:3.0.6"
     heic-to: "npm:1.6.6"
@@ -6013,6 +6014,13 @@ __metadata:
   version: 1.5.9
   resolution: "draco3dgltf@npm:1.5.9"
   checksum: 10c0/d277c9407d53e2aee239dd2ab161db502a854e98239806099d0a3f1229e6cdda76ccc39f265f28b206ed79148568477d996ee0e4face5176c622dcf13f8a74eb
+  languageName: node
+  linkType: hard
+
+"driver.js@npm:1.14.0":
+  version: 1.14.0
+  resolution: "driver.js@npm:1.14.0"
+  checksum: 10c0/93b2da442f983e04518b2ebbfdf665f063880bc4d44e1ac0687c9da5713d360971ac210fb4558befa4362a73262876fade369a8a876b327a818c5191c45f0cdf
   languageName: node
   linkType: hard
 

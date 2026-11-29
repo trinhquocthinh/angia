@@ -15,7 +15,7 @@ export function MeasurementTableSection({ kind, measurements }: MeasurementTable
   return (
     <section
       aria-labelledby="measurement-table-title"
-      className="profile-bento-card flex flex-col gap-4 p-5 lg:p-6"
+      className="profile-bento-card flex min-w-0 max-w-full flex-col gap-4 p-4 sm:p-5 lg:p-6"
     >
       <h2 id="measurement-table-title" className="auth-heading text-heading-2 font-semibold text-accent">
         Bảng số đo chi tiết

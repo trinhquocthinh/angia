@@ -21,6 +21,11 @@ const boxClass =
 const inputClass =
   'min-h-12 min-w-0 flex-1 bg-transparent text-text-primary outline-none read-only:opacity-50';
 
+const CLAY_FIELD_ICONS: Partial<Record<DocumentIconName, string>> = {
+  hospital: '/images/documents/doc-clinic.svg',
+  stethoscope: '/images/documents/doc-stethoscope.svg',
+};
+
 const textClass = (compact: boolean, emphasis: boolean) =>
   emphasis
     ? "font-['Newsreader',Georgia,serif] text-button-primary font-semibold text-accent"
@@ -48,11 +53,22 @@ export function ReadingField({
         {label}
       </label>
       <div className={`${boxClass} ${flagged && !error ? 'bg-warning-soft' : ''}`}>
-        {icon && (
-          <span className="text-accent">
-            <DocumentIcon name={icon} />
-          </span>
-        )}
+        {icon &&
+          (CLAY_FIELD_ICONS[icon] ? (
+            <img
+              src={CLAY_FIELD_ICONS[icon]}
+              alt=""
+              width={20}
+              height={20}
+              loading="lazy"
+              aria-hidden="true"
+              className="shrink-0"
+            />
+          ) : (
+            <span className="text-accent">
+              <DocumentIcon name={icon} />
+            </span>
+          ))}
         <input
           id={id}
           aria-invalid={Boolean(error) || flagged || undefined}

@@ -72,6 +72,16 @@ describe('Giao diện /upload theo Stitch a48f7111', () => {
     const open = html(<UploadDropZone disabled={false} onFiles={() => undefined} />);
     expect(open).toContain('Tối đa 30 MB mỗi ảnh, ảnh được che và nén trên máy trước khi gửi');
     expect(open).toContain('multiple=""');
+    expect(open).toContain('capture="environment"');
+    const libraryId = open.match(/<input id="([^"]+)"[^>]*multiple=""/)?.[1];
+    const cameraId = open.match(/<input id="([^"]+)"[^>]*capture="environment"/)?.[1];
+    expect(libraryId).toBeTruthy();
+    expect(cameraId).toBeTruthy();
+    expect(cameraId).not.toBe(libraryId);
+    expect(open).toContain(`for="${cameraId}"`);
+    expect(open).toContain(`for="${libraryId}"`);
+    expect(open).toContain('Chụp ảnh trực tiếp');
+    expect(open).toContain('Duyệt ảnh từ thiết bị');
   });
   it('lưới ảnh hiển thị tiến trình, lỗi và nút thử lại; tệp bị loại nêu lý do', () => {
     const items = [

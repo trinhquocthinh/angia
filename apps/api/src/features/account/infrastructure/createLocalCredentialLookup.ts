@@ -13,6 +13,7 @@ export function createLocalCredentialLookup(db: Database): LocalCredentialLookup
         email: accounts.email,
         emailVerified: sql<boolean>`${accounts.emailVerifiedAt} IS NOT NULL`,
         pendingEmail: accounts.pendingEmail,
+        onboardingCompletedAt: accounts.onboardingCompletedAt,
       })
       .from(accounts)
       .leftJoin(accountCredentials, eq(accountCredentials.accountId, accounts.id))
@@ -25,6 +26,7 @@ export function createLocalCredentialLookup(db: Database): LocalCredentialLookup
       email: row?.email ?? null,
       emailVerified: row?.emailVerified ?? false,
       pendingEmail: row?.pendingEmail ?? null,
+      onboardingCompletedAt: row?.onboardingCompletedAt ?? null,
     };
   };
 }

@@ -22,6 +22,7 @@ const session: ProfileSession = {
   csrfToken: 'csrf',
   authMethod: 'local',
   hasLocalCredential: true,
+  onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
   emailStatus: { email: null, emailVerified: false, pendingEmail: null },
   features: { redactionSuggestions: false, localEnrollmentEnabled: false },
 };

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none">
+  <rect x="4.5" y="4.5" width="19" height="21" rx="4.2" fill="url(#rx-board)" />
+  <rect x="9.2" y="2.6" width="9.6" height="4.4" rx="2.2" fill="url(#rx-clip)" />
+  <ellipse cx="14" cy="4.2" rx="2.8" ry="0.75" fill="#FFFFFF" fill-opacity="0.45" />
+  <rect x="7.4" y="8.8" width="13.2" height="13.6" rx="2.4" fill="url(#rx-sheet)" />
+  <rect x="9.6" y="11.4" width="8.8" height="2" rx="1" fill="url(#rx-deep)" />
+  <rect x="9.6" y="15" width="6.6" height="2" rx="1" fill="url(#rx-deep)" fill-opacity="0.7" />
+  <rect x="9.6" y="18.6" width="4.8" height="2" rx="1" fill="url(#rx-deep)" fill-opacity="0.45" />
+  <circle cx="18" cy="18.8" r="2.1" fill="url(#rx-accent)" />
+  <circle cx="17.4" cy="18.2" r="0.6" fill="#FFFFFF" fill-opacity="0.85" />
+  <defs>
+    <linearGradient id="rx-board" x1="4.5" y1="4.5" x2="23.5" y2="25.5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#bbf0e0" />
+      <stop offset="1" stop-color="#529c89" />
+    </linearGradient>
+    <linearGradient id="rx-clip" x1="9.2" y1="2.6" x2="18.8" y2="7" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2e7866" />
+      <stop offset="1" stop-color="#004135" />
+    </linearGradient>
+    <linearGradient id="rx-sheet" x1="7.4" y1="8.8" x2="20.6" y2="22.4" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#eaf6f2" />
+    </linearGradient>
+    <linearGradient id="rx-deep" x1="9.6" y1="11.4" x2="18.4" y2="20.6" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#004135" />
+      <stop offset="1" stop-color="#00241d" />
+    </linearGradient>
+    <linearGradient id="rx-accent" x1="15.9" y1="16.7" x2="20.1" y2="20.9" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFC766" />
+      <stop offset="1" stop-color="#E57A1D" />
+    </linearGradient>
+  </defs>
+</svg>

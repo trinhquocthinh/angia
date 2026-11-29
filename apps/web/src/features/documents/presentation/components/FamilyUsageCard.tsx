@@ -1,7 +1,6 @@
 import type { FamilyScanQuota, FamilyUsage } from '@angia/contracts';
 import { Link } from '@tanstack/react-router';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
-import { ProfileSectionIcon } from '@src/features/profiles/presentation/components/ProfileSectionIcon';
 import { revealStyle } from '@src/shared/ui/revealStyle';
 import type { ReactNode } from 'react';
 import {
@@ -128,7 +127,14 @@ export function FamilyUsageCard({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="doc-clay-tile" aria-hidden="true">
-            <ProfileSectionIcon name="folder_open" size={30} />
+            <img
+              src="/images/documents/doc-usage-gauge.svg"
+              alt=""
+              width={28}
+              height={28}
+              loading="lazy"
+              aria-hidden="true"
+            />
           </span>
           <h2 id="family-usage-title" className="auth-heading text-heading-2 font-semibold text-accent">
             Mức sử dụng của gia đình

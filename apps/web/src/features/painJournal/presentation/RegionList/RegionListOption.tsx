@@ -1,5 +1,6 @@
 import type { BodyLocation } from '../../application/regionFromNodeName';
 import { describeBodyLocation } from '../BodyMap2D/describeBodyLocation';
+import { BodyRegionIcon } from '../BodyRegionIcon';
 
 type RegionListOptionProps = {
   location: BodyLocation;
@@ -29,6 +30,7 @@ export function RegionListOption({ location, name, checked, onSelect }: RegionLi
         }}
         className="size-5 shrink-0 accent-accent focus:outline-2 focus:outline-offset-2 focus:outline-accent"
       />
+      <BodyRegionIcon region={location.region} side={location.side} size={28} />
       <span>{label}</span>
     </label>
   );

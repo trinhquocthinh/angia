@@ -1,0 +1,101 @@
+/* Khung ảnh chụp màn hình và bộ chuyển Máy tính / Điện thoại. */
+.help-shot-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--color-design-border);
+  border-radius: 20px;
+  background: var(--color-bg);
+}
+.help-shot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-design-border);
+}
+.help-shot-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--font-caption);
+  line-height: var(--line-caption);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+.help-viewport-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--color-surface-container-high);
+}
+.help-viewport-btn {
+  min-height: var(--size-button-height);
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-caption);
+  line-height: var(--line-caption);
+  font-weight: 600;
+  cursor: pointer;
+}
+.help-viewport-btn-active {
+  background: var(--color-surface);
+  color: var(--color-accent);
+  box-shadow: var(--shadow-stitch-sm);
+}
+.help-shot-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 220px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.help-shot-stage-mobile .help-shot-img {
+  width: min(100%, 340px);
+  border: 2px solid var(--color-border);
+  border-radius: 24px;
+}
+.help-shot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-design-border);
+  border-radius: 14px;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.help-shot-img-ready {
+  opacity: 1;
+}
+.help-shot-skeleton {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: var(--color-surface-container);
+}
+.help-shot-error {
+  width: 100%;
+  padding: 32px 16px;
+  border-radius: 14px;
+  background: var(--color-surface-container);
+  color: var(--color-text-secondary);
+  font-size: var(--font-caption);
+  text-align: center;
+}
+.help-shot-tip {
+  font-size: var(--font-caption);
+  line-height: var(--line-caption);
+  color: var(--color-text-secondary);
+  text-align: center;
+}

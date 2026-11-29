@@ -15,7 +15,18 @@ export function UploadPhotoTips() {
       className="angia-modal-reveal flex flex-col gap-2.5 rounded-2xl border border-border/35 bg-surface/85 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-5"
       style={revealStyle(6)}
     >
-      <h2 id="upload-tips-title" className="shrink-0 text-caption font-semibold text-accent">
+      <h2
+        id="upload-tips-title"
+        className="inline-flex shrink-0 items-center gap-2 text-caption font-semibold text-accent"
+      >
+        <img
+          src="/images/documents/doc-photo-tips.svg"
+          alt=""
+          width={20}
+          height={20}
+          loading="lazy"
+          aria-hidden="true"
+        />
         Để ảnh dễ đọc
       </h2>
       <ul className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:gap-x-5">

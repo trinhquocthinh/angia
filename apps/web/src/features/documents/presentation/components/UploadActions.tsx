@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import { DocumentIcon } from './DocumentIcon';
 
 type UploadActionsProps = {
@@ -8,8 +7,7 @@ type UploadActionsProps = {
   onSubmit: () => void;
 };
 
-// Ảnh chỉ rời trình duyệt khi đã che hết và bấm "Xong" (tránh rác S3/DB khi người dùng chọn rồi bỏ).
-export function UploadActions({ summary, profileChosen, onSubmit }: UploadActionsProps) {
+function uploadActionCopy(summary: UploadActionsProps['summary'], profileChosen: boolean) {
   const sending = summary.active > 0;
   const unredacted = summary.needsRedaction;
   const label = sending
@@ -24,11 +22,24 @@ export function UploadActions({ summary, profileChosen, onSubmit }: UploadAction
       : summary.ready > 0 && !profileChosen
         ? 'Chọn hồ sơ ở mục “Của ai?” trước khi gửi.'
         : 'Ảnh chỉ được gửi khi bấm “Xong”; trước đó bạn có thể bỏ bớt ảnh.';
+  return { sending, unredacted, label, hint };
+}
+
+// Ảnh chỉ rời trình duyệt khi đã che hết và bấm "Xong" (tránh rác S3/DB khi người dùng chọn rồi bỏ).
+export function UploadActions({ summary, profileChosen, onSubmit }: UploadActionsProps) {
+  const { sending, unredacted, label, hint } = uploadActionCopy(summary, profileChosen);
   return (
     <div className="doc-bento-card flex flex-col items-center justify-between gap-4 p-4 sm:flex-row sm:p-5">
       <div className="flex w-full min-w-0 items-center gap-3 sm:flex-1">
-        <span className="doc-clay-tile-sm text-accent" aria-hidden="true">
-          <AdminIcon name="shield" size={20} />
+        <span className="doc-clay-tile-sm" aria-hidden="true">
+          <img
+            src="/images/documents/doc-privacy-shield.svg"
+            alt=""
+            width={24}
+            height={24}
+            loading="lazy"
+            aria-hidden="true"
+          />
         </span>
         <div>
           <p className="text-body font-semibold text-text-primary">

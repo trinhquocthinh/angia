@@ -1,3 +1,4 @@
+import type { GuideDependencies } from '@src/features/guide/application/ports.js';
 import type { AdminAuditDependencies } from '@src/features/adminAudit/application/ports.js';
 import type { AdminStatsDependencies } from '@src/features/adminStats/application/ports.js';
 import type { AccountLockDependencies } from '@src/features/accountLock/application/ports.js';
@@ -77,6 +78,7 @@ import type { HouseholdMembershipRepository } from '@src/features/household/appl
 import type { ProfileGuardianRepository } from '@src/features/profiles/guardians/application/ports.js';
 
 export type AppDependencies = {
+  guide?: GuideDependencies;
   adminAudit?: AdminAuditDependencies;
   adminStats?: AdminStatsDependencies;
   accountLock?: AccountLockDependencies;
@@ -178,7 +180,7 @@ export function createApp(deps: AppDependencies): OpenAPIHono<AppEnv> {
     await next();
   });
   // Đặt trước cổng phiên để cả lỗi 401/403 của API đọc quản trị cũng không được cache.
-  for (const path of ['/api/admin/audit-events*', '/api/admin/stats*']) {
+  for (const path of ['/api/admin/audit-events*', '/api/admin/stats*', '/api/me/onboarding-completion']) {
     app.use(path, async (c, next) => {
       c.header('Cache-Control', 'no-store');
       await next();

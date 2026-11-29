@@ -41,6 +41,9 @@ function toMeContextResponse(
       emailVerified: accountContext.emailVerified,
       pendingEmail: accountContext.pendingEmail,
     },
+    onboardingCompletedAt: accountContext.onboardingCompletedAt
+      ? accountContext.onboardingCompletedAt.toISOString()
+      : null,
     features,
   };
 }

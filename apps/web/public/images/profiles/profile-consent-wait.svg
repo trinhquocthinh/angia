@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <circle cx="12" cy="12.4" r="9.2" fill="url(#pw-body)" />
+  <ellipse cx="9.2" cy="7.8" rx="3.4" ry="1.5" transform="rotate(-24 9.2 7.8)" fill="#FFFFFF" fill-opacity="0.55" />
+  <path
+    d="M12 7.6V12.6L15.4 14.5"
+    stroke="url(#pw-hand)"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="12" cy="12.6" r="1.2" fill="url(#pw-hand)" />
+  <defs>
+    <radialGradient id="pw-body" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(8.8 8.2) rotate(50) scale(14.5)">
+      <stop stop-color="#FFF2CC" />
+      <stop offset="0.52" stop-color="#F7BA52" />
+      <stop offset="1" stop-color="#C96B16" />
+    </radialGradient>
+    <linearGradient id="pw-hand" x1="12" y1="7.6" x2="15.4" y2="14.5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#602900" />
+      <stop offset="1" stop-color="#321200" />
+    </linearGradient>
+  </defs>
+</svg>

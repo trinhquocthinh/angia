@@ -6,6 +6,7 @@ const sections = [
   ['Nhắc thuốc', '/reminders'],
   ['Diễn biến sức khỏe', '?section=health'],
   ['Kết quả xét nghiệm', '/lab-results'],
+  ['Nhiệt độ', '/temperatures'],
   ['Sổ đau nhức', '/pain'],
   ['Dòng thời gian', '/timeline'],
   ['Lịch tái khám', '/revisits'],

@@ -24,6 +24,7 @@ export const routes = [
   { path: '/admin', access: 'admin' },
   { path: '/consent-invite', access: 'public' },
   { path: '/forgot-password', access: 'public' },
+  { path: '/help', access: 'main' },
   { path: '/link-invite', access: 'public', expectedPath: '/login' },
   { path: '/invite', access: 'public', expectedPath: '/login' },
   { path: '/login', access: 'public' },
@@ -58,6 +59,7 @@ export const routes = [
   { path: '/profiles/$profileId/reminders', access: 'main' },
   { path: '/profiles/$profileId/revisits', access: 'main' },
   { path: '/profiles/$profileId/summary', access: 'main' },
+  { path: '/profiles/$profileId/temperatures', access: 'main' },
   { path: '/profiles/$profileId/timeline', access: 'main' },
   { path: '/profiles/$profileId/pain/$issueId', access: 'main' },
   { path: '/profiles/$profileId/prescriptions/$prescriptionId', access: 'main' },
@@ -66,6 +68,8 @@ export const routes = [
   { path: '/waiting', access: 'noFamily' },
   { path: '/invite', access: 'noFamily' },
   { path: '/link-invite', access: 'main', suffix: '#token=v1.a11y_synthetic' },
+  { path: '/help', access: 'member' },
+  { path: '/help', access: 'noFamily' },
 ] as const satisfies readonly AccessibilityRoute[];
 
 type MissingRoute = Exclude<FileRouteTypes['fullPaths'], (typeof routes)[number]['path']>;

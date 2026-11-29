@@ -1,6 +1,5 @@
 import type { DocumentType } from '../../application/ports';
 import { ChoiceChip } from './ChoiceChip';
-import { DocumentIcon } from './DocumentIcon';
 import { DOCUMENT_TYPES } from './DocumentTypePicker';
 import { PickerCard } from './PickerCard';
 
@@ -15,12 +14,18 @@ export function RecordTypePicker({
   onChange: (value: DocumentType) => void;
 }) {
   return (
-    <PickerCard icon="receipt_long" title="Loại dữ liệu" hint="Bắt buộc" required>
+    <PickerCard iconSrc="/images/documents/doc-file.svg" title="Loại dữ liệu" hint="Bắt buộc" required>
       {DOCUMENT_TYPES.filter((type) => type.value !== 'device_reading' || allowReading).map((type) => (
         <ChoiceChip key={type.value} selected={value === type.value} onClick={() => onChange(type.value)}>
-          <span className={value === type.value ? 'text-on-accent' : 'text-secondary'}>
-            <DocumentIcon name={type.icon} size={16} />
-          </span>
+          <img
+            src={type.clayIcon}
+            alt=""
+            width={18}
+            height={18}
+            loading="lazy"
+            aria-hidden="true"
+            className="shrink-0"
+          />
           {type.label}
         </ChoiceChip>
       ))}

@@ -1,3 +1,4 @@
+import { registerGuideRoutes } from '@src/features/guide/presentation/registerGuideRoutes.js';
 import { registerAdminAuditRoutes } from '@src/features/adminAudit/presentation/registerAdminAuditRoutes.js';
 import { registerAdminStatsRoutes } from '@src/features/adminStats/presentation/registerAdminStatsRoutes.js';
 import { registerAccountLockRoutes } from '@src/features/accountLock/presentation/registerAccountLockRoutes.js';
@@ -31,6 +32,7 @@ import { registerMeRoute } from '@src/shared/auth/presentation/registerMeRoute.j
 import { registerPushRoutes } from '@src/features/pushSubscriptions/presentation/registerPushRoutes.js';
 
 export function registerAppRoutes(app: OpenAPIHono<AppEnv>, deps: AppDependencies): void {
+  if (deps.guide) registerGuideRoutes(app, deps.guide);
   if (deps.adminAudit) registerAdminAuditRoutes(app, deps.adminAudit);
   if (deps.adminStats) registerAdminStatsRoutes(app, deps.adminStats);
   if (deps.accountLock) registerAccountLockRoutes(app, deps.accountLock);

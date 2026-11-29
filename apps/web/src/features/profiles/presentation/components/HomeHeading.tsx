@@ -1,8 +1,8 @@
 import { TodayHomeLink } from '@src/features/today/presentation/TodayHomeLink';
 import { Link } from '@tanstack/react-router';
-import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
+import { MemberClayGlyph } from '@src/features/household/presentation/members/MemberClayGlyph';
 
-// Đầu trang Hồ sơ gia đình theo chuẩn 3D Bento v2.0: gọn chữ, ưu tiên nhãn chip và nút chính.
+// Đầu trang Hồ sơ gia đình theo chuẩn Stitch 3D Bento v2.0 (Desktop 0bd0bc24 / Mobile 25fdd042).
 export function HomeHeading({
   familyName,
   subtitle,
@@ -13,31 +13,46 @@ export function HomeHeading({
   canCreate: boolean;
 }) {
   return (
-    <section className="flex flex-col gap-4 pb-2 lg:mb-6">
-      <div className="flex flex-wrap items-center gap-2">
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
         <TodayHomeLink />
         {familyName && (
-          <span className="mb-4 inline-flex min-h-btn items-center gap-1.5 rounded-full bg-accent-soft px-3.5 text-caption font-semibold text-accent">
-            <AdminIcon name="home_health" size={16} />
+          <span className="mb-4 inline-flex min-h-btn items-center gap-2 rounded-full bg-surface-container px-3.5 text-caption font-semibold text-text-secondary">
+            <MemberClayGlyph name="family-home" size={18} />
             <span className="truncate">{familyName}</span>
           </span>
         )}
       </div>
-      <div className="flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center lg:gap-6">
-        <div className="flex min-w-0 flex-wrap items-baseline gap-2.5">
-          <h1 className="auth-heading break-words text-heading-1 font-semibold tracking-tight text-accent">
+      <div className="flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-end lg:gap-6">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <div className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wider text-secondary">
+            <span className="inline-block h-2 w-2 rounded-full bg-secondary" aria-hidden="true" />
+            <span>Sổ tay chăm sóc sức khỏe điện tử</span>
+          </div>
+          <h1 className="auth-heading break-words text-heading-1 font-semibold tracking-tight text-accent sm:text-display">
             Hồ sơ gia đình
           </h1>
-          <span className="rounded-full bg-surface-container px-3 py-1 text-caption font-semibold text-text-secondary">
-            {subtitle}
-          </span>
+          <p className="flex flex-wrap items-center gap-2 text-body text-text-secondary">
+            {familyName && <span>{familyName}</span>}
+            {familyName && (
+              <span className="inline-block h-1 w-1 rounded-full bg-border" aria-hidden="true" />
+            )}
+            <span>{subtitle}</span>
+          </p>
         </div>
         {canCreate && (
           <Link
             to="/profiles/new"
-            className="inline-flex min-h-btn shrink-0 items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-button-primary font-semibold text-on-accent shadow-sm transition-all duration-200 hover:bg-accent-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus lg:px-6"
+            className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2.5 rounded-2xl bg-accent px-6 text-button-primary font-semibold text-on-accent shadow-sm transition-all duration-200 hover:bg-accent-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
           >
-            <AdminIcon name="person_add" size={20} />
+            <img
+              src="/images/profiles/profile-add.svg"
+              alt=""
+              width={22}
+              height={22}
+              aria-hidden="true"
+              className="shrink-0"
+            />
             Thêm hồ sơ
           </Link>
         )}

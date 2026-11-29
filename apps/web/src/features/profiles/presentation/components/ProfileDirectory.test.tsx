@@ -19,12 +19,13 @@ describe('SPEC-081 — mục lục hồ sơ 3D Bento v2.0', () => {
     const html = render();
     expect(html).toContain('?section=health');
     expect(html).toContain('/images/profile-sections/medications-3d.png');
-    expect(html).toContain('/images/account-menu/notification-bell-3d.png');
+    expect(html).toContain('/images/profile-sections/reminders-3d.svg');
     expect(html).toContain('/images/profile-sections/health-3d.png');
     for (const path of [
       'medications',
       'reminders',
       'lab-results',
+      'temperatures',
       'pain',
       'timeline',
       'revisits',

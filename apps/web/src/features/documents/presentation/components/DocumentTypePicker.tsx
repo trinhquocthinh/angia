@@ -1,12 +1,32 @@
 import type { DocumentType } from '../../application/ports';
 import { ChoiceChip } from './ChoiceChip';
-import { DocumentIcon, type DocumentIconName } from './DocumentIcon';
+import type { DocumentIconName } from './DocumentIcon';
 import { PickerCard } from './PickerCard';
 
-export const DOCUMENT_TYPES: { value: DocumentType; label: string; icon: DocumentIconName }[] = [
-  { value: 'prescription', label: 'Đơn thuốc', icon: 'prescription' },
-  { value: 'lab_result', label: 'Xét nghiệm', icon: 'microscope' },
-  { value: 'device_reading', label: 'Máy đo cá nhân', icon: 'monitor' },
+export const DOCUMENT_TYPES: {
+  value: DocumentType;
+  label: string;
+  icon: DocumentIconName;
+  clayIcon: string;
+}[] = [
+  {
+    value: 'prescription',
+    label: 'Đơn thuốc',
+    icon: 'prescription',
+    clayIcon: '/images/documents/doc-prescription.svg',
+  },
+  {
+    value: 'lab_result',
+    label: 'Xét nghiệm',
+    icon: 'microscope',
+    clayIcon: '/images/documents/doc-lab.svg',
+  },
+  {
+    value: 'device_reading',
+    label: 'Máy đo cá nhân',
+    icon: 'monitor',
+    clayIcon: '/images/documents/doc-monitor.svg',
+  },
 ];
 
 // Loại chỉ là gợi ý (declaredType tùy chọn). Mặc định "Tự động nhận diện" từng ảnh — phù hợp lô trộn nhiều loại;
@@ -21,11 +41,17 @@ export function DocumentTypePicker({
   onChange: (value: DocumentType | null) => void;
 }) {
   return (
-    <PickerCard icon="receipt_long" title="Loại giấy tờ" hint="Tùy chọn gợi ý">
+    <PickerCard iconSrc="/images/documents/doc-file.svg" title="Loại giấy tờ" hint="Tùy chọn gợi ý">
       <ChoiceChip selected={value === null} onClick={() => onChange(null)}>
-        <span className={value === null ? 'text-on-accent' : 'text-secondary'}>
-          <DocumentIcon name="sparkle" size={16} />
-        </span>
+        <img
+          src="/images/documents/doc-auto-scan.svg"
+          alt=""
+          width={18}
+          height={18}
+          loading="lazy"
+          aria-hidden="true"
+          className="shrink-0"
+        />
         Tự động nhận diện
       </ChoiceChip>
       {DOCUMENT_TYPES.filter((type) => type.value !== 'device_reading' || allowDeviceReading).map((type) => (
@@ -34,9 +60,15 @@ export function DocumentTypePicker({
           selected={value === type.value}
           onClick={() => onChange(value === type.value ? null : type.value)}
         >
-          <span className={value === type.value ? 'text-on-accent' : 'text-secondary'}>
-            <DocumentIcon name={type.icon} size={16} />
-          </span>
+          <img
+            src={type.clayIcon}
+            alt=""
+            width={18}
+            height={18}
+            loading="lazy"
+            aria-hidden="true"
+            className="shrink-0"
+          />
           {type.label}
         </ChoiceChip>
       ))}

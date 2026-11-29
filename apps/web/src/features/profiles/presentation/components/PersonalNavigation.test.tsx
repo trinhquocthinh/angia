@@ -32,4 +32,13 @@ describe('Design §11.5 — điều hướng theo quyền', () => {
     expect(html).not.toContain('/my-profile');
     expect(html.match(/<a /g)).toHaveLength(4);
   });
+  it('desktop: khung gia đình hiện đầy đủ tên bốn mục rõ nghĩa', () => {
+    const html = renderToStaticMarkup(<TopbarNav />);
+    for (const label of ['Liều hôm nay', 'Hồ sơ gia đình', 'Giấy tờ chờ duyệt', 'Nhà của tôi'])
+      expect(html).toContain(label);
+  });
+  it('desktop: khung cá nhân hiện đầy đủ tên ba mục', () => {
+    const html = renderToStaticMarkup(<TopbarNav personal />);
+    for (const label of ['Liều hôm nay', 'Hồ sơ của tôi', 'Nhà của tôi']) expect(html).toContain(label);
+  });
 });

@@ -17,6 +17,7 @@ function markup(page: React.ReactNode) {
     role: 'main',
     authMethod: 'oidc',
     hasLocalCredential: false,
+    onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
     emailStatus: { email: null, emailVerified: false, pendingEmail: null },
     features: { localEnrollmentEnabled: true },
   });

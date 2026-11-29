@@ -15,14 +15,14 @@
 
 .household-home-shell {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1120px;
   margin: 20px auto 48px;
   padding: 0 24px;
   font-family: var(--font-sans);
   color: var(--color-text-primary);
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
 }
 .household-home-hero {
   display: flex;
@@ -30,11 +30,11 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 20px;
-  padding: 28px 32px;
+  padding: 26px 30px;
   border-radius: 28px;
-  border: 1px solid var(--color-design-border);
+  border: 1px solid color-mix(in srgb, var(--color-border) 38%, transparent);
   background: var(--color-surface);
-  box-shadow: 0 12px 40px color-mix(in srgb, var(--color-accent) 5%, transparent);
+  box-shadow: 0 10px 32px color-mix(in srgb, var(--color-household-shadow) 6%, transparent);
 }
 .household-home-hero-main {
   display: flex;
@@ -140,6 +140,7 @@
   outline-offset: 2px;
 }
 :root[data-theme='dark'] .household-home-hero {
+  border-color: var(--color-design-border);
   box-shadow: none;
 }
 @media (max-width: 1023px) {

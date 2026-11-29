@@ -22,6 +22,7 @@ export function createStubAccountDeps(): AppDependencies['account'] {
     enrollmentEnabled: false,
     lookupLocalCredential: async () => ({
       hasLocalCredential: false,
+      onboardingCompletedAt: null,
       isOwner: false,
       email: null,
       emailVerified: false,

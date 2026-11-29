@@ -25,12 +25,7 @@ export function HouseholdHomePage() {
   if (!session.data?.family || !session.data.role) return null;
 
   return (
-    <ProfileFrame
-      session={session.data}
-      profiles={workspace.profiles.data ?? []}
-      logout={workspace.logout}
-      mobileTitle="Nhà của tôi"
-    >
+    <ProfileFrame session={session.data} profiles={workspace.profiles.data ?? []} logout={workspace.logout}>
       <HouseholdHomeCard {...cardProps} />
     </ProfileFrame>
   );

@@ -1,17 +1,13 @@
 import type { ReactNode } from 'react';
-import {
-  ProfileSectionIcon,
-  type ProfileSectionIconName,
-} from '@src/features/profiles/presentation/components/ProfileSectionIcon';
 
 export function PickerCard({
-  icon,
+  iconSrc,
   title,
   hint,
   required = false,
   children,
 }: {
-  icon: ProfileSectionIconName;
+  iconSrc: string;
   title: string;
   hint: string;
   required?: boolean;
@@ -23,7 +19,7 @@ export function PickerCard({
         <legend className="contents">
           <span className="flex items-center gap-2.5 text-body font-semibold text-accent">
             <span className="doc-clay-tile-sm" aria-hidden="true">
-              <ProfileSectionIcon name={icon} size={26} />
+              <img src={iconSrc} alt="" width={24} height={24} loading="lazy" aria-hidden="true" />
             </span>
             <span className="auth-heading text-heading-2 font-semibold text-accent">{title}</span>
           </span>

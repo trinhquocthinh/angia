@@ -7,6 +7,7 @@ import { submitAccountEmailChange } from '@src/features/account/infrastructure/s
 import { submitEmailVerificationRequest } from '@src/features/account/infrastructure/submitEmailVerificationRequest';
 import { AccountDataDeleteSection } from '@src/features/account/presentation/settings/AccountDataDeleteSection';
 import { AccountEmailCard } from '@src/features/account/presentation/settings/AccountEmailCard';
+import { AccountHelpCard } from '@src/features/account/presentation/settings/AccountHelpCard';
 import { AccountPasswordCard } from '@src/features/account/presentation/settings/AccountPasswordCard';
 import { AccountProfileCard } from '@src/features/account/presentation/settings/AccountProfileCard';
 import { AccountTextSizeCard } from './AccountTextSizeCard';
@@ -65,6 +66,7 @@ export function AccountSettingsView({
         <AccountThemeCard />
       </div>
       <AccountTextSizeCard />
+      <AccountHelpCard hasFamily={session.family !== null} />
       <AccountDataDeleteSection session={session} profiles={profiles} onAccountDeleted={onAccountDeleted} />
     </div>
   );

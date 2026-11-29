@@ -751,6 +751,13 @@
           "emailStatus": {
             "$ref": "#/components/schemas/AccountEmailResponse"
           },
+          "onboardingCompletedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
           "features": {
             "type": "object",
             "properties": {
@@ -775,6 +782,7 @@
           "authMethod",
           "hasLocalCredential",
           "emailStatus",
+          "onboardingCompletedAt",
           "features"
         ]
       },
@@ -8231,6 +8239,39 @@
           },
           "500": {
             "description": "ERR_INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/onboarding-completion": {
+      "post": {
+        "tags": [
+          "guide"
+        ],
+        "summary": "Đánh dấu tài khoản đã xem hoặc bỏ qua tour lần đầu",
+        "responses": {
+          "204": {
+            "description": "Đã lưu mốc hoàn tất tour lần đầu"
+          },
+          "401": {
+            "description": "ERR_UNAUTHENTICATED: cần đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chưa có nhà, CSRF sai, cần đổi mật khẩu hoặc đồng ý điều khoản mới",
             "content": {
               "application/json": {
                 "schema": {

@@ -1,6 +1,6 @@
 import type { PainIssueSummary } from '@angia/contracts';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
-import { ProfileSectionIcon } from '@src/features/profiles/presentation/components/ProfileSectionIcon';
+import { BodyRegionIcon } from '../BodyRegionIcon';
 import { describeBodyLocation } from '../BodyMap2D/describeBodyLocation';
 import type { PainJournalActions } from '../PainJournalTab/painJournalActions';
 
@@ -38,8 +38,8 @@ export function PainIssueCard({ issue, onOpen, onRecord }: Props) {
   return (
     <article aria-label={location} className={cardClass}>
       <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-2.5">
-          <ProfileSectionIcon name="accessibility_new" size={30} />
+        <div className="flex min-w-0 items-start gap-3">
+          <BodyRegionIcon region={issue.region} side={issue.side} size={38} />
           <div className="min-w-0">
             <h3 className="break-words text-body font-semibold text-text-primary">{location}</h3>
             {issue.title && (

@@ -169,6 +169,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/me/onboarding-completion': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Đánh dấu tài khoản đã xem hoặc bỏ qua tour lần đầu */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Đã lưu mốc hoàn tất tour lần đầu */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description ERR_UNAUTHENTICATED: cần đăng nhập */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description Chưa có nhà, CSRF sai, cần đổi mật khẩu hoặc đồng ý điều khoản mới */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/admin/audit-events': {
     parameters: {
       query?: never;
@@ -14188,6 +14240,8 @@ export interface components {
       authMethod: 'local' | 'oidc';
       hasLocalCredential: boolean;
       emailStatus: components['schemas']['AccountEmailResponse'];
+      /** Format: date-time */
+      onboardingCompletedAt: string | null;
       features: {
         redactionSuggestions: boolean;
         localEnrollmentEnabled: boolean;

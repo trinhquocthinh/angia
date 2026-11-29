@@ -84,6 +84,7 @@ export async function expectAccountTombstone(t: ProfileTestApp, accountId: strin
     health_profile_id: null,
     is_system_admin: false,
     must_change_password: false,
+    onboarding_completed_at: null,
     deleted_at: expect.any(Date),
   });
   for (const table of [

@@ -18,13 +18,18 @@ export async function seedLinkedReminderProfiles(
   now: Date,
 ) {
   const links = [];
-  for (const actor of actors.filter((a) => a.role === 'member')) {
+  for (const actor of actors) {
+    const isMember = actor.role === 'member';
+    if (!isMember && !actor.profileId) continue;
     if (!actor.profileId) throw new Error('Thành viên phải có hồ sơ liên kết.');
     const [profile] = await tx
       .select({ id: healthProfiles.id, displayName: healthProfiles.displayName })
       .from(healthProfiles)
       .where(and(eq(healthProfiles.id, actor.profileId), eq(healthProfiles.consentStatus, 'confirmed')));
-    if (!profile) throw new Error('Hồ sơ liên kết cần có đồng thuận trước khi seed.');
+    if (!profile) {
+      if (isMember) throw new Error('Hồ sơ liên kết cần có đồng thuận trước khi seed.');
+      continue;
+    }
     const detail = await seedReminderMedicationData(tx, familyId, profile.id, [], date, now);
     await tx
       .insert(doseConfirmations)

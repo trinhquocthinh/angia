@@ -56,6 +56,8 @@ describe('TC-816 — tab Người giám hộ trong thanh tab hồ sơ', () => {
   it('TC-816 — ProfileTabs ẩn tab Người giám hộ theo mặc định và hiện khi showsGuardians=true', () => {
     const hidden = renderToStaticMarkup(<ProfileTabs profileId="p" active="medications" />);
     expect(hidden).not.toContain('Người giám hộ');
+    expect(hidden).toContain('/images/profile-sections/tab-directory.svg');
+    expect(hidden).not.toContain('/profile-card-3d.png');
 
     const shown = renderToStaticMarkup(
       <ProfileTabs profileId="p" active="guardians" showsVitals={false} showsGuardians />,

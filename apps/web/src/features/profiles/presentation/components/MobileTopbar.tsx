@@ -39,8 +39,8 @@ export function MobileTopbar({ title, hasFamily, account }: Props) {
           ) : (
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-body font-semibold tracking-tight text-accent">AN GIA</span>
-              <span className="truncate text-caption font-medium tracking-[0.03em] text-text-secondary">
-                Sổ tay chăm sóc gia đình • Trang Chủ
+              <span className="truncate text-caption font-medium tracking-[0.02em] text-text-secondary">
+                Sổ tay chăm sóc gia đình
               </span>
             </div>
           )}

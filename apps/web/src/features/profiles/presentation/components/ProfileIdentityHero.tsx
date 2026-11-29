@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { AdminIcon, type AdminIconName } from '@src/features/family/presentation/components/AdminIcon';
 import { currentVietnamYear } from '../../application/currentVietnamYear';
 import type { HealthProfile } from '../../application/ports';
+import { ProfileAgeAvatar } from './ProfileAgeAvatar';
 
 const CONSENT_PILL: Record<
   HealthProfile['consentStatus'],
@@ -42,7 +43,7 @@ export function ProfileIdentityHero({
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex min-w-0 items-center gap-4">
           <span className="profile-ceramic-avatar profile-ceramic-avatar-lg" aria-hidden="true">
-            {displayName.slice(0, 1)}
+            <ProfileAgeAvatar displayName={displayName} birthYear={birthYear} size={68} />
             {consentStatus === 'confirmed' && (
               <span className="profile-ceramic-badge">
                 <AdminIcon name="verified_user" size={15} />
