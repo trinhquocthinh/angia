@@ -1,16 +1,30 @@
 import type { GuideHighlight, GuideSection } from '../domain/guideTypes.js';
+import {
+  CO_MANAGER_ACCOUNT_SECTION,
+  CO_MANAGER_HOUSEHOLD_SECTION,
+  OWNER_ACCOUNT_SECTION,
+  OWNER_HOUSEHOLD_SECTION,
+} from './guideHouseholdAccountContent.js';
 
 const PROFILE_FEATURES: readonly GuideHighlight[] = [
-  { label: '1. Thuốc đang dùng', detail: 'Liều & buổi uống' },
-  { label: '2. Nhắc thuốc', detail: 'Khung giờ & người nhận' },
-  { label: '3. Diễn biến chỉ số', detail: 'Huyết áp, đường huyết' },
-  { label: '4. Kết quả xét nghiệm', detail: 'Lưu chỉ số theo ngày' },
-  { label: '5. Sổ đau nhức', detail: 'Chấm vị trí & ghi chú' },
-  { label: '6. Nhiệt độ', detail: 'Đo thân nhiệt & liều dùng khi cần' },
-  { label: '7. Lịch tái khám', detail: 'Ngày hẹn theo đơn' },
-  { label: '8. Dòng thời gian', detail: 'Tổng hợp sự kiện theo ngày' },
-  { label: '9. Tóm tắt đi khám', detail: 'Bản in A4 mang đi khám' },
-  { label: '10. Người giám hộ', detail: 'Quản lý người giám hộ hồ sơ trẻ' },
+  {
+    label: '1. Thuốc đang dùng',
+    detail: 'Đợt thuốc hiện hành, dùng lại đơn, nhật ký liều Khi cần & ghi thực tế dùng',
+  },
+  { label: '2. Nhắc thuốc', detail: 'Khung giờ nhắc theo buổi & người nhận thông báo' },
+  { label: '3. Diễn biến sức khỏe', detail: 'Biểu đồ huyết áp, đường huyết (ẩn mặc định dưới 16 tuổi)' },
+  {
+    label: '4. Kết quả xét nghiệm',
+    detail: 'Lưu nguyên văn chỉ số, đơn vị & khoảng tham chiếu in trên phiếu',
+  },
+  { label: '5. Nhiệt độ', detail: 'Ghi và xem lịch sử đo thân nhiệt (°C) theo ngày' },
+  { label: '6. Sổ đau nhức', detail: 'Chọn vùng cơ thể, ghi mức đau 1–10 & bài tập theo dõi' },
+  { label: '7. Dòng thời gian', detail: 'Tổng hợp các mốc sự kiện sức khỏe theo ngày' },
+  { label: '8. Lịch tái khám', detail: 'Ngày hẹn trên đơn, nhắc trước 2 ngày & đúng ngày hẹn' },
+  { label: '9. Giấy tờ khám', detail: 'Tra cứu bản ảnh đã che & xoá chứng từ gốc khi cần' },
+  { label: '10. Chuỗi đơn thuốc', detail: 'Xem lịch sử đơn & đối chiếu thuốc thêm, bỏ, đổi liều' },
+  { label: '11. Nhập tay trực tiếp', detail: 'Tự ghi đơn thuốc, xét nghiệm hoặc số đo không qua ảnh' },
+  { label: '12. Người giám hộ', detail: 'Quản lý 1–2 người giám hộ cho hồ sơ dưới 18 tuổi chưa liên kết' },
 ];
 
 const TODAY_SECTION: GuideSection = {
@@ -21,17 +35,17 @@ const TODAY_SECTION: GuideSection = {
   tocSubtitle: 'Xem lịch & xác nhận Đã dùng',
   title: 'Liều hôm nay & xác nhận Đã dùng',
   description:
-    'Mở mục Hôm nay để xem lịch nhắc thuốc theo từng buổi (Sáng, Trưa, Chiều, Tối) cho Mẹ, Ba, Bà ngoại hoặc Bé An. Khi đã uống thuốc, bấm Đã dùng để ghi nhận mốc thời gian; nếu bấm nhầm có thể chọn Hủy xác nhận.',
+    'Mở mục Hôm nay để xem lịch nhắc thuốc theo từng buổi (Sáng, Trưa, Chiều, Tối) cho Mẹ, Ba, Bà ngoại và Bé An. Khi đã uống thuốc trong ngày, bấm Đã dùng để ghi nhận cả buổi kèm người xác nhận và thời điểm uống; nếu bấm nhầm có thể chọn Hủy xác nhận ngay trong ngày.',
   steps: [
     {
       id: 'today-overview',
       title: 'Theo dõi lịch nhắc theo buổi',
       summary:
-        'Các buổi thuốc trong ngày được gom theo từng hồ sơ để người chăm sóc chính kiểm tra nhanh trong một màn hình.',
+        'Các buổi thuốc trong ngày được gom theo từng hồ sơ để người chăm sóc chính theo dõi nhanh trên một màn hình. Hệ thống chỉ ghi nhận thực tế sử dụng, không chấm điểm mức tuân thủ.',
       screenshotSlug: 'today',
       screenshotLabel: 'Màn hình Hôm nay · Lịch nhắc thuốc trong ngày',
       screenshotAlt: 'Ảnh chụp màn hình Hôm nay hiển thị lịch thuốc theo buổi của gia đình',
-      tip: 'Mẹo: Khi người thân có tài khoản riêng đã liên kết hồ sơ, họ cũng tự bấm Đã dùng được trên máy của mình.',
+      tip: 'Mẹo: Người thân dùng tài khoản riêng đã liên kết hồ sơ cũng tự bấm Đã dùng hoặc Hủy xác nhận trong ngày trên máy của mình.',
     },
   ],
 };
@@ -39,31 +53,31 @@ const TODAY_SECTION: GuideSection = {
 const PROFILES_SECTION: GuideSection = {
   id: 'buoc-2-ho-so',
   badge: 'Mục 2 · Hồ sơ gia đình',
-  meta: '10 mục theo dõi',
-  tocTitle: 'Hồ sơ & 10 mục',
-  tocSubtitle: 'Tạo hồ sơ, đồng thuận & chi tiết',
-  title: 'Tạo hồ sơ & 10 mục trong Hồ sơ',
+  meta: '12 mục theo dõi',
+  tocTitle: 'Hồ sơ & 12 mục',
+  tocSubtitle: 'Tạo hồ sơ, đồng thuận & 12 mục chi tiết',
+  title: 'Tạo hồ sơ & 12 mục trong Hồ sơ',
   description:
-    'Tại mục Hồ sơ, bấm Thêm hồ sơ để nhập tên gọi thân mật và năm sinh cho từng người thân (Mẹ, Ba, Bà ngoại, Bé An), sau đó xác nhận đồng thuận trước khi lưu dữ liệu sức khỏe. Mở từng hồ sơ để truy cập đầy đủ 10 mục bên dưới:',
+    'Tại mục Hồ sơ, bấm Thêm hồ sơ để nhập tên thân mật và năm sinh cho từng người thân (Mẹ, Ba, Bà ngoại, Bé An). Với hồ sơ chưa liên kết, xác nhận cam kết đã hỏi ý kiến người có hồ sơ hoặc người giám hộ; với hồ sơ có tài khoản trong nhà, tạo đường dẫn liên kết (hiệu lực 7 ngày) để chính họ bấm Liên kết và đồng ý. Mở từng hồ sơ để dùng nút Tóm tắt đi khám in A4 và truy cập đủ 12 mục bên dưới:',
   highlights: PROFILE_FEATURES,
   steps: [
     {
       id: 'profiles-list',
-      title: 'Tạo và quản lý danh sách hồ sơ',
+      title: 'Tạo hồ sơ, ghi nhận đồng thuận và liên kết tài khoản',
       summary:
-        'Bấm Thêm hồ sơ để khởi tạo hồ sơ mới, xác nhận đồng thuận lưu trữ và liên kết tài khoản người thân khi họ tham gia nhà.',
+        'Bấm Thêm hồ sơ để khởi tạo hồ sơ mới, xác nhận cam kết cho hồ sơ chưa liên kết hoặc gửi đường dẫn liên kết (hiệu lực 7 ngày) để người thân tự bấm Liên kết và đồng ý.',
       screenshotSlug: 'profiles',
       screenshotLabel: 'Màn hình Hồ sơ · Danh sách thành viên cần theo dõi',
       screenshotAlt: 'Ảnh chụp danh sách hồ sơ sức khỏe của Gia đình An Gia với nút Thêm hồ sơ',
     },
     {
       id: 'profile-directory',
-      title: 'Khám phá 10 mục trong từng Hồ sơ',
+      title: 'Khám phá 12 mục trong từng Hồ sơ',
       summary:
-        'Chọn Xem hồ sơ chi tiết để mở Mục lục sức khỏe với đủ 10 mục riêng cho từng người thân, cùng nút Tóm tắt đi khám khi cần in giấy.',
+        'Chọn Xem hồ sơ chi tiết để mở Mục lục sức khỏe với đủ 12 mục riêng cho từng người thân, cùng nút Tóm tắt đi khám in bản A4 mang đi khám.',
       screenshotSlug: 'profile-directory',
-      screenshotLabel: 'Màn hình Chi tiết hồ sơ · Mục lục sức khỏe 10 mục',
-      screenshotAlt: 'Ảnh chụp Mục lục sức khỏe của hồ sơ Mẹ với 10 mục theo dõi',
+      screenshotLabel: 'Màn hình Chi tiết hồ sơ · Mục lục sức khỏe 12 mục',
+      screenshotAlt: 'Ảnh chụp Mục lục sức khỏe của hồ sơ Mẹ với 12 mục theo dõi',
     },
   ],
 };
@@ -73,101 +87,35 @@ const DOCUMENTS_SECTION: GuideSection = {
   badge: 'Mục 3 · Quy tắc che ảnh (BR-041)',
   meta: 'Xử lý trực tiếp trên máy',
   tocTitle: 'Chụp & tải ảnh giấy tờ',
-  tocSubtitle: 'Quy tắc che thông tin cá nhân',
+  tocSubtitle: 'Nắn giấy, che thông tin & duyệt chứng từ',
   tocTone: 'warning',
   title: 'Chụp & tải ảnh giấy tờ khám',
   description:
-    'Vào Giấy tờ rồi chọn Chụp / chọn ảnh để tải đơn thuốc, phiếu xét nghiệm hoặc ảnh màn hình máy đo. Trước khi gửi lên máy chủ, hãy nắn 4 góc giấy và tô đen che toàn bộ họ tên đầy đủ, số điện thoại, địa chỉ, số CCCD, mã bệnh nhân và mã QR ngay trên trình duyệt.',
+    'Vào mục Giấy tờ để tải Đơn thuốc, Xét nghiệm hoặc ảnh Máy đo cá nhân cho hồ sơ đã đồng thuận. Toàn bộ thao tác Nắn giấy và tô đen che thông tin cá nhân diễn ra ngay trên thiết bị trước khi gửi lên máy chủ.',
   callout: {
     tone: 'warning',
     title: 'Lưu ý quan trọng về quyền riêng tư',
     body: 'Đã tải lên thì không che lại được — che sai thì xóa chứng từ và tải lại.',
-    note: 'Chỉ giữ lại phần tên thuốc, liều dùng, ngày khám và chỉ số cần lưu; không để thông tin định danh cá nhân trong ảnh.',
+    note: 'Che kín họ tên đầy đủ, ngày sinh đầy đủ, số điện thoại, địa chỉ, CCCD/BHYT, mã bệnh nhân và mã vạch/QR; chỉ giữ phần tên thuốc, liều dùng, ngày khám và chỉ số cần lưu.',
   },
   steps: [
     {
       id: 'upload-document',
-      title: 'Chọn hồ sơ, nắn ảnh và che thông tin trên máy',
+      title: 'Nắn giấy và che thông tin trên thiết bị tại Thêm giấy tờ',
       summary:
-        'Chọn đúng hồ sơ của Mẹ, Ba, Bà ngoại hoặc Bé An, tải ảnh từ máy hoặc máy ảnh, cắt nắn 4 góc và kéo tô đen các vùng chứa thông tin cá nhân trước khi gửi.',
+        'Tại màn Thêm giấy tờ, chọn hồ sơ đã đồng thuận và giữ mặc định Tự động nhận diện (hoặc chọn Đơn thuốc, Xét nghiệm, Máy đo cá nhân khi các ảnh cùng loại), bấm Nắn giấy kéo 4 góc làm phẳng trên thiết bị, dùng Gợi ý vùng che (xử lý nội bộ, không lưu ảnh) hoặc tự kéo vùng đen che kín họ tên đầy đủ, ngày sinh đầy đủ, số điện thoại, địa chỉ, CCCD/BHYT, mã bệnh nhân, mã vạch/QR; sau đó chọn Gửi tự động nhận diện (tick xác nhận đã kiểm tra bản che) hoặc Tôi tự nhập.',
       screenshotSlug: 'upload',
-      screenshotLabel: 'Màn hình Chụp / chọn ảnh · Chọn hồ sơ và tải giấy tờ',
-      screenshotAlt: 'Ảnh chụp màn hình tải ảnh giấy tờ với lựa chọn hồ sơ và công cụ tải ảnh',
+      screenshotLabel: 'Màn hình Thêm giấy tờ · Chọn hồ sơ, nắn giấy & che ảnh',
+      screenshotAlt: 'Ảnh chụp màn hình Thêm giấy tờ với lựa chọn hồ sơ và công cụ xử lý ảnh',
     },
     {
       id: 'review-queue',
-      title: 'Đối chiếu và phê duyệt trong Hàng chờ',
+      title: 'Kiểm tra và duyệt trong Giấy tờ chờ duyệt',
       summary:
-        'Sau khi ảnh được trích xuất nội dung, mở Hàng chờ trong mục Giấy tờ để kiểm tra lại từng dòng thuốc, ngày khám hoặc chỉ số rồi bấm lưu vào hồ sơ.',
+        'Mở Giấy tờ chờ duyệt để kiểm tra ngày ghi trên chứng từ, dòng thuốc, liều dùng hoặc chỉ số trước khi phê duyệt lưu vào hồ sơ. Nếu lỡ che sót thông tin cá nhân, mở chứng từ chọn xoá vĩnh viễn (nhập XÓA) rồi tải lại bản mới.',
       screenshotSlug: 'review',
-      screenshotLabel: 'Màn hình Giấy tờ · Hàng chờ đối chiếu chứng từ',
-      screenshotAlt: 'Ảnh chụp Hàng chờ giấy tờ hiển thị các chứng từ chờ đối chiếu của gia đình',
-    },
-  ],
-};
-
-const OWNER_HOUSEHOLD_SECTION: GuideSection = {
-  id: 'buoc-4-nha',
-  badge: 'Mục 4 · Quản lý Nhà & Chủ hộ',
-  meta: 'Quyền Chủ hộ',
-  tocTitle: 'Mời người thân & Nhà',
-  tocSubtitle: 'Thành viên, trao quyền Chủ hộ & xoá nhà',
-  title: 'Mời người thân & quản lý Nhà (Chủ hộ)',
-  description:
-    'Mở Nhà của tôi và bấm + Mời người thân để tạo mã mời 8 ký tự hoặc đường dẫn mời cho Đồng quản lý (cùng quản lý hồ sơ, duyệt giấy tờ) hay Thành viên (chỉ xem hồ sơ của mình và bấm Đã dùng). Với vai trò Chủ hộ, bạn còn có thể đổi vai trò, gỡ thành viên, đặt lại mật khẩu tạm, trao quyền Chủ hộ cho Đồng quản lý khác hoặc yêu cầu xoá nhà khi cần.',
-  steps: [
-    {
-      id: 'owner-household',
-      title: 'Quản lý thành viên và quyền Chủ hộ',
-      summary:
-        'Theo dõi danh sách thành viên trong nhà, tạo hoặc huỷ lời mời đang chờ và thực hiện các thao tác quản trị dành riêng cho Chủ hộ.',
-      screenshotSlug: 'household',
-      screenshotLabel: 'Màn hình Nhà của tôi · Thành viên & quyền Chủ hộ',
-      screenshotAlt: 'Ảnh chụp màn hình Nhà của tôi với danh sách thành viên và nút mời người thân',
-    },
-  ],
-};
-
-const CO_MANAGER_HOUSEHOLD_SECTION: GuideSection = {
-  id: 'buoc-4-nha',
-  badge: 'Mục 4 · Quản lý Nhà',
-  meta: 'Quyền Đồng quản lý',
-  tocTitle: 'Mời người thân & Nhà',
-  tocSubtitle: 'Tạo mã mời & xem danh sách thành viên',
-  title: 'Mời người thân & danh sách thành viên',
-  description:
-    'Mở Nhà của tôi và bấm + Mời người thân để tạo mã mời 8 ký tự hoặc đường dẫn mời cho người thân với vai trò Đồng quản lý hoặc Thành viên. Bạn có thể xem danh sách thành viên, quản lý lời mời và hỗ trợ đặt lại mật khẩu tạm cho Thành viên trong nhà.',
-  steps: [
-    {
-      id: 'co-manager-household',
-      title: 'Mời thêm người thân vào Nhà',
-      summary:
-        'Tạo mã mời cho từng người thân và theo dõi danh sách thành viên đang cùng tham gia sổ tay chăm sóc của gia đình.',
-      screenshotSlug: 'household',
-      screenshotLabel: 'Màn hình Nhà của tôi · Danh sách thành viên & lời mời',
-      screenshotAlt: 'Ảnh chụp màn hình Nhà của tôi hiển thị thành viên và nút mời người thân',
-    },
-  ],
-};
-
-const ACCOUNT_SECTION: GuideSection = {
-  id: 'buoc-5-tai-khoan',
-  badge: 'Mục 5 · Thông báo & Dữ liệu',
-  meta: 'Cài đặt cá nhân',
-  tocTitle: 'Thông báo & Quyền dữ liệu',
-  tocSubtitle: 'Chuông nhắc, giao diện, xuất & xoá dữ liệu',
-  title: 'Thông báo, giao diện & quyền dữ liệu',
-  description:
-    'Bật thông báo nhắc thuốc trên thiết bị tại biểu tượng chuông ở thanh trên cùng. Trong trang Tài khoản, bạn có thể đổi nền Sáng / Tối / Theo máy, bật Chữ lớn để đọc rõ hơn, cập nhật email xác minh, tải bản sao dữ liệu của mình (tệp ZIP gồm JSON và ảnh) hoặc xoá tài khoản bất cứ lúc nào.',
-  steps: [
-    {
-      id: 'account-settings',
-      title: 'Cài đặt giao diện, cỡ chữ và quyền chủ thể dữ liệu',
-      summary:
-        'Quản lý email, mật khẩu, nền sáng/tối, Chữ lớn và các quyền tải về hoặc xoá dữ liệu ngay trong màn hình Tài khoản.',
-      screenshotSlug: 'account',
-      screenshotLabel: 'Màn hình Tài khoản · Giao diện, Chữ lớn & Dữ liệu của tôi',
-      screenshotAlt: 'Ảnh chụp trang Tài khoản với tuỳ chọn nền giao diện, Chữ lớn và tải dữ liệu',
+      screenshotLabel: 'Màn hình Giấy tờ · Giấy tờ chờ duyệt đối chiếu chứng từ',
+      screenshotAlt: 'Ảnh chụp Giấy tờ chờ duyệt hiển thị các chứng từ chờ đối chiếu của gia đình',
     },
   ],
 };
@@ -177,7 +125,7 @@ export const OWNER_SECTIONS: readonly GuideSection[] = [
   PROFILES_SECTION,
   DOCUMENTS_SECTION,
   OWNER_HOUSEHOLD_SECTION,
-  ACCOUNT_SECTION,
+  OWNER_ACCOUNT_SECTION,
 ];
 
 export const CO_MANAGER_SECTIONS: readonly GuideSection[] = [
@@ -185,5 +133,5 @@ export const CO_MANAGER_SECTIONS: readonly GuideSection[] = [
   PROFILES_SECTION,
   DOCUMENTS_SECTION,
   CO_MANAGER_HOUSEHOLD_SECTION,
-  ACCOUNT_SECTION,
+  CO_MANAGER_ACCOUNT_SECTION,
 ];

@@ -1,4 +1,18 @@
-import type { GuideSection } from '../domain/guideTypes.js';
+import type { GuideHighlight, GuideSection } from '../domain/guideTypes.js';
+
+const MEMBER_PROFILE_HIGHLIGHTS: readonly GuideHighlight[] = [
+  {
+    label: '1. Thuốc hôm nay',
+    detail: 'Thuốc đang trong đợt dùng, nhật ký liều Khi cần & xác nhận buổi uống',
+  },
+  { label: '2. Lịch hẹn', detail: 'Ngày hẹn tái khám theo các đơn đã lưu' },
+  { label: '3. Dòng thời gian', detail: 'Lịch sử sự kiện sức khỏe của riêng bạn theo ngày' },
+  { label: '4. Diễn biến sức khỏe', detail: 'Biểu đồ huyết áp & đường huyết đã ghi nhận' },
+  { label: '5. Kết quả xét nghiệm', detail: 'Các phiếu chỉ số xét nghiệm đã được duyệt lưu' },
+  { label: '6. Nhiệt độ', detail: 'Ghi và xem lịch sử đo thân nhiệt (°C) theo ngày' },
+  { label: '7. Đau nhức (tự ghi được)', detail: 'Tự thêm, sửa, xóa vấn đề đau (1–10) & bài tập' },
+  { label: '8. Phạm vi riêng tư', detail: 'Chỉ xem hồ sơ của chính mình; không mở hồ sơ người khác' },
+];
 
 export const MEMBER_SECTIONS: readonly GuideSection[] = [
   {
@@ -9,38 +23,39 @@ export const MEMBER_SECTIONS: readonly GuideSection[] = [
     tocSubtitle: 'Xác nhận Đã dùng & bật chuông nhắc',
     title: 'Liều hôm nay & thông báo nhắc thuốc',
     description:
-      'Mở Hôm nay để xem các buổi uống thuốc trong ngày của riêng bạn và bấm Đã dùng sau khi uống. Bấm biểu tượng chuông ở góc trên để bật thông báo nhắc thuốc trên điện thoại hoặc trình duyệt máy tính.',
+      'Mở Hôm nay để xem các buổi uống thuốc trong ngày của riêng bạn và bấm Đã dùng sau khi uống (nếu bấm nhầm, chọn Hủy xác nhận ngay trong ngày). Bấm biểu tượng chuông Cài đặt thông báo ở góc trên để bật thông báo nhắc thuốc; thông báo trên màn hình khóa chỉ hiện chung từ AN GIA, không lộ tên người, tên thuốc hay dữ liệu sức khỏe.',
     steps: [
       {
         id: 'member-today-step',
         title: 'Xem và xác nhận liều thuốc theo buổi',
         summary:
-          'Mỗi buổi thuốc hiển thị rõ tên thuốc và liều dùng đã lưu để bạn đối chiếu và xác nhận ngay trên màn hình chính.',
+          'Mỗi buổi thuốc hiển thị rõ tên thuốc và liều dùng đã lưu của riêng bạn để đối chiếu và bấm Đã dùng ngay trên màn hình chính.',
         screenshotSlug: 'today',
         screenshotLabel: 'Màn hình Hôm nay · Lịch nhắc thuốc theo buổi',
         screenshotAlt: 'Ảnh chụp màn hình Hôm nay hiển thị các buổi thuốc trong ngày',
-        tip: 'Mẹo: Nếu bấm nhầm Đã dùng, bạn có thể bấm Hủy xác nhận ngay trên thẻ buổi thuốc đó.',
+        tip: 'Mẹo: Nếu bấm nhầm Đã dùng, bạn có thể bấm Hủy xác nhận ngay trong ngày trên thẻ buổi thuốc đó.',
       },
     ],
   },
   {
     id: 'member-profile',
     badge: 'Mục 2 · Hồ sơ cá nhân',
-    meta: 'Chỉ mình bạn & gia đình theo dõi',
+    meta: '8 điểm trong Hồ sơ của tôi',
     tocTitle: 'Hồ sơ của tôi',
-    tocSubtitle: 'Thuốc, chỉ số, tái khám & dòng thời gian',
-    title: 'Hồ sơ của tôi',
+    tocSubtitle: 'Liên kết hồ sơ, xem chỉ số & tự ghi Đau nhức',
+    title: 'Hồ sơ của tôi & tự ghi mục Đau nhức',
     description:
-      'Mở mục Hồ sơ của tôi để xem Thuốc đang dùng, Lịch tái khám, Dòng thời gian, Huyết áp & Đường huyết, Kết quả xét nghiệm, Nhiệt độ và Sổ đau nhức đã được liên kết với tài khoản của bạn.',
+      'Mở đường dẫn liên kết từ Chủ hộ hoặc Đồng quản lý và bấm Liên kết và đồng ý để gắn hồ sơ với tài khoản của bạn. Sau khi liên kết, vào Hồ sơ của tôi để xem các mục sức khỏe cá nhân; riêng mục Đau nhức bạn được trực tiếp thêm, sửa, xóa vấn đề đau, lần ghi mức đau (thang 1–10) và bài tập của chính mình.',
+    highlights: MEMBER_PROFILE_HIGHLIGHTS,
     steps: [
       {
         id: 'member-profile-step',
-        title: 'Chuyển giữa các mục trong Hồ sơ của tôi',
+        title: 'Chuyển giữa các mục trong Hồ sơ của tôi và tự ghi Đau nhức',
         summary:
-          'Dùng thanh mục ngay đầu trang để xem nhanh từng nhóm dữ liệu sức khỏe của riêng mình mà không cần đi qua màn hình quản lý chung.',
+          'Dùng thanh mục ngay đầu trang Hồ sơ của tôi để xem từng nhóm dữ liệu sức khỏe của riêng mình và chủ động ghi nhận mục Đau nhức khi cần.',
         screenshotSlug: 'my-profile',
         screenshotLabel: 'Màn hình Hồ sơ của tôi · Dải mục sức khỏe cá nhân',
-        screenshotAlt: 'Ảnh chụp màn hình Hồ sơ của tôi với các mục thuốc, chỉ số và đồng thuận',
+        screenshotAlt: 'Ảnh chụp màn hình Hồ sơ của tôi với các mục thuốc, chỉ số và Đau nhức',
       },
     ],
   },
@@ -48,17 +63,17 @@ export const MEMBER_SECTIONS: readonly GuideSection[] = [
     id: 'member-account',
     badge: 'Mục 3 · Quyền dữ liệu & giao diện',
     meta: 'Chủ động kiểm soát',
-    tocTitle: 'Đồng thuận, Chữ lớn & rời nhà',
-    tocSubtitle: 'Tự quản lý quyền & cài đặt thiết bị',
-    title: 'Quản lý đồng thuận, Chữ lớn & rời nhà',
+    tocTitle: 'Đồng thuận, Tài khoản & rời nhà',
+    tocSubtitle: 'Rút đồng thuận, Chữ lớn, xuất dữ liệu & Rời nhà',
+    title: 'Quản lý đồng thuận, Tài khoản & rời nhà',
     description:
-      'Bạn có thể rút hoặc xác nhận lại đồng thuận lưu trữ ngay trong Hồ sơ của tôi. Tại Tài khoản, hãy bật Chữ lớn hoặc đổi nền Sáng / Tối cho dễ nhìn, tải dữ liệu của mình về máy, hoặc vào Nhà của tôi khi muốn rời khỏi nhà hiện tại.',
+      'Tại mục Hôm nay, bấm Quản lý liên kết hồ sơ để mở thẻ Đồng thuận lưu thông tin sức khỏe, chọn Rút đồng thuận hoặc Gỡ liên kết (khi muốn đồng ý lại, nhờ Chủ hộ hoặc Đồng quản lý tạo đường dẫn liên kết mới). Tại Tài khoản, bật Chữ lớn, đổi nền Sáng / Tối / Theo máy, Xác minh email, dùng Tải dữ liệu của tôi (gồm trong 7 ngày sau khi bị gỡ khỏi nhà) hoặc Xoá tài khoản. Tại Nhà của tôi, bạn xem thành viên và bấm Rời nhà (chọn để lại hồ sơ cho gia đình hoặc xoá vĩnh viễn hồ sơ liên kết).',
     steps: [
       {
         id: 'member-account-step',
-        title: 'Bật Chữ lớn, đổi nền và tải dữ liệu cá nhân',
+        title: 'Bật Chữ lớn, đổi nền và quản lý quyền dữ liệu cá nhân',
         summary:
-          'Các thiết lập Chữ lớn và nền giao diện được lưu riêng trên từng thiết bị; phần Dữ liệu của tôi cho phép tải bản sao dữ liệu bất kỳ lúc nào.',
+          'Các thiết lập Chữ lớn và nền Sáng / Tối / Theo máy được lưu riêng trên từng thiết bị; phần Dữ liệu của tôi cho phép tải bản sao dữ liệu hoặc Xoá tài khoản bất kỳ lúc nào.',
         screenshotSlug: 'account',
         screenshotLabel: 'Màn hình Tài khoản · Chữ lớn, nền giao diện & dữ liệu cá nhân',
         screenshotAlt: 'Ảnh chụp trang Tài khoản với công tắc Chữ lớn và tuỳ chọn nền giao diện',

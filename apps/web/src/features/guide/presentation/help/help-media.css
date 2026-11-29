@@ -1,4 +1,4 @@
-/* Thẻ mục hướng dẫn, lưới 10 mục và hộp lưu ý BR-041. */
+/* Thẻ mục hướng dẫn, lưới điểm chính và hộp lưu ý BR-041. */
 .help-sections {
   display: flex;
   flex-direction: column;
@@ -56,7 +56,7 @@
 }
 .help-highlights-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 10px;
   margin: 0;
   padding: 0;
@@ -173,12 +173,14 @@
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
+@media (min-width: 560px) {
+  .help-highlights-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (min-width: 768px) {
   .help-section {
     padding: 28px;
-  }
-  .help-highlights-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: reduce) {

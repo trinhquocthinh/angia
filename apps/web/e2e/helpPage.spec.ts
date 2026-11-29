@@ -20,6 +20,37 @@ async function expectNoHorizontalOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
 
+async function expectOwnerRoleContent(page: Page) {
+  await expect(page.getByText(BR041_SENTENCE, { exact: true })).toBeVisible();
+  await expect(page.locator('.help-section')).toHaveCount(5);
+  await expect(page.locator('#buoc-2-ho-so .help-highlight-item')).toHaveCount(12);
+  await expect(page.locator('#buoc-3-giay-to')).toContainText('Nắn giấy');
+  await expect(page.locator('#buoc-3-giay-to')).toContainText('Gợi ý vùng che');
+  await expect(page.locator('#buoc-4-nha')).toContainText('Trao quyền Chủ hộ');
+  await expect(page.locator('#buoc-4-nha')).toContainText('Xoá nhà');
+}
+
+async function expectCoManagerAndMemberTabs(page: Page) {
+  await page.getByRole('tab', { name: 'Đồng quản lý', exact: true }).click();
+  await expect(page).toHaveURL(/\/help\?role=co_manager$/);
+  await expect(page.locator('.help-section')).toHaveCount(5);
+  await expect(page.getByText(BR041_SENTENCE, { exact: true })).toBeVisible();
+  await expect(page.locator('#buoc-4-nha')).toContainText('Đặt lại mật khẩu');
+  await expect(page.locator('#buoc-4-nha')).toContainText('Gỡ khỏi nhà');
+  await expect(page.locator('#buoc-4-nha')).not.toContainText(/trao quyền chủ hộ|xoá nhà|xóa nhà/i);
+
+  await page.getByRole('tab', { name: 'Thành viên', exact: true }).click();
+  await expect(page).toHaveURL(/\/help\?role=member$/);
+  await expect(page.locator('.help-section')).toHaveCount(3);
+  await expect(page.locator('#member-profile')).toBeVisible();
+  await expect(page.locator('#member-profile')).toContainText('Đau nhức (tự ghi được)');
+  await expect(page.locator('#member-account')).toContainText('Quản lý liên kết hồ sơ');
+  await expect(page.locator('#member-account')).toContainText('Rút đồng thuận');
+  await expect(page.locator('#member-account')).toContainText('Gỡ liên kết');
+  await expect(page.locator('#member-account')).toContainText('Rời nhà');
+  await expectAllVisibleImagesLoaded(page);
+}
+
 test('TC-866: mở /help từ ProfileFooter và /account, đổi 3 vai trò, mục lục và ảnh Máy tính/Điện thoại tải đủ', async ({
   page,
 }) => {
@@ -36,8 +67,7 @@ test('TC-866: mở /help từ ProfileFooter và /account, đổi 3 vai trò, m�
   await expect(page).toHaveURL(/\/help$/);
   await expect(page.getByRole('heading', { name: 'Hướng dẫn sử dụng', exact: true })).toBeVisible();
 
-  await expect(page.getByText(BR041_SENTENCE, { exact: true })).toBeVisible();
-  await expect(page.locator('.help-section')).toHaveCount(5);
+  await expectOwnerRoleContent(page);
 
   const toc = page.getByRole('navigation', { name: 'Mục lục hướng dẫn', exact: true });
   const docsTocLink = toc.getByRole('link', { name: /Chụp & tải ảnh giấy tờ/ });
@@ -56,17 +86,7 @@ test('TC-866: mở /help từ ProfileFooter và /account, đổi 3 vai trò, m�
   await page.getByRole('button', { name: 'Điện thoại', exact: true }).first().click();
   await expectAllVisibleImagesLoaded(page);
 
-  await page.getByRole('tab', { name: 'Đồng quản lý', exact: true }).click();
-  await expect(page).toHaveURL(/\/help\?role=co_manager$/);
-  await expect(page.locator('.help-section')).toHaveCount(5);
-  await expect(page.getByText(BR041_SENTENCE, { exact: true })).toBeVisible();
-  await expect(page.locator('#buoc-4-nha')).not.toContainText('trao quyền Chủ hộ');
-
-  await page.getByRole('tab', { name: 'Thành viên', exact: true }).click();
-  await expect(page).toHaveURL(/\/help\?role=member$/);
-  await expect(page.locator('.help-section')).toHaveCount(3);
-  await expect(page.locator('#member-profile')).toBeVisible();
-  await expectAllVisibleImagesLoaded(page);
+  await expectCoManagerAndMemberTabs(page);
 
   await page.goto('/account');
   const accountHelpLink = page.getByRole('link', { name: 'Mở trang Hướng dẫn', exact: true });

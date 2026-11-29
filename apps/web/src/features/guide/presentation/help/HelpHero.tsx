@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { AdminIcon, type AdminIconName } from '@src/features/family/presentation/components/AdminIcon';
-import { GUIDE_ROLE_OPTIONS } from '../../content/guideSections';
+import { GUIDE_ROLE_OPTIONS, guideRoleSummary } from '../../content/guideSections';
 import type { TourRole } from '../../domain/tourRole';
 
 const ROLE_ICONS: Record<TourRole, AdminIconName> = {
@@ -76,7 +76,7 @@ export function HelpHero({ role, hasFamily, onSelectRole }: HelpHeroProps) {
             Trợ giúp &amp; Đồng hành
           </span>
           <h1 className="auth-heading help-heading">Hướng dẫn sử dụng</h1>
-          <p className="help-subtitle">Xem từng bước thao tác theo vai trò của bạn trong gia đình.</p>
+          <p className="help-subtitle">{guideRoleSummary(role)}</p>
         </div>
 
         {hasFamily ? (

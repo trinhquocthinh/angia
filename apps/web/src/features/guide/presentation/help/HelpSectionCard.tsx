@@ -13,9 +13,15 @@ interface HelpSectionCardProps {
   onSelectViewport: (viewport: GuideViewport) => void;
 }
 
-function SectionHighlights({ highlights }: { highlights: readonly GuideHighlight[] }) {
+function SectionHighlights({
+  highlights,
+  tocTitle,
+}: {
+  highlights: readonly GuideHighlight[];
+  tocTitle: string;
+}) {
   return (
-    <ul className="help-highlights-grid" aria-label="Danh sách 10 mục trong Hồ sơ">
+    <ul className="help-highlights-grid" aria-label={`Các điểm chính mục ${tocTitle}`}>
       {highlights.map((item) => (
         <li key={item.label} className="help-highlight-item">
           <span className="help-highlight-label">{item.label}</span>
@@ -67,7 +73,7 @@ export function HelpSectionCard({ section, viewport, onSelectViewport }: HelpSec
       <h2 className="auth-heading help-section-title">{section.title}</h2>
       <p className="help-section-desc">{section.description}</p>
       {section.highlights && section.highlights.length > 0 && (
-        <SectionHighlights highlights={section.highlights} />
+        <SectionHighlights highlights={section.highlights} tocTitle={section.tocTitle} />
       )}
       {section.callout && <SectionCallout callout={section.callout} />}
       <div className="help-steps-list">
