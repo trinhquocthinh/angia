@@ -77,7 +77,7 @@ export function registerAppRoutes(app: OpenAPIHono<AppEnv>, deps: AppDependencie
     lookupLocalCredential: deps.account.lookupLocalCredential,
   });
   if (deps.push) registerPushRoutes(app, deps.push, cookies);
-  registerAdminRoutes(app, deps.familyAdmin, deps.scanQuota.now);
+  registerAdminRoutes(app, deps.familyAdmin);
   registerScanQuotaRoutes(app, deps.scanQuota);
   registerAiBudgetRoutes(app, deps.aiBudget);
   registerAiRoutingRoutes(app, deps.aiRouting);

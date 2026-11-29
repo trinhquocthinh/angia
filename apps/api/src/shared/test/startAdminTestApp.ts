@@ -1,3 +1,4 @@
+import { createHouseholdRepository } from '@src/features/household/infrastructure/createHouseholdRepository.js';
 import { createLegalRepository } from '@src/features/legal/infrastructure/createLegalRepository.js';
 import { createScanQuotaRepository } from '@src/features/scanQuota/infrastructure/createScanQuotaRepository.js';
 import { createAiBillingRepository } from '@src/features/aiBilling/infrastructure/createAiBillingRepository.js';
@@ -75,6 +76,7 @@ export async function startAdminTestApp(options: AdminTestOptions = {}) {
     profileLinks: createStubProfileLinkDeps(),
     documents: createStubDocumentDeps(),
     ...createStubReviewDeps(),
+    household: createHouseholdRepository(database),
     legal: createLegalRepository(database),
     healthProbes: { db: () => Promise.resolve(), storage: () => Promise.resolve() },
     auth: {

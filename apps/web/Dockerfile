@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Build context: gốc repo — docker build -f apps/web/Dockerfile .
 ARG NODE_IMAGE=node:22-slim@sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d
-ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.29-alpine-slim@sha256:59678856b05324b7f6371f26eb1520be7fcd8bdc8ab380fc4913db8503e5a842
 
 # ---------------------------------------------------------------------------
 # Stage 1: build SPA tĩnh bằng Vite

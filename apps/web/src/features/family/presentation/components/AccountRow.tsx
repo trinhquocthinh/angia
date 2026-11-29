@@ -1,20 +1,8 @@
 import type { Account, Family } from '../../application/ports';
-import type { AdminTask } from '../AdminTask';
-import { AccountActions } from './AccountActions';
 import { AccountFamilyBadge } from './AccountFamilyBadge';
 import { AdminIcon } from './AdminIcon';
 
-export function AccountRow({
-  account,
-  families,
-  pending,
-  onTask,
-}: {
-  account: Account;
-  families: Family[];
-  pending: boolean;
-  onTask: (task: AdminTask) => void;
-}) {
+export function AccountRow({ account, families }: { account: Account; families: Family[] }) {
   return (
     <tr>
       <td>
@@ -50,14 +38,6 @@ export function AccountRow({
         ) : (
           <span className="text-text-secondary">—</span>
         )}
-      </td>
-      <td>
-        <AccountActions
-          account={account}
-          pending={pending}
-          hasFamilies={families.length > 0}
-          onTask={onTask}
-        />
       </td>
     </tr>
   );

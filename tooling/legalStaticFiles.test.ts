@@ -30,4 +30,12 @@ describe('Văn bản pháp lý trong image web', () => {
       expect.soft(legalLocation).toContain(`add_header ${name} "${value}" always;`);
     }
   });
+
+  it('TC-940: image runtime web ghim nginx-unprivileged 1.29-alpine-slim kèm digest sha256', () => {
+    const dockerfile = readRepoFile('apps/web/Dockerfile');
+    expect(dockerfile).toMatch(
+      /^ARG NGINX_IMAGE=nginxinc\/nginx-unprivileged:1\.29-alpine-slim@sha256:[a-f0-9]{64}$/m,
+    );
+    expect(dockerfile).toMatch(/^FROM \$\{NGINX_IMAGE\} AS runtime$/m);
+  });
 });

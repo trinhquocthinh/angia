@@ -1,17 +1,11 @@
-import { AdminIcon } from './AdminIcon';
-
 export function AdminHeading({
   families,
   accounts,
   waiting,
-  disabled,
-  onCreate,
 }: {
   families: number;
   accounts: number;
   waiting: number;
-  disabled: boolean;
-  onCreate: () => void;
 }) {
   return (
     <section className="profile-bento-card relative flex flex-col justify-between gap-5 overflow-hidden p-6 sm:flex-row sm:items-end sm:p-7">
@@ -36,15 +30,6 @@ export function AdminHeading({
           {waiting > 0 && ` · ${waiting} tài khoản chờ vào nhóm`}
         </p>
       </div>
-      <button
-        type="button"
-        className="relative z-10 inline-flex min-h-btn shrink-0 cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-accent px-5 text-button-primary font-semibold text-on-accent shadow-stitch-sm transition-colors enabled:hover:bg-accent-hover"
-        disabled={disabled}
-        onClick={onCreate}
-      >
-        <AdminIcon name="group_add" />
-        Tạo nhóm gia đình
-      </button>
     </section>
   );
 }

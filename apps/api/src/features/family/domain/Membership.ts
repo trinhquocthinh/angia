@@ -1,4 +1,4 @@
-export type FamilyRole = 'main' | 'member';
+type FamilyRole = 'main' | 'member';
 
 export interface Family {
   id: string;
@@ -15,7 +15,3 @@ export interface MemberAccount {
   familyId: string | null;
   role: FamilyRole | null;
 }
-
-export type MembershipChange = { action: 'change_role'; role: FamilyRole } | { action: 'remove' };
-
-export type MembershipDecision<Code extends string> = { ok: true } | { ok: false; code: Code };

@@ -198,7 +198,6 @@ export const NON_HEALTH_DATA_ROUTES: readonly string[] = [
   'GET /api/admin/families/:familyId/profiles',
   'PUT /api/admin/families/:familyId/profiles/:profileId/linked-account',
   'GET /api/admin/families',
-  'POST /api/admin/families',
   // SPEC-076/077: nhật ký quản lý và số đếm không định danh, không trả dữ liệu sức khỏe.
   'GET /api/admin/audit-events',
   'GET /api/admin/stats',
@@ -207,8 +206,6 @@ export const NON_HEALTH_DATA_ROUTES: readonly string[] = [
   'GET /api/admin/accounts/:id',
   'POST /api/admin/accounts/:id/lock',
   'POST /api/admin/accounts/:id/unlock',
-  'POST /api/admin/accounts/:id/membership',
-  'PATCH /api/admin/accounts/:id/membership',
   // SPEC-041: cấu hình OCR toàn hệ thống, không chứa ảnh/kết quả sức khỏe.
   'GET /api/admin/ai-billing',
   'GET /api/admin/scan-quotas',

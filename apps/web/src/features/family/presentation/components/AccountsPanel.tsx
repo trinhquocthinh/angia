@@ -1,5 +1,4 @@
 import type { Account, Family } from '../../application/ports';
-import type { AdminTask } from '../AdminTask';
 import { AccountsTable } from './AccountsTable';
 import { AdminCardHeading } from './AdminCardHeading';
 import { AdminIcon } from './AdminIcon';
@@ -7,15 +6,11 @@ import { AdminIcon } from './AdminIcon';
 export function AccountsPanel({
   accounts,
   families,
-  pending,
-  onTask,
   search,
   onSearch,
 }: {
   accounts: Account[];
   families: Family[];
-  pending: boolean;
-  onTask: (task: AdminTask) => void;
   search: string;
   onSearch: (search: string) => void;
 }) {
@@ -47,7 +42,7 @@ export function AccountsPanel({
           />
         </label>
       </div>
-      <AccountsTable accounts={visible} families={families} pending={pending} onTask={onTask} />
+      <AccountsTable accounts={visible} families={families} />
     </section>
   );
 }
