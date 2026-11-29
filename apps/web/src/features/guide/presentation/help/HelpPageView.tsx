@@ -1,6 +1,7 @@
 import { guideSectionsForRole } from '../../content/guideSections';
 import type { GuideViewport } from '../../domain/guideTypes';
 import type { TourRole } from '../../domain/tourRole';
+import { HelpBoundaryNote } from './HelpBoundaryNote';
 import { HelpHero } from './HelpHero';
 import { HelpSectionCard } from './HelpSectionCard';
 import { HelpToc } from './HelpToc';
@@ -44,6 +45,7 @@ export function HelpPageView({
           ))}
         </div>
       </div>
+      <HelpBoundaryNote />
     </div>
   );
 }

@@ -1,7 +1,34 @@
 import { expect, test, type Page } from '@playwright/test';
+import { forbiddenWords } from '@angia/contracts';
 import { attachOnboardingTourRoutes, createOnboardingTourState } from './onboardingTourFixture.js';
 
 const BR041_SENTENCE = 'Đã tải lên thì không che lại được — che sai thì xóa chứng từ và tải lại.';
+const EXTRA_FORBIDDEN_WORDS = [
+  'xấu',
+  'bất thường',
+  'bình thường',
+  'ổn định',
+  'chẩn đoán',
+  'khuyến nghị',
+  'tư vấn y khoa',
+  'tư vấn điều trị',
+  'cần chú ý',
+  'báo động',
+  'sốt cao',
+  'ngừa bệnh',
+] as const;
+const ALL_FORBIDDEN_WORDS: readonly string[] = [...new Set([...forbiddenWords, ...EXTRA_FORBIDDEN_WORDS])];
+
+async function expectBoundaryAndNoForbiddenWords(page: Page) {
+  await expect(
+    page.getByRole('heading', { name: 'Nguyên tắc riêng tư & ranh giới y khoa', exact: true }),
+  ).toBeVisible();
+  const mainText = (await page.locator('.help-page').innerText()).normalize('NFC').toLowerCase();
+  const matched = ALL_FORBIDDEN_WORDS.filter((word) =>
+    mainText.includes(word.normalize('NFC').toLowerCase()),
+  );
+  expect(matched).toEqual([]);
+}
 
 async function expectAllVisibleImagesLoaded(page: Page) {
   const images = page.locator('.help-shot-img');
@@ -28,6 +55,7 @@ async function expectOwnerRoleContent(page: Page) {
   await expect(page.locator('#buoc-3-giay-to')).toContainText('Gợi ý vùng che');
   await expect(page.locator('#buoc-4-nha')).toContainText('Trao quyền Chủ hộ');
   await expect(page.locator('#buoc-4-nha')).toContainText('Xoá nhà');
+  await expectBoundaryAndNoForbiddenWords(page);
 }
 
 async function expectCoManagerAndMemberTabs(page: Page) {
@@ -38,6 +66,7 @@ async function expectCoManagerAndMemberTabs(page: Page) {
   await expect(page.locator('#buoc-4-nha')).toContainText('Đặt lại mật khẩu');
   await expect(page.locator('#buoc-4-nha')).toContainText('Gỡ khỏi nhà');
   await expect(page.locator('#buoc-4-nha')).not.toContainText(/trao quyền chủ hộ|xoá nhà|xóa nhà/i);
+  await expectBoundaryAndNoForbiddenWords(page);
 
   await page.getByRole('tab', { name: 'Thành viên', exact: true }).click();
   await expect(page).toHaveURL(/\/help\?role=member$/);
@@ -48,6 +77,7 @@ async function expectCoManagerAndMemberTabs(page: Page) {
   await expect(page.locator('#member-account')).toContainText('Rút đồng thuận');
   await expect(page.locator('#member-account')).toContainText('Gỡ liên kết');
   await expect(page.locator('#member-account')).toContainText('Rời nhà');
+  await expectBoundaryAndNoForbiddenWords(page);
   await expectAllVisibleImagesLoaded(page);
 }
 
@@ -61,8 +91,10 @@ test('TC-866: mở /help từ ProfileFooter và /account, đổi 3 vai trò, m�
   await attachOnboardingTourRoutes(page, state);
 
   await page.goto('/?view=profiles');
-  const footerLink = page.locator('footer').getByRole('link', { name: 'Hướng dẫn sử dụng', exact: true });
-  await expect(footerLink).toHaveAttribute('href', '/help');
+  const footerLink = page.locator('footer a[href="/help"]');
+  await expect(footerLink).toContainText('Hướng dẫn sử dụng');
+  const footerLinkBox = await footerLink.boundingBox();
+  expect(footerLinkBox?.height ?? 0).toBeGreaterThanOrEqual(44);
   await footerLink.click();
   await expect(page).toHaveURL(/\/help$/);
   await expect(page.getByRole('heading', { name: 'Hướng dẫn sử dụng', exact: true })).toBeVisible();

@@ -39,6 +39,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: var(--size-button-height);
   max-width: 100%;
   overflow-wrap: anywhere;
 }

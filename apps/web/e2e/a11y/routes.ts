@@ -68,6 +68,8 @@ export const routes = [
   { path: '/waiting', access: 'noFamily' },
   { path: '/invite', access: 'noFamily' },
   { path: '/link-invite', access: 'main', suffix: '#token=v1.a11y_synthetic' },
+  { path: '/help', access: 'member' },
+  { path: '/help', access: 'noFamily' },
 ] as const satisfies readonly AccessibilityRoute[];
 
 type MissingRoute = Exclude<FileRouteTypes['fullPaths'], (typeof routes)[number]['path']>;

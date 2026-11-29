@@ -172,3 +172,27 @@
     top: 96px;
   }
 }
+.help-boundary-note {
+  padding: 20px 24px;
+  border-left: 4px solid var(--color-accent);
+}
+:root[data-theme='dark'] .help-boundary-note {
+  border-left: 4px solid var(--color-accent);
+}
+.help-boundary-title {
+  font-size: var(--font-heading-2);
+  line-height: var(--line-heading-2);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.help-boundary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: disc;
+  padding-left: 20px;
+  margin: 0;
+  font-size: var(--font-body);
+  line-height: var(--line-body);
+  color: var(--color-text-secondary);
+}
