@@ -7,6 +7,8 @@ node_modules/
 !.yarn/sdks
 !.yarn/versions
 .pnp.*
+.github
+.husky
 
 # Build output
 dist/
