@@ -5,32 +5,15 @@ export function resolveSessionRedirect(
   pathname: string,
   hasPendingInvitation = false,
 ): '/login' | '/waiting' | '/' | '/admin' | '/invite' | null {
-  if (session && pathname === '/invite') return null;
+  if (pathname === '/account/change-password' || pathname === '/verify-email') return null;
   if (
     session &&
-    hasPendingInvitation &&
-    ![
-      '/account/change-password',
-      '/account/legal-update',
-      '/account/local-password',
-      '/verify-email',
-    ].includes(pathname)
-  )
-    return '/invite';
-  if (
-    pathname === '/account/change-password' ||
-    pathname === '/forgot-password' ||
-    pathname === '/reset-password' ||
-    pathname === '/verify-email'
+    (pathname === '/invite' || pathname === '/account/legal-update' || pathname === '/account/local-password')
   )
     return null;
-  if (
-    session &&
-    (pathname === '/account' ||
-      pathname === '/account/legal-update' ||
-      pathname === '/account/local-password')
-  )
-    return null;
+  if (session && hasPendingInvitation) return '/invite';
+  if (pathname === '/forgot-password' || pathname === '/reset-password') return null;
+  if (session && (pathname === '/account' || pathname === '/help')) return null;
   const isAccountRoute = pathname === '/login' || pathname === '/register';
   if (!session) return isAccountRoute ? null : '/login';
   if (pathname === '/admin') {

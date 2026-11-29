@@ -24,6 +24,7 @@ export const routes = [
   { path: '/admin', access: 'admin' },
   { path: '/consent-invite', access: 'public' },
   { path: '/forgot-password', access: 'public' },
+  { path: '/help', access: 'main' },
   { path: '/link-invite', access: 'public', expectedPath: '/login' },
   { path: '/invite', access: 'public', expectedPath: '/login' },
   { path: '/login', access: 'public' },

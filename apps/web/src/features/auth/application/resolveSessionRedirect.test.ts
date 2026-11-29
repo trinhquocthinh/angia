@@ -121,3 +121,10 @@ it.each(['/account', '/forgot-password', '/reset-password', '/profiles/new'])(
     expect(resolveSessionRedirect(waiting, path, true)).toBe('/invite');
   },
 );
+
+it('TC-866: trang Hướng dẫn /help cho phép mọi phiên đăng nhập (kể cả chưa có nhà và SystemAdmin), khách về /login', () => {
+  expect(resolveSessionRedirect(null, '/help')).toBe('/login');
+  expect(resolveSessionRedirect(waiting, '/help')).toBeNull();
+  expect(resolveSessionRedirect(assigned, '/help')).toBeNull();
+  expect(resolveSessionRedirect(admin, '/help')).toBeNull();
+});

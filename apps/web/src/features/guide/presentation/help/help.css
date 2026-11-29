@@ -1,0 +1,174 @@
+/* SPEC-082: Trang Hướng dẫn (/help) — Hero, bộ chọn vai trò và khung bố cục. */
+.help-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-bottom: 24px;
+  color: var(--color-text-primary);
+}
+.help-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.help-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-design-border);
+}
+.help-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.help-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: var(--font-caption);
+  line-height: var(--line-caption);
+  font-weight: 600;
+}
+.help-heading {
+  font-size: var(--font-display);
+  line-height: var(--line-display);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.help-subtitle {
+  font-size: var(--font-body);
+  line-height: var(--line-body);
+  color: var(--color-text-secondary);
+}
+.help-tour-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--size-button-height);
+  padding: 10px 20px;
+  border-radius: 16px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--font-button-primary);
+  line-height: var(--line-button-primary);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-stitch-sm);
+  transition: background-color 160ms ease-out;
+}
+.help-tour-btn:hover {
+  background: var(--color-accent-hover);
+}
+.help-tour-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-on-accent) 18%, transparent);
+}
+.help-no-family-note {
+  max-width: 340px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--color-accent-soft);
+  color: var(--color-text-secondary);
+  font-size: var(--font-caption);
+  line-height: var(--line-caption);
+}
+.help-role-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.help-role-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--color-design-border);
+  border-radius: 18px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-stitch-sm);
+}
+.help-role-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--size-button-height);
+  padding: 8px 18px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-button-secondary);
+  line-height: var(--line-button-secondary);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease-out,
+    color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+.help-role-tab:hover {
+  background: var(--color-surface-container);
+  color: var(--color-text-primary);
+}
+.help-role-tab-active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+.help-privacy-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-caption);
+  line-height: var(--line-caption);
+}
+.help-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.help-card {
+  border-radius: 26px;
+  background: var(--color-surface);
+  box-shadow:
+    0 4px 24px color-mix(in srgb, var(--color-menu-shadow) 5%, transparent),
+    0 1px 3px color-mix(in srgb, var(--color-menu-shadow) 4%, transparent);
+}
+:root[data-theme='dark'] .help-card {
+  border: 1px solid var(--color-border);
+  box-shadow: none;
+}
+@media (min-width: 1024px) {
+  .help-layout {
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 28px;
+  }
+  .help-toc-aside {
+    position: sticky;
+    top: 96px;
+  }
+}

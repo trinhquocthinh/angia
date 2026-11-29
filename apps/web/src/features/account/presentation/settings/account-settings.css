@@ -119,6 +119,15 @@
   width: 100%;
   text-decoration: none;
 }
+.account-help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.account-help-link {
+  flex: 1 1 200px;
+  text-decoration: none;
+}
 .account-settings :is(a, button, select):focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;

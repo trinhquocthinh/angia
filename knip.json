@@ -7,6 +7,7 @@
         "tooling/**/*.test.ts",
         "scripts/**/*.test.ts",
         "scripts/heic-spike/measureOne.ts",
+        "scripts/guide/screenshots.ts",
         "e2e/**/*.spec.ts"
       ],
       "project": ["tooling/**/*.ts", "scripts/**/*.ts", "e2e/**/*.ts"]

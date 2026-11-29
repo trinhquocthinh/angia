@@ -1,7 +1,7 @@
+import { Link } from '@tanstack/react-router';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import './profile-footer.css';
 
-// Chưa có trang hướng dẫn/trợ giúp: giữ chỗ theo thiết kế, ở trạng thái vô hiệu.
 export function ProfileFooter() {
   const year = new Date().getFullYear();
   return (
@@ -11,12 +11,12 @@ export function ProfileFooter() {
           AN GIA © {year} • Sổ tay chăm sóc gia đình. Bảo lưu mọi quyền.
         </p>
         <div className="profile-footer-links">
-          <span aria-disabled="true" title="Sắp ra mắt" className="profile-footer-soon">
+          <Link to="/help">
             <span className="profile-footer-icon">
               <AdminIcon name="menu_book" size={18} />
             </span>
             Hướng dẫn sử dụng
-          </span>
+          </Link>
           <span aria-hidden="true" className="profile-footer-separator">
             •
           </span>
