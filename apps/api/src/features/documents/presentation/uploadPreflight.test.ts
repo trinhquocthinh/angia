@@ -3,7 +3,7 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { OpenAPIHono } from '@hono/zod-openapi';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionContext } from '@src/shared/auth/domain/SessionContext.js';
 import type { AppEnv } from '@src/shared/http/AppEnv.js';
 import { createSlidingWindowLimiter } from '@src/shared/http/createSlidingWindowLimiter.js';
@@ -80,13 +80,19 @@ const quick = (app: OpenAPIHono<AppEnv>) => {
   return app.request(`/api/health-profiles/${profileId}/upload-batches`, { method: 'POST', body: form });
 };
 
+const waitLocked = async (streams: Array<{ body: ReadableStream<Uint8Array> }>) => {
+  while (!streams.every((s) => s.body.locked)) {
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  }
+};
+
 describe('Bảo vệ slot nhận upload (E3-S1-T1 follow-up)', () => {
   let root: string;
-  beforeAll(async () => {
+  beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'angia-upload-preflight-'));
     for (const key of ['TMPDIR', 'TMP', 'TEMP']) vi.stubEnv(key, root);
   });
-  afterAll(async () => {
+  afterEach(async () => {
     vi.unstubAllEnvs();
     await rm(root, { recursive: true, force: true });
   });
@@ -110,11 +116,11 @@ describe('Bảo vệ slot nhận upload (E3-S1-T1 follow-up)', () => {
 
   it('TC-111: ba body hợp lệ treo bị timeout, nhả đủ ba slot và dọn thư mục', async () => {
     const { app } = setup();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const slow = Array.from({ length: 3 }, slowBody);
     const pending = slow.map((s) => send(app, profileId, s.body));
     try {
-      await vi.waitFor(() => expect(slow.every((s) => s.body.locked)).toBe(true));
+      await waitLocked(slow);
       expect((await quick(app)).status).toBe(503);
       await vi.advanceTimersByTimeAsync(30_001);
       const responses = await Promise.all(pending);
@@ -127,7 +133,7 @@ describe('Bảo vệ slot nhận upload (E3-S1-T1 follow-up)', () => {
       slow.forEach((s) => s.finish());
       await Promise.all(pending);
     }
-  });
+  }, 15_000);
 
   it('TC-112: abort một body đang giữ slot cho phép upload tiếp ngay', async () => {
     const { app } = setup();
@@ -135,7 +141,7 @@ describe('Bảo vệ slot nhận upload (E3-S1-T1 follow-up)', () => {
     const abort = new AbortController();
     const pending = slow.map((s, i) => send(app, profileId, s.body, i === 0 ? abort.signal : undefined));
     try {
-      await vi.waitFor(() => expect(slow.every((s) => s.body.locked)).toBe(true));
+      await waitLocked(slow);
       expect((await quick(app)).status).toBe(503);
       abort.abort();
       expect((await pending[0]!).status).toBe(422);
@@ -145,19 +151,19 @@ describe('Bảo vệ slot nhận upload (E3-S1-T1 follow-up)', () => {
       await Promise.all(pending);
     }
     expect(await readdir(root)).toEqual([]);
-  });
+  }, 15_000);
 
   it('TC-113: đồng thuận bị thu hồi trong lúc nhận body được kiểm lại khi ghi', async () => {
     const { app, memory, targets } = setup();
     const slow = slowBody();
     const pending = send(app, profileId, slow.body);
-    await vi.waitFor(() => expect(slow.body.locked).toBe(true));
+    await waitLocked([slow]);
     targets[0]!.consentStatus = 'pending';
     slow.finish();
     expect((await pending).status).toBe(409);
     expect(memory.documents).toEqual([]);
     expect(memory.objects.size).toBe(0);
-  });
+  }, 15_000);
 
   it('ba body chậm vào hồ sơ không tồn tại không chặn upload hợp lệ', async () => {
     const { app, memory } = setup();

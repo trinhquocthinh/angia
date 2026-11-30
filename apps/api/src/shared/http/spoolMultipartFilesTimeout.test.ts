@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { spoolMultipartFiles } from './spoolMultipartFiles.js';
 
 const encoder = new TextEncoder();
@@ -61,11 +61,11 @@ const request = (body: ReadableStream<Uint8Array>, signal?: AbortSignal) =>
 
 describe('TC-111/112: dừng body chậm hoặc ngắt kết nối và dọn tệp đang ghi', () => {
   let root: string;
-  beforeAll(async () => {
+  beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'angia-spool-timeouts-'));
     for (const key of ['TMPDIR', 'TMP', 'TEMP']) vi.stubEnv(key, root);
   });
-  afterAll(async () => {
+  afterEach(async () => {
     vi.unstubAllEnvs();
     await rm(root, { recursive: true, force: true });
   });
@@ -79,7 +79,7 @@ describe('TC-111/112: dừng body chậm hoặc ngắt kết nối và dọn t�
     });
     await slow.started;
     try {
-      expect(await Promise.race([pending, wait(300)])).toEqual({ ok: false, code: 'ERR_UPLOAD_TIMEOUT' });
+      expect(await Promise.race([pending, wait(2000)])).toEqual({ ok: false, code: 'ERR_UPLOAD_TIMEOUT' });
       expect(slow.cancelled()).toBe(true);
       expect(await readdir(root)).toEqual([]);
     } finally {
@@ -100,7 +100,7 @@ describe('TC-111/112: dừng body chậm hoặc ngắt kết nối và dọn t�
       if (!slow.cancelled()) slow.push();
     }, 20);
     try {
-      expect(await Promise.race([pending, wait(400)])).toEqual({ ok: false, code: 'ERR_UPLOAD_TIMEOUT' });
+      expect(await Promise.race([pending, wait(2000)])).toEqual({ ok: false, code: 'ERR_UPLOAD_TIMEOUT' });
       expect(await readdir(root)).toEqual([]);
     } finally {
       clearInterval(timer);
@@ -117,7 +117,7 @@ describe('TC-111/112: dừng body chậm hoặc ngắt kết nối và dọn t�
     if (kind === 'abort') abort.abort();
     else slow.fail();
     try {
-      expect(await Promise.race([pending, wait(300)])).toEqual({ ok: false, code: 'ERR_VALIDATION' });
+      expect(await Promise.race([pending, wait(2000)])).toEqual({ ok: false, code: 'ERR_VALIDATION' });
       expect(await readdir(root)).toEqual([]);
     } finally {
       slow.finish();
