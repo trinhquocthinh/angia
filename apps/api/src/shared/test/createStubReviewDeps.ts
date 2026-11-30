@@ -1,3 +1,5 @@
+import { createStubLegalDeps } from './createStubLegalDeps.js';
+import { createStubAccountDeps } from './createStubAccountDeps.js';
 import { createStubScanQuotaDeps } from './createStubScanQuotaDeps.js';
 import { createStubAiBillingDeps } from './createStubAiBillingDeps.js';
 import { createStubAiRoutingDeps } from './createStubAiRoutingDeps.js';
@@ -8,6 +10,16 @@ const notConfigured = () => Promise.reject(new Error('Kho duyệt/số đo chưa
 
 type StubbedDeps = Pick<
   AppDependencies,
+  | 'profileGuardians'
+  | 'invitationAcceptance'
+  | 'householdOwnership'
+  | 'householdDeletion'
+  | 'householdLeave'
+  | 'household'
+  | 'householdMembership'
+  | 'householdInvitations'
+  | 'legal'
+  | 'account'
   | 'scanQuota'
   | 'aiBilling'
   | 'aiRouting'
@@ -35,9 +47,50 @@ type StubbedDeps = Pick<
   | 'heavyRateLimit'
 >;
 
+const invitationAcceptance = {
+  inspection: { verify: notConfigured },
+  acceptance: { accept: notConfigured },
+  founding: { create: notConfigured, revoke: notConfigured },
+  appBaseUrl: 'http://localhost:5173',
+};
+
+const householdLeave = {
+  repository: { leave: notConfigured },
+  storage: { deletePrefix: notConfigured },
+  logger: { warn: () => {} },
+};
+
+const householdManagement = {
+  profileGuardians: { change: notConfigured, list: notConfigured },
+  householdDeletion: { current: notConfigured, request: notConfigured, revoke: notConfigured },
+  householdOwnership: {
+    current: notConfigured,
+    offer: notConfigured,
+    decide: notConfigured,
+    revoke: notConfigured,
+  },
+  householdLeave,
+};
+
 // Sinh OpenAPI hoặc test feature khác: không được gọi hạ tầng duyệt chứng từ và số đo.
 export function createStubReviewDeps(): StubbedDeps {
   return {
+    ...householdManagement,
+    household: { create: notConfigured },
+    householdMembership: { change: notConfigured, list: notConfigured },
+    invitationAcceptance,
+    householdInvitations: {
+      repository: {
+        current: notConfigured,
+        create: notConfigured,
+        revoke: notConfigured,
+        list: notConfigured,
+        replace: notConfigured,
+      },
+      appBaseUrl: 'http://localhost:5173',
+    },
+    legal: createStubLegalDeps(),
+    account: createStubAccountDeps(),
     scanQuota: createStubScanQuotaDeps(),
     aiRouting: createStubAiRoutingDeps(),
     aiBilling: createStubAiBillingDeps(),

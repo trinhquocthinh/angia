@@ -1,0 +1,108 @@
+@page {
+  size: A4;
+  margin: 18mm 16mm;
+}
+
+@media print {
+  html,
+  body,
+  .legal-reader-screen {
+    min-height: auto;
+    padding: 0;
+    background: var(--color-paper) !important;
+    color: var(--color-print-text) !important;
+  }
+
+  .legal-reader-no-print {
+    display: none !important;
+  }
+
+  .legal-reader-container {
+    max-width: none;
+  }
+
+  .legal-reader-card {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--color-paper);
+    box-shadow: none;
+  }
+
+  .legal-reader-header {
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-print-border);
+  }
+
+  .legal-reader-brand-name,
+  .legal-reader-article h2,
+  .legal-reader-inline-link {
+    color: var(--color-print-accent);
+  }
+
+  .legal-reader-brand-sub {
+    color: var(--color-print-muted);
+  }
+
+  .legal-reader-badge {
+    border-color: var(--color-print-border);
+    background: var(--color-print-accent-soft);
+    color: var(--color-print-text);
+  }
+
+  .legal-reader-article {
+    gap: 10px;
+    margin-top: 16px;
+    color: var(--color-print-text);
+  }
+
+  .legal-reader-article h2,
+  .legal-reader-article h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .legal-reader-article h2 {
+    border-top-color: var(--color-print-border);
+  }
+
+  .legal-reader-article li,
+  .legal-reader-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .legal-reader-table-wrap {
+    overflow: visible !important;
+    max-width: none !important;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .legal-reader-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--color-print-text);
+  }
+
+  .legal-reader-table thead {
+    display: table-header-group;
+  }
+
+  .legal-reader-table th {
+    border: 1px solid var(--color-print-border);
+    background: var(--color-print-accent-soft);
+    color: var(--color-print-text);
+  }
+
+  .legal-reader-table td {
+    border: 1px solid var(--color-print-border);
+    background: var(--color-paper);
+    color: var(--color-print-text);
+  }
+
+  .legal-reader-inline-link {
+    text-decoration: none;
+  }
+}

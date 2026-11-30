@@ -1,5 +1,5 @@
+import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import { revealStyle } from '@src/shared/ui/revealStyle';
-import { DocumentIcon } from './DocumentIcon';
 
 const TIPS = [
   'Đủ sáng, không bị lóa hay đổ bóng',
@@ -12,17 +12,28 @@ export function UploadPhotoTips() {
   return (
     <section
       aria-labelledby="upload-tips-title"
-      className="angia-modal-reveal flex flex-col gap-2 px-1 sm:flex-row sm:items-center sm:gap-5"
+      className="angia-modal-reveal flex flex-col gap-2.5 rounded-2xl border border-border/35 bg-surface/85 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-5"
       style={revealStyle(6)}
     >
-      <h2 id="upload-tips-title" className="shrink-0 text-[13px] leading-5 font-semibold text-[#20594b]">
+      <h2
+        id="upload-tips-title"
+        className="inline-flex shrink-0 items-center gap-2 text-caption font-semibold text-accent"
+      >
+        <img
+          src="/images/documents/doc-photo-tips.svg"
+          alt=""
+          width={20}
+          height={20}
+          loading="lazy"
+          aria-hidden="true"
+        />
         Để ảnh dễ đọc
       </h2>
       <ul className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:gap-x-5">
         {TIPS.map((tip) => (
-          <li key={tip} className="flex items-center gap-1.5 text-[13px] leading-5 text-[#404945]">
-            <span className="text-[#286958]">
-              <DocumentIcon name="check" size={14} />
+          <li key={tip} className="flex items-center gap-1.5 text-caption text-text-secondary">
+            <span className="text-secondary">
+              <AdminIcon name="check_circle" size={16} />
             </span>
             {tip}
           </li>

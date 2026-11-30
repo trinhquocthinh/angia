@@ -7,6 +7,8 @@ node_modules/
 !.yarn/sdks
 !.yarn/versions
 .pnp.*
+.github
+.husky
 
 # Build output
 dist/
@@ -43,3 +45,12 @@ fixtures/heic/*
 # E2E: phiên, ảnh thật và báo cáo chỉ lưu cục bộ/private CI
 .playwright/
 
+# Lighthouse CI: báo cáo và dữ liệu thu thập cục bộ
+.lighthouseci/
+
+# Mapping danh tính riêng tư do owner duyệt — không commit
+ops-private/
+
+# Understanding graph: dữ liệu thu thập cục bộ, không commit
+understanding-graph/
+.ua/

@@ -1,3 +1,16 @@
+import { registerPurgeRateLimitBucketsJob } from '@src/jobs/registerPurgeRateLimitBucketsJob.js';
+import { createRateLimitCleanupRepository } from '@src/features/rateLimitCleanup/infrastructure/createRateLimitCleanupRepository.js';
+import { registerPurgeDeletedUsernamesJob } from '@src/jobs/registerPurgeDeletedUsernamesJob.js';
+import { createDeletedUsernameCleanupRepository } from '@src/features/deletedUsernameCleanup/infrastructure/createDeletedUsernameCleanupRepository.js';
+import { registerCleanupDataExportsJob } from '@src/jobs/registerCleanupDataExportsJob.js';
+import { createCleanupDataExportsRepository } from '@src/features/dataExportCleanup/infrastructure/createCleanupDataExportsRepository.js';
+import { createCleanupDataExportsStorage } from '@src/features/dataExportCleanup/infrastructure/createCleanupDataExportsStorage.js';
+import { registerBuildDataExportJob } from '@src/jobs/registerBuildDataExportJob.js';
+import { createDataExportRepository } from '@src/features/dataExport/infrastructure/createDataExportRepository.js';
+import { createExportArchive } from '@src/features/dataExport/infrastructure/createExportArchive.js';
+import { createExportImageReader } from '@src/features/dataExport/infrastructure/createExportImageReader.js';
+import { createSmtpMailer } from '@src/shared/mailer/createSmtpMailer.js';
+import { registerSendTransactionalEmailJob } from '@src/jobs/registerSendTransactionalEmailJob.js';
 import { createSanitizeRepository } from '@src/features/documentSanitize/infrastructure/createSanitizeRepository.js';
 import { createSanitizeStorage } from '@src/features/documentSanitize/infrastructure/createSanitizeStorage.js';
 import { createJpegSanitizer } from '@src/features/documentSanitize/infrastructure/createJpegSanitizer.js';
@@ -22,6 +35,8 @@ import { registerExtractDocumentJob } from '@src/jobs/registerExtractDocumentJob
 import { registerRecoverDeadExtractionJob } from '@src/jobs/registerRecoverDeadExtractionJob.js';
 import { registerRequeueAwaitingBudgetJob } from '@src/jobs/registerRequeueAwaitingBudgetJob.js';
 import { registerSweepOrphanObjectsJob } from '@src/jobs/registerSweepOrphanObjectsJob.js';
+import { registerExecuteFamilyDeletionJob } from '@src/jobs/registerExecuteFamilyDeletionJob.js';
+import { createFamilyDeletionRepository } from '@src/features/familyDeletion/infrastructure/createFamilyDeletionRepository.js';
 import { registerPurgeProfileObjectsJob } from '@src/jobs/registerPurgeProfileObjectsJob.js';
 import { registerPurgePendingObjectsJob } from '@src/jobs/registerPurgePendingObjectsJob.js';
 import { createObjectPurgeRepository } from '@src/features/objectPurges/infrastructure/createObjectPurgeRepository.js';
@@ -43,13 +58,11 @@ import {
 import { loadWorkerConfig, type WorkerConfig } from '@src/shared/config/loadWorkerConfig.js';
 import { createPgBoss } from '@src/shared/queue/createPgBoss.js';
 import { createS3Client } from '@src/shared/storage/createS3Client.js';
-
 // Composition root của worker: pg-boss (role app, migrate:false) + job extract-document (SPEC-009),
 // dead-letter phục hồi chứng từ kẹt, job đầu tháng đưa awaiting_budget vào lại hàng đợi (BR-018)
 // job hằng ngày dọn object S3 mồ côi (BR-044), job 00:05 sinh lời nhắc thuốc, job mỗi phút gửi lời nhắc qua Web Push (SPEC-027; tắt nếu thiếu WEB_PUSH_*) và job 5 phút đồng bộ phiên với Authentik (BR-045).
 const config = loadWorkerConfig(process.env);
 const logger = pino({ level: config.LOG_LEVEL, base: { service: 'angia-worker', stack: config.STACK } });
-
 // BR-045/SPEC-033: config bắt buộc đủ biến ở sit/prod; dev không có token thì tắt job và gỡ lịch cũ.
 // Trả về job có được bật hay không.
 async function registerIdpSessionSync(workerConfig: WorkerConfig, pool: pg.Pool): Promise<boolean> {
@@ -77,7 +90,6 @@ async function registerIdpSessionSync(workerConfig: WorkerConfig, pool: pg.Pool)
   );
   return true;
 }
-
 const pool = new pg.Pool({ connectionString: config.DATABASE_URL, max: 4, connectionTimeoutMillis: 5_000 });
 // Client rảnh bị ngắt khi DB khởi động lại: phải bắt lỗi, nếu không tiến trình sẽ sập.
 pool.on('error', (error) => logger.warn({ reason: error.message }, 'Kết nối PostgreSQL rảnh bị ngắt'));
@@ -165,6 +177,39 @@ try {
     },
     logger,
   );
+  await registerCleanupDataExportsJob(
+    boss,
+    {
+      repository: createCleanupDataExportsRepository(pool),
+      storage: createCleanupDataExportsStorage(createS3Client(config), config.S3_BUCKET),
+    },
+    logger,
+  );
+  await registerPurgeDeletedUsernamesJob(
+    boss,
+    { repository: createDeletedUsernameCleanupRepository(pool) },
+    logger,
+  );
+  await registerPurgeRateLimitBucketsJob(
+    boss,
+    { repository: createRateLimitCleanupRepository(pool) },
+    logger,
+  );
+  await registerBuildDataExportJob(
+    boss,
+    {
+      repository: createDataExportRepository(pool),
+      archive: createExportArchive(createS3Client(config), config.S3_BUCKET),
+      images: createExportImageReader(createS3Client(config), config.S3_BUCKET),
+    },
+    logger,
+  );
+  // SPEC-069: sau job vét hồ sơ để queue purge-profile-objects đã tồn tại khi job xoá nhà enqueue.
+  await registerExecuteFamilyDeletionJob(boss, {
+    repository: createFamilyDeletionRepository(pool, boss),
+    storage: createOrphanStorage(createS3Client(config), config.S3_BUCKET),
+    logger,
+  });
   await registerGenerateRemindersJob(
     boss,
     createReminderRepository(pool, newId),
@@ -180,10 +225,12 @@ try {
       logger,
     );
   else logger.warn('Chưa cấu hình WEB_PUSH_*, không gửi lời nhắc');
+  if (config.smtp) await registerSendTransactionalEmailJob(boss, createSmtpMailer(config.smtp), logger);
+  else logger.warn('Chưa cấu hình SMTP_*, không gửi email giao dịch');
   const idpSyncEnabled = await registerIdpSessionSync(config, pool);
   logger.info(
     { aiRunMode: config.AI_RUN_MODE, aiRoutingSource: 'database', idpSyncEnabled },
-    `Worker sẵn sàng — đã đăng ký job sanitize-document-image, extract-document, ngân sách AI, purge-pending-objects, dọn object mồ côi, sinh lời nhắc${idpSyncEnabled ? ' và đồng bộ phiên IdP' : ''}`,
+    `Worker sẵn sàng — đã đăng ký job sanitize-document-image, extract-document, ngân sách AI, purge-pending-objects, execute-family-deletion, dọn object mồ côi, sinh lời nhắc${idpSyncEnabled ? ' và đồng bộ phiên IdP' : ''}`,
   );
 } catch (error) {
   logger.error({ reason: (error as Error).message }, 'Worker không khởi động được');

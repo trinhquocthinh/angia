@@ -1,0 +1,3 @@
+ALTER TABLE "accounts" DROP CONSTRAINT "accounts_deleted_anonymized";--> statement-breakpoint
+ALTER TABLE "accounts" ADD COLUMN "onboarding_completed_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "accounts" ADD CONSTRAINT "accounts_deleted_anonymized" CHECK ("accounts"."deleted_at" IS NULL OR ("accounts"."username_normalized" IS NULL AND "accounts"."email" IS NULL AND "accounts"."pending_email" IS NULL AND "accounts"."oidc_subject" IS NULL AND "accounts"."family_id" IS NULL AND "accounts"."health_profile_id" IS NULL AND "accounts"."onboarding_completed_at" IS NULL AND "accounts"."display_name" = '' AND NOT "accounts"."is_system_admin"));

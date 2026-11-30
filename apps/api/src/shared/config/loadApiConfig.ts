@@ -6,6 +6,10 @@ const apiEnvSchema = z.object({
   WEB_PUSH_PUBLIC_KEY: z.string().default(''),
   WEB_PUSH_PRIVATE_KEY: z.string().default(''),
   WEB_PUSH_SUBJECT: z.string().default(''),
+  LOCAL_ENROLLMENT_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   STACK: z.enum(['dev', 'sit', 'prod']),
   PORT: z.coerce.number().int().positive().default(3000),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
@@ -22,6 +26,8 @@ const apiEnvSchema = z.object({
   OIDC_REDIRECT_URI: z.string().url(),
   // Khóa ký cookie phiên, tối thiểu 32 byte (`openssl rand -base64 48`).
   SESSION_COOKIE_SECRET: z.string().min(32),
+  USERNAME_HASH_SECRET: z.string().min(32),
+  INVITATION_ENCRYPTION_KEY: z.string().min(32),
   APP_BASE_URL: z.string().url(),
   ADMIN_GROUP_NAME: z.string().min(1),
   // BR-018: trần hiển thị/khởi tạo khi extraction_spend chưa có tháng nào; phải trùng giá trị của worker.
@@ -42,8 +48,20 @@ const apiEnvSchema = z.object({
   QUOTA_FAMILY_DAILY_UPLOADS: z.coerce.number().int().positive().default(100),
   QUOTA_FAMILY_PENDING_JOBS: z.coerce.number().int().positive().default(10),
   RATE_LIMIT_HEAVY_PER_MINUTE: z.coerce.number().int().positive().default(10),
+  // SPEC-078: CIDR của Caddy (phân cách dấu phẩy); chỉ socket trong dải này mới được tin X-Forwarded-For.
+  TRUSTED_PROXY_CIDRS: z
+    .string()
+    .default('')
+    .transform((v) =>
+      v
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
   // F08b (nợ #21): khi khởi động chỉ xóa thư mục angia-upload-* cũ hơn ngưỡng này (> timeout body 5 phút + ghi S3).
   UPLOAD_ORPHAN_GRACE_MINUTES: z.coerce.number().int().positive().default(15),
+  // SPEC-083 (BR-085): ocr-mask trong mạng internal ocr-<env>; để trống thì tắt gợi ý vùng che.
+  OCR_MASK_URL: z.union([z.literal(''), z.string().url()]).default(''),
 });
 
 export type ApiConfig = z.infer<typeof apiEnvSchema>;

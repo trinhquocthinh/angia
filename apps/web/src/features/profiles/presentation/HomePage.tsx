@@ -21,61 +21,66 @@ import './profiles.css';
 const repository = createProfilesRepository();
 const consentRepository = createMyConsentRepository();
 const reviewRepository = createReviewRepository();
+const sumPending = (pages: { items: unknown[] }[] | undefined) =>
+  pages?.reduce((sum, page) => sum + page.items.length, 0);
+
+type DialogState = { kind: 'consent' | 'link' | 'delete'; profile: ProfileListItem } | null;
+
 export function HomePage() {
   const session = useCurrentSession(fetchCurrentSession);
   const workspace = useProfilesWorkspace(repository, session.data);
   const queue = useReviewQueue(reviewRepository, session.data);
-  const [selected, setSelected] = useState<ProfileListItem | null>(null);
-  const [linking, setLinking] = useState<ProfileListItem | null>(null);
-  const [deleting, setDeleting] = useState<ProfileListItem | null>(null);
+  const [dialog, setDialog] = useState<DialogState>(null);
   const [withdrawing, setWithdrawing] = useState(false);
   useProfileSessionRecovery(workspace.profiles.error ?? workspace.accounts.error ?? workspace.create.error);
   if (!session.data) return null;
   const profiles = workspace.profiles.data ?? [];
   const main = session.data.role === 'main';
-  const memberNotice = session.data.account.healthProfileId ? <SelfProfileEntry /> : <RecipientNotice />;
   const subtitle =
-    main && workspace.profiles.isSuccess ? `${profiles.length} hồ sơ thành viên` : 'Sổ sức khỏe gia đình';
+    main && workspace.profiles.isSuccess ? `${profiles.length} hồ sơ thành viên` : 'Sổ tay chăm sóc gia đình';
+  const close = () => setDialog(null);
   return (
     <ProfileFrame session={session.data} profiles={main ? profiles : []} logout={workspace.logout}>
-      <MyConsentSection
-        repository={consentRepository}
-        session={session.data}
-        open={withdrawing}
-        setOpen={setWithdrawing}
-        showCard
-      />
-      {main && <ProfileSearch profiles={profiles} className="mb-3 lg:hidden" />}
-      <HomeHeading familyName={session.data.family?.name} subtitle={subtitle} canCreate={main} />
-      {main && (
-        <PendingReviewBanner count={queue.data?.pages.reduce((sum, page) => sum + page.items.length, 0)} />
-      )}
-      {main ? (
-        <ProfilesContent
-          profiles={profiles}
-          loading={workspace.profiles.isPending}
-          error={workspace.profiles.isError}
-          retry={() => void workspace.profiles.refetch()}
-          onConsent={setSelected}
-          onLink={setLinking}
-          onDelete={setDeleting}
-          ownProfileId={session.data.account.healthProfileId}
-          onWithdraw={() => setWithdrawing(true)}
+      <div className="profile-home-shell flex flex-col gap-6 pb-8">
+        {main && <ProfileSearch profiles={profiles} className="lg:hidden" />}
+        <HomeHeading familyName={session.data.family?.name} subtitle={subtitle} canCreate={main} />
+        {main && <PendingReviewBanner count={sumPending(queue.data?.pages)} />}
+        <MyConsentSection
+          repository={consentRepository}
+          session={session.data}
+          open={withdrawing}
+          setOpen={setWithdrawing}
+          showCard
         />
-      ) : (
-        memberNotice
-      )}
+        {main ? (
+          <ProfilesContent
+            profiles={profiles}
+            loading={workspace.profiles.isPending}
+            error={workspace.profiles.isError}
+            retry={() => void workspace.profiles.refetch()}
+            onConsent={(profile) => setDialog({ kind: 'consent', profile })}
+            onLink={(profile) => setDialog({ kind: 'link', profile })}
+            onDelete={(profile) => setDialog({ kind: 'delete', profile })}
+            ownProfileId={session.data.account.healthProfileId}
+            onWithdraw={() => setWithdrawing(true)}
+          />
+        ) : session.data.account.healthProfileId ? (
+          <SelfProfileEntry />
+        ) : (
+          <RecipientNotice />
+        )}
+      </div>
       {main && (
         <ProfileDialogs
           session={session.data}
           repository={repository}
           profiles={profiles}
-          consent={selected}
-          linking={linking}
-          deleting={deleting}
-          closeConsent={() => setSelected(null)}
-          closeLink={() => setLinking(null)}
-          closeDelete={() => setDeleting(null)}
+          consent={dialog?.kind === 'consent' ? dialog.profile : null}
+          linking={dialog?.kind === 'link' ? dialog.profile : null}
+          deleting={dialog?.kind === 'delete' ? dialog.profile : null}
+          closeConsent={close}
+          closeLink={close}
+          closeDelete={close}
         />
       )}
     </ProfileFrame>

@@ -8,9 +8,11 @@ import { createProfilesRepository } from '@src/features/profiles/infrastructure/
 import { ProfileFrame } from '@src/features/profiles/presentation/components/ProfileFrame';
 import { RecipientNotice } from '@src/features/profiles/presentation/components/RecipientNotice';
 import '@src/features/profiles/presentation/profiles.css';
+import './documents-bento.css';
 import { useFamilyUsage } from '../application/useFamilyUsage';
 import { createFamilyUsageRepository } from '../infrastructure/createFamilyUsageRepository';
 import { createXhrDocumentUploader } from '../infrastructure/createXhrDocumentUploader';
+import { createRedactionSuggester } from '../infrastructure/createRedactionSuggester';
 import { dismissPrivacyReminder, shouldShowPrivacyReminder } from '../infrastructure/privacyReminderStorage';
 import { UploadPrivacyReminder } from './components/UploadPrivacyReminder';
 import { UploadWorkspace } from './components/UploadWorkspace';
@@ -18,6 +20,7 @@ import { UploadWorkspace } from './components/UploadWorkspace';
 const scanQuotaRepository = createScanQuotaRepository();
 const profilesRepository = createProfilesRepository();
 const uploader = createXhrDocumentUploader();
+const suggester = createRedactionSuggester();
 const usageRepository = createFamilyUsageRepository();
 
 export function UploadPage() {
@@ -37,7 +40,7 @@ export function UploadPage() {
   const profiles = workspace.profiles.data ?? [];
   return (
     <ProfileFrame session={session.data} profiles={main ? profiles : []} logout={workspace.logout}>
-      <div className="mx-auto flex w-full flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6">
         {main && reminder && (
           <UploadPrivacyReminder
             onClose={(dontRemind) => {
@@ -49,6 +52,7 @@ export function UploadPage() {
         {main ? (
           <UploadWorkspace
             uploader={uploader}
+            suggester={session.data.features.redactionSuggestions ? suggester : null}
             csrfToken={session.data.csrfToken}
             profiles={profiles}
             usage={usage.data ?? null}

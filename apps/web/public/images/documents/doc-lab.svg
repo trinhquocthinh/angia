@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none">
+  <rect x="8.8" y="3" width="10.4" height="3.2" rx="1.6" fill="url(#lab-cap)" />
+  <path
+    d="M10.4 6.2H17.6V11.2L22.2 19.6C23.1 21.3 21.9 23.5 19.9 23.5H8.1C6.1 23.5 4.9 21.3 5.8 19.6L10.4 11.2V6.2Z"
+    fill="url(#lab-glass)"
+  />
+  <path
+    d="M8.5 15.8H19.5L21.3 19.2C22 20.5 21 22.1 19.5 22.1H8.5C7 22.1 6 20.5 6.7 19.2L8.5 15.8Z"
+    fill="url(#lab-liquid)"
+  />
+  <ellipse cx="11.5" cy="11.5" rx="1.4" ry="3.4" transform="rotate(14 11.5 11.5)" fill="#FFFFFF" fill-opacity="0.58" />
+  <circle cx="12.2" cy="18.9" r="1.25" fill="#FFFFFF" fill-opacity="0.72" />
+  <circle cx="16.2" cy="19.8" r="0.85" fill="#FFFFFF" fill-opacity="0.58" />
+  <defs>
+    <linearGradient id="lab-cap" x1="8.8" y1="3" x2="19.2" y2="6.2" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2e7866" />
+      <stop offset="1" stop-color="#004135" />
+    </linearGradient>
+    <linearGradient id="lab-glass" x1="6" y1="6.2" x2="22" y2="23.5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" />
+      <stop offset="0.55" stop-color="#d8f3ea" />
+      <stop offset="1" stop-color="#9ad8c6" />
+    </linearGradient>
+    <linearGradient id="lab-liquid" x1="6.5" y1="15.8" x2="21.5" y2="22.1" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3b8b77" />
+      <stop offset="1" stop-color="#004135" />
+    </linearGradient>
+  </defs>
+</svg>

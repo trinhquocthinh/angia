@@ -11,27 +11,30 @@ interface Props {
   onDisable(): void;
 }
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors disabled:cursor-default disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#286958]';
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 text-button-secondary font-semibold transition-colors disabled:cursor-default disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus';
 // Di động: xếp dọc toàn chiều ngang; desktop: một hàng (chính · phụ · nhẹ).
 export function PushActionButtons(props: Props) {
   return (
-    <div className="flex flex-col gap-2.5 lg:flex-row lg:items-stretch lg:gap-3">
+    <div className="flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-stretch lg:gap-3">
       <button
-        className={`${base} min-h-[52px] bg-[#004135] text-white hover:bg-[#20594b]`}
+        type="button"
+        className={`${base} min-h-12 bg-accent text-on-accent shadow-stitch-sm hover:bg-accent-hover`}
         disabled={props.busy || !props.supported || !props.enabled || props.registered}
         onClick={props.onEnable}
       >
-        <PushIcon name="bell" /> Bật thông báo
+        <PushIcon name="bell" size={18} /> Bật thông báo
       </button>
       <button
-        className={`${base} min-h-12 bg-[#e4f0f0] text-[#004135] hover:bg-[#d4ebe6] lg:min-h-[52px] lg:bg-[#aef0da]`}
+        type="button"
+        className={`${base} min-h-12 border border-border/50 bg-surface text-accent shadow-2xs hover:bg-accent-soft`}
         disabled={props.busy || !props.enabled || !props.registered}
         onClick={props.onTest}
       >
-        <PushIcon name="send" /> Gửi thông báo thử
+        <PushIcon name="send" size={18} /> Gửi thông báo thử
       </button>
       <button
-        className={`${base} min-h-11 font-medium text-[#707975] hover:bg-[#ffdad6]/40 hover:text-[#ba1a1a] lg:min-h-[52px]`}
+        type="button"
+        className={`${base} min-h-11 font-medium text-text-secondary hover:bg-danger-soft/50 hover:text-danger lg:min-h-12`}
         disabled={props.busy || !props.loaded || !props.supported}
         onClick={props.onDisable}
       >

@@ -7,6 +7,7 @@
         "tooling/**/*.test.ts",
         "scripts/**/*.test.ts",
         "scripts/heic-spike/measureOne.ts",
+        "scripts/guide/screenshots.ts",
         "e2e/**/*.spec.ts"
       ],
       "project": ["tooling/**/*.ts", "scripts/**/*.ts", "e2e/**/*.ts"]
@@ -16,9 +17,13 @@
       "project": [
         "src/**/*.ts!",
         "!src/shared/test/**!",
+        "!src/shared/config/loadIdentitySpikeConfig.ts!",
+        "!src/shared/identity/application/LocalIdentityLifecycle.ts!",
+        "!src/shared/identity/infrastructure/{authentikIdentityProvider,createAuthentikRequest,createAuthentikUser,verifyAuthentikIdentity,verifyAuthentikPassword,createLocalIdentityLifecycle,revokeIdentityAccess,withLockedIdentityAccount}.ts!",
         "scripts/**/*.ts",
         "!src/features/painJournal/application/painIssueTestFixture.ts!",
         "!src/features/painJournal/infrastructure/painRepositoryFixture.ts!",
+        "!src/features/account/infrastructure/identityMigrationFixtures.ts!",
         "!src/features/painJournal/infrastructure/waitForPainLocks.ts!",
         "!src/features/painJournal/presentation/painJournalHttpFixture.ts!",
         "!src/features/painJournal/presentation/painJournalScenario.ts!"
@@ -35,13 +40,18 @@
         "e2e/newPainIssueHarness.tsx",
         "e2e/quickPainEntryHarness.tsx",
         "e2e/painIssueDetailHarness.tsx",
+        "e2e/themeHarness.tsx",
         "e2e/**/*.spec.ts",
-        "vite.body-map.config.ts"
+        "vite.body-map.config.ts",
+        "e2e/uiFoundationHarness.tsx",
+        "src/shared/ui/{button/Button,field/Field,sheet/Sheet,card/Card}.tsx!",
+        "e2e/a11y/lighthouseServer.ts"
       ],
       "project": [
         "src/**/*.{ts,tsx,css}!",
         "!src/**/*.test-helper.ts!",
         "!src/features/scanQuota/test/**!",
+        "!src/shared/theme/ThemeSwitch.tsx!",
         "e2e/**/*.{ts,tsx}"
       ],
       "ignoreDependencies": ["@fontsource/be-vietnam-pro", "@fontsource/newsreader"]

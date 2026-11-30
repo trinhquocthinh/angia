@@ -1,0 +1,109 @@
+.household-members-directory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.household-members-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 26px 30px;
+  border-radius: 28px;
+  border: 1px solid color-mix(in srgb, var(--color-border) 38%, transparent);
+  background: var(--color-surface);
+  box-shadow: 0 10px 32px color-mix(in srgb, var(--color-household-shadow) 6%, transparent);
+}
+.household-members-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.household-members-rail-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-accent);
+}
+.household-members-rail-title h2 {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: var(--font-heading-2);
+  line-height: var(--line-heading-2);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.household-members-rail-hint {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-border) 42%, transparent);
+  background: color-mix(in srgb, var(--color-bg) 70%, var(--color-surface));
+  color: var(--color-text-secondary);
+  font-size: var(--font-caption);
+  line-height: var(--line-caption);
+  font-weight: 500;
+}
+.household-members-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.household-members-empty {
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--color-accent-soft);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.household-members-empty-title {
+  margin: 0;
+  font-size: var(--font-body);
+  line-height: var(--line-body);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.household-members-invite-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--font-button-secondary);
+  line-height: var(--line-button-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.household-members-invite-btn:hover {
+  background: var(--color-accent-hover);
+}
+:root[data-theme='dark'] .household-members-rail {
+  border-color: var(--color-design-border);
+  box-shadow: none;
+}
+@media (max-width: 1023px) {
+  .household-members-rail {
+    padding: 20px 16px;
+    border-radius: 22px;
+  }
+  .household-members-invite-btn {
+    width: 100%;
+  }
+}
+@media (max-width: 767px) {
+  .household-members-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,5 +1,4 @@
 import type { Account, Family } from '../../application/ports';
-import type { AdminTask } from '../AdminTask';
 import { AccountsTable } from './AccountsTable';
 import { AdminCardHeading } from './AdminCardHeading';
 import { AdminIcon } from './AdminIcon';
@@ -7,15 +6,11 @@ import { AdminIcon } from './AdminIcon';
 export function AccountsPanel({
   accounts,
   families,
-  pending,
-  onTask,
   search,
   onSearch,
 }: {
   accounts: Account[];
   families: Family[];
-  pending: boolean;
-  onTask: (task: AdminTask) => void;
   search: string;
   onSearch: (search: string) => void;
 }) {
@@ -23,22 +18,19 @@ export function AccountsPanel({
     account.displayName.toLocaleLowerCase('vi').includes(search.trim().toLocaleLowerCase('vi')),
   );
   return (
-    <section
-      className="admin-panel min-w-0 bg-white rounded-[16px] shadow-[0_1px_2px_#0000000d] [&_h2]:text-[18px] [&_h2]:leading-[24px] [&_h2]:font-semibold [&_h2]:m-0 overflow-hidden admin-reveal"
-      aria-labelledby="accounts-title"
-    >
-      <div className="flex items-center justify-between gap-3 p-5 pb-3 max-[600px]:items-stretch max-[600px]:flex-col max-[600px]:p-4 max-[600px]:pb-2">
+    <section className="profile-bento-card min-w-0 overflow-hidden" aria-labelledby="accounts-title">
+      <div className="flex flex-col items-stretch justify-between gap-3 p-5 pb-3 sm:flex-row sm:items-center sm:p-6 sm:pb-3">
         <AdminCardHeading
           id="accounts-title"
           icon={<AdminIcon name="manage_accounts" />}
           title="Tài khoản người dùng"
           aside={
-            <span className="shrink-0 rounded-full bg-[#aef0da]/60 px-2.5 py-1 text-xs font-semibold text-[#004135]">
+            <span className="shrink-0 rounded-full bg-secondary-container px-3 py-1 text-caption font-semibold text-on-secondary-container tabular-nums">
               {accounts.length} tài khoản
             </span>
           }
         />
-        <label className="admin-search relative w-56 shrink-0 [&_>_.admin-icon]:absolute [&_>_.admin-icon]:left-3 [&_>_.admin-icon]:top-[50%] [&_>_.admin-icon]:-translate-y-1/2 [&_>_.admin-icon]:text-[#707975] [&_input]:w-full [&_input]:h-10 [&_input]:[padding:0_12px_0_36px] [&_input]:border-0 [&_input]:rounded-[12px] [&_input]:bg-[#eaf6f5] [&_input]:text-[13px] [&_input]:text-[#131d1d] [&_input]:transition-[background-color] [&_input]:duration-[160ms] [&_input]:ease-[ease] [&_input::placeholder]:text-[#707975] [&_input:focus]:bg-[#e4f0f0] max-[600px]:w-full">
+        <label className="relative w-full shrink-0 sm:w-56 [&>.admin-icon]:pointer-events-none [&>.admin-icon]:absolute [&>.admin-icon]:top-1/2 [&>.admin-icon]:left-3.5 [&>.admin-icon]:-translate-y-1/2 [&>.admin-icon]:text-text-secondary">
           <AdminIcon name="search" size={18} />
           <span className="sr-only">Tìm tài khoản</span>
           <input
@@ -46,10 +38,11 @@ export function AccountsPanel({
             value={search}
             onChange={(event) => onSearch(event.target.value)}
             placeholder="Tìm theo tên..."
+            className="min-h-11 w-full rounded-2xl border border-border/45 bg-bg pr-3.5 pl-10 text-body text-text-primary transition-colors placeholder:text-text-secondary focus:bg-surface"
           />
         </label>
       </div>
-      <AccountsTable accounts={visible} families={families} pending={pending} onTask={onTask} />
+      <AccountsTable accounts={visible} families={families} />
     </section>
   );
 }

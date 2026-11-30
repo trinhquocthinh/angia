@@ -12,12 +12,25 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ConsentInviteRouteImport } from './routes/consent-invite'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as HelpRouteImport } from './routes/help'
+import { Route as InviteRouteImport } from './routes/invite'
+import { Route as LegalViewRouteImport } from './routes/legal-view'
 import { Route as LinkInviteRouteImport } from './routes/link-invite'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MyProfileRouteImport } from './routes/my-profile'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as UploadRouteImport } from './routes/upload'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as WaitingRouteImport } from './routes/waiting'
+import { Route as AccountIndexRouteImport } from './routes/account.index'
+import { Route as AccountChangePasswordRouteImport } from './routes/account.change-password'
+import { Route as AccountLegalUpdateRouteImport } from './routes/account.legal-update'
+import { Route as AccountLocalPasswordRouteImport } from './routes/account.local-password'
+import { Route as FamilyHomeRouteImport } from './routes/family.home'
+import { Route as FamilyInviteRouteImport } from './routes/family.invite'
 import { Route as ProfilesProfileIdRouteImport } from './routes/profiles.$profileId'
 import { Route as ProfilesNewRouteImport } from './routes/profiles.new'
 import { Route as RemindersReminderIdRouteImport } from './routes/reminders.$reminderId'
@@ -27,6 +40,7 @@ import { Route as RevisitRemindersReminderIdRouteImport } from './routes/revisit
 import { Route as SpikeBody3dRouteImport } from './routes/spike.body-3d'
 import { Route as MyProfilePainIssueIdRouteImport } from './routes/my-profile_.pain.$issueId'
 import { Route as ProfilesProfileIdDocumentsRouteImport } from './routes/profiles.$profileId_.documents'
+import { Route as ProfilesProfileIdGuardiansRouteImport } from './routes/profiles.$profileId_.guardians'
 import { Route as ProfilesProfileIdLabResultsRouteImport } from './routes/profiles.$profileId_.lab-results'
 import { Route as ProfilesProfileIdManualRouteImport } from './routes/profiles.$profileId_.manual'
 import { Route as ProfilesProfileIdMedicationsRouteImport } from './routes/profiles.$profileId_.medications'
@@ -34,6 +48,7 @@ import { Route as ProfilesProfileIdPainRouteImport } from './routes/profiles.$pr
 import { Route as ProfilesProfileIdRemindersRouteImport } from './routes/profiles.$profileId_.reminders'
 import { Route as ProfilesProfileIdRevisitsRouteImport } from './routes/profiles.$profileId_.revisits'
 import { Route as ProfilesProfileIdSummaryRouteImport } from './routes/profiles.$profileId_.summary'
+import { Route as ProfilesProfileIdTemperaturesRouteImport } from './routes/profiles.$profileId_.temperatures'
 import { Route as ProfilesProfileIdTimelineRouteImport } from './routes/profiles.$profileId_.timeline'
 import { Route as ProfilesProfileIdPainIssueIdRouteImport } from './routes/profiles.$profileId_.pain_.$issueId'
 import { Route as ProfilesProfileIdPrescriptionsIndexRouteImport } from './routes/profiles.$profileId_.prescriptions.index'
@@ -52,6 +67,26 @@ const AdminRoute = AdminRouteImport.update({
 const ConsentInviteRoute = ConsentInviteRouteImport.update({
   id: '/consent-invite',
   path: '/consent-invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InviteRoute = InviteRouteImport.update({
+  id: '/invite',
+  path: '/invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalViewRoute = LegalViewRouteImport.update({
+  id: '/legal-view',
+  path: '/legal-view',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LinkInviteRoute = LinkInviteRouteImport.update({
@@ -74,14 +109,59 @@ const NotificationsRoute = NotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UploadRoute = UploadRouteImport.update({
   id: '/upload',
   path: '/upload',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WaitingRoute = WaitingRouteImport.update({
   id: '/waiting',
   path: '/waiting',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountIndexRoute = AccountIndexRouteImport.update({
+  id: '/account/',
+  path: '/account/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountChangePasswordRoute = AccountChangePasswordRouteImport.update({
+  id: '/account/change-password',
+  path: '/account/change-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountLegalUpdateRoute = AccountLegalUpdateRouteImport.update({
+  id: '/account/legal-update',
+  path: '/account/legal-update',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountLocalPasswordRoute = AccountLocalPasswordRouteImport.update({
+  id: '/account/local-password',
+  path: '/account/local-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FamilyHomeRoute = FamilyHomeRouteImport.update({
+  id: '/family/home',
+  path: '/family/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FamilyInviteRoute = FamilyInviteRouteImport.update({
+  id: '/family/invite',
+  path: '/family/invite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfilesProfileIdRoute = ProfilesProfileIdRouteImport.update({
@@ -131,6 +211,12 @@ const ProfilesProfileIdDocumentsRoute =
     path: '/profiles/$profileId/documents',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ProfilesProfileIdGuardiansRoute =
+  ProfilesProfileIdGuardiansRouteImport.update({
+    id: '/profiles/$profileId_/guardians',
+    path: '/profiles/$profileId/guardians',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ProfilesProfileIdLabResultsRoute =
   ProfilesProfileIdLabResultsRouteImport.update({
     id: '/profiles/$profileId_/lab-results',
@@ -171,6 +257,12 @@ const ProfilesProfileIdSummaryRoute =
     path: '/profiles/$profileId/summary',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ProfilesProfileIdTemperaturesRoute =
+  ProfilesProfileIdTemperaturesRouteImport.update({
+    id: '/profiles/$profileId_/temperatures',
+    path: '/profiles/$profileId/temperatures',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ProfilesProfileIdTimelineRoute =
   ProfilesProfileIdTimelineRouteImport.update({
     id: '/profiles/$profileId_/timeline',
@@ -200,21 +292,35 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/consent-invite': typeof ConsentInviteRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/help': typeof HelpRoute
+  '/invite': typeof InviteRoute
+  '/legal-view': typeof LegalViewRoute
   '/link-invite': typeof LinkInviteRoute
   '/login': typeof LoginRoute
   '/my-profile': typeof MyProfileRoute
   '/notifications': typeof NotificationsRoute
+  '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/upload': typeof UploadRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/waiting': typeof WaitingRoute
+  '/account/change-password': typeof AccountChangePasswordRoute
+  '/account/legal-update': typeof AccountLegalUpdateRoute
+  '/account/local-password': typeof AccountLocalPasswordRoute
+  '/family/home': typeof FamilyHomeRoute
+  '/family/invite': typeof FamilyInviteRoute
   '/profiles/$profileId': typeof ProfilesProfileIdRoute
   '/profiles/new': typeof ProfilesNewRoute
   '/reminders/$reminderId': typeof RemindersReminderIdRoute
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/revisit-reminders/$reminderId': typeof RevisitRemindersReminderIdRoute
   '/spike/body-3d': typeof SpikeBody3dRoute
+  '/account/': typeof AccountIndexRoute
   '/review/': typeof ReviewIndexRoute
   '/my-profile/pain/$issueId': typeof MyProfilePainIssueIdRoute
   '/profiles/$profileId/documents': typeof ProfilesProfileIdDocumentsRoute
+  '/profiles/$profileId/guardians': typeof ProfilesProfileIdGuardiansRoute
   '/profiles/$profileId/lab-results': typeof ProfilesProfileIdLabResultsRoute
   '/profiles/$profileId/manual': typeof ProfilesProfileIdManualRoute
   '/profiles/$profileId/medications': typeof ProfilesProfileIdMedicationsRoute
@@ -222,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/profiles/$profileId/reminders': typeof ProfilesProfileIdRemindersRoute
   '/profiles/$profileId/revisits': typeof ProfilesProfileIdRevisitsRoute
   '/profiles/$profileId/summary': typeof ProfilesProfileIdSummaryRoute
+  '/profiles/$profileId/temperatures': typeof ProfilesProfileIdTemperaturesRoute
   '/profiles/$profileId/timeline': typeof ProfilesProfileIdTimelineRoute
   '/profiles/$profileId/pain/$issueId': typeof ProfilesProfileIdPainIssueIdRoute
   '/profiles/$profileId/prescriptions/$prescriptionId': typeof ProfilesProfileIdPrescriptionsPrescriptionIdRoute
@@ -231,21 +338,35 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/consent-invite': typeof ConsentInviteRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/help': typeof HelpRoute
+  '/invite': typeof InviteRoute
+  '/legal-view': typeof LegalViewRoute
   '/link-invite': typeof LinkInviteRoute
   '/login': typeof LoginRoute
   '/my-profile': typeof MyProfileRoute
   '/notifications': typeof NotificationsRoute
+  '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/upload': typeof UploadRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/waiting': typeof WaitingRoute
+  '/account/change-password': typeof AccountChangePasswordRoute
+  '/account/legal-update': typeof AccountLegalUpdateRoute
+  '/account/local-password': typeof AccountLocalPasswordRoute
+  '/family/home': typeof FamilyHomeRoute
+  '/family/invite': typeof FamilyInviteRoute
   '/profiles/$profileId': typeof ProfilesProfileIdRoute
   '/profiles/new': typeof ProfilesNewRoute
   '/reminders/$reminderId': typeof RemindersReminderIdRoute
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/revisit-reminders/$reminderId': typeof RevisitRemindersReminderIdRoute
   '/spike/body-3d': typeof SpikeBody3dRoute
+  '/account': typeof AccountIndexRoute
   '/review': typeof ReviewIndexRoute
   '/my-profile/pain/$issueId': typeof MyProfilePainIssueIdRoute
   '/profiles/$profileId/documents': typeof ProfilesProfileIdDocumentsRoute
+  '/profiles/$profileId/guardians': typeof ProfilesProfileIdGuardiansRoute
   '/profiles/$profileId/lab-results': typeof ProfilesProfileIdLabResultsRoute
   '/profiles/$profileId/manual': typeof ProfilesProfileIdManualRoute
   '/profiles/$profileId/medications': typeof ProfilesProfileIdMedicationsRoute
@@ -253,6 +374,7 @@ export interface FileRoutesByTo {
   '/profiles/$profileId/reminders': typeof ProfilesProfileIdRemindersRoute
   '/profiles/$profileId/revisits': typeof ProfilesProfileIdRevisitsRoute
   '/profiles/$profileId/summary': typeof ProfilesProfileIdSummaryRoute
+  '/profiles/$profileId/temperatures': typeof ProfilesProfileIdTemperaturesRoute
   '/profiles/$profileId/timeline': typeof ProfilesProfileIdTimelineRoute
   '/profiles/$profileId/pain/$issueId': typeof ProfilesProfileIdPainIssueIdRoute
   '/profiles/$profileId/prescriptions/$prescriptionId': typeof ProfilesProfileIdPrescriptionsPrescriptionIdRoute
@@ -263,21 +385,35 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/consent-invite': typeof ConsentInviteRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/help': typeof HelpRoute
+  '/invite': typeof InviteRoute
+  '/legal-view': typeof LegalViewRoute
   '/link-invite': typeof LinkInviteRoute
   '/login': typeof LoginRoute
   '/my-profile': typeof MyProfileRoute
   '/notifications': typeof NotificationsRoute
+  '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/upload': typeof UploadRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/waiting': typeof WaitingRoute
+  '/account/change-password': typeof AccountChangePasswordRoute
+  '/account/legal-update': typeof AccountLegalUpdateRoute
+  '/account/local-password': typeof AccountLocalPasswordRoute
+  '/family/home': typeof FamilyHomeRoute
+  '/family/invite': typeof FamilyInviteRoute
   '/profiles/$profileId': typeof ProfilesProfileIdRoute
   '/profiles/new': typeof ProfilesNewRoute
   '/reminders/$reminderId': typeof RemindersReminderIdRoute
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/revisit-reminders/$reminderId': typeof RevisitRemindersReminderIdRoute
   '/spike/body-3d': typeof SpikeBody3dRoute
+  '/account/': typeof AccountIndexRoute
   '/review/': typeof ReviewIndexRoute
   '/my-profile_/pain/$issueId': typeof MyProfilePainIssueIdRoute
   '/profiles/$profileId_/documents': typeof ProfilesProfileIdDocumentsRoute
+  '/profiles/$profileId_/guardians': typeof ProfilesProfileIdGuardiansRoute
   '/profiles/$profileId_/lab-results': typeof ProfilesProfileIdLabResultsRoute
   '/profiles/$profileId_/manual': typeof ProfilesProfileIdManualRoute
   '/profiles/$profileId_/medications': typeof ProfilesProfileIdMedicationsRoute
@@ -285,6 +421,7 @@ export interface FileRoutesById {
   '/profiles/$profileId_/reminders': typeof ProfilesProfileIdRemindersRoute
   '/profiles/$profileId_/revisits': typeof ProfilesProfileIdRevisitsRoute
   '/profiles/$profileId_/summary': typeof ProfilesProfileIdSummaryRoute
+  '/profiles/$profileId_/temperatures': typeof ProfilesProfileIdTemperaturesRoute
   '/profiles/$profileId_/timeline': typeof ProfilesProfileIdTimelineRoute
   '/profiles/$profileId_/pain_/$issueId': typeof ProfilesProfileIdPainIssueIdRoute
   '/profiles/$profileId_/prescriptions/$prescriptionId': typeof ProfilesProfileIdPrescriptionsPrescriptionIdRoute
@@ -296,21 +433,35 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/consent-invite'
+    | '/forgot-password'
+    | '/help'
+    | '/invite'
+    | '/legal-view'
     | '/link-invite'
     | '/login'
     | '/my-profile'
     | '/notifications'
+    | '/register'
+    | '/reset-password'
     | '/upload'
+    | '/verify-email'
     | '/waiting'
+    | '/account/change-password'
+    | '/account/legal-update'
+    | '/account/local-password'
+    | '/family/home'
+    | '/family/invite'
     | '/profiles/$profileId'
     | '/profiles/new'
     | '/reminders/$reminderId'
     | '/review/$documentId'
     | '/revisit-reminders/$reminderId'
     | '/spike/body-3d'
+    | '/account/'
     | '/review/'
     | '/my-profile/pain/$issueId'
     | '/profiles/$profileId/documents'
+    | '/profiles/$profileId/guardians'
     | '/profiles/$profileId/lab-results'
     | '/profiles/$profileId/manual'
     | '/profiles/$profileId/medications'
@@ -318,6 +469,7 @@ export interface FileRouteTypes {
     | '/profiles/$profileId/reminders'
     | '/profiles/$profileId/revisits'
     | '/profiles/$profileId/summary'
+    | '/profiles/$profileId/temperatures'
     | '/profiles/$profileId/timeline'
     | '/profiles/$profileId/pain/$issueId'
     | '/profiles/$profileId/prescriptions/$prescriptionId'
@@ -327,21 +479,35 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/consent-invite'
+    | '/forgot-password'
+    | '/help'
+    | '/invite'
+    | '/legal-view'
     | '/link-invite'
     | '/login'
     | '/my-profile'
     | '/notifications'
+    | '/register'
+    | '/reset-password'
     | '/upload'
+    | '/verify-email'
     | '/waiting'
+    | '/account/change-password'
+    | '/account/legal-update'
+    | '/account/local-password'
+    | '/family/home'
+    | '/family/invite'
     | '/profiles/$profileId'
     | '/profiles/new'
     | '/reminders/$reminderId'
     | '/review/$documentId'
     | '/revisit-reminders/$reminderId'
     | '/spike/body-3d'
+    | '/account'
     | '/review'
     | '/my-profile/pain/$issueId'
     | '/profiles/$profileId/documents'
+    | '/profiles/$profileId/guardians'
     | '/profiles/$profileId/lab-results'
     | '/profiles/$profileId/manual'
     | '/profiles/$profileId/medications'
@@ -349,6 +515,7 @@ export interface FileRouteTypes {
     | '/profiles/$profileId/reminders'
     | '/profiles/$profileId/revisits'
     | '/profiles/$profileId/summary'
+    | '/profiles/$profileId/temperatures'
     | '/profiles/$profileId/timeline'
     | '/profiles/$profileId/pain/$issueId'
     | '/profiles/$profileId/prescriptions/$prescriptionId'
@@ -358,21 +525,35 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/consent-invite'
+    | '/forgot-password'
+    | '/help'
+    | '/invite'
+    | '/legal-view'
     | '/link-invite'
     | '/login'
     | '/my-profile'
     | '/notifications'
+    | '/register'
+    | '/reset-password'
     | '/upload'
+    | '/verify-email'
     | '/waiting'
+    | '/account/change-password'
+    | '/account/legal-update'
+    | '/account/local-password'
+    | '/family/home'
+    | '/family/invite'
     | '/profiles/$profileId'
     | '/profiles/new'
     | '/reminders/$reminderId'
     | '/review/$documentId'
     | '/revisit-reminders/$reminderId'
     | '/spike/body-3d'
+    | '/account/'
     | '/review/'
     | '/my-profile_/pain/$issueId'
     | '/profiles/$profileId_/documents'
+    | '/profiles/$profileId_/guardians'
     | '/profiles/$profileId_/lab-results'
     | '/profiles/$profileId_/manual'
     | '/profiles/$profileId_/medications'
@@ -380,6 +561,7 @@ export interface FileRouteTypes {
     | '/profiles/$profileId_/reminders'
     | '/profiles/$profileId_/revisits'
     | '/profiles/$profileId_/summary'
+    | '/profiles/$profileId_/temperatures'
     | '/profiles/$profileId_/timeline'
     | '/profiles/$profileId_/pain_/$issueId'
     | '/profiles/$profileId_/prescriptions/$prescriptionId'
@@ -390,21 +572,35 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   ConsentInviteRoute: typeof ConsentInviteRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  HelpRoute: typeof HelpRoute
+  InviteRoute: typeof InviteRoute
+  LegalViewRoute: typeof LegalViewRoute
   LinkInviteRoute: typeof LinkInviteRoute
   LoginRoute: typeof LoginRoute
   MyProfileRoute: typeof MyProfileRoute
   NotificationsRoute: typeof NotificationsRoute
+  RegisterRoute: typeof RegisterRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   UploadRoute: typeof UploadRoute
+  VerifyEmailRoute: typeof VerifyEmailRoute
   WaitingRoute: typeof WaitingRoute
+  AccountChangePasswordRoute: typeof AccountChangePasswordRoute
+  AccountLegalUpdateRoute: typeof AccountLegalUpdateRoute
+  AccountLocalPasswordRoute: typeof AccountLocalPasswordRoute
+  FamilyHomeRoute: typeof FamilyHomeRoute
+  FamilyInviteRoute: typeof FamilyInviteRoute
   ProfilesProfileIdRoute: typeof ProfilesProfileIdRoute
   ProfilesNewRoute: typeof ProfilesNewRoute
   RemindersReminderIdRoute: typeof RemindersReminderIdRoute
   ReviewDocumentIdRoute: typeof ReviewDocumentIdRoute
   RevisitRemindersReminderIdRoute: typeof RevisitRemindersReminderIdRoute
   SpikeBody3dRoute: typeof SpikeBody3dRoute
+  AccountIndexRoute: typeof AccountIndexRoute
   ReviewIndexRoute: typeof ReviewIndexRoute
   MyProfilePainIssueIdRoute: typeof MyProfilePainIssueIdRoute
   ProfilesProfileIdDocumentsRoute: typeof ProfilesProfileIdDocumentsRoute
+  ProfilesProfileIdGuardiansRoute: typeof ProfilesProfileIdGuardiansRoute
   ProfilesProfileIdLabResultsRoute: typeof ProfilesProfileIdLabResultsRoute
   ProfilesProfileIdManualRoute: typeof ProfilesProfileIdManualRoute
   ProfilesProfileIdMedicationsRoute: typeof ProfilesProfileIdMedicationsRoute
@@ -412,6 +608,7 @@ export interface RootRouteChildren {
   ProfilesProfileIdRemindersRoute: typeof ProfilesProfileIdRemindersRoute
   ProfilesProfileIdRevisitsRoute: typeof ProfilesProfileIdRevisitsRoute
   ProfilesProfileIdSummaryRoute: typeof ProfilesProfileIdSummaryRoute
+  ProfilesProfileIdTemperaturesRoute: typeof ProfilesProfileIdTemperaturesRoute
   ProfilesProfileIdTimelineRoute: typeof ProfilesProfileIdTimelineRoute
   ProfilesProfileIdPainIssueIdRoute: typeof ProfilesProfileIdPainIssueIdRoute
   ProfilesProfileIdPrescriptionsPrescriptionIdRoute: typeof ProfilesProfileIdPrescriptionsPrescriptionIdRoute
@@ -439,6 +636,34 @@ declare module '@tanstack/react-router' {
       path: '/consent-invite'
       fullPath: '/consent-invite'
       preLoaderRoute: typeof ConsentInviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invite': {
+      id: '/invite'
+      path: '/invite'
+      fullPath: '/invite'
+      preLoaderRoute: typeof InviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal-view': {
+      id: '/legal-view'
+      path: '/legal-view'
+      fullPath: '/legal-view'
+      preLoaderRoute: typeof LegalViewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/link-invite': {
@@ -469,6 +694,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/upload': {
       id: '/upload'
       path: '/upload'
@@ -476,11 +715,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UploadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/waiting': {
       id: '/waiting'
       path: '/waiting'
       fullPath: '/waiting'
       preLoaderRoute: typeof WaitingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/': {
+      id: '/account/'
+      path: '/account'
+      fullPath: '/account/'
+      preLoaderRoute: typeof AccountIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/change-password': {
+      id: '/account/change-password'
+      path: '/account/change-password'
+      fullPath: '/account/change-password'
+      preLoaderRoute: typeof AccountChangePasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/legal-update': {
+      id: '/account/legal-update'
+      path: '/account/legal-update'
+      fullPath: '/account/legal-update'
+      preLoaderRoute: typeof AccountLegalUpdateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/local-password': {
+      id: '/account/local-password'
+      path: '/account/local-password'
+      fullPath: '/account/local-password'
+      preLoaderRoute: typeof AccountLocalPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/family/home': {
+      id: '/family/home'
+      path: '/family/home'
+      fullPath: '/family/home'
+      preLoaderRoute: typeof FamilyHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/family/invite': {
+      id: '/family/invite'
+      path: '/family/invite'
+      fullPath: '/family/invite'
+      preLoaderRoute: typeof FamilyInviteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profiles/$profileId': {
@@ -546,6 +834,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfilesProfileIdDocumentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profiles/$profileId_/guardians': {
+      id: '/profiles/$profileId_/guardians'
+      path: '/profiles/$profileId/guardians'
+      fullPath: '/profiles/$profileId/guardians'
+      preLoaderRoute: typeof ProfilesProfileIdGuardiansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profiles/$profileId_/lab-results': {
       id: '/profiles/$profileId_/lab-results'
       path: '/profiles/$profileId/lab-results'
@@ -595,6 +890,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfilesProfileIdSummaryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profiles/$profileId_/temperatures': {
+      id: '/profiles/$profileId_/temperatures'
+      path: '/profiles/$profileId/temperatures'
+      fullPath: '/profiles/$profileId/temperatures'
+      preLoaderRoute: typeof ProfilesProfileIdTemperaturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profiles/$profileId_/timeline': {
       id: '/profiles/$profileId_/timeline'
       path: '/profiles/$profileId/timeline'
@@ -630,21 +932,35 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   ConsentInviteRoute: ConsentInviteRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  HelpRoute: HelpRoute,
+  InviteRoute: InviteRoute,
+  LegalViewRoute: LegalViewRoute,
   LinkInviteRoute: LinkInviteRoute,
   LoginRoute: LoginRoute,
   MyProfileRoute: MyProfileRoute,
   NotificationsRoute: NotificationsRoute,
+  RegisterRoute: RegisterRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   UploadRoute: UploadRoute,
+  VerifyEmailRoute: VerifyEmailRoute,
   WaitingRoute: WaitingRoute,
+  AccountChangePasswordRoute: AccountChangePasswordRoute,
+  AccountLegalUpdateRoute: AccountLegalUpdateRoute,
+  AccountLocalPasswordRoute: AccountLocalPasswordRoute,
+  FamilyHomeRoute: FamilyHomeRoute,
+  FamilyInviteRoute: FamilyInviteRoute,
   ProfilesProfileIdRoute: ProfilesProfileIdRoute,
   ProfilesNewRoute: ProfilesNewRoute,
   RemindersReminderIdRoute: RemindersReminderIdRoute,
   ReviewDocumentIdRoute: ReviewDocumentIdRoute,
   RevisitRemindersReminderIdRoute: RevisitRemindersReminderIdRoute,
   SpikeBody3dRoute: SpikeBody3dRoute,
+  AccountIndexRoute: AccountIndexRoute,
   ReviewIndexRoute: ReviewIndexRoute,
   MyProfilePainIssueIdRoute: MyProfilePainIssueIdRoute,
   ProfilesProfileIdDocumentsRoute: ProfilesProfileIdDocumentsRoute,
+  ProfilesProfileIdGuardiansRoute: ProfilesProfileIdGuardiansRoute,
   ProfilesProfileIdLabResultsRoute: ProfilesProfileIdLabResultsRoute,
   ProfilesProfileIdManualRoute: ProfilesProfileIdManualRoute,
   ProfilesProfileIdMedicationsRoute: ProfilesProfileIdMedicationsRoute,
@@ -652,6 +968,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfilesProfileIdRemindersRoute: ProfilesProfileIdRemindersRoute,
   ProfilesProfileIdRevisitsRoute: ProfilesProfileIdRevisitsRoute,
   ProfilesProfileIdSummaryRoute: ProfilesProfileIdSummaryRoute,
+  ProfilesProfileIdTemperaturesRoute: ProfilesProfileIdTemperaturesRoute,
   ProfilesProfileIdTimelineRoute: ProfilesProfileIdTimelineRoute,
   ProfilesProfileIdPainIssueIdRoute: ProfilesProfileIdPainIssueIdRoute,
   ProfilesProfileIdPrescriptionsPrescriptionIdRoute:

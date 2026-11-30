@@ -42,7 +42,16 @@ describe('E21-S2-T1 — tab và thẻ đau nhức', () => {
   });
   it('hiện đúng vùng, giờ Việt Nam qua ngày, mức và số lần; không có thao tác chưa được nối', () => {
     const html = renderToStaticMarkup(<PainIssueCard issue={issue} />);
-    for (const text of ['Đầu gối · trái', 'Sau khi đi bộ', '6', '/10', '07/11', '01:30', '3 lần ghi'])
+    for (const text of [
+      '/images/pain-regions/knee.svg',
+      'Đầu gối · trái',
+      'Sau khi đi bộ',
+      '6',
+      '/10',
+      '07/11',
+      '01:30',
+      '3 lần ghi',
+    ])
       expect(html).toContain(text);
     expect(html).not.toMatch(/<button|<a |bất thường|nghiêm trọng/);
     const closed = renderToStaticMarkup(<PainIssueCard issue={resolved} />);

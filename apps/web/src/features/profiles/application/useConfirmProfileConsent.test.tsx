@@ -7,9 +7,14 @@ import { profileScopeKey } from './profileScopeKey';
 import { useConfirmProfileConsent } from './useConfirmProfileConsent';
 const session: ProfileSession = {
   account: { id: 'main', displayName: 'Cha', isSystemAdmin: false, healthProfileId: null },
-  family: { id: 'f', name: 'Nhà' },
+  family: { id: 'f', name: 'Nhà', isOwner: false },
   role: 'main',
   csrfToken: 'csrf',
+  authMethod: 'local',
+  hasLocalCredential: true,
+  onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
+  emailStatus: { email: null, emailVerified: false, pendingEmail: null },
+  features: { redactionSuggestions: false, localEnrollmentEnabled: false },
 };
 const profile: ProfileListItem = {
   id: 'p',
@@ -57,7 +62,7 @@ describe('TC-558 — xác nhận trong phiên và làm mới cache', () => {
   });
   it.each([
     { ...session, role: 'member' as const },
-    { ...session, family: { id: 'other', name: 'Khác' } },
+    { ...session, family: { id: 'other', name: 'Khác', isOwner: false } },
     { ...session, csrfToken: '' },
   ])('không gửi khi phiên không đủ điều kiện', async (context) => {
     const confirm = vi.fn(async () => profile);

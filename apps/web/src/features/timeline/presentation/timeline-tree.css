@@ -1,0 +1,173 @@
+/* Bố cục cây thời gian theo ngày (3D Warm Clay Bento, Light & Dark). */
+.timeline-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-day-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.timeline-day-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.timeline-day-trunk-dot {
+  position: relative;
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1.5px solid color-mix(in srgb, var(--color-accent) 32%, transparent);
+  background: linear-gradient(135deg, var(--color-clay-icon-start), var(--color-clay-icon-end));
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--color-household-shadow) 12%, transparent);
+}
+
+.timeline-day-trunk-core {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.timeline-day-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-border) 45%, transparent);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: var(--font-caption);
+  line-height: var(--line-caption);
+  font-weight: 700;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-household-shadow) 6%, transparent);
+}
+
+.timeline-day-count {
+  font-size: var(--font-caption);
+  line-height: var(--line-caption);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.timeline-day-branches {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 0 13px;
+  padding: 14px 0 0 24px;
+  list-style: none;
+}
+
+.timeline-day-branches::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 24px;
+  left: 0;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-accent) 45%, transparent),
+    color-mix(in srgb, var(--color-border) 70%, transparent)
+  );
+}
+
+.timeline-leaf {
+  position: relative;
+  min-width: 0;
+}
+
+/* Nhánh cong nối từ trục ngày sang thẻ sự kiện. */
+.timeline-leaf::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -24px;
+  width: 22px;
+  height: 26px;
+  border-left: 2px solid color-mix(in srgb, var(--color-accent) 36%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--color-accent) 36%, transparent);
+  border-bottom-left-radius: 12px;
+  pointer-events: none;
+}
+
+.timeline-leaf::after {
+  content: '';
+  position: absolute;
+  top: 21px;
+  left: -6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 2px solid var(--color-surface);
+  background: var(--color-secondary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-secondary) 22%, transparent);
+  pointer-events: none;
+}
+
+.timeline-leaf-card {
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--color-border) 42%, transparent);
+  background: var(--color-surface);
+  box-shadow:
+    0 6px 20px color-mix(in srgb, var(--color-household-shadow) 5%, transparent),
+    0 1px 2px color-mix(in srgb, var(--color-shadow) 3%, transparent);
+  transition:
+    border-color 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+
+.timeline-leaf-card:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 34%, transparent);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--color-household-shadow) 9%, transparent);
+}
+
+:root[data-theme='dark'] .timeline-day-trunk-dot,
+:root[data-theme='dark'] .timeline-day-pill,
+:root[data-theme='dark'] .timeline-leaf-card {
+  box-shadow: none;
+  border-color: var(--color-border);
+}
+
+:root[data-theme='dark'] .timeline-day-trunk-dot {
+  background: var(--color-accent-soft);
+}
+
+@media (max-width: 639px) {
+  .timeline-day-branches {
+    margin-left: 13px;
+    padding-left: 18px;
+  }
+
+  .timeline-leaf::before {
+    left: -18px;
+    width: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-leaf-card {
+    transition: none;
+  }
+}

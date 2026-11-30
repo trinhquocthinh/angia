@@ -6,10 +6,11 @@ import { DocumentImageFullscreen } from './DocumentImageFullscreen';
 import { DocumentImageViewer } from './DocumentImageViewer';
 
 const sizeLabel = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
+
 function ImageNotice({ text }: { text: string }) {
   return (
-    <div className="flex min-h-48 flex-1 items-center justify-center rounded-xl bg-[#eaf6f5]">
-      <div className="flex max-w-xs flex-col items-center gap-3 p-6 text-center text-sm text-[#55615f]">
+    <div className="flex min-h-48 flex-1 items-center justify-center rounded-2xl bg-accent-soft/80">
+      <div className="flex max-w-xs flex-col items-center gap-3 p-6 text-center text-caption text-text-secondary">
         <DocumentIcon name="image" size={40} />
         <p>{text}</p>
       </div>
@@ -33,14 +34,19 @@ export function DocumentImagePanel({ document }: { document: SourceDocument }) {
   return (
     <section
       aria-label="Hình chụp giấy tờ"
-      className="flex flex-col gap-2 overflow-hidden rounded-[20px] bg-white p-3 shadow-card xl:sticky xl:top-[88px] xl:h-[calc(100dvh-104px)] xl:self-start"
+      className="review-image-panel flex flex-col gap-3 overflow-hidden rounded-3xl bg-surface p-3.5 shadow-card"
     >
-      <div className="flex items-center justify-between gap-2 px-1 text-[#404945]">
-        <span className="flex items-center gap-1.5 text-[13px] font-semibold text-[#004135]">
-          <DocumentIcon name="image" size={16} /> Hình chụp giấy tờ
+      <div className="flex items-center justify-between gap-2 px-1 text-text-secondary">
+        <span className="flex items-center gap-2.5 text-body font-semibold text-accent">
+          <span className="profile-porcelain-tile h-10 w-10 rounded-xl" aria-hidden="true">
+            <img src="/images/documents/doc-photo.svg" alt="" width={24} height={24} loading="lazy" />
+          </span>
+          Hình chụp giấy tờ
         </span>
         {document.hasImage && (
-          <span className="text-xs font-medium tabular-nums">JPG · {sizeLabel(document.sizeBytes)}</span>
+          <span className="rounded-lg bg-surface-container px-2.5 py-1 text-caption font-semibold tabular-nums text-text-secondary">
+            JPG · {sizeLabel(document.sizeBytes)}
+          </span>
         )}
       </div>
       {!document.hasImage ? (
@@ -51,10 +57,16 @@ export function DocumentImagePanel({ document }: { document: SourceDocument }) {
         <DocumentImageViewer {...viewerProps} onExpand={() => setExpanded(true)} />
       )}
       {document.hasImage && (
-        <p className="flex items-center gap-1.5 px-1 text-xs text-[#404945]">
-          <span className="text-[#286958]">
-            <DocumentIcon name="shield" size={16} />
-          </span>
+        <p className="flex items-center gap-2 rounded-xl bg-accent-soft/75 px-3 py-2 text-caption text-text-secondary">
+          <img
+            src="/images/profiles/profile-shield-check.svg"
+            alt=""
+            width={18}
+            height={18}
+            loading="lazy"
+            aria-hidden="true"
+            className="shrink-0"
+          />
           Đây là bản đã che. AN GIA không lưu ảnh chưa che.
         </p>
       )}

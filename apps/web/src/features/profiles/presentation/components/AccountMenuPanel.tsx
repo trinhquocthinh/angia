@@ -1,68 +1,61 @@
 import { Link } from '@tanstack/react-router';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
-import { SelfProfileMenuItem } from './SelfProfileMenuItem';
-import { SoonMenuItem } from './SoonMenuItem';
-import type { ProfileSession } from '../../application/ports';
-import { roleLabel } from './roleLabel';
-
-const item =
-  'flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm text-[#131d1d] transition-colors hover:bg-[#eaf6f5] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#286958]';
-
-// Nội dung menu tài khoản; mục chưa có trang (hồ sơ cá nhân, cài đặt gia đình) để vô hiệu.
-export function AccountMenuPanel({
-  session,
-  pending,
-  error,
-  onLogout,
-}: {
-  session: ProfileSession;
-  pending: boolean;
-  error: boolean;
-  onLogout: () => void;
-}) {
+import { AccountMenuIcon } from './AccountMenuIcon';
+import { AccountMenuItem } from './AccountMenuItem';
+import { AccountMenuIdentity } from './AccountMenuIdentity';
+import { AccountMenuDestinations } from './AccountMenuDestinations';
+import type { AccountMenuProps } from './accountMenuTypes';
+type Props = AccountMenuProps & { onClose?: (() => void) | undefined };
+export function AccountMenuPanel({ session, pending, error, onLogout, onClose }: Props) {
   return (
-    <>
-      <div className="flex flex-col border-b border-[#e4f0f0] px-4 pt-2 pb-3">
-        <span className="truncate text-sm font-semibold text-[#131d1d]">{session.account.displayName}</span>
-        <span className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#aef0da]/60 px-2.5 py-1 text-xs font-medium text-[#20594b]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#20594b]" />
-          {roleLabel(session.role)}
+    <div className="account-menu-content">
+      <AccountMenuIdentity session={session} onClose={onClose} />
+      {!session.family && !session.account.isSystemAdmin && (
+        <Link to="/waiting" search={{ step: 'create' }} className="account-menu-context" onClick={onClose}>
+          <AccountMenuIcon name="home" />
+          <span>
+            <strong>Gia đình số AN GIA</strong>
+            <span>Tạo nhà đầu tiên để thêm người thân</span>
+          </span>
+          <b>
+            Khởi tạo <AdminIcon name="chevron_right" size={16} />
+          </b>
+        </Link>
+      )}
+      <AccountMenuDestinations session={session} onClose={onClose} />
+      <div className="account-menu-links">
+        <AccountMenuItem
+          to="/account"
+          icon="account-settings"
+          label="Quản lý tài khoản"
+          description="Bảo mật & cài đặt"
+          onClose={onClose}
+        />
+      </div>
+      <div className="account-menu-divider" />
+      <button
+        type="button"
+        aria-label={pending ? 'Đang đăng xuất…' : 'Đăng xuất'}
+        aria-description="Thoát khỏi thiết bị này"
+        className="account-menu-logout"
+        disabled={pending}
+        onClick={onLogout}
+      >
+        <AccountMenuIcon name="logout" />
+        <span>
+          <strong>{pending ? 'Đang đăng xuất…' : 'Đăng xuất'}</strong>
+          <small>Thoát khỏi thiết bị này</small>
         </span>
-      </div>
-      <div className="flex flex-col py-1">
-        {session.account.healthProfileId && <SelfProfileMenuItem className={item} />}
-        <SoonMenuItem icon="account_circle" label="Hồ sơ cá nhân" className={item} />
-        {session.account.isSystemAdmin && (
-          <Link to="/admin" className={`${item} justify-between`}>
-            <span className="flex items-center gap-3">
-              <span className="text-[#20594b]">
-                <AdminIcon name="admin_panel_settings" />
-              </span>
-              Quản trị hệ thống
-            </span>
-            <span className="rounded-md bg-[#b4eedc] px-2 py-0.5 text-[11px] font-bold tracking-wider text-[#002019] uppercase">
-              Admin
-            </span>
-          </Link>
-        )}
-        <SoonMenuItem icon="group_add" label="Cài đặt gia đình" className={item} />
-      </div>
-      <div className="mt-1 border-t border-[#e4f0f0] pt-1">
-        <button
-          type="button"
-          className={`${item} text-[#ba1a1a] hover:bg-[#ffdad6]/20`}
-          disabled={pending}
-          onClick={onLogout}
-        >
-          <AdminIcon name="logout" />
-          {pending ? 'Đang đăng xuất…' : 'Đăng xuất'}
-        </button>
-        {error && (
-          <p role="alert" className="px-4 pb-1 text-xs text-[#ba1a1a]">
-            Không thể đăng xuất. Vui lòng thử lại.
-          </p>
-        )}
-      </div>
-    </>
+        <span className="account-menu-logout-chevron">
+          <AdminIcon name="chevron_right" />
+        </span>
+      </button>
+      {error && (
+        <p role="alert" className="text-danger">
+          Không thể đăng xuất. Vui lòng thử lại.
+        </p>
+      )}
+      <p className="account-menu-footnote">AN GIA • Sổ tay chăm sóc gia đình</p>
+    </div>
   );
 }

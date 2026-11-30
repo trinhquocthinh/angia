@@ -1,3 +1,4 @@
+import { createLegalRepository } from '@src/features/legal/infrastructure/createLegalRepository.js';
 import { createStubAiBudgetDeps } from '@src/shared/test/createStubAiBudgetDeps.js';
 import { createStubReviewDeps } from '@src/shared/test/createStubReviewDeps.js';
 import { createStubDocumentDeps } from '@src/shared/test/createStubDocumentDeps.js';
@@ -63,6 +64,7 @@ describe('GET /api/auth/login + /api/auth/callback', () => {
       profileLinks: createStubProfileLinkDeps(),
       documents: createStubDocumentDeps(),
       ...createStubReviewDeps(),
+      legal: createLegalRepository(database),
       healthProbes: { db: () => Promise.resolve(), storage: () => Promise.resolve() },
       auth: {
         login: {
@@ -104,7 +106,7 @@ describe('GET /api/auth/login + /api/auth/callback', () => {
     });
 
     expect(response.status).toBe(302);
-    expect(response.headers.get('location')).toBe('/');
+    expect(response.headers.get('location')).toBe('/account/legal-update');
     const setCookie = cookiesOf(response).join('\n');
     expect(setCookie).toMatch(/angia_session=.+; Path=\/; Expires=[^;]+; HttpOnly; Secure; SameSite=Lax/);
     expect(setCookie).toMatch(/angia_oidc=; Max-Age=0; Path=\/api\/auth/);

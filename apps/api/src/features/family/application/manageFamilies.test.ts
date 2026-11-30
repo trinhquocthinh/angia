@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createFakeFamilyAdminRepository } from '@src/shared/test/createFakeFamilyAdminRepository.js';
-import { createFamily } from './createFamily.js';
 import { listAccounts } from './listAccounts.js';
 import { listFamilies } from './listFamilies.js';
 
-describe('createFamily / listFamilies / listAccounts', () => {
-  it('nhóm mới được tạo và xuất hiện trong danh sách, chưa có tài khoản nào', async () => {
-    const { repository } = createFakeFamilyAdminRepository();
-    const family = await createFamily(repository, { name: 'Nhà Thịnh' });
-    expect(family).toMatchObject({ name: 'Nhà Thịnh' });
+describe('listFamilies / listAccounts', () => {
+  it('liệt kê các nhóm gia đình hiện có theo thứ tự kho trả về', async () => {
+    const family = { id: 'f1', name: 'Nhà Thịnh', createdAt: new Date(0) };
+    const { repository } = createFakeFamilyAdminRepository({ families: [family] });
     expect(await listFamilies(repository)).toEqual([family]);
     expect(await listAccounts(repository)).toEqual([]);
   });

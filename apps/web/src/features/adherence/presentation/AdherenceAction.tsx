@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { HealthProfile, ProfileSession } from '@src/features/profiles/application/ports';
 import type { AdherencePeriod } from '../application/ports';
 import { createAdherenceRepository } from '../infrastructure/createAdherenceRepository';
-import { AdherenceSheet } from './AdherenceSheet';
+
+const AdherenceSheet = lazy(() =>
+  import('./AdherenceSheet').then((module) => ({ default: module.AdherenceSheet })),
+);
 
 const repository = createAdherenceRepository();
 
@@ -17,19 +20,21 @@ export function AdherenceAction({ profile, session, onSaved }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="min-h-11 rounded-xl bg-[#e3efea] px-4 text-sm font-semibold text-[#004135] transition-colors hover:bg-[#d3e7df] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#286958]"
+        className="inline-flex min-h-btn items-center rounded-2xl border border-border/45 bg-surface px-4 text-button-secondary font-semibold text-accent shadow-stitch-sm transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         Ghi thực tế dùng thuốc
       </button>
       {open && (
-        <AdherenceSheet
-          key={`${session.account.id}:${session.family.id}:${profile.id}`}
-          profile={profile}
-          session={session}
-          repository={repository}
-          onClose={() => setOpen(false)}
-          onSaved={onSaved}
-        />
+        <Suspense fallback={null}>
+          <AdherenceSheet
+            key={`${session.account.id}:${session.family.id}:${profile.id}`}
+            profile={profile}
+            session={session}
+            repository={repository}
+            onClose={() => setOpen(false)}
+            onSaved={onSaved}
+          />
+        </Suspense>
       )}
     </>
   );

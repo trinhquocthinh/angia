@@ -1,7 +1,9 @@
 import { Link } from '@tanstack/react-router';
+import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
+import { currentVietnamYear } from '../../application/currentVietnamYear';
 import { ProfileConsentStatus } from './ProfileConsentStatus';
 import { ProfileCardActions } from './ProfileCardActions';
-import { ProfileBasisBadge } from './ProfileBasisBadge';
+import { ProfileCardHeader } from './ProfileCardHeader';
 import type { ProfileListItem } from '../../application/ports';
 
 type ProfileCardProps = {
@@ -12,57 +14,61 @@ type ProfileCardProps = {
   onWithdraw?: (() => void) | undefined;
 };
 
+const primaryBtn =
+  'mt-3 inline-flex min-h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-2.5 text-center text-button-primary font-semibold text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus';
+const secondaryBtn =
+  'mt-2.5 inline-flex min-h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border/50 bg-bg px-4 py-2 text-center text-button-secondary font-semibold text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus';
+
 export function ProfileCard({ profile, onConsent, onLink, onDelete, onWithdraw }: ProfileCardProps) {
   const action = profile.consentAction;
+  const confirmed = profile.consentStatus === 'confirmed';
   return (
-    <article className="flex flex-col rounded-2xl border border-[#bfc9c4]/30 bg-white p-5 shadow-sm transition-all duration-200 hover:border-[#bfc9c4]/50 hover:shadow-md lg:rounded-3xl lg:p-6">
-      <div className="flex items-start justify-between gap-3">
-        {/* Lối vào hồ sơ ở mọi cỡ màn — dưới lg không có điều hướng hồ sơ nên đây là lối vào chính (LG-01). */}
-        <Link
-          to="/profiles/$profileId"
-          params={{ profileId: profile.id }}
-          className="flex min-h-11 min-w-0 items-center gap-3 rounded-2xl hover:text-[#004135] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#286958] lg:gap-3.5"
-        >
-          <span
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#aef0da] text-lg font-semibold text-[#002019] shadow-sm select-none lg:h-14 lg:w-14 lg:rounded-2xl lg:text-xl lg:font-bold"
-            aria-hidden="true"
-          >
-            {profile.displayName.slice(0, 1)}
-          </span>
-          <div className="min-w-0">
-            <h2 className="break-words text-xl leading-7 font-semibold text-[#131d1d] lg:text-lg lg:leading-6">
-              {profile.displayName}
-            </h2>
-            {profile.birthYear !== null && (
-              <p className="text-xs font-semibold text-[#404945] lg:text-[13px] lg:leading-5 lg:font-normal">
-                Năm sinh {profile.birthYear}
-              </p>
-            )}
-          </div>
-        </Link>
-        <ProfileBasisBadge basis={profile.consentBasis} />
-      </div>
+    <article className="profile-member-card group flex flex-col p-5 md:p-6">
+      <ProfileCardHeader profile={profile} />
+      <Link
+        to="/profiles/$profileId"
+        params={{ profileId: profile.id }}
+        className="mb-4 block min-w-0 rounded-xl transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
+      >
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <h2 className="auth-heading break-words text-heading-2 font-semibold text-text-primary group-hover:text-accent">
+            {profile.displayName}
+          </h2>
+          {profile.birthYear !== null && (
+            <span className="text-caption font-medium text-text-secondary">
+              {currentVietnamYear() - profile.birthYear} tuổi
+            </span>
+          )}
+        </div>
+        {profile.birthYear !== null && (
+          <p className="mt-0.5 text-caption text-text-secondary">Năm sinh {profile.birthYear}</p>
+        )}
+      </Link>
+      <div className="h-px w-full bg-surface-container" aria-hidden="true" />
       <ProfileConsentStatus profile={profile} />
       {(action === 'attestation' || action === 'self') && (
-        <button
-          className="mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl px-5 py-2.5 text-center text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#286958] bg-[#004135] text-white"
-          onClick={() => onConsent(profile)}
-        >
+        <button type="button" className={primaryBtn} onClick={() => onConsent(profile)}>
+          <AdminIcon name="check_circle" size={18} />
           Xác nhận đồng ý
         </button>
       )}
       {!profile.hasLinkedAccount && (
-        <button
-          className="mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl px-5 py-2.5 text-center text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#286958] bg-[#e4f0f0] text-[#004135]"
-          onClick={() => onLink(profile)}
-        >
+        <button type="button" className={secondaryBtn} onClick={() => onLink(profile)}>
+          <img
+            src="/images/profiles/profile-link.svg"
+            alt=""
+            width={18}
+            height={18}
+            aria-hidden="true"
+            className="shrink-0"
+          />
           Tạo link liên kết tài khoản
         </button>
       )}
       <ProfileCardActions
         profileId={profile.id}
         onDelete={() => onDelete(profile)}
-        onWithdraw={profile.consentStatus === 'confirmed' ? onWithdraw : undefined}
+        onWithdraw={confirmed ? onWithdraw : undefined}
       />
     </article>
   );

@@ -281,6 +281,111 @@
       "when": 1793896141327,
       "tag": "0039_pain_journal",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1794464332457,
+      "tag": "0040_local_identity_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1794906130403,
+      "tag": "0041_v1_household",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1794906130404,
+      "tag": "0042_founding_invitation_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1794906130405,
+      "tag": "0043_join_invitation_lookup",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1794906130406,
+      "tag": "0044_founding_invitation_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1794906130407,
+      "tag": "0045_invitation_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1794906130408,
+      "tag": "0046_family_deletion_job_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1794906130409,
+      "tag": "0047_audit_password_reset_notice_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1795273323549,
+      "tag": "0048_email_verification",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1795278977802,
+      "tag": "0049_password_reset_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1795318801761,
+      "tag": "0050_data_exports",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1795318861761,
+      "tag": "0051_data_export_window_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1795329090358,
+      "tag": "0052_account_deletion",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1795329150358,
+      "tag": "0053_admin_audit_stats_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1795868087310,
+      "tag": "0054_account_onboarding",
+      "breakpoints": true
     }
   ]
 }

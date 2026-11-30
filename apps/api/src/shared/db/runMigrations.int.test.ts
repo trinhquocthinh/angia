@@ -1,8 +1,17 @@
 import pg from 'pg';
+import { HOUSEHOLD_RLS_TABLES } from '@src/shared/test/householdIsolationPlan.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import {
   EXPECTED_POLICIES,
+  DATA_EXPORT_IN_WINDOW,
+  DATA_EXPORT_ROLE,
+  DATA_EXPORT_WINDOW_TABLES,
+  dataExportWindowOnly,
+  FAMILY_DELETION_DUE_TABLES,
+  FAMILY_DELETION_ROLE,
+  FAMILY_DELETION_SCAN_QUAL,
+  familyDeletionDueOnly,
   NOT_SELF,
   PAIN_JOURNAL_TABLES,
   RLS_TABLES,
@@ -11,8 +20,10 @@ import {
 import { runMigrations } from './runMigrations.js';
 
 const SKELETON_TABLES = [
+  'account_credentials',
   'accounts',
   'adherence_periods',
+  'admin_audit_events',
   'ai_billing_sources',
   'ai_provider_charges',
   'ai_routing_audit',
@@ -20,32 +31,44 @@ const SKELETON_TABLES = [
   'as_needed_doses',
   'consent_invitations',
   'consent_legacy_attestations',
+  'data_exports',
+  'deleted_usernames',
   'dose_confirmations',
   'dose_slots',
+  'email_verification_tokens',
   'exercise_notes',
   'extraction_reservations',
   'extraction_spend',
   'extractions',
   'families',
+  'family_deletion_requests',
   'family_extraction_spend',
+  'family_invitations',
   'family_scan_quotas',
   'health_profiles',
   'lab_results',
+  'legal_acceptances',
+  'legal_document_versions',
   'measurements',
   'medication_courses',
   'object_purges',
   'ocr_operations',
+  'ownership_transfer_offers',
   'pain_entries',
   'pain_issue_status_events',
   'pain_issues',
+  'password_reset_tokens',
   'prescription_items',
   'prescriptions',
+  'profile_guardians',
   'profile_link_events',
   'profile_link_invitations',
   'push_subscriptions',
+  'rate_limit_buckets',
   'reminder_deliveries',
   'reminder_recipients',
   'reminders',
+  'removed_member_windows',
   'revisit_reminders',
   'scan_quota_audit',
   'scan_quota_months',
@@ -53,6 +76,7 @@ const SKELETON_TABLES = [
   'scan_quota_policy_audit',
   'sessions',
   'source_documents',
+  'system_settings',
   'temperature_readings',
   'upload_batches',
 ];
@@ -105,8 +129,12 @@ describe('runMigrations trên PostgreSQL rỗng', () => {
        WHERE schemaname = 'public'
        ORDER BY tablename, policyname`,
     );
-    expect([...PAIN_JOURNAL_TABLES, ...SELF_READ_ONLY_TABLES].sort()).toEqual(RLS_TABLES);
-    expect(new Set([...PAIN_JOURNAL_TABLES, ...SELF_READ_ONLY_TABLES]).size).toBe(RLS_TABLES.length);
+    expect([...PAIN_JOURNAL_TABLES, ...SELF_READ_ONLY_TABLES, ...HOUSEHOLD_RLS_TABLES].sort()).toEqual(
+      RLS_TABLES,
+    );
+    expect(new Set([...PAIN_JOURNAL_TABLES, ...SELF_READ_ONLY_TABLES, ...HOUSEHOLD_RLS_TABLES]).size).toBe(
+      RLS_TABLES.length,
+    );
     const expected: typeof policies.rows = RLS_TABLES.map((tablename) => ({
       tablename,
       policyname: 'family_isolation_policy',
@@ -128,6 +156,53 @@ describe('runMigrations trên PostgreSQL rỗng', () => {
           withCheck: cmd === 'DELETE' ? null : NOT_SELF,
         });
       }
+    }
+    for (const tablename of FAMILY_DELETION_DUE_TABLES) {
+      expected.push({
+        tablename,
+        policyname: 'family_deletion_due_only',
+        permissive: 'RESTRICTIVE',
+        roles: [FAMILY_DELETION_ROLE],
+        cmd: 'ALL',
+        ...familyDeletionDueOnly(tablename),
+      });
+    }
+    expected.push({
+      tablename: 'family_deletion_requests',
+      policyname: 'family_deletion_job_scan',
+      permissive: 'PERMISSIVE',
+      roles: [FAMILY_DELETION_ROLE],
+      cmd: 'SELECT',
+      qual: FAMILY_DELETION_SCAN_QUAL,
+      withCheck: null,
+    });
+    for (const { table, column } of [
+      ...DATA_EXPORT_WINDOW_TABLES,
+      { table: 'prescription_items', column: '' },
+    ]) {
+      expected.push({
+        tablename: table,
+        policyname: 'data_export_window_only',
+        permissive: 'RESTRICTIVE',
+        roles: [DATA_EXPORT_ROLE],
+        cmd: 'ALL',
+        qual: dataExportWindowOnly(table, column),
+        withCheck: null,
+      });
+    }
+    for (const [policyname, permissive, cmd] of [
+      ['data_export_window_only', 'RESTRICTIVE', 'ALL'],
+      ['data_export_window_scan', 'PERMISSIVE', 'SELECT'],
+    ] as const) {
+      expected.push({
+        tablename: 'removed_member_windows',
+        policyname,
+        permissive,
+        roles: [DATA_EXPORT_ROLE],
+        cmd,
+        qual: DATA_EXPORT_IN_WINDOW,
+        withCheck: null,
+      });
     }
     expect(policies.rows).toEqual(
       expected.sort(
