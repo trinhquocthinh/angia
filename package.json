@@ -50,6 +50,7 @@
     "ops:identity-rollback": "tsx scripts/ops/identityRollback.ts",
     "ops:identity-reconcile": "tsx scripts/ops/identityReconcile.ts",
     "ops:legal-seed": "tsx --env-file-if-exists=.env scripts/ops/seedLegalDocuments.ts",
+    "ops:legal-pdf": "tsx scripts/ops/renderLegalPdfs.ts",
     "ops:seed-fake": "tsx --env-file-if-exists=.env scripts/ops/seedFake.ts",
     "ops:ocr-latency": "tsx --env-file-if-exists=.env scripts/ops/measureOcrLatency.ts",
     "ops:reminder-audit": "tsx --env-file-if-exists=.env scripts/ops/auditReminders.ts",

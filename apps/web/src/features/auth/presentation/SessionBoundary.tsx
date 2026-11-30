@@ -4,7 +4,7 @@ import { isConsentInvitationRoute } from '../application/isConsentInvitationRout
 import { AuthBoundary } from './AuthBoundary';
 export function SessionBoundary({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  return isConsentInvitationRoute(pathname) || pathname === '/verify-email' ? (
+  return isConsentInvitationRoute(pathname) || pathname === '/verify-email' || pathname === '/legal-view' ? (
     children
   ) : (
     <AuthBoundary>{children}</AuthBoundary>

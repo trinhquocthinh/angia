@@ -28,5 +28,6 @@ it('đang tải legal: chưa có URL tự tạo, nút gửi vô hiệu và check
   expect(html).not.toContain('checked=""');
   expect(html).toMatch(/<button[^>]*(disabled=""[^>]*type="submit"|type="submit"[^>]*disabled="")/);
   expect(html).not.toContain('href="/legal/');
+  expect(html).not.toContain('href="/legal-view');
   client.clear();
 });

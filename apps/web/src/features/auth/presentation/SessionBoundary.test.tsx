@@ -29,3 +29,10 @@ it('TC-925: xác minh email công khai không tải phiên kể cả khi phiên 
   expect(renderToStaticMarkup(<SessionBoundary>Xác minh</SessionBoundary>)).toBe('Xác minh');
   expect(mocked.auth).not.toHaveBeenCalled();
 });
+
+it('TC-752: trang đọc văn bản pháp lý công khai không bọc AuthBoundary', () => {
+  mocked.auth.mockClear();
+  mocked.path = '/legal-view';
+  expect(renderToStaticMarkup(<SessionBoundary>Văn bản pháp lý</SessionBoundary>)).toBe('Văn bản pháp lý');
+  expect(mocked.auth).not.toHaveBeenCalled();
+});

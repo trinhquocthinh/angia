@@ -15,6 +15,7 @@ import { Route as ConsentInviteRouteImport } from './routes/consent-invite'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as InviteRouteImport } from './routes/invite'
+import { Route as LegalViewRouteImport } from './routes/legal-view'
 import { Route as LinkInviteRouteImport } from './routes/link-invite'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MyProfileRouteImport } from './routes/my-profile'
@@ -81,6 +82,11 @@ const HelpRoute = HelpRouteImport.update({
 const InviteRoute = InviteRouteImport.update({
   id: '/invite',
   path: '/invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalViewRoute = LegalViewRouteImport.update({
+  id: '/legal-view',
+  path: '/legal-view',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LinkInviteRoute = LinkInviteRouteImport.update({
@@ -289,6 +295,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
   '/invite': typeof InviteRoute
+  '/legal-view': typeof LegalViewRoute
   '/link-invite': typeof LinkInviteRoute
   '/login': typeof LoginRoute
   '/my-profile': typeof MyProfileRoute
@@ -334,6 +341,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
   '/invite': typeof InviteRoute
+  '/legal-view': typeof LegalViewRoute
   '/link-invite': typeof LinkInviteRoute
   '/login': typeof LoginRoute
   '/my-profile': typeof MyProfileRoute
@@ -380,6 +388,7 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
   '/invite': typeof InviteRoute
+  '/legal-view': typeof LegalViewRoute
   '/link-invite': typeof LinkInviteRoute
   '/login': typeof LoginRoute
   '/my-profile': typeof MyProfileRoute
@@ -427,6 +436,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/help'
     | '/invite'
+    | '/legal-view'
     | '/link-invite'
     | '/login'
     | '/my-profile'
@@ -472,6 +482,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/help'
     | '/invite'
+    | '/legal-view'
     | '/link-invite'
     | '/login'
     | '/my-profile'
@@ -517,6 +528,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/help'
     | '/invite'
+    | '/legal-view'
     | '/link-invite'
     | '/login'
     | '/my-profile'
@@ -563,6 +575,7 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   HelpRoute: typeof HelpRoute
   InviteRoute: typeof InviteRoute
+  LegalViewRoute: typeof LegalViewRoute
   LinkInviteRoute: typeof LinkInviteRoute
   LoginRoute: typeof LoginRoute
   MyProfileRoute: typeof MyProfileRoute
@@ -644,6 +657,13 @@ declare module '@tanstack/react-router' {
       path: '/invite'
       fullPath: '/invite'
       preLoaderRoute: typeof InviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal-view': {
+      id: '/legal-view'
+      path: '/legal-view'
+      fullPath: '/legal-view'
+      preLoaderRoute: typeof LegalViewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/link-invite': {
@@ -915,6 +935,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   HelpRoute: HelpRoute,
   InviteRoute: InviteRoute,
+  LegalViewRoute: LegalViewRoute,
   LinkInviteRoute: LinkInviteRoute,
   LoginRoute: LoginRoute,
   MyProfileRoute: MyProfileRoute,

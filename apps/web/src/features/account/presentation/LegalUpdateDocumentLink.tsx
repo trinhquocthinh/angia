@@ -1,4 +1,5 @@
 import type { CurrentLegal } from '../application/ports';
+import { buildLegalReaderHref } from '../domain/legalReaderPath';
 import { LegalUpdateIcon } from './LegalUpdateIcon';
 
 export function LegalUpdateDocumentLink({
@@ -17,7 +18,12 @@ export function LegalUpdateDocumentLink({
     year: 'numeric',
   }).format(new Date(document.publishedAt));
   return (
-    <a className="legal-update-document" href={document.url} target="_blank" rel="noopener noreferrer">
+    <a
+      className="legal-update-document"
+      href={buildLegalReaderHref(document.url)}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       <LegalUpdateIcon name={icon} />
       <span className="legal-update-document-title">
         Đọc {label}

@@ -40,5 +40,19 @@
     "publishedAt": "2026-11-20T00:00:00.000Z",
     "material": true,
     "file": "legal/privacy-v0-2-draft.md"
+  },
+  {
+    "kind": "terms",
+    "version": "1.0",
+    "publishedAt": "2026-11-30T00:00:00.000Z",
+    "material": true,
+    "file": "legal/terms-v1-0.md"
+  },
+  {
+    "kind": "privacy",
+    "version": "1.0",
+    "publishedAt": "2026-11-30T00:00:00.000Z",
+    "material": true,
+    "file": "legal/privacy-v1-0.md"
   }
 ]
