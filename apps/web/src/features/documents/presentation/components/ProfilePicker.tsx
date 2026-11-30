@@ -1,8 +1,34 @@
 import { Link } from '@tanstack/react-router';
+import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import type { HealthProfile } from '@src/features/profiles/application/ports';
+import { ProfileAgeAvatar } from '@src/features/profiles/presentation/components/ProfileAgeAvatar';
 import { ChoiceChip } from './ChoiceChip';
-import { DocumentIcon } from './DocumentIcon';
 import { PickerCard } from './PickerCard';
+
+function ProfileChipMark({
+  selected,
+  name,
+  birthYear,
+}: {
+  selected: boolean;
+  name: string;
+  birthYear: number | null;
+}) {
+  if (selected)
+    return (
+      <span className="angia-modal-pop text-on-accent">
+        <AdminIcon name="check_circle" size={18} />
+      </span>
+    );
+  return (
+    <span
+      className="inline-flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface text-caption font-bold text-accent"
+      aria-hidden="true"
+    >
+      <ProfileAgeAvatar displayName={name} birthYear={birthYear} size={24} />
+    </span>
+  );
+}
 
 // BR-009: chỉ hồ sơ đã đồng thuận mới chọn được; hồ sơ khác hiển thị mờ kèm lý do.
 export function ProfilePicker({
@@ -18,11 +44,11 @@ export function ProfilePicker({
 }) {
   const waiting = profiles.filter((profile) => profile.consentStatus !== 'confirmed');
   return (
-    <PickerCard icon="family" title="Của ai?" hint="Bắt buộc" required>
+    <PickerCard iconSrc="/images/today/today-family-profiles.svg" title="Của ai?" hint="Bắt buộc" required>
       {profiles.length === 0 && (
-        <p className="text-sm text-text-secondary">
+        <p className="text-caption text-text-secondary">
           Chưa có hồ sơ.{' '}
-          <Link to="/profiles/new" className="font-semibold text-[#286958] underline">
+          <Link to="/profiles/new" className="font-semibold text-accent underline">
             Tạo hồ sơ
           </Link>
         </p>
@@ -38,22 +64,16 @@ export function ProfilePicker({
             disabled={!ready || locked}
             onClick={() => onSelect(profile.id)}
           >
-            {selected ? (
-              <span className="angia-modal-pop text-[#b3eddf]">
-                <DocumentIcon name="checkCircle" size={16} />
-              </span>
-            ) : (
-              <span className="h-2 w-2 rounded-full bg-[#bfc9c4]" aria-hidden="true" />
-            )}
+            <ProfileChipMark selected={selected} name={profile.displayName} birthYear={profile.birthYear} />
             <span className="break-words">{profile.displayName}</span>
             {!ready && <span className="font-normal">· chưa xác nhận</span>}
           </ChoiceChip>
         );
       })}
       {waiting.length > 0 && (
-        <p className="w-full text-xs leading-5 text-[#55615f]">
+        <p className="w-full text-caption text-text-secondary">
           Hồ sơ chưa có xác nhận cần gửi link mời ở{' '}
-          <Link to="/" className="font-semibold text-[#286958] underline">
+          <Link to="/" className="font-semibold text-accent underline">
             Trang chủ
           </Link>{' '}
           trước khi tải ảnh.

@@ -11,6 +11,11 @@ const waiting: components['schemas']['MeContextResponse'] = {
   family: null,
   role: null,
   csrfToken: 'csrf',
+  authMethod: 'local',
+  hasLocalCredential: true,
+  onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
+  emailStatus: { email: null, emailVerified: false, pendingEmail: null },
+  features: { redactionSuggestions: false, localEnrollmentEnabled: false },
 };
 
 const router = vi.hoisted(() => ({ pathname: '/', navigate: vi.fn() }));
@@ -58,14 +63,14 @@ describe('Chặn nội dung trước khi kiểm tra phiên', () => {
     expect(renderBoundary(waiting)).not.toContain('Nội dung gia đình');
   });
   it('đã có nhóm: hiển thị nội dung tuyến được yêu cầu', () => {
-    expect(renderBoundary({ ...waiting, family: { id: 'family', name: 'Nhà An' }, role: 'main' })).toContain(
-      'Nội dung gia đình',
-    );
+    expect(
+      renderBoundary({ ...waiting, family: { id: 'family', name: 'Nhà An', isOwner: false }, role: 'main' }),
+    ).toContain('Nội dung gia đình');
   });
 });
 
 const reminderPath = '/reminders/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';
-const member = { ...waiting, family: { id: 'family', name: 'Nhà An' }, role: 'member' };
+const member = { ...waiting, family: { id: 'family', name: 'Nhà An', isOwner: false }, role: 'member' };
 function stubSessionStorage(seed: Record<string, string> = {}) {
   const data = new Map(Object.entries(seed));
   vi.stubGlobal('sessionStorage', {
@@ -103,5 +108,30 @@ describe('Quay lại lời nhắc sau đăng nhập (SPEC-035)', () => {
     router.pathname = reminderPath;
     expect(renderWithEffects(member)).toContain('Nội dung gia đình');
     expect(router.navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe('Luồng tài khoản bắt buộc', () => {
+  it('TC-748: vẫn hiển thị trang đổi mật khẩu khi /api/me không trả ngữ cảnh', () => {
+    router.pathname = '/account/change-password';
+    expect(renderWithEffects(null)).toContain('Nội dung gia đình');
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+  it.each(['/account/legal-update', '/account/local-password'])('TC-755: %s yêu cầu đăng nhập', (path) => {
+    router.pathname = path;
+    renderWithEffects(null);
+    expect(router.navigate).toHaveBeenCalledWith({ to: '/login', replace: true });
+  });
+  it('TC-900: callback quay về trang chủ dẫn tới enrollment dù đã Để sau', () => {
+    stubSessionStorage({ 'angia.enrollLater': '1', 'angia.enrollReauth': String(Date.now()) });
+    renderWithEffects({
+      ...member,
+      authMethod: 'oidc',
+      hasLocalCredential: false,
+      onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
+      emailStatus: { email: null, emailVerified: false, pendingEmail: null },
+      features: { localEnrollmentEnabled: true, redactionSuggestions: false },
+    });
+    expect(router.navigate).toHaveBeenCalledWith({ to: '/account/local-password', replace: true });
   });
 });

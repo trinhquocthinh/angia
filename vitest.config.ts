@@ -1,9 +1,10 @@
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 const apiSrc = fileURLToPath(new URL('./apps/api/src', import.meta.url));
 const workerSrc = fileURLToPath(new URL('./apps/worker/src', import.meta.url));
 const webSrc = fileURLToPath(new URL('./apps/web/src', import.meta.url));
+const baseExclude = [...configDefaults.exclude, '**/.claude/**', '**/._*'];
 
 // Mỗi workspace có alias @src riêng nên tách thành từng project con.
 const aliasFor = (dir: string) => ({ '@src': dir });
@@ -28,8 +29,10 @@ export default defineConfig({
             'tooling/**/*.test.ts',
             'scripts/**/*.test.ts',
           ],
-          exclude: ['**/*.int.test.ts', '**/node_modules/**'],
+          exclude: [...baseExclude, '**/*.int.test.ts'],
           environment: 'node',
+          testTimeout: 20_000,
+          hookTimeout: 30_000,
         },
       },
       {
@@ -38,8 +41,10 @@ export default defineConfig({
         test: {
           name: 'unit-worker',
           include: ['apps/worker/src/**/*.test.ts'],
-          exclude: ['**/*.int.test.ts'],
+          exclude: [...baseExclude, '**/*.int.test.ts'],
           environment: 'node',
+          testTimeout: 20_000,
+          hookTimeout: 30_000,
         },
       },
       {
@@ -48,7 +53,10 @@ export default defineConfig({
         test: {
           name: 'unit-web',
           include: ['apps/web/src/**/*.test.{ts,tsx}'],
+          exclude: baseExclude,
           environment: 'node',
+          testTimeout: 20_000,
+          hookTimeout: 30_000,
         },
       },
       {
@@ -56,9 +64,9 @@ export default defineConfig({
         resolve: { alias: aliasFor(apiSrc) },
         test: {
           name: 'int',
-          include: ['apps/api/src/**/*.int.test.ts'],
+          include: ['apps/api/src/**/*.int.test.ts', 'apps/api/test/**/*.int.test.ts'],
           // Đo hiệu năng chạy riêng (`yarn test:perf`): chạy song song với cả bộ int thì số đo nhiễu theo tải máy.
-          exclude: ['**/*.perf.int.test.ts', '**/node_modules/**'],
+          exclude: [...baseExclude, '**/*.perf.int.test.ts'],
           environment: 'node',
           testTimeout: 120_000,
           hookTimeout: 120_000,
@@ -70,6 +78,7 @@ export default defineConfig({
         test: {
           name: 'perf-db',
           include: ['apps/api/src/**/*.perf.int.test.ts'],
+          exclude: baseExclude,
           environment: 'node',
           testTimeout: 120_000,
           hookTimeout: 120_000,
@@ -81,6 +90,7 @@ export default defineConfig({
         test: {
           name: 'int-worker',
           include: ['apps/worker/src/**/*.int.test.ts'],
+          exclude: baseExclude,
           environment: 'node',
           testTimeout: 120_000,
           hookTimeout: 120_000,

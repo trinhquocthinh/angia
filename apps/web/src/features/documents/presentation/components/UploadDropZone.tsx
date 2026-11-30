@@ -1,16 +1,55 @@
 import { revealStyle } from '@src/shared/ui/revealStyle';
-import { useId, useState, type DragEvent } from 'react';
+import { useId, useState, type ChangeEvent, type DragEvent } from 'react';
 import { UploadDropContent } from './UploadDropContent';
 
 export const ACCEPT =
   '.jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif';
 
 const ZONE_STATE = {
-  disabled: 'cursor-not-allowed border-[#bfc9c4] bg-white opacity-70',
-  idle: 'cursor-pointer border-[#bfc9c4] bg-white hover:border-[#286958]/60 hover:bg-[#f6fcfb]',
+  disabled: 'cursor-not-allowed border-border bg-surface opacity-70',
+  idle: 'border-border/80 bg-surface hover:border-secondary hover:bg-surface',
   // Con không nhận sự kiện kéo để dragleave không nháy khi lướt qua chữ/biểu tượng.
-  over: 'scale-[1.01] cursor-copy border-[#286958] bg-[#aef0da]/30 shadow-md *:pointer-events-none',
+  over: 'scale-[1.01] cursor-copy border-accent bg-accent-soft/50 shadow-stitch-md *:pointer-events-none',
 };
+
+function UploadFileInputs({
+  libraryInputId,
+  cameraInputId,
+  disabled,
+  onFiles,
+}: {
+  libraryInputId: string;
+  cameraInputId: string;
+  disabled: boolean;
+  onFiles: (files: File[]) => void;
+}) {
+  const pickFromInput = (event: ChangeEvent<HTMLInputElement>) => {
+    onFiles([...(event.target.files ?? [])]);
+    event.target.value = '';
+  };
+  return (
+    <>
+      <input
+        id={libraryInputId}
+        type="file"
+        multiple
+        accept={ACCEPT}
+        disabled={disabled}
+        className="sr-only"
+        onChange={pickFromInput}
+      />
+      <input
+        id={cameraInputId}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        disabled={disabled}
+        className="sr-only"
+        onChange={pickFromInput}
+      />
+    </>
+  );
+}
 
 export function UploadDropZone({
   disabled,
@@ -22,15 +61,15 @@ export function UploadDropZone({
   blockedReason?: string | null;
   onFiles: (files: File[]) => void;
 }) {
-  const inputId = useId();
+  const libraryInputId = useId();
+  const cameraInputId = useId();
   const [over, setOver] = useState(false);
   const drag = (event: DragEvent, active: boolean) => {
     event.preventDefault();
     setOver(active && !disabled);
   };
   return (
-    <label
-      htmlFor={inputId}
+    <div
       onDragEnter={(event) => drag(event, true)}
       onDragOver={(event) => drag(event, true)}
       onDragLeave={(event) => drag(event, false)}
@@ -40,23 +79,23 @@ export function UploadDropZone({
       }}
       aria-disabled={disabled}
       style={revealStyle(5)}
-      className={`angia-modal-reveal group flex flex-col items-center justify-center gap-1 rounded-2xl border-[1.5px] border-dashed p-8 text-center shadow-sm transition-[background-color,border-color,box-shadow,scale] duration-200 ease-out focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#286958] motion-reduce:transition-none max-sm:p-6 ${
+      className={`doc-bento-card angia-modal-reveal group flex flex-col items-center justify-center gap-1.5 border-2 border-dashed p-8 text-center transition-[background-color,border-color,box-shadow,scale] duration-200 ease-out focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus motion-reduce:transition-none max-sm:p-6 ${
         ZONE_STATE[disabled ? 'disabled' : over ? 'over' : 'idle']
       }`}
     >
-      <input
-        id={inputId}
-        type="file"
-        multiple
-        accept={ACCEPT}
+      <UploadFileInputs
+        libraryInputId={libraryInputId}
+        cameraInputId={cameraInputId}
         disabled={disabled}
-        className="sr-only"
-        onChange={(event) => {
-          onFiles([...(event.target.files ?? [])]);
-          event.target.value = '';
-        }}
+        onFiles={onFiles}
       />
-      <UploadDropContent over={over} disabled={disabled} blockedReason={blockedReason} />
-    </label>
+      <UploadDropContent
+        over={over}
+        disabled={disabled}
+        blockedReason={blockedReason}
+        libraryInputId={libraryInputId}
+        cameraInputId={cameraInputId}
+      />
+    </div>
   );
 }

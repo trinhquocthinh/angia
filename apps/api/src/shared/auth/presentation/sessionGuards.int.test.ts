@@ -1,3 +1,4 @@
+import { createLegalRepository } from '@src/features/legal/infrastructure/createLegalRepository.js';
 import { createStubAiBudgetDeps } from '@src/shared/test/createStubAiBudgetDeps.js';
 import { createStubReviewDeps } from '@src/shared/test/createStubReviewDeps.js';
 import { createStubDocumentDeps } from '@src/shared/test/createStubDocumentDeps.js';
@@ -59,6 +60,7 @@ describe('Phiên, CSRF, requireMain/requireAdmin và GET /api/me', () => {
       profileLinks: createStubProfileLinkDeps(),
       documents: createStubDocumentDeps(),
       ...createStubReviewDeps(),
+      legal: createLegalRepository(createDatabase(pool)),
       healthProbes: { db: () => Promise.resolve(), storage: () => Promise.resolve() },
       auth: {
         ...stub,
@@ -114,13 +116,18 @@ describe('Phiên, CSRF, requireMain/requireAdmin và GET /api/me', () => {
       family: null,
       role: null,
       csrfToken: session.csrf,
+      authMethod: 'oidc',
+      hasLocalCredential: false,
+      onboardingCompletedAt: null,
+      emailStatus: { email: null, emailVerified: false, pendingEmail: null },
+      features: { redactionSuggestions: false, localEnrollmentEnabled: false },
     });
   });
 
   it('tài khoản main: /api/me trả nhóm và vai trò', async () => {
     const session = await seedSession(await seedAccount({ familyRole: 'main' }));
     const body = await (await app.request('/api/me', { headers: { cookie: session.cookie } })).json();
-    expect(body).toMatchObject({ family: { id: familyId, name: 'Nhà A' }, role: 'main' });
+    expect(body).toMatchObject({ family: { id: familyId, name: 'Nhà A', isOwner: false }, role: 'main' });
   });
 
   it('phiên dùng sau ≥ 1 ngày được trượt hạn 30 ngày và đặt lại cookie; phiên mới thì không', async () => {
@@ -136,6 +143,31 @@ describe('Phiên, CSRF, requireMain/requireAdmin và GET /api/me', () => {
     const fresh = await seedSession(await seedAccount());
     const freshResponse = await app.request('/api/me', { headers: { cookie: fresh.cookie } });
     expect(freshResponse.headers.getSetCookie()).toEqual([]);
+  });
+
+  it.each([
+    '/api/invitations/inspect',
+    '/api/registration-switch',
+    '/api/legal/current',
+    '/api/health',
+    '/api/auth/login',
+    '/api/auth/register',
+    '/api/auth/password-login',
+    '/api/auth/email-verifications/confirm',
+    '/api/auth/password-reset-requests',
+    '/api/auth/password-resets',
+    '/api/auth/callback',
+    '/api/consent-invitations/view',
+    '/api/consent-invitations/respond',
+  ])('route công khai %s không nạp phiên: không trượt hạn, không đặt lại cookie phiên', async (path) => {
+    const aging = await seedSession(await seedAccount(), 10 * DAY_MS);
+    const expiresAt = async () =>
+      (await owner.query<{ e: Date }>(`SELECT expires_at AS e FROM sessions WHERE id = $1`, [aging.id]))
+        .rows[0]?.e;
+    const before = await expiresAt();
+    const response = await app.request(path, { headers: { cookie: aging.cookie } });
+    expect(response.headers.getSetCookie().join('\n')).not.toMatch(/angia_session=/);
+    expect(await expiresAt()).toEqual(before);
   });
 
   it('TC-078: POST thiếu hoặc sai X-CSRF-Token bị từ chối ERR_FORBIDDEN, phiên không bị xóa', async () => {
@@ -177,7 +209,7 @@ describe('Phiên, CSRF, requireMain/requireAdmin và GET /api/me', () => {
     }
   });
 
-  it('requireAdmin: chỉ is_system_admin qua; main thường nhận ERR_FORBIDDEN', async () => {
+  it('requireAdmin: chỉ OIDC và is_system_admin qua; main thường nhận ERR_FORBIDDEN', async () => {
     const admin = await seedSession(await seedAccount({ admin: true }));
     const main = await seedSession(await seedAccount({ familyRole: 'main' }));
     expect((await app.request('/api/test/admin-only', { headers: { cookie: admin.cookie } })).status).toBe(
@@ -186,5 +218,30 @@ describe('Phiên, CSRF, requireMain/requireAdmin và GET /api/me', () => {
     expect((await app.request('/api/test/admin-only', { headers: { cookie: main.cookie } })).status).toBe(
       403,
     );
+  });
+  it('TC-897: phiên local bị cấm admin dù account có cờ; OIDC mất cờ cũng bị cấm', async () => {
+    const accountId = await seedAccount({ admin: true });
+    const local = await seedSession(accountId);
+    const oidc = await seedSession(accountId);
+    await owner.query("UPDATE sessions SET auth_method='local' WHERE id=$1", [local.id]);
+    expect((await app.request('/api/test/admin-only', { headers: { cookie: local.cookie } })).status).toBe(
+      403,
+    );
+    expect((await app.request('/api/test/admin-only', { headers: { cookie: oidc.cookie } })).status).toBe(
+      200,
+    );
+    await owner.query('UPDATE accounts SET is_system_admin=false WHERE id=$1', [accountId]);
+    expect((await app.request('/api/test/admin-only', { headers: { cookie: oidc.cookie } })).status).toBe(
+      403,
+    );
+  });
+
+  it('TC-904: account bị khoá không resolve được cả phiên local và OIDC', async () => {
+    const accountId = await seedAccount();
+    const session = await seedSession(accountId);
+    await owner.query('UPDATE accounts SET locked_at=now() WHERE id=$1', [accountId]);
+    expect((await app.request('/api/me', { headers: { cookie: session.cookie } })).status).toBe(401);
+    await owner.query("UPDATE sessions SET auth_method='local' WHERE id=$1", [session.id]);
+    expect((await app.request('/api/me', { headers: { cookie: session.cookie } })).status).toBe(401);
   });
 });

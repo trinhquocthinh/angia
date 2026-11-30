@@ -1,3 +1,24 @@
+import { createAdminAccountDependencies } from './createAdminAccountDependencies.js';
+import { createAccountDeletionDependencies } from '@src/features/account/infrastructure/createAccountDeletionDependencies.js';
+import { createDataExportDependencies } from '@src/features/dataExport/infrastructure/createDataExportDependencies.js';
+import { createEmailPasswordResets } from '@src/features/account/infrastructure/createEmailPasswordResets.js';
+import { createAccountEmails } from '@src/features/account/infrastructure/createAccountEmails.js';
+import { createPasswordResetDependencies } from '@src/features/account/infrastructure/createPasswordResetDependencies.js';
+import { createHouseholdLeaveRepository } from '@src/features/household/infrastructure/createHouseholdLeaveRepository.js';
+import { createHouseholdDependencies } from '@src/features/household/infrastructure/createHouseholdDependencies.js';
+import { createLocalCredentialLookup } from '@src/features/account/infrastructure/createLocalCredentialLookup.js';
+import { createLegalRepository } from '@src/features/legal/infrastructure/createLegalRepository.js';
+import { createLocalCredentialEnrollments } from '@src/features/account/infrastructure/createLocalCredentialEnrollments.js';
+import { createLocalPasswordChanges } from '@src/features/account/infrastructure/createLocalPasswordChanges.js';
+import { createLocalLoginSessions } from '@src/features/account/infrastructure/createLocalLoginSessions.js';
+import { createLocalIdentityProvider } from '@src/shared/identity/infrastructure/createLocalIdentityProvider.js';
+import { createCredentialRepository } from '@src/shared/identity/infrastructure/createCredentialRepository.js';
+import { createTrustedProxyClientIp } from '@src/shared/rateLimit/infrastructure/createTrustedProxyClientIp.js';
+import { createAccountRegistrationUnitOfWork } from '@src/features/account/infrastructure/createAccountRegistrationUnitOfWork.js';
+import { createRegistrationGate } from '@src/features/account/infrastructure/createRegistrationGate.js';
+import { createLegalVersions } from '@src/features/account/infrastructure/createLegalVersions.js';
+import { createInvitationVerifier } from '@src/features/account/infrastructure/createInvitationVerifier.js';
+import { createArgon2PasswordHasher } from '@src/shared/identity/infrastructure/createArgon2PasswordHasher.js';
 import { createPainJournalDependencies } from '@src/features/painJournal/infrastructure/createPainJournalDependencies.js';
 import { createSelfProfileRepository } from '@src/features/selfProfile/infrastructure/createSelfProfileRepository.js';
 import { createTimelineRepository } from '@src/features/timeline/infrastructure/createTimelineRepository.js';
@@ -33,17 +54,7 @@ import { createProfileRepository } from '@src/features/profiles/infrastructure/c
 import { createProfileObjectStorage } from '@src/features/profiles/infrastructure/createProfileObjectStorage.js';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import {
-  SANITIZE_DOCUMENT_IMAGE_QUEUE,
-  SANITIZE_DOCUMENT_IMAGE_QUEUE_OPTIONS,
-  REQUEUE_AWAITING_BUDGET_QUEUE,
-  REQUEUE_AWAITING_BUDGET_QUEUE_OPTIONS,
-  PURGE_PROFILE_OBJECTS_QUEUE,
-  PURGE_PROFILE_OBJECTS_QUEUE_OPTIONS,
-  PURGE_PENDING_OBJECTS_QUEUE,
-  PURGE_PENDING_OBJECTS_QUEUE_OPTIONS,
-  ensureExtractDocumentQueues,
-} from '@angia/contracts';
+import * as jobs from '@angia/contracts';
 import { serve } from '@hono/node-server';
 import { pino } from 'pino';
 import { createApp } from '@src/createApp.js';
@@ -64,6 +75,7 @@ import { createS3Client } from '@src/shared/storage/createS3Client.js';
 import { sweepOrphanUploadDirs } from '@src/shared/http/sweepOrphanUploadDirs.js';
 
 import { createPushDependencies } from '@src/features/pushSubscriptions/infrastructure/createPushDependencies.js';
+import { createOcrMaskAnalyzer } from '@src/features/documents/infrastructure/createOcrMaskAnalyzer.js';
 
 // Composition root: đọc config, khởi tạo adapter hạ tầng và tiêm vào app.
 const config = loadApiConfig(process.env);
@@ -75,12 +87,14 @@ const s3 = createS3Client(config);
 const boss = createPgBoss(config.DATABASE_URL, logger);
 await boss.start();
 // Tạo queue idempotent để API gửi được job trước khi worker khởi động.
-await boss.createQueue(SANITIZE_DOCUMENT_IMAGE_QUEUE, SANITIZE_DOCUMENT_IMAGE_QUEUE_OPTIONS);
+await boss.createQueue(jobs.SANITIZE_DOCUMENT_IMAGE_QUEUE, jobs.SANITIZE_DOCUMENT_IMAGE_QUEUE_OPTIONS);
 
-await ensureExtractDocumentQueues(boss);
-await boss.createQueue(REQUEUE_AWAITING_BUDGET_QUEUE, REQUEUE_AWAITING_BUDGET_QUEUE_OPTIONS);
-await boss.createQueue(PURGE_PROFILE_OBJECTS_QUEUE, PURGE_PROFILE_OBJECTS_QUEUE_OPTIONS);
-await boss.createQueue(PURGE_PENDING_OBJECTS_QUEUE, PURGE_PENDING_OBJECTS_QUEUE_OPTIONS);
+await boss.createQueue(jobs.BUILD_DATA_EXPORT_QUEUE, jobs.BUILD_DATA_EXPORT_QUEUE_OPTIONS);
+await jobs.ensureExtractDocumentQueues(boss);
+await boss.createQueue(jobs.REQUEUE_AWAITING_BUDGET_QUEUE, jobs.REQUEUE_AWAITING_BUDGET_QUEUE_OPTIONS);
+await boss.createQueue(jobs.PURGE_PROFILE_OBJECTS_QUEUE, jobs.PURGE_PROFILE_OBJECTS_QUEUE_OPTIONS);
+await boss.createQueue(jobs.SEND_TRANSACTIONAL_EMAIL_QUEUE, jobs.SEND_TRANSACTIONAL_EMAIL_QUEUE_OPTIONS);
+await boss.createQueue(jobs.PURGE_PENDING_OBJECTS_QUEUE, jobs.PURGE_PENDING_OBJECTS_QUEUE_OPTIONS);
 
 // F03b (SPEC-030): ngưỡng quota dùng chung cho upload và route mức đã dùng.
 const quotaPolicy = {
@@ -103,8 +117,47 @@ const scanQuotaDefaults = {
   reserveBasisPoints: Math.round(config.SCAN_QUOTA_RESERVE_PERCENT * 100),
   initialCostPerScanUsd: config.SCAN_QUOTA_INITIAL_COST_PER_SCAN_USD,
 };
+const sessionRepository = createSessionRepository(db);
+const hasher = createArgon2PasswordHasher();
+const identity = await createLocalIdentityProvider(createCredentialRepository(db), hasher);
+const accountDeletion = createAccountDeletionDependencies(db, boss, s3, config, hasher, logger);
 const app = createApp({
+  ...createAdminAccountDependencies(db),
+  accountDeletion,
+  dataExport: createDataExportDependencies(db, boss, s3, config),
+  householdLeave: {
+    repository: createHouseholdLeaveRepository(db, boss),
+    storage: createProfileObjectStorage(s3, config.S3_BUCKET),
+    logger: logger,
+  },
+  ...createHouseholdDependencies(db, config.APP_BASE_URL, config.INVITATION_ENCRYPTION_KEY),
+  legal: createLegalRepository(db),
+  account: {
+    clientIp: createTrustedProxyClientIp(config.TRUSTED_PROXY_CIDRS),
+    rateLimit: accountDeletion.rateLimit,
+    accounts: createAccountRegistrationUnitOfWork(db, accountDeletion.hashUsername),
+    gate: createRegistrationGate(db),
+    legalVersions: createLegalVersions(db, () => new Date()),
+    invitationVerifier: createInvitationVerifier(db),
+    hasher,
+    identity,
+    localLoginSessions: createLocalLoginSessions(db),
+    passwords: createLocalPasswordChanges(db),
+    emailPasswordResets: createEmailPasswordResets(db, boss, config.APP_BASE_URL),
+    emails: createAccountEmails(db, boss, config.APP_BASE_URL),
+    ...createPasswordResetDependencies(db),
+    lookupLocalCredential: createLocalCredentialLookup(db),
+    enrollments: createLocalCredentialEnrollments(db),
+    enrollmentEnabled: config.LOCAL_ENROLLMENT_ENABLED,
+    sessions: sessionRepository,
+    generateToken: () => randomBytes(32).toString('base64url'),
+    now: () => new Date(),
+    appBaseUrl: config.APP_BASE_URL,
+  },
   push: createPushDependencies(db, config),
+  ...(config.OCR_MASK_URL
+    ? { redactionSuggestions: { analyzer: createOcrMaskAnalyzer(config.OCR_MASK_URL), logger } }
+    : {}),
   healthProbes: {
     db: createPostgresProbe(pool),
     storage: createS3BucketProbe(s3, config.S3_BUCKET),
@@ -118,7 +171,7 @@ const app = createApp({
         redirectUri: config.OIDC_REDIRECT_URI,
       }),
       accounts: createAccountRepository(db),
-      sessions: createSessionRepository(db),
+      sessions: sessionRepository,
       adminGroupName: config.ADMIN_GROUP_NAME,
       generateToken: () => randomBytes(32).toString('base64url'),
       now: () => new Date(),

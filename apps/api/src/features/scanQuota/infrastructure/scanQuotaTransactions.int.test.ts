@@ -5,6 +5,7 @@ import {
   TEST_SCAN_QUOTA_DEFAULTS,
   type AdminTestApp,
 } from '@src/shared/test/startAdminTestApp.js';
+import { seedAccount, seedSession } from '@src/shared/test/seedAuthFixtures.js';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
 import { createScanQuotaRepository } from './createScanQuotaRepository.js';
 import { adminScanQuotaViewSchema } from '@angia/contracts';
@@ -175,7 +176,8 @@ describe('Giao dịch quota quét, chuyển tháng và RLS', () => {
     await t.owner.query(
       "INSERT INTO extraction_spend (month,cap_usd) VALUES ('2026-10',0) ON CONFLICT (month) DO UPDATE SET cap_usd=0",
     );
-    const response = await t.call(t.admin, 'POST', '/api/admin/families', { name: 'Nhà thử' });
+    const founder = await seedSession(t.owner, await seedAccount(t.owner));
+    const response = await t.call(founder, 'POST', '/api/families', { name: 'Nhà thử' });
     expect(response.status).toBe(201);
     const family = (await response.json()) as { id: string };
     expect((await read()).families.find((f) => f.familyId === family.id)?.quota.status).toBe('unconfigured');
@@ -184,7 +186,9 @@ describe('Giao dịch quota quét, chuyển tháng và RLS', () => {
     await seedBilling();
     const a = await t.seedFamily();
     await grants([{ familyId: a, grantedScans: 12 }], 0);
-    const response = await t.call(t.admin, 'POST', '/api/admin/families', { name: 'Nhà dùng thử' });
+    const founder = await seedSession(t.owner, await seedAccount(t.owner));
+    const response = await t.call(founder, 'POST', '/api/families', { name: 'Nhà dùng thử' });
+    expect(response.status).toBe(201);
     const trial = (await response.json()) as { id: string };
     clock = new Date('2026-10-31T17:00:00Z');
     const view = await read();

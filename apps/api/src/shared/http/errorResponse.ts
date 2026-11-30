@@ -3,6 +3,54 @@ import type { Context } from 'hono';
 
 // Mã lỗi đang dùng, thông điệp đúng nguyên văn SDD §4.1–4.2.
 const ERROR_CATALOG = {
+  ERR_RESET_TOKEN_INVALID: {
+    status: 400,
+    message: 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.',
+  },
+  ERR_EMAIL_TAKEN: { status: 409, message: 'Email này đã được một tài khoản khác xác minh.' },
+  ERR_VERIFICATION_TOKEN_INVALID: { status: 400, message: 'Liên kết xác minh không hợp lệ hoặc đã hết hạn.' },
+  ERR_OWNERSHIP_TRANSFER_PENDING: {
+    status: 409,
+    message: 'Đang có một đề nghị trao quyền Chủ hộ chờ trả lời.',
+  },
+  ERR_FAMILY_NOT_EMPTY: { status: 409, message: 'Nhà còn người khác nên chưa xoá được.' },
+  // SDD §4.2 ghi {thời điểm}: mốc được phép nằm ở details.allowedAt (ISO 8601) để UI định dạng.
+  ERR_RECENT_REMOVAL: {
+    status: 409,
+    message: 'Vừa có người bị gỡ khỏi nhà; có thể xoá nhà sau thời điểm được nêu kèm.',
+  },
+  ERR_OWNER_MUST_TRANSFER: { status: 409, message: 'Hãy trao quyền Chủ hộ cho người khác trước.' },
+  ERR_OWNER_MUST_DELETE_FAMILY: {
+    status: 409,
+    message: 'Bạn là người duy nhất trong nhà. Hãy xoá nhà nếu không dùng nữa.',
+  },
+  ERR_OWNER_PROTECTED: { status: 403, message: 'Không thể thực hiện thao tác này với Chủ hộ.' },
+  ERR_LAST_GUARDIAN: {
+    status: 409,
+    message: 'Bạn là người giám hộ duy nhất của một hồ sơ trẻ. Hãy thêm người giám hộ khác trước.',
+  },
+  ERR_INVITATION_EXISTS: {
+    status: 409,
+    message: 'Đã có lời mời còn hiệu lực. Vui lòng mở lại hoặc thay mã.',
+  },
+  ERR_DELETION_PENDING: { status: 409, message: 'Nhà đang chờ xoá.' },
+  ERR_LEGAL_ACCEPTANCE_REQUIRED: {
+    status: 403,
+    message: 'Vui lòng đọc và đồng ý Điều khoản mới để tiếp tục.',
+  },
+  ERR_CREDENTIAL_ALREADY_SET: { status: 409, message: 'Bạn đã thiết lập mật khẩu. Vui lòng đăng nhập.' },
+  ERR_PASSWORD_CHANGE_REQUIRED: { status: 403, message: 'Bạn cần đặt mật khẩu mới trước khi tiếp tục.' },
+  ERR_INVALID_CREDENTIALS: { status: 401, message: 'Tên đăng nhập hoặc mật khẩu chưa đúng.' },
+  ERR_ACCOUNT_LOCKED: { status: 403, message: 'Tài khoản đang bị khoá. Liên hệ quản trị.' },
+  ERR_REGISTRATION_CLOSED: {
+    status: 403,
+    message: 'Hiện chưa mở đăng ký. Bạn cần lời mời để tham gia.',
+  },
+  ERR_LEGAL_VERSION_OUTDATED: {
+    status: 409,
+    message: 'Điều khoản vừa được cập nhật, vui lòng đọc lại.',
+  },
+  ERR_USERNAME_TAKEN: { status: 409, message: 'Tên đăng nhập này đã có người dùng.' },
   ERR_PAIN_ISSUE_EXISTS: {
     status: 409,
     message: 'Vùng này đang có một vấn đề đau đang theo dõi. Hãy ghi thêm vào vấn đề đó.',
@@ -122,6 +170,14 @@ const ERROR_CATALOG = {
     status: 503,
     message: 'Hệ thống đang nhận ảnh của nhiều người cùng lúc. Vui lòng thử lại sau ít giây.',
   },
+  ERR_SUGGESTION_BUSY: {
+    status: 503,
+    message: 'Máy chủ đang bận tìm thông tin cá nhân trên ảnh khác. Bạn vẫn tự che được như bình thường.',
+  },
+  ERR_SUGGESTION_UNAVAILABLE: {
+    status: 503,
+    message: 'Chưa gợi ý được lúc này. Bạn vẫn tự che được như bình thường.',
+  },
   ERR_STORAGE_QUOTA: {
     status: 413,
     message:
@@ -135,7 +191,12 @@ const ERROR_CATALOG = {
     status: 429,
     message: 'Đang có nhiều ảnh chờ xử lý. Vui lòng đợi xử lý xong rồi gửi tiếp.',
   },
+  // SDD §4.6 ghi "quá nhanh…" cho SPEC-078; owner chốt 2026-11-14 giữ câu SPEC-030 tới khi SDD thống nhất.
   ERR_RATE_LIMITED: { status: 429, message: 'Bạn thao tác hơi nhanh. Vui lòng thử lại sau ít giây.' },
+  ERR_AUTH_UNAVAILABLE: {
+    status: 503,
+    message: 'Hệ thống xác thực đang bận hoặc tạm gián đoạn. Vui lòng thử lại sau.',
+  },
   ERR_INTERNAL: { status: 500, message: 'Đã xảy ra lỗi nội bộ hệ thống. Vui lòng thử lại sau.' },
 } as const;
 

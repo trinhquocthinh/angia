@@ -1,8 +1,8 @@
+import { TodayHomeLink } from '@src/features/today/presentation/TodayHomeLink';
 import { Link } from '@tanstack/react-router';
-import { HomeBadges } from './HomeBadges';
-import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
+import { MemberClayGlyph } from '@src/features/household/presentation/members/MemberClayGlyph';
 
-// Đầu trang Gia đình: nhãn sổ + tên gia đình, tiêu đề, nút tạo hồ sơ (desktop bố cục rộng, di động gọn một hàng).
+// Đầu trang Hồ sơ gia đình theo chuẩn Stitch 3D Bento v2.0 (Desktop 0bd0bc24 / Mobile 25fdd042).
 export function HomeHeading({
   familyName,
   subtitle,
@@ -13,39 +13,47 @@ export function HomeHeading({
   canCreate: boolean;
 }) {
   return (
-    <section className="flex flex-col gap-6 pb-2 lg:mb-10">
-      <HomeBadges familyName={familyName} />
-      <div className="flex items-center justify-between gap-3 lg:items-end lg:gap-6">
-        <div className="flex min-w-0 flex-col gap-0.5 lg:gap-1.5">
-          <div className="flex min-w-0 items-center gap-2 lg:items-baseline lg:gap-3">
-            <h1 className="auth-heading truncate text-2xl leading-8 font-semibold tracking-tight text-[#004135] lg:text-4xl lg:leading-[44px] lg:font-medium">
-              Gia đình
-            </h1>
-            {familyName && (
-              <span className="max-w-full shrink-0 truncate rounded-full bg-[#aef0da] px-2.5 py-0.5 text-xs font-semibold text-[#2f6f5e] lg:hidden">
-                {familyName}
-              </span>
-            )}
-            <span className="hidden text-[15px] text-[#404945] lg:inline">{subtitle}</span>
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <TodayHomeLink />
+        {familyName && (
+          <span className="mb-4 inline-flex min-h-btn items-center gap-2 rounded-full bg-surface-container px-3.5 text-caption font-semibold text-text-secondary">
+            <MemberClayGlyph name="family-home" size={18} />
+            <span className="truncate">{familyName}</span>
+          </span>
+        )}
+      </div>
+      <div className="flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-end lg:gap-6">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <div className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wider text-secondary">
+            <span className="inline-block h-2 w-2 rounded-full bg-secondary" aria-hidden="true" />
+            <span>Sổ tay chăm sóc sức khỏe điện tử</span>
           </div>
-          <p className="truncate text-[13px] leading-5 text-[#404945] lg:hidden">{subtitle}</p>
-          <p className="hidden max-w-xl text-[13px] leading-5 text-[#404945] lg:block">
-            Sổ y bạ cho từng thành viên: lưu giấy tờ khám, đơn thuốc và chỉ số sức khỏe của người thân trong
-            một nơi.
+          <h1 className="auth-heading break-words text-heading-1 font-semibold tracking-tight text-accent sm:text-display">
+            Hồ sơ gia đình
+          </h1>
+          <p className="flex flex-wrap items-center gap-2 text-body text-text-secondary">
+            {familyName && <span>{familyName}</span>}
+            {familyName && (
+              <span className="inline-block h-1 w-1 rounded-full bg-border" aria-hidden="true" />
+            )}
+            <span>{subtitle}</span>
           </p>
         </div>
         {canCreate && (
           <Link
             to="/profiles/new"
-            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-[#004135] px-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#286958] lg:h-auto lg:gap-2.5 lg:px-6 lg:py-3.5 lg:shadow-md lg:hover:-translate-y-0.5 lg:hover:bg-[#20594b] lg:hover:shadow-lg"
+            className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2.5 rounded-2xl bg-accent px-6 text-button-primary font-semibold text-on-accent shadow-sm transition-all duration-200 hover:bg-accent-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
           >
-            <span className="lg:hidden">
-              <AdminIcon name="add" />
-            </span>
-            <span className="hidden lg:inline-flex">
-              <AdminIcon name="person_add" />
-            </span>
-            Tạo hồ sơ mới
+            <img
+              src="/images/profiles/profile-add.svg"
+              alt=""
+              width={22}
+              height={22}
+              aria-hidden="true"
+              className="shrink-0"
+            />
+            Thêm hồ sơ
           </Link>
         )}
       </div>

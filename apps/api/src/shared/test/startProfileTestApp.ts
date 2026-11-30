@@ -1,3 +1,11 @@
+import { createGuideRepository } from '@src/features/guide/infrastructure/createGuideRepository.js';
+import type { RateLimitDependencies } from '@src/shared/rateLimit/application/ports.js';
+import { createProfileTestAccountDeletionDependencies } from './createProfileTestAccountDeletionDependencies.js';
+import { createProfileTestDataExportDependencies } from './createProfileTestDataExportDependencies.js';
+import { createHouseholdLeaveRepository } from '@src/features/household/infrastructure/createHouseholdLeaveRepository.js';
+import { createHouseholdDependencies } from '@src/features/household/infrastructure/createHouseholdDependencies.js';
+import { createLegalRepository } from '@src/features/legal/infrastructure/createLegalRepository.js';
+import { createStubAccountDeps } from './createStubAccountDeps.js';
 import { createPainJournalDependencies } from '@src/features/painJournal/infrastructure/createPainJournalDependencies.js';
 import { createSelfProfileRepository } from '@src/features/selfProfile/infrastructure/createSelfProfileRepository.js';
 import { createTimelineRepository } from '@src/features/timeline/infrastructure/createTimelineRepository.js';
@@ -20,15 +28,7 @@ import { createStubAiBudgetDeps } from '@src/shared/test/createStubAiBudgetDeps.
 import { createProfileLinkRepository } from '@src/features/profileLinks/infrastructure/createProfileLinkRepository.js';
 import { createProfileLinkTokenCodec } from '@src/features/profileLinks/infrastructure/createProfileLinkTokenCodec.js';
 import { randomUUID } from 'node:crypto';
-import {
-  SANITIZE_DOCUMENT_IMAGE_QUEUE,
-  SANITIZE_DOCUMENT_IMAGE_QUEUE_OPTIONS,
-  PURGE_PROFILE_OBJECTS_QUEUE,
-  PURGE_PROFILE_OBJECTS_QUEUE_OPTIONS,
-  PURGE_PENDING_OBJECTS_QUEUE,
-  PURGE_PENDING_OBJECTS_QUEUE_OPTIONS,
-  ensureExtractDocumentQueues,
-} from '@angia/contracts';
+import { createProfileTestQueues } from './createProfileTestQueues.js';
 import pg from 'pg';
 import type { PgBoss } from 'pg-boss';
 import { createApp } from '@src/createApp.js';
@@ -59,10 +59,13 @@ import { startTestDatabase } from './startTestDatabase.js';
 import { trackPoolClientClosures } from './trackPoolClientClosures.js';
 
 import type { PushDependencies } from '@src/features/pushSubscriptions/application/ports.js';
+import type { RedactionSuggestionDependencies } from '@src/features/documents/application/redactionSuggestionPorts.js';
 
 export interface ProfileTestOptions {
+  accountRateLimit?: RateLimitDependencies;
   now?: () => Date;
   push?: (db: Database) => PushDependencies;
+  redactionSuggestions?: RedactionSuggestionDependencies;
   quota?: Partial<QuotaLimits>;
   heavyRateLimit?: { perMinute: number; now(): number };
 }
@@ -90,6 +93,12 @@ const healthDataRepositories = (database: Database) => ({
   visitSummary: createVisitSummaryRepository(database),
 });
 
+function profileTestAccount(options: ProfileTestOptions) {
+  const account = createStubAccountDeps();
+  if (options.accountRateLimit) account.rateLimit = options.accountRateLimit;
+  return account;
+}
+
 function buildApp(
   database: Database,
   appBaseUrl: string,
@@ -97,10 +106,23 @@ function buildApp(
   boss: PgBoss,
   options: ProfileTestOptions,
 ) {
+  const account = profileTestAccount(options);
   const quota = { ...TEST_QUOTA_POLICY, limits: { ...TEST_QUOTA_POLICY.limits, ...options.quota } };
   const stub = createStubAuthDeps();
   return createApp({
+    guide: { repository: createGuideRepository(database) },
+    accountDeletion: createProfileTestAccountDeletionDependencies(database, boss, memory.profileStorage),
+    householdLeave: {
+      repository: createHouseholdLeaveRepository(database, boss),
+      storage: memory.profileStorage,
+      logger: createSilentLogger(),
+    },
+    ...createHouseholdDependencies(database, appBaseUrl, 'test-invitation-key'.repeat(3)),
+    legal: createLegalRepository(database),
+    dataExport: createProfileTestDataExportDependencies(database, boss, memory.reader, options.now),
+    account,
     ...(options.push ? { push: options.push(database) } : {}),
+    ...(options.redactionSuggestions ? { redactionSuggestions: options.redactionSuggestions } : {}),
     healthProbes: { db: () => Promise.resolve(), storage: () => Promise.resolve() },
     auth: {
       ...stub,
@@ -154,10 +176,7 @@ export async function startProfileTestApp(
   // pg-boss thật trên role app (migrate:false) như server.ts; job chỉ được gửi, không có worker xử lý.
   const boss = createPgBoss(db.appUrl, createSilentLogger());
   await boss.start();
-  await boss.createQueue(SANITIZE_DOCUMENT_IMAGE_QUEUE, SANITIZE_DOCUMENT_IMAGE_QUEUE_OPTIONS);
-  await ensureExtractDocumentQueues(boss);
-  await boss.createQueue(PURGE_PROFILE_OBJECTS_QUEUE, PURGE_PROFILE_OBJECTS_QUEUE_OPTIONS);
-  await boss.createQueue(PURGE_PENDING_OBJECTS_QUEUE, PURGE_PENDING_OBJECTS_QUEUE_OPTIONS);
+  await createProfileTestQueues(boss);
   const app = buildApp(database, appBaseUrl, memory, boss, options);
   const family = async () => {
     const id = randomUUID();

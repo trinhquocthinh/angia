@@ -77,7 +77,8 @@ describe('CP5.5: lượt mặc định mỗi gia đình qua API thật', () => {
   });
 
   it('TC-644: tạo gia đình không cấp lượt dùng thử, gia đình mới hiện lượt mặc định', async () => {
-    const response = await t.call(t.admin, 'POST', '/api/admin/families', { name: 'Nhà mới' });
+    const founder = await seedSession(t.owner, await seedAccount(t.owner));
+    const response = await t.call(founder, 'POST', '/api/families', { name: 'Nhà mới' });
     expect(response.status).toBe(201);
     const family = (await response.json()) as { id: string };
     expect(await rows()).toEqual([]);

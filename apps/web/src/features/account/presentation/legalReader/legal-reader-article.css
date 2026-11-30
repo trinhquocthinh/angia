@@ -1,0 +1,66 @@
+.legal-reader-article {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin-top: 24px;
+  font-size: var(--font-body);
+  line-height: var(--line-body);
+  overflow-wrap: break-word;
+}
+.legal-reader-article h2 {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+  color: var(--color-legal-accent);
+  font-size: var(--font-heading-2);
+  line-height: var(--line-heading-2);
+  font-weight: 700;
+}
+.legal-reader-article h3 {
+  margin-top: 6px;
+  color: var(--color-text-primary);
+  font-size: var(--font-body);
+  line-height: var(--line-body);
+  font-weight: 700;
+}
+.legal-reader-article ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+  list-style: disc;
+}
+.legal-reader-inline-link {
+  color: var(--color-legal-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.legal-reader-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+.legal-reader-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-caption);
+  line-height: var(--line-caption);
+  text-align: left;
+}
+.legal-reader-table th,
+.legal-reader-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+.legal-reader-table th {
+  background: var(--color-surface-container);
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+.legal-reader-table tbody tr:last-child td {
+  border-bottom: 0;
+}

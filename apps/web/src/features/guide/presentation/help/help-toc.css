@@ -1,0 +1,97 @@
+/* Mục lục nhanh cố định cột trái của trang Hướng dẫn (/help). */
+.help-toc-card {
+  padding: 18px;
+}
+.help-toc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--color-design-border);
+}
+.help-toc-label {
+  min-width: 0;
+  font-size: var(--font-caption);
+  line-height: var(--line-caption);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.help-toc-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: var(--font-caption);
+  line-height: var(--line-caption);
+  font-weight: 600;
+}
+.help-toc-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.help-toc-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: var(--size-button-height);
+  padding: 10px 12px;
+  border-left: 3px solid transparent;
+  border-radius: 14px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: background-color 150ms ease-out;
+}
+.help-toc-link:hover {
+  background: var(--color-surface-container);
+  color: var(--color-text-primary);
+}
+.help-toc-link-active {
+  border-left-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+.help-toc-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  border-radius: 999px;
+  background: var(--color-surface-container-high);
+  color: var(--color-text-primary);
+  font-size: var(--font-caption);
+  font-weight: 700;
+}
+.help-toc-link-active .help-toc-num {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.help-toc-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.help-toc-title {
+  font-size: var(--font-body);
+  line-height: var(--line-body);
+  font-weight: 600;
+}
+.help-toc-sub {
+  font-size: var(--font-caption);
+  line-height: var(--line-caption);
+  color: var(--color-text-secondary);
+}
+.help-toc-sub-warning {
+  color: var(--color-warning);
+  font-weight: 600;
+}

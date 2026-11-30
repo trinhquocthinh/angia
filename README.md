@@ -2,17 +2,16 @@
 
 > Chăm chút từng thói quen, chở che từng thế hệ.
 
-**v0.3 — BodyWell đã phát hành và đóng băng ngày 09/11/2026.**
-E18–E23 hoàn thành 36/36 task; E23 4/4 task PASS theo owner và bằng chứng kỹ thuật.
-Tag annotated [v0.3](https://github.com/trinhquocthinh/angia/tree/v0.3) trỏ vào
-commit squash `chore(release): v0.3` trên nhánh `release/v0.3`, theo mẫu v0.1/v0.2.
-Mã ứng dụng khớp source Production `6a3a2c7`; README bổ sung hồ sơ đóng phát hành.
-Private PR #13/#14 đã merge; lịch sử phát triển chi tiết giữ trên `sit`.
-Nghiệm thu thủ công là xác nhận của owner qua người dùng thật; không có
-ảnh/log/số đo thô đính kèm. Các checkpoint bên dưới giữ làm lịch sử.
-**T_d = 09/11/2026; rà SC20 ngày 04/01/2027** — chỉ theo dõi số vấn đề đau
-và số lần ghi do user thật tạo, không đặt ngưỡng sử dụng. E16/KH-1 và các nợ
-ngoài phạm vi v0.3 giữ trạng thái riêng.
+**v1.0 — Bản thương mại đầu tiên đã phát hành và đóng băng ngày 30/11/2026.**
+Hoàn thành Epic E24–E33 (E33 đóng 6/6 task theo hồ sơ nghiệm thu và phê duyệt của owner).
+Tag annotated [v1.0](https://github.com/trinhquocthinh/angia/tree/v1.0) trỏ vào
+commit squash `chore(release): v1.0` trên nhánh `release/v1.0`, theo mẫu v0.1–v0.3.
+Mã ứng dụng khớp source `sit` `3489e40d` đang chạy trên Production (`api`
+`sha256:bf634c9a...`, `worker` `sha256:d79805b1...`, `web` `sha256:bcc2139c...`);
+README bổ sung hồ sơ đóng phát hành. Lịch sử phát triển chi tiết giữ trên `sit`.
+**T_e = 30/11/2026; cửa sổ quan sát hậu phát hành 30 ngày (30/11/2026 → 30/12/2026)**
+cho các tiêu chí `SC21`, `SC22`, `SC23`, `SC25`, `SC27`. Các khoản nợ không chặn đã
+được owner phê duyệt hoãn sang backlog hậu `v1.0` giữ trạng thái riêng trong bộ tài liệu.
 
 Nền tảng tự lưu trữ quản lý sức khỏe gia đình: số hóa chứng từ y tế bằng AI, theo dõi đợt thuốc, chỉ số sinh tồn và xuất bản tóm tắt tái khám.
 
@@ -41,9 +40,198 @@ yarn dev
 - Web: <http://localhost:5173>
 - Health: `curl -s http://localhost:3000/api/health` → `{"status":"ok","db":"ok","storage":"ok"}`
 
+## Giao diện đăng nhập — 2026-11-17
+
+`/login` dùng bố cục desktop hai cột, mobile một cột và nền gia đình đất sét.
+Trang đăng ký `/register` dùng chung layout và nút có ripple/loading của login;
+field và CSS của form đăng ký nằm trong `Registration*` và `registration-form.css`.
+Đổi mật khẩu và enrollment giữ layout hiện có. Token màu login
+có cả nền sáng/tối tại `shared/styles/tokens.css`.
+Mặc định toàn web dùng nền sáng khi chưa lưu lựa chọn; vẫn giữ lựa chọn sáng/tối/theo máy do người dùng tự chọn.
+Desktop căn giữa block tối đa 1280 px, nền phủ viewport; mây trôi và hiệu ứng bấm/loading lấy từ màn Stitch `f39345d438f942de8056e0b4350d3d79`, loading bám request thật và hỗ trợ giảm chuyển động.
+
+Asset lấy từ Stitch Project An Gia `12209147960511107004`: desktop
+`05630ed0952b4dd88affce877bc9ad26`, mobile `edc84c4692e14151bdd66c84fa02fa43`.
+Nền gốc 1376 × 768 và logo được tối ưu WebP tại `apps/web/public/images/login/`;
+SVG desktop và Authentik giữ hình dạng từ thiết kế. Icon mobile là subset Material
+Symbols lưu local tại `public/fonts/material-symbols/login-outlined.ttf`, cùng
+giấy phép Apache 2.0 trong thư mục đó. Login không gọi CDN ảnh hoặc font lúc chạy.
+Owner duyệt cập nhật icon 3D ngày 2026-11-18: desktop lấy từ màn
+`f39345d438f942de8056e0b4350d3d79`, mobile từ `b91f19cefbd648208efc22fae503db8b`.
+Chín SVG gốc lưu tại `apps/web/public/images/login/clay/`: desktop có lịch, tim,
+gia đình, ổ khóa, người dùng và chìa khóa; mobile có ổ khóa, avatar và chìa khóa
+riêng. `LoginClayIcon` chọn ảnh bằng `picture` tại breakpoint 1024px. Các SVG 3D
+thay icon nét/phông ở các vị trí này; mắt hiện/ẩn, mũi tên, Authentik và icon phụ
+tiếp tục dùng tài nguyên hiện hành. Cờ `clayIcons` bật ở cả `/login` và `/register`:
+ba thẻ tiện ích dùng chung SVG 3D lịch, tim và gia đình. Kiểm tra ảnh theo breakpoint,
+hiện/ẩn mật khẩu và chữ 200% tại `apps/web/e2e/loginClayIcons.spec.ts`, dùng cấu
+hình `playwright.account.config.ts` sau khi build web.
+Mobile dùng nền mint và hai SVG mây từ màn Stitch mobile; không hiển thị ba
+block tiện ích dưới form đăng nhập/đăng ký. Các block bên trái desktop dùng chung.
+Form đăng ký có thanh độ mạnh mật khẩu bốn mức theo mẫu Stitch; điểm chỉ là tham khảo,
+không thay quy tắc ít nhất 8 ký tự và khác tên đăng nhập. Hai liên kết pháp lý luôn
+gạch chân và dùng URL/phiên bản từ API. Form trống/lỗi có hiệu ứng rung, tôn trọng
+thiết lập giảm chuyển động. Không thay nghiệp vụ đăng ký local, thêm số điện thoại
+hay luồng đăng ký Authentik.
+
+Owner duyệt cập nhật **chỉ icon form đăng ký** ngày 2026-11-18 từ màn Stitch
+`36f3713e39b84fdab8739e790faaaba5`: 5 SVG tại `apps/web/public/images/register/clay/`
+gồm tiêu đề tạo tài khoản, avatar hồng, chìa khóa vàng, thẻ tên xanh lá và email
+xanh dương. Form responsive dùng cùng bộ icon màu; bỏ mask đơn sắc và glyph
+mobile ở bốn ô nhập. Chuẩn hóa tên thẻ/thuộc tính SVG khi trích từ HTML để gradient
+đọc đúng trong tệp độc lập. Theo yêu cầu tiếp theo của owner, cột trái register
+dùng lại ba icon 3D của login, giữ năm icon form vừa cập nhật. Bố cục, chữ, nút,
+checkbox, mắt hiện/ẩn và nghiệp vụ giữ nguyên. Ca `accountRegistrationClayCase.ts`
+kiểm cả hai nhóm icon, hiện/ẩn mật khẩu, thanh độ mạnh và chữ 200%.
+
+Form vẫn đăng nhập local qua `/api/auth/password-login`; nút **Đăng nhập bằng
+Authentik** vẫn trỏ `/api/auth/login`. Không thay backend, schema, chính sách phiên,
+enrollment hay điều hướng sau xác thực. Không thêm đăng nhập số điện thoại, sinh
+trắc hoặc lựa chọn ghi nhớ phiên. Liên kết `/forgot-password` giữ nguyên; màn khôi
+phục tương ứng chưa được triển khai.
+
+## Giao diện cập nhật điều khoản — 2026-11-17
+
+`/account/legal-update` dùng layout một cột riêng: desktop tối đa 540 px, mobile
+hiển thị đầy đủ tên văn bản và ngày phiên bản. Nền mint có ba quầng ambient chạy
+18/22/20 giây trên desktop, đứng yên trên mobile và khi bật giảm chuyển động.
+SVG desktop giữ theo Stitch; sáu icon mobile lưu local tại
+`public/fonts/material-symbols/legal-update-outlined.ttf`.
+
+URL/ngày văn bản lấy từ API hiện hành. Nút đồng ý theo request thật, khóa khi đang
+gửi hoặc thiếu văn bản/CSRF; luồng ghi nhận phiên bản, đồng ý lại và đăng xuất giữ
+nguyên. Các style `legal-update-*` và token màu riêng không đổi layout các trang
+khác. Tham chiếu Stitch: desktop `54449e0d704649b1be3c951e7bea9024`, mobile
+`86f7ce7d28c941db9f555b6e20d17a2a`.
+
+## Điều hướng theo vai trò — E30-S1-T1 (2026-11-25)
+
+Chủ hộ và Đồng quản lý (`main`) có bốn mục: Hôm nay (`/`), Hồ sơ
+(`/?view=profiles`), Giấy tờ (`/review`), Nhà (`/family/home`). Thành viên
+(`member`) có Hôm nay, Hồ sơ của tôi (`/my-profile`), Nhà; áp dụng cả khi chưa
+liên kết hồ sơ. Chưa có nhà và trang `/admin` không có điều hướng gia đình.
+Điều hướng không thay thế kiểm tra quyền tại route/API.
+
+Giấy tờ mở hàng chờ duyệt và có nút **Chụp / chọn ảnh** dẫn tới `/upload`.
+Huy hiệu sử dụng số giấy tờ từ các trang hàng chờ đã tải, không có số giả.
+Các màn con giữ mục cha được chọn; `/` phân biệt với `/?view=profiles`.
+
+Mobile dưới 768px dùng thanh đáy tối thiểu 64px + safe area, icon 28px kèm
+nhãn chữ; tablet 768–1023px dùng rail trái 88px. Desktop từ 1024px giữ nhóm
+điều hướng pill trong header bo tròn theo ảnh owner duyệt ngày 2026-11-25,
+**thay cho sidebar 240px trong Design §11.5 ban đầu**. Màu lấy từ token sáng/tối,
+vùng chạm tối thiểu 48px, footer chừa khoảng cho thanh đáy. Bộ điều hướng dùng
+chung nằm tại `apps/web/src/shared/layout/`.
+
+Menu tài khoản chỉ giữ lối điều hướng và thao tác tài khoản; lựa chọn nền
+sáng/tối/theo máy đặt tại `/account`, không lặp trong menu. Nút tài khoản desktop
+có padding 10px dọc, 16px ngang và khoảng cách tên/avatar 12px.
+
+Icon menu là PNG 3D alpha 40px; chuông thông báo 30px, không có tile/viền/nền
+riêng phía sau icon. Chuông rung một lần khi hiện và hai nhịp khi hover/focus;
+giảm chuyển động tắt hiệu ứng. Không có số thông báo giả. Nguồn và dẫn xuất
+ghi tại `apps/web/public/images/account-menu/SOURCES.md`.
+Menu dùng tên mục đậm và mô tả phụ một dòng: Nhà của tôi / Thành viên & thông tin nhà;
+Hồ sơ của tôi / Thuốc & sức khoẻ của bạn; Quản lý tài khoản / Bảo mật & cài đặt;
+Đăng xuất / Thoát khỏi thiết bị này. Mục đang chọn có nền mint; hai dòng Đăng xuất
+màu danger. Hồ sơ dùng thẻ y tế vàng–mint. Quản lý tài khoản dùng bánh răng gốm
+xanh/lõi vàng từ Stitch `3410b9d76cf74777a7cfc178f17a5163`, asset riêng
+`account-settings-3d.png`; Quản trị hệ thống giữ `settings-3d.png`.
+
+Kiểm tra trình duyệt bằng
+`yarn playwright test --config playwright.account.config.ts apps/web/e2e/mobileBottomNav.spec.ts`
+(build web trước): quyền, route đang chọn, lối tải ảnh, hai nền, Chromium/WebKit,
+360/768/1024/1440px và phóng chữ 200%. Chưa nghiệm thu SIT hoặc toàn bộ Epic 30.
+
+## Cỡ chữ Chuẩn / Chữ lớn — cập nhật UI 2026-11-26
+
+Trong **Tài khoản → Cỡ chữ**, công tắc **Chữ lớn** mặc định tắt. Chuẩn dùng nội
+dung/ô nhập 16px, nhãn/tab 14px, chữ nút 14px và h1 24px; bật Chữ lớn tương ứng
+18/16/16/26px. Token chiều cao nút `min-h-btn` là 46px ở Chuẩn và 56px ở Chữ lớn
+(theo UI owner duyệt 2026-11-26). Lựa chọn lưu trên thiết bị bằng `angia-large-text`, dùng chung
+trong trình duyệt này, không gửi server. Storage bị chặn vẫn đổi được trong
+phiên. Hai nền sáng/tối dùng cùng thang chữ.
+
+Token tại `shared/styles/typography.css`; provider và tiện ích tại
+`shared/accessibility/`. Dùng utility ngữ nghĩa `text-body`, `text-caption`,
+`text-button-primary`, `text-button-secondary`, `text-heading-1`,
+`text-heading-2`, `text-display` thay cho cỡ chữ cứng. Biểu đồ đọc cỡ thực từ
+token; icon, ảnh và bản in A4 giữ nguyên. Nút dùng token chiều cao theo chế độ chữ. Phóng chữ trình duyệt
+hoạt động độc lập; không đổi root font-size để thu nhỏ toàn giao diện.
+
+Kiểm tra: `yarn verify:fast`; sau build web chạy
+`yarn playwright test --config playwright.account.config.ts apps/web/e2e/textSize.spec.ts`.
+Kiểm component/modal và bản in bằng các bộ `uiFoundation.spec.ts`, `theme.spec.ts`.
+
+## Hồ sơ — E30-S1-T2, UI owner duyệt 2026-11-26
+
+Danh sách `/?view=profiles` và mục lục `/profiles/:id` dùng thẻ Bento, avatar
+chữ cái và bộ icon 3D cục bộ. Các mục dùng thẻ điều hướng có nhãn, trạng thái
+đang chọn và cuộn ngang trên màn hẹp. Màn số đo mở bằng
+`/profiles/:id?section=health`; các route con hiện có giữ nguyên. Hero định danh
+được dùng chung cho hồ sơ gia đình và Hồ sơ của tôi. Nguồn icon ghi tại
+`apps/web/public/images/profile-sections/SOURCES.md`.
+
+Dữ liệu số thuốc/liều tiếp theo trên thẻ chưa được thêm vì API danh sách chưa
+cung cấp. Mục lục dùng mô tả tĩnh, không giả lập số liệu. Hiển thị số đo theo
+BR-049; mục Người giám hộ theo SPEC-070 (hồ sơ dưới 18 tuổi chưa liên kết,
+người thao tác là main). Những thẻ thuốc, số đo, xét nghiệm, lịch hẹn, nhiệt độ,
+dòng thời gian và sổ đau nhức được đồng bộ cách trình bày; giữ nguyên nghiệp vụ.
+
+**Quyền Thành viên giữ nguyên BR-005/SPEC-042:** chỉ tự xem các mục hiện có
+của hồ sơ liên kết; chưa có bản tóm tắt in, lịch sử chứng từ/ảnh đơn thuốc hay
+chức năng tải ảnh đơn thuốc, phiếu xét nghiệm, máy đo. Owner xác nhận tạm thời
+không mở rộng các quyền này. Không đổi API, domain, DB schema hoặc dependency.
+
+Kiểm tra trước commit (2026-11-26): `yarn verify:fast` PASS (300 test),
+web unit PASS (1.890 test), lint/build/typecheck/format PASS. Budget mọi route
+≤200 KB gzip, TC-729 PASS. E2E mục lục/cỡ chữ 39/39 và Hồ sơ của tôi 18/18 PASS.
+Chưa chạy full `yarn verify` cho checkpoint này.
+
+Owner đã duyệt UI local; chưa tương đương nghiệm thu toàn bộ Epic 30,
+kiểm tra SIT/Production hoặc deploy. Tài liệu thiết kế và master plan chi tiết
+nằm tại `../../Docs/angia/` (ngoài Git repo này).
+
+## Nhắc thuốc — E30-S2-T1, UI owner duyệt 2026-11-26
+
+Ba route `/profiles/:id/reminders`, `/reminders/:id` và
+`/revisit-reminders/:id` dùng thẻ Clay Bento, icon cục bộ, tiêu đề Newsreader,
+token sáng/tối và nút Chuẩn/Chữ lớn 46/56px. Cài đặt có liên kết quay về đúng hồ
+sơ và tới `/notifications`; không giả trạng thái Push hoặc số ngày thuốc còn lại.
+Giữ nguyên giờ tăng dần, buổi trống, người nhận cố định của hồ sơ liên kết,
+người giám hộ của trẻ, quyền xác nhận cả buổi/hủy và quyền mở tóm tắt đi khám.
+Không đổi API, domain, schema hoặc dependency.
+
+Owner đã xác nhận UI PASS ngày 2026-11-26 và yêu cầu cập nhật tài liệu, commit.
+Bản cuối có hero hồ sơ và số buổi từ dữ liệu đã lưu, ô giờ dùng icon buổi chung,
+thẻ người nhận có avatar, minh họa màn hình khóa không chứa định danh và các
+trạng thái tải/lỗi/đã xác nhận đồng bộ theo token. Danh sách thuốc và đơn tái khám
+tách component; số thuốc/số đơn lấy từ response, không dựng số ngày còn thuốc.
+
+Seed phục vụ duyệt UI: `yarn dev:seed:reminders tester tester1`.
+Chỉ dùng DB `angia_dev` với role `angia_dev_app` NOBYPASSRLS; tạo hồ sơ mẫu rỗng,
+có dữ liệu, hồ sơ trẻ và bổ sung dữ liệu mẫu còn thiếu cho hồ sơ liên kết của
+Thành viên được chỉ định. Không đổi quyền hoặc liên kết tài khoản. Script in
+đường dẫn từng màn sau khi transaction commit. Xem [hướng dẫn seed](scripts/dev/README.md).
+
+Kiểm local: 74 unit web liên quan và 6 unit kiểm cấu hình seed PASS;
+build/typecheck/lint PASS; budget mọi route ≤200 KB gzip, TC-729 PASS.
+`yarn verify:fast` PASS: typecheck toàn workspace và 4.116 test/823 tệp.
+E2E `reminders.spec.ts` 30/30 PASS trên Chromium touch/desktop và WebKit touch:
+lưu từ rỗng, validation, người nhận liên kết/giám hộ, xác nhận/hủy, quyền xem,
+hai nền/hai cỡ chữ ở 360/768/1024/1440px và phóng chữ 200%.
+Axe kiểm nội dung ba màn ở 360px/Chữ lớn/hai nền: 0 serious/critical.
+Checkpoint seed ban đầu đã đối chiếu chạy lại trên DB dev: không thay đổi dòng
+hiện có; use case/repository thật kiểm quyền main/member và RLS PASS. Bản seed
+cuối bổ sung đường dẫn đã xác nhận/tái khám cho hồ sơ liên kết; không nạp lại DB
+trong lần cập nhật tài liệu/commit này để giữ trạng thái UI owner vừa duyệt.
+UI local đã được owner duyệt; chưa full `yarn verify`, PR hoặc deploy.
+Không suy từ duyệt UI thành nghiệm thu toàn bộ SPEC-081/Epic 30 hoặc TC-876 mọi route.
+Bằng chứng chi tiết: `../../Docs/angia/acceptance/v1.0/evidence/e30-s2-t1-2026-11-26.md`.
+
 ## Quản trị hệ thống
 
-Tài khoản có quyền quản trị hệ thống truy cập `/admin` để tạo nhóm gia đình, tìm tài khoản, gán nhóm, đổi vai trò và gỡ tài khoản khỏi nhóm. Quản trị hệ thống chưa có nhóm vẫn truy cập được trang này; tài khoản thường chưa có nhóm được chuyển đến trang chờ phân bổ. API kiểm tra quyền và các ràng buộc thành viên, bao gồm việc giữ ít nhất một Quản trị chính trong nhóm.
+Tài khoản có quyền quản trị hệ thống truy cập `/admin` để tạo nhóm gia đình, tìm tài khoản, gán nhóm, đổi vai trò và gỡ tài khoản khỏi nhóm. Quản trị hệ thống chưa có nhóm vẫn truy cập được trang này; tài khoản thường chưa có nhóm được chuyển đến màn Bắt đầu để tự tạo nhà. API kiểm tra quyền và các ràng buộc thành viên, bao gồm việc giữ ít nhất một Quản trị chính trong nhóm.
 
 Giao diện hỗ trợ desktop/mobile và giảm chuyển động theo thiết lập hệ điều hành. Icon Material Symbols được lưu tại `apps/web/public/fonts/material-symbols/` kèm giấy phép Apache 2.0. Các mục tải ảnh, chờ duyệt, tìm kiếm toàn cục và thông báo chưa khả dụng ở subtask E2-S3-T2.
 
@@ -75,6 +263,22 @@ Không có migration, biến môi trường hay dependency mới. Chi tiết b�
 Kiểm chứng local 2026-11-05 trên bản sao sạch có nội dung source khớp working tree: `yarn verify:fast` và `yarn verify` PASS, **2.412 unit test**; `yarn test:int --maxWorkers 2` PASS, **647 integration test / 119 suite** trên PostgreSQL Testcontainers. Bundle trang đầu lớn nhất `/my-profile` khoảng **199 KiB gzip**. Chạy trực tiếp trên volume macOS còn vướng metadata `._*`; không sửa cấu hình hay xóa metadata để né lỗi. Lượt integration không giới hạn worker đã lỗi đầy đĩa Colima, sau đó lượt giới hạn 2 worker PASS. Các kết quả này không thay nghiệm thu SIT/Production hoặc xác nhận đã deploy.
 
 Tài liệu vận hành và kịch bản hồi quy của SEC-20261105 nằm ở `10-setup-and-ops-guide.md` và `08-test-cases-specification.md` thuộc tài liệu dự án ngoài Git. Khi áp dụng các changeset BodyWell v0.3, giữ nguyên phần bổ sung hardening độc lập trong BR/SDD/kiến trúc; việc duyệt hoặc cập nhật tài liệu không xác nhận đã triển khai BodyWell.
+
+## Giới hạn tần suất — E31-S3-T1 / SPEC-078
+
+Đăng nhập kiểm cả 10 lượt sai mỗi cặp IP/username và 30 lượt sai mỗi IP trong
+15 phút trước khi xác thực mật khẩu; khi cả hai chặn, lấy thời gian chờ lớn nhất.
+Tạo và thay lời mời dùng chung 20 lượt mỗi nhà mỗi ngày, kể cả tái sử dụng lời mời.
+Chấp nhận lời mời giới hạn 20 mã không tìm thấy mỗi IP mỗi giờ; mã hợp lệ không
+bị tính lượt sai. Các phản hồi chặn dùng `429 ERR_RATE_LIMITED` và `Retry-After`.
+
+Worker đăng ký `purge-rate-limit-buckets` lúc phút 7 mỗi giờ
+(`7 * * * *`, `Asia/Ho_Chi_Minh`), xoá bucket có `window_start` cũ hơn một ngày
+và log số dòng đã xoá. Dùng role app hiện có; không cần migration.
+
+IP client: API chỉ đọc `X-Forwarded-For` khi IP socket thuộc `TRUSTED_PROXY_CIDRS`
+(dải mạng Caddy, phân cách dấu phẩy), duyệt từ phải sang trái bỏ hop tin cậy; trống thì
+dùng IP socket.
 
 ## Contracts sổ đau nhức — E19-S1-T1
 
@@ -618,3 +822,1065 @@ API đã deploy. Còn kiểm lại tóm tắt/bản in trên image SIT mới, Li
 sau đăng nhập, TC-733 điện thoại thật, 3D trên thiết bị thật và backup
 Production đã restore-check/offsite. E23-S1-T2/E23-S2-T1 chưa PASS;
 Production vẫn giữ v0.2.
+
+## E25-S1-T1 — nền sáng/tối — 2026-11-11
+
+Đã tích hợp token Design §11.2, `ThemeProvider` và lựa chọn **Sáng / Tối /
+Theo máy** trong menu Tài khoản. Mặc định theo máy, theo dõi khi hệ thống đổi
+nền; lựa chọn lưu tại `localStorage` với khoá `angia-theme`, không gửi server.
+Storage bị chặn vẫn đổi được nền trong phiên hiện tại. Không đổi API, schema
+DB hoặc thêm dependency.
+
+Kiểm chứng local: `yarn verify:fast` PASS (2.878 test / 581 tệp); unit đọc lựa
+chọn nền 7/7; E2E 12/12 trên Chromium/WebKit ở 360 px. ESLint, Prettier và
+Knip PASS. Chạy lại E2E độc lập bằng:
+
+```bash
+yarn playwright test --config playwright.theme.config.ts
+```
+
+Harness dùng Vite localhost:5174, không cần API hoặc tài khoản. Phủ TC-856,
+TC-857 và TC-859: nền máy, lưu qua tải lại, storage bị chặn, bàn phím, vùng
+chạm ≥48 px, bản xem trước và CSS bản in nền trắng. Chưa kiểm PDF/máy in
+thật, chưa chạy `yarn verify` hoặc nghiệm thu SIT/Production. **TC-858 vẫn
+mở**; các màn còn màu cứng thuộc E25-S1-T2/E30-S5-T1.
+
+Đã đồng bộ ghi chú tại bộ tài liệu ngoài repository: SDD SPEC-080, Tech Spec
+§10.6, ma trận TC-856–859, Design §11.2 và Master Plan E25. Xem
+[Master Plan](../../Docs/angia/11-master-plan.md). Tiếp theo **E25-S1-T2**.
+
+## E25-S1-T2 — chuyển màu cứng sang token — 2026-11-11
+
+Đã chuyển màu trong TS/TSX/CSS của web sang token theo Design §11.2 và §4.1,
+bao gồm class Tailwind, SVG, bóng và mũi tên dropdown. Token biểu đồ và hình
+người có đủ hai nền; ECharts/Three.js đọc giá trị CSS thực và cập nhật khi
+`html[data-theme]` đổi. Vật liệu hình người dùng bản sao, khôi phục và giải
+phóng khi tháo. Mỗi mức đau vẫn dùng cùng một màu.
+
+Token giấy/bản in và lớp phủ ảnh giữ màu cố định. Chữ trên nền ảnh tối và
+nhãn vùng che đen luôn sáng; xuất ảnh vẫn che đen, nền trắng và giữ pixel
+không bị che. Không đổi API, domain, schema DB hoặc dependency.
+
+ESLint `theme/no-hardcoded-colors` chặn hex, màu CSS dạng hàm và bảng màu
+Tailwind cứng trong chuỗi TS/TSX; test tooling kiểm CSS ngoài `tokens.css`.
+Các tên màu `white`/`black` trong codec là màu pixel xuất ảnh cố định theo
+SPEC-080; tài liệu nguồn gốc GLB không phải stylesheet và được giữ nguyên.
+
+Kiểm chứng trên bản sao sạch `/tmp` để tránh metadata `._*` của ổ ngoài:
+unit 2.889/584 tệp PASS; Chromium/WebKit 360 px PASS 142/142, gồm 126 ca hồi
+quy và 16 ca theme/ảnh. Lint, format, kiểm trùng, Knip và build PASS. Đã xem
+ảnh sheet chọn vùng ở cả hai nền; review độc lập không còn finding.
+
+```bash
+yarn verify:fast
+yarn playwright test --config playwright.theme.config.ts
+yarn test:e2e:body-map
+yarn verify
+```
+
+`yarn verify` chưa xanh: dừng tại `perf:budget`, `/my-profile` và
+`/my-profile/pain/$issueId` khoảng 200,3 KB gzip, vượt ngưỡng 200 KB. Bản HEAD
+trước T2 đo riêng cũng lỗi ở 200,6 KB; chưa sửa cách tải route trong task
+màu. TC-861 giữ mở và cần xử lý trước PR. Build vẫn cảnh báo chunk lớn;
+harness có cảnh báo ECharts disposed/Three.Clock deprecated.
+
+TC-858 (tương phản toàn bộ route), TC-862, PDF/máy in thật và SIT/Production
+chưa nghiệm thu. Tài liệu SDD, Tech Spec, TC, Design và Master Plan ghi cùng
+checkpoint. Bộ `Docs/angia` nằm ngoài Git của source; chưa push/deploy.
+
+## E25-S2-T1 — component nền dễ đọc — 2026-11-11
+
+Đã thêm `Button`, `Field`, `Sheet`, `Card` tại `apps/web/src/shared/ui/`.
+`Button` mặc định là nút thường, cần truyền `type="submit"` để gửi form;
+variant `icon` yêu cầu `aria-label`. `Field` hiện bọc một input native,
+liên kết nhãn/hướng dẫn/lỗi và chuyển tiếp props/ref. `Card` là khối không
+tương tác. `Sheet` tái sử dụng native dialog và hook focus hiện có;
+`ModalDialog`/`SidePanel` giữ API cũ.
+
+Header/footer dùng chữ sans và vùng chạm mới: nút chính tối thiểu 56px,
+chữ 20/28px; nút phụ/đóng tối thiểu 48px; chữ phụ 18/24px, nhãn/lỗi 16/24px,
+focus 3px. Tiêu đề dùng rem, bố cục header chịu được chữ phóng 200%.
+Card/sheet tối dùng viền thay bóng. Mở sheet 200ms, backdrop 180ms ease-out;
+bỏ reveal/pop so le ở stylesheet modal chung, tắt chuyển động khi giảm motion.
+
+Kiểm chứng trên bản sao `/tmp`: `verify:fast` PASS 124 test/28 tệp liên quan;
+full unit PASS 2.891 test/585 tệp; lint/format, kiểm trùng, Knip và build PASS.
+E2E Chromium/WebKit 360px: component 24/24, theme 16/16 PASS. Hồi quy modal
+125/126 qua lượt đầu; ca còn lại bị reload trong lúc codegen và PASS khi chạy
+riêng sau codegen. Unit Field tại source sau áp dụng PASS 2/2; 17/17 tệp
+khớp bản kiểm chứng. Đã xem ảnh modal hai nền.
+
+```bash
+yarn playwright test --config playwright.ui-foundation.config.ts
+yarn playwright test --config playwright.theme.config.ts
+yarn test:e2e:body-map
+yarn verify:fast
+yarn verify
+```
+
+Full `verify` còn dừng ở budget hai route self: **200,9 KB/200 KB**
+(checkpoint T2: 200,3 KB). TC-861 giữ mở; bước `model:check` sau budget chưa
+được chạy trong chuỗi này. Còn cảnh báo chunk lớn, ECharts disposed,
+Three.Clock deprecated và hai gợi ý Knip có sẵn cho identity spike.
+
+Phạm vi này là nền cho E25-S3/E30; chưa chuyển mọi màn sang primitive,
+chưa bỏ Newsreader toàn app hoặc nghiệm thu NFR-9/TC-858/862 toàn route,
+focus chạm Safari, zoom hệ điều hành, điện thoại thật hay SIT/Production.
+Không đổi API, domain, DB hoặc dependency. Review độc lập không có finding.
+Bộ `Docs/angia` được cập nhật riêng ngoài Git source; chưa push/deploy.
+
+## E25-S3-T1 — dữ liệu Liều hôm nay — 2026-11-11
+
+`features/today/application/useTodayReminders.ts` nhận adapter, phiên và
+`TodayTarget | null`. Đích `self` dùng hồ sơ liên kết; đích `profile` dành cho
+`main` chọn hồ sơ trong cùng nhà. Hook chỉ bật khi có nhà, đúng phạm vi truy
+cập và hồ sơ `confirmed`; khi `enabled = false`, `data` được che dù cache còn
+bản cũ. API vẫn kiểm quyền và đồng thuận ở máy chủ.
+
+Hook trả snapshot lời nhắc hôm nay theo ngày Việt Nam, theo thứ tự
+Sáng/Trưa/Chiều/Tối, giữ nguyên thuốc, `confirmation`, `canConfirm`, `canUndo`.
+Không dựng liều từ danh sách thuốc hiện dùng. Khóa cache dùng chung với
+`/my-profile` và tab Thuốc, phân biệt tài khoản/nhà/hồ sơ/ngày.
+
+`createTodayRepository` bổ sung đọc tự xem, tái sử dụng đọc theo hồ sơ và
+ghi/hủy SPEC-046. Consumer tiêm cùng adapter vào `useDoseConfirmation` cho
+từng lời nhắc; hook này khóa bấm lặp và chờ đọc lại dữ liệu máy chủ để hiện
+người xác nhận và giờ. Hook đọc không tự chọn hồ sơ hay đổi điều hướng.
+
+Kiểm chứng: 10 test mới PASS; 35 test liên quan today/doseConfirmations PASS.
+`yarn verify:fast` PASS trên bản sao sạch `/tmp` (typecheck + 10 test/2 tệp).
+Chạy ở ổ nguồn bị metadata macOS `._*` có sẵn làm Vitest lỗi parse; không
+dọn metadata ngoài phạm vi task. Lint toàn repo trên bản sao sạch, format
+phần thay đổi, kiểm trùng và Knip PASS; Knip còn hai gợi ý identity spike
+đã có. Hai entry Knip tạm giữ API
+today dùng ở T2; bỏ entry khi màn mới trở thành consumer thực tế.
+
+```bash
+yarn vitest run --project unit-web apps/web/src/features/today apps/web/src/features/doseConfirmations
+yarn verify:fast
+```
+
+Chưa có giao diện/route mới; TC-852/853 chỉ được kiểm ở lớp dữ liệu, chưa
+PASS E2E của SPEC-079. Không đổi API/domain/DB/dependency. Chưa chạy full
+`yarn verify`, chưa đánh giá lại budget còn mở từ E25-S2-T1 hoặc SIT/Production.
+Tiếp theo E25-S3-T2.
+
+### E25-S3-T2 — Màn Liều hôm nay (local)
+
+Route `/` mở Liều hôm nay cho tài khoản có hồ sơ liên kết và người chăm sóc
+chính có nhà. Danh sách hồ sơ và các thao tác đồng thuận hiện có vẫn truy cập
+qua nút Hồ sơ gia đình tại `/?view=profiles`; có nút Hôm nay để quay lại.
+Tài khoản chưa có nhà hoặc thành viên chưa liên kết giữ luồng trước đó.
+
+`main` có bộ chọn hồ sơ dạng chip; mặc định là hồ sơ liên kết của chính tài
+khoản. Nếu chưa liên kết thì cần chọn hồ sơ, không tự chọn người khác. Mỗi
+buổi có tên, giờ Việt Nam, snapshot thuốc/liều và nút Đã dùng toàn chiều
+rộng, cao tối thiểu 56 px, chữ 20 px. Xác nhận/hủy dùng SPEC-046, khóa nút
+trong lúc gửi và đọc lại người/giờ máy chủ; thẻ đã xác nhận đổi nền token
+`accent-soft`. Không thêm đánh giá sức khỏe hoặc cảnh báo tuân thủ.
+
+Có trạng thái tải, lỗi và thử lại; rỗng có lối Xem thuốc đang dùng. Hồ sơ
+chưa đồng thuận/đã rút không đọc hoặc hiện liều, có hướng dẫn về luồng
+đồng thuận hiện có. Hai entry Knip tạm của today tại T1 đã được bỏ.
+
+```bash
+yarn workspace @angia/web build
+yarn exec playwright test --config playwright.today.config.ts
+yarn verify:fast
+```
+
+Kiểm chứng local trên bản sao sạch `/tmp`: 5 test trình bày mới PASS;
+toàn bộ unit 588 tệp / 2.906 test PASS; E2E route sản phẩm với API giả
+16/16 PASS trên Chromium/WebKit ở 360 px (hai nền, kích thước nút,
+xác nhận/hủy, tải, khóa gửi, lỗi thử lại, chuyển hồ sơ và withdrawn).
+Không đổi API/domain/DB/dependency. Thanh điều hướng v1.0 thuộc E30-S1-T1;
+axe/Lighthouse CI thuộc E25-S4-T1. Chưa nghiệm thu đăng nhập thật hoặc
+SIT/Production; không coi E2E API giả là nghiệm thu toàn bộ TC-852/853.
+
+`yarn verify:fast` PASS (typecheck + 11 test liên quan / 2 tệp); lint,
+format phần thay đổi, kiểm trùng và Knip PASS trên bản sao sạch. Knip còn
+hai gợi ý identity spike có sẵn. Build web PASS, còn cảnh báo chunk lớn.
+Budget hai route self hiện khoảng 202,2–202,3 KB / 200 KB (checkpoint trước
+200,9 KB); route Hôm nay khoảng 175,1 KB. Budget vẫn là việc mở trước PR;
+chưa chạy full `yarn verify`. Tiếp theo E25-S4-T1; chưa đóng Epic 25.
+
+### Accessibility CI — E25-S4-T1 (local 2026-11-11)
+
+CI thêm job `accessibility` vào cổng `verify`: bản build web thật, API giả,
+không đăng nhập/gọi SIT. Axe quét toàn trang Hôm nay ở 360 px trên
+Chromium/WebKit, main/member và nền sáng/tối, trước/sau xác nhận liều;
+chặn mọi vi phạm `serious`/`critical` thuộc WCAG A/AA đến 2.2. Kiểm riêng
+chữ nội dung ≥16 px, nút chính ≥18 px/cao ≥56 px, vùng chạm ≥48 × 48 px
+và không tràn ngang. Không dùng điểm Lighthouse để thay thế các kiểm tra này.
+
+Lighthouse CI đo Accessibility trên `/` với hai URL query phân biệt nền;
+server preview riêng chỉ bind loopback, phục vụ dữ liệu giả từ `todayState`,
+chặn API lạ và xác nhận tiêu đề/hai thẻ liều/nền trước khi báo sẵn sàng.
+Cấu hình dùng Chromium của Playwright, chặn lỗi `color-contrast`; báo cáo
+chỉ lưu filesystem và artifact GitHub Actions 7 ngày.
+
+```bash
+yarn install --immutable
+yarn build:contracts
+yarn playwright install chromium webkit
+yarn test:e2e:a11y
+yarn test:lighthouse
+yarn verify:fast
+```
+
+Báo cáo axe nằm ở `.playwright/a11y/` (macOS: thư mục tạm
+`angia-a11y-playwright`); báo cáo Lighthouse ở `.playwright/lighthouse/`
+và dữ liệu thu thập ở `.lighthouseci/`. Các thư mục này không commit.
+Job GitHub-hosted runner cài browser cùng thư viện hệ thống qua `--with-deps`.
+
+Kiểm tra toàn trang phát hiện layout chung còn vùng chạm 36/44 px và chữ
+11–14 px. Theo owner duyệt bổ sung, đã chỉnh kích thước mobile trong
+`MobileTopbar`, `AccountMenu`, `MobileBottomNav`, `ProfileFooter`; không đổi
+điều hướng/nghiệp vụ. Không thêm dependency runtime; thêm devDependencies
+`@axe-core/playwright`, `@lhci/cli` và peer `playwright-core` cùng bản Playwright.
+
+Kiểm chứng bản sao sạch `/tmp`: axe 8/8 PASS, E2E Hôm nay cũ 16/16 PASS;
+Lighthouse Accessibility 100/100 và tương phản PASS ở cả hai nền.
+Đã thử chèn nút không tên và lỗi tương phản trong bản sao: axe/Lighthouse
+đều báo đỏ đúng lỗi, sau đó bỏ phần chèn và chạy lại PASS.
+`verify:fast` PASS (typecheck + 2.906 test / 588 tệp); lint, format,
+kiểm trùng và Knip PASS (còn hai gợi ý identity spike có sẵn).
+Tại ổ nguồn, lệnh `verify:fast` mặc định chạy đủ 2.906 test PASS nhưng
+vẫn báo lỗi parse hai metadata AppleDouble có sẵn
+`._Field.test.tsx` / `._TodayPresentation.test.tsx`; không xóa metadata hay
+đổi cấu hình test trong task này. Chạy lại tại ổ nguồn bằng
+`yarn verify:fast --exclude '**/._*'` PASS: typecheck và 2.906 test / 588 tệp.
+Build web PASS; budget hai route self vẫn khoảng 202,3 KB / 200 KB,
+là việc đang mở trước merge. Full `yarn verify` đã chạy trên bản sao sạch:
+OpenAPI/typecheck/lint/format/unit/kiểm trùng/Knip/build PASS, dừng tại
+`perf:budget`; `model:check` chưa chạy trong chuỗi do bước budget thất bại.
+Chưa chạy GitHub CI, chưa nghiệm thu SIT/Production hay điện thoại thật; TC-876 mọi route
+và NFR-9 toàn app vẫn mở. Chưa đóng Epic 25.
+
+### Sửa budget hai route self — 2026-11-11
+
+Owner duyệt chuyển `LabSeriesList` trong `SelfSection` từ import tĩnh sang
+`lazy/Suspense`, theo mẫu tab Đau nhức/Nhiệt độ hiện có. Gói trang đầu không
+còn tải giao diện, danh mục và phần phân nhóm xét nghiệm trước khi mở mục
+xét nghiệm. Giữ nguyên API/cache/đồng thuận, quyền đọc và `readOnly`; khi
+nạp chunk có trạng thái “Đang tải kết quả xét nghiệm…”. Không đổi dependency,
+trần 200 KB hoặc thuật toán đo bundle.
+
+TC-861 E2E mới tái hiện việc tải sớm trên bản cũ; sau sửa chỉ tải chunk khi
+mở mục xét nghiệm, vẫn không có hành động ghi. Kiểm chứng trên snapshot
+commit PR #75 cộng đúng diff đã duyệt: build/typecheck/lint, 13 unit liên
+quan và 18 E2E tự xem hồ sơ/đau nhức/xét nghiệm Chromium/WebKit PASS.
+Full `yarn verify` PASS: OpenAPI/typecheck/lint/format, 2.906 unit/588 tệp,
+kiểm trùng/Knip/build/budget/model:check. Hai gợi ý Knip identity spike và
+cảnh báo chunk lớn có sẵn vẫn giữ riêng.
+
+Budget mới: `/my-profile` 198,6 KB; `/my-profile/pain/$issueId` 198,7 KB gzip,
+mọi trang đầu ≤200 KB; TC-729 không có Three.js/GLB trong gói ban đầu PASS.
+Kết quả này thay trạng thái budget đỏ ở checkpoint E25-S4-T1 phía trên.
+Dư địa chỉ khoảng 1,3 KB; vẫn cần cổng CI cho thay đổi sau. Chưa nghiệm thu
+SIT/Production, thiết bị thật, SPEC-081 hoặc TC-876 mọi route; chưa đóng Epic 25.
+
+### E26-S1-T1 — nền schema xác thực local — 2026-11-12
+
+Đã thêm migration `0040_local_identity_foundation` và schema cho
+`account_credentials`, thông tin account local, nguồn phiên/Push,
+`legal_document_versions`, `legal_acceptances`, `system_settings` và
+`rate_limit_buckets`. Giữ UUID, subject OIDC, gia đình và liên kết hồ sơ cũ;
+username cũ để NULL chờ mapping owner duyệt, không tự sinh credential.
+
+Owner đã duyệt `accounts.legal_ref` ngẫu nhiên, duy nhất; bản đồng ý lưu mã
+này từ đầu và không FK về account. Xoá account không sửa/xoá lịch sử đồng ý.
+Role app chỉ được INSERT/SELECT `legal_acceptances`; runtime vẫn NOBYPASSRLS.
+Phiên/Push cũ mang nguồn `oidc`, `oidc_auth_time` giữ NULL; luồng local sau
+này phải ghi nguồn rõ ràng. Chưa thay hành vi login, admin guard hoặc worker.
+
+Kiểm chứng trên source đã áp dụng: `yarn verify:fast` PASS (typecheck toàn
+workspace; `--changed` không chọn unit), 13/13 integration trong 3 tệp PASS,
+ESLint/Prettier phần thay đổi và `git diff --check` PASS. Test nâng cấp từ
+0039 có dữ liệu kiểm việc giữ account/gia đình/hồ sơ/phiên/Push, quyền app,
+bản đồng ý sau xoá account và chạy migration lặp lại.
+
+**Chưa chạy migration lên DB ứng dụng local/SIT; T1 chưa PASS theo DoD,
+E26 giữ 0/13 task đóng.** Chưa full `yarn verify`, push/PR/deploy hoặc cutover.
+Chỉ role owner chạy migration; chạy lại phải báo `No pending migrations`.
+Không cấp lại quyền UPDATE/DELETE/TRUNCATE cho `legal_acceptances` sau migrate.
+Chi tiết đặc tả và hồ sơ nghiệm thu lưu riêng trong bộ `Docs/angia`:
+`11-master-plan.md` và `acceptance/v1.0/epic26-acceptance.md`.
+
+### E26-S1-T2 — ràng buộc và quyền xác thực local — 2026-11-12
+
+Đã bổ sung 33 integration test trong `localIdentityConstraints.int.test.ts`
+và `identitySourcesConstraints.int.test.ts`, chạy bằng role app trên PostgreSQL
+Testcontainers. Kiểm unique/FK, định dạng PHC và version credential, cascade,
+username/legal_ref; lỗi tại credential/legal/membership rollback account,
+credential và bản đồng ý. Role app không superuser/BYPASSRLS hay sở hữu bảng legal;
+INSERT/SELECT thực tế thành công, UPDATE/DELETE/TRUNCATE bị từ chối và bản đồng ý
+đã commit giữ nguyên. Xoá account không làm mất lịch sử đồng ý.
+
+Phiên/Push nhận `local` hoặc `oidc`, từ chối nguồn khác/NULL; cùng account giữ
+được hai nguồn và Push giữ nguồn sau khi FK phiên chuyển NULL. Không đổi schema,
+migration, dependency hoặc hành vi runtime.
+
+Kiểm chứng local: 38/38 integration trong hai tệp mới và test migration T1 PASS;
+ESLint/Prettier hai tệp và `yarn verify:fast` PASS (typecheck toàn workspace;
+`--changed` không chọn unit test). `git diff --check` PASS.
+
+Đây là bằng chứng nền DB của TC-896, chưa nghiệm thu transaction đăng ký qua
+application hoặc hành vi worker TC-898/899. Chưa full `yarn verify`, SIT,
+push/PR/deploy hoặc cutover; chưa đóng T2 theo DoD, E26 giữ 0/13 task đóng.
+
+### E26-S2-T1 — port, fake và adapter xác thực local — 2026-11-12
+
+Đã thêm port Application cho IdentityProvider/PasswordHasher/CredentialRepository,
+fake phục vụ unit test, repository Drizzle nhận DB hoặc transaction ngoài và
+adapter Argon2id async. Pin `argon2@0.45.2`; cấu hình ADR: 65536 KiB, timeCost 3,
+parallelism 1, salt ngẫu nhiên 16 byte, hash 32 byte. Credential bắt đầu version 1;
+thay hash tăng version nguyên tử với điều kiện version cũ còn khớp. Không ghi đè
+credential khi insert trùng. Username không tồn tại vẫn verify dummy hash tạo
+một lần cùng chính sách; sai mật khẩu/username trả cùng null cho tầng login.
+Lỗi DB/hash truyền lên caller; snapshot trả về chỉ có trường xác thực, không hash.
+
+Kiểm chứng: 12 unit mới và 7 integration repository PASS; cả nhóm identity/fake
+37/37 unit PASS. Repository được kiểm bằng role app trên PostgreSQL Testcontainers,
+gồm cập nhật đồng thời và rollback account/credential trong transaction ngoài.
+`yarn verify:fast` exit 0: typecheck toàn workspace và 2921/2921 unit PASS.
+ESLint/Prettier phần thay đổi, `git diff --check` và audit dependency production
+PASS (audit không báo advisory). Build stage API theo Dockerfile hiện có và
+smoke adapter đã biên dịch PASS trên Node 22.23.4 Linux arm64.
+
+Volume gốc tạo AppleDouble `._*` khiến native loader/Vitest/Docker đọc nhầm
+metadata; kiểm chứng unit/verify:fast/build dùng bản sao sạch trong
+`/private/tmp/angia-e26-s2-t1/source`, đã đối chiếu SHA-256 source/dependency.
+Không sửa cấu hình dự án để né lỗi môi trường. Log và manifest nằm trong
+`/private/tmp/angia-e26-s2-t1/` (tạm thời).
+
+Chưa nối adapter vào runtime. Benchmark SIT 50 vòng, giới hạn đồng thời/hàng đợi
+và kiểm image runtime còn thuộc E26-S2-T3; thu hồi phiên/worker thuộc S2-T2,
+transaction đăng ký đầy đủ thuộc S3-T1, login/recheck version thuộc S4-T1.
+Không coi test snapshot thay bằng chứng DTO/log/export của luồng local hoàn chỉnh
+hoặc TC-895/896/907 đầu-cuối. Chưa full `yarn verify`, SIT, push/PR/deploy
+hoặc cutover; E26 giữ 0/13 task đóng, chờ nghiệm thu theo DoD.
+
+### E26-S2-T3 — giới hạn hash và benchmark local/Linux — 2026-11-12
+
+Owner duyệt áp dụng phạm vi adapter/repository và build runtime; giữ nghiệm thu
+lifecycle TC-906 mở đến khi các luồng phụ thuộc hoàn thành. Hash/verify/dummy hash
+chia sẻ giới hạn 1 tác vụ đang chạy + 2 chờ FIFO trên mọi instance trong cùng
+tiến trình; đầy trả ERR_PASSWORD_HASH_BUSY, lỗi vẫn trả slot. Không thay cấu hình
+Argon2id, dependency, schema, port hoặc Dockerfile. Repository chỉ đổi hai import
+sang tương đối để runner dùng mã thật từ scripts. Thêm lệnh
+`yarn identity:local:measure --origin=...`; hướng dẫn ở scripts/spike/README.md.
+
+50/50 vòng adapter/repository local PASS và dọn sạch account/credential tổng hợp:
+Mac Node 24.15.0 median verifyPassword 99,10 ms; image runtime Node 22.23.4 Linux
+arm64, user 10001, giới hạn 1 CPU/256 MiB/no swap median 117,25 ms, peak RSS
+134,39 MiB. Giữ mẫu đầu; đo lookup repository + verify, chưa gồm HTTP/session.
+Bão hoà thực nhận đúng 3 verify và từ chối tác vụ thứ tư. Linux runtime build và
+smoke đúng/sai mật khẩu PASS theo Dockerfile hiện có. Ngân sách 1+2 là ứng viên,
+chưa coi số đo local Docker là benchmark backend SIT.
+
+8 unit mới; nhóm identity/benchmark 43/43 PASS, hồi quy repository 7/7 integration
+PASS. `yarn verify:fast` exit 0 trên bản sao sạch: typecheck toàn workspace và
+2929/2929 unit PASS. 10/10 tệp source/test/config áp dụng khớp SHA-256 bản kiểm.
+ESLint/Prettier phần thay đổi và git diff --check PASS. Volume gốc vẫn lỗi
+AppleDouble/native loader; lượt unit đồng thời có timeout, đã chạy lại tuần tự
+PASS, không nới timeout/config. Knip production chưa PASS: VerifiedIdentity và
+CredentialIdentity từ S2-T1 chỉ có consumer ngoài tệp trong test; không sửa port
+ngoài phạm vi. Log/manifest tạm: /private/tmp/angia-e26-s2-t3/.
+Báo cáo và bằng chứng đã lưu trong bộ Docs riêng tại
+`Docs/angia/acceptance/v1.0/evidence/e26-s2-t3-2026-11-12/`.
+
+Chưa nối adapter vào API runtime, chưa đo backend SIT hoặc HTTP đầu-cuối,
+429/503/không session, khoá/mở khoá/thu hồi phiên, backup/restore/cutover TC-908.
+Chưa full yarn verify, push/PR/deploy; chưa đóng T3/TC-905/906/908 theo DoD,
+E26 giữ 0/13 task đóng. Thay đổi README E25 có sẵn được giữ nguyên.
+
+## E26-S2-T2 — lifecycle local và phân nguồn (2026-11-12)
+
+**Checkpoint E26-S2-T2 — 2026-11-12:** owner duyệt và áp dụng 21 tệp source/test. Port/fake/lifecycle local nhận transaction ngoài; khoá/revokeAll thu hồi phiên/Push cả hai nguồn và tăng credential_version, mở khoá không hồi sinh, primitive xoá rollback cùng transaction. Caller vẫn chịu kiểm quyền/điều kiện xoá/audit. Repository phiên đọc authMethod từ DB, từ chối account khoá và giữ khoá account trước cấp phiên OIDC; admin cần phiên OIDC + cờ quyền. Uỷ quyền/cập nhật Push chép nguồn từ phiên thật. Worker chỉ xét account liên kết OIDC, đếm/thu hồi phiên/Push OIDC kể cả last_session_id NULL, giữ local và các lan can snapshot/trần/lỗi IdP. Hồi quy 60/60 integration trong 11 tệp PASS; bản cuối lifecycle 9/9 và worker 6/6 PASS (các lượt có trùng test). Toàn bộ unit 2930/2930 PASS. ESLint/Prettier source và git diff --check PASS; 21/21 tệp áp dụng khớp SHA-256 bản sao sạch. verify:fast tại volume gốc typecheck PASS nhưng Vitest lỗi parse AppleDouble scripts/spike/._runLocalIdentityBenchmark.test.ts; bản sao sạch verify:fast PASS (typecheck toàn workspace + unit liên quan). Không nới config/xoá metadata. BR-045/Tech Spec đã làm rõ nguồn phiên và vô hiệu snapshot sau thu hồi. Chưa nối lifecycle vào route khoá/xoá/audit v1.0; login local/hash/version đầu-cuối TC-904 còn S4-T1. Chưa full yarn verify, SIT, push/PR/deploy hoặc cutover; **chưa đóng T2 theo DoD, E26 giữ 0/13 task đóng**.
+
+## E26-S3-T1 — đăng ký local trong một transaction (2026-11-13)
+
+**Checkpoint E26-S3-T1 — 2026-11-13:** owner chốt thiết kế: port + adapter tối thiểu, phiên tạo sau commit, có tầng infrastructure. Feature `apps/api/src/features/account` thêm domain `validateRegistrationInput` (username chuẩn hoá chữ thường `^[a-z0-9._-]{3,32}$`, mật khẩu ≥ 8 và khác username, displayName 1–60, email tuỳ chọn, `ageConfirmed` bắt buộc), use case `registerLocalAccount` (validate → công tắc/lời mời → phiên bản legal hiện hành → username trùng → hash ngoài transaction → transaction account + credential + 2 legal_acceptances + membership → commit → phiên `authMethod: 'local'`). Adapter: công tắc đọc `system_settings.registration_open` (thiếu dòng = mở); legal lấy bản `published_at` mới nhất mỗi loại; lời mời là stub trả `null` tới E27-S3-T3. Race unique `accounts_username_normalized_unique` → `ERR_USERNAME_TAKEN`, lỗi khác rollback và ném tiếp; lỗi tạo phiên không rollback tài khoản. `NewSession` thêm `authMethod` tuỳ chọn. **20/20 unit + 11/11 integration PASS** (PostgreSQL Testcontainers role app: TC-736/737 kèm race/738/742/743/896 rollback legal và membership, đếm account/credential/legal trước–sau; công tắc/legal). ESLint/Prettier PASS; `yarn verify:fast` exit 0 sau khi xoá AppleDouble `._*`. TC-741 chỉ PASS mức unit với fake lời mời. Chưa route/OpenAPI (S3-T2), rate limit (S3-T3), full `yarn verify`/knip, SIT, push/PR/deploy; **chưa đóng T1 theo DoD, E26 giữ 0/13 task đóng**.
+
+## E27-S1-T2 — Kiểm kê quyền RLS (2026-11-17)
+
+Chạy từ gốc repository, cung cấp `DATABASE_OWNER_URL` của đúng môi trường qua
+môi trường chạy hoặc `.env` hiện có:
+
+```sh
+yarn ops:rls-inventory
+```
+
+Lệnh không có tuỳ chọn chọn môi trường `--env`; URL kết nối quyết định DB đích.
+Công cụ dùng transaction `REPEATABLE READ READ ONLY`, timeout mỗi statement 10 giây,
+xuất JSON metadata role, membership, schema/ACL, bảng/view/sequence và RLS, quyền cột,
+policy, hàm `SECURITY DEFINER`/`search_path`/ACL và default privileges.
+Không đọc dữ liệu nghiệp vụ. Mã thoát 0 nghĩa là kiểm kê thành công; 1 là lỗi kiểm kê.
+Báo cáo không tự kết luận quyền tối thiểu đạt; cần review ACL cùng owner và membership.
+
+Kiểm tra riêng T2:
+
+```sh
+yarn vitest run --project unit scripts/ops/readRlsInventory.test.ts
+DOCKER_HOST="unix://$HOME/.colima/default/docker.sock" TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock yarn vitest run --project int apps/api/test/isolation/outsideRls.int.test.ts
+```
+
+Đã kiểm chứng local: 3 unit PASS; 3 integration PASS, 3 TODO trên PostgreSQL 16
+Testcontainers. Phép nới BYPASSRLS làm cùng assertion thất bại, khôi phục lại xanh;
+chỉ tác động container dùng một lần. Typecheck và lint/format phần đổi PASS.
+`verify:fast` chưa xanh do sandbox cấm mở socket và metadata macOS `._*` bị thu thập
+thành test. Lượt unit bổ sung ngoài sandbox có 3.363 test PASS nhưng vẫn exit 1 vì
+một suite metadata. Chưa coi các cổng verify toàn bộ là PASS.
+
+Owner nghiệm thu T2 theo phạm vi duyệt, giữ thứ tự phát triển và chuyển TC-868–870
+chưa thực thi thành nợ kỹ thuật: **E27-T2-D1** → E27-S3-T2/T3;
+**E27-T2-D2** → E28-S2-T2; **E27-T2-D3** → E29-S3-T1/T2.
+Mỗi task nhận nợ phải thay TODO bằng test trên đường thật, có ca hợp lệ và phép
+nới quyền làm cùng assertion thất bại, khôi phục lại xanh trước nghiệm thu đường đó.
+Xem [hồ sơ nghiệm thu E27](../../Docs/angia/acceptance/v1.0/epic27-acceptance.md)
+và [sổ nợ trong master plan](../../Docs/angia/11-master-plan.md).
+T1 vẫn chưa đóng toàn bộ DoD; tiếp theo E27-S2-T1. Chưa push/PR/deploy.
+
+### E27-S2-T1 — Schema nhà tự phục vụ (2026-11-17)
+
+Migration `apps/api/drizzle/0041_v1_household.sql` thêm Chủ hộ, thời điểm gỡ
+thành viên gần nhất và sáu bảng: lời mời, đề nghị trao quyền, yêu cầu xoá nhà,
+người giám hộ, cửa sổ người bị gỡ và nhật ký quản lý. Năm bảng theo nhà có RLS;
+role app chỉ INSERT nhật ký, không SELECT/UPDATE/DELETE/TRUNCATE. ID trong nhật
+ký là snapshot để còn sau khi xoá đối tượng. Chưa thêm ba đường ngoài RLS.
+
+Chuyển tiếp được owner duyệt: `owner_account_id` tạm nullable, không tự chọn
+Chủ hộ/người giám hộ cho dữ liệu cũ. Chủ hộ đã gán phải là `main` cùng nhà và
+không được bỏ giá trị. Hồ sơ chưa backfill được phép chưa có người giám hộ;
+khi đã có thì không được gỡ người cuối cùng của hồ sơ vị thành niên không liên
+kết còn tồn tại. Backfill và siết đầy đủ tiếp tục ở E27-S6/các luồng E28.
+
+Trigger kiểm cả thay đổi tài khoản, năm sinh và liên kết hồ sơ. Các cập nhật
+`id = id` có chủ đích tạo phiên bản hàng mới để snapshot cũ lỗi serialization
+thay vì phá bất biến; không đổi giá trị nghiệp vụ. Transaction cạnh tranh có
+thể bị PostgreSQL từ chối và phải được xử lý tại luồng gọi tương ứng.
+
+Kiểm chứng ba suite `householdConstraints`, `householdSnapshots`,
+`householdPrivileges`: 16 PASS trên PostgreSQL 16 Testcontainers. Phép phá RLS
+đã thay cổng “bảng chưa tồn tại” trong suite cô lập bằng fixture/probe thật cho
+cả năm bảng mới. Hồi quy cuối DB, hồ sơ/liên kết, tài khoản và cô lập:
+42 suite / 684 PASS, 20 TODO thuộc các đường chưa triển khai. Typecheck,
+lint/format phần API thay đổi đạt; `verify:fast`
+vẫn lỗi thu thập metadata macOS `._AccountPages.test.tsx` (ký tự NUL).
+Lượt unit bổ sung dùng cấu hình tạm chỉ loại `._*`: 650 suite / 3.363 test PASS;
+không đổi cấu hình kiểm tra dự án và không gọi đó là `verify:fast` PASS.
+
+Chưa chạy migration trên DB ứng dụng local/SIT, chưa đóng DoD E27-S2-T1,
+chưa push/PR/deploy. Chỉ role owner chạy `yarn db:migrate`; chạy lại phải
+không còn migration chờ. Hồ sơ và các bước nghiệm thu còn lại nằm tại
+[nghiệm thu E27](../../Docs/angia/acceptance/v1.0/epic27-acceptance.md).
+
+### E27-S3-T1 — API tạo nhà (2026-11-17)
+
+`POST /api/families` nhận `{ name, invitationToken? }`, trả `Family` (201).
+Phiên, CSRF, đổi mật khẩu bắt buộc và đồng ý pháp lý dùng gate hiện có.
+Transaction khóa tài khoản, kiểm lại membership/pháp lý, tạo nhà, gán `main`
+và `owner_account_id`, ghi `family_created`. Nhà mới hưởng lượt mặc định CP5.5
+mà không cần tạo dòng quota tháng. Hai request cùng tài khoản chỉ tạo một nhà.
+
+Khi đóng đăng ký, cần lời mời `found_family` hợp lệ. Migration
+`0042_founding_invitation_access.sql` thêm hai hàm đặc quyền nhận hash, chỉ trả
+ID hoặc boolean; claim lời mời cùng transaction với tạo nhà, thêm một sự kiện
+`invitation_accepted`. Runtime không có SELECT toàn bảng lời mời hoặc hai cột
+hash; các cột quản lý còn lại vẫn qua RLS. Chỉ role owner chạy migration.
+API phát hành/thu hồi, `join_family` và verifier đăng ký bằng lời mời tiếp tục
+ở T2/T3; chưa nghiệm thu luồng tạo tài khoản bằng lời mời khi đóng đăng ký.
+
+Source đã áp dụng theo review owner duyệt. Integration bổ sung: 6 suite,
+352 PASS, 19 TODO; unit toàn workspace bổ sung: 652 suite, 3.370 PASS.
+Hai lượt dùng cấu hình tạm ngoài dự án chỉ loại metadata macOS `._*`.
+`yarn verify:fast` qua typecheck toàn workspace nhưng exit 1 do metadata
+`._AccountPages.test.tsx` chứa NUL; không gọi lượt bổ sung là verify PASS.
+Lint/format phần T1 và diff check đạt. Chưa full `yarn verify`, chưa migrate
+DB ứng dụng local/SIT, push hoặc deploy; chưa đóng toàn bộ DoD.
+
+## E27-S3-T2 — Lời mời vào nhà local (2026-11-17)
+
+Đã có `POST /api/family/invitations` (`kind: join_family`, `role: main | member`)
+và `DELETE /api/family/invitations/{id}`. Chủ hộ/Đồng quản lý tạo lời mời;
+người tạo còn cùng nhà hoặc `main` cùng nhà thu hồi được. Token/mã chỉ lưu SHA-256,
+hạn 7 ngày; audit và thay đổi lời mời cùng transaction. Link `/invite#token=…`;
+web nhận link thuộc E27-S5-T2, xác nhận và verifier đăng ký thuộc E27-S3-T3.
+TC-775–776 chuyển sang T3 theo owner duyệt, giữ nguyên tổng giờ.
+
+Migration `0043_join_invitation_lookup.sql` thêm hàm tra băm token/mã
+`lookup_join_invitation(text)`, chỉ trả dữ liệu tối thiểu; không mở quyền đọc hash.
+Hàm chỉ tra cứu; T3 phải khoá và kiểm lại hạn/trạng thái khi claim lời mời.
+Chạy migration bằng owner qua quy trình `yarn db:migrate` hiện hành khi triển khai;
+runtime tiếp tục dùng role app `NOBYPASSRLS`.
+
+Kiểm chứng Testcontainers: 5 suite / **364 PASS, 16 TODO**; migration/quyền app
+thêm 2 suite / **9 PASS**. TC-868 cả `found_family`/`join_family` có ca hợp lệ và
+phép nới SELECT làm cùng assertion thất bại rồi khôi phục xanh. Unit bổ sung:
+653 suite / **3.376 PASS**, dùng cấu hình tạm chỉ loại metadata macOS `._*` ở từng
+project. OpenAPI/kiểu client, typecheck, lint/format phần đổi và diff check đạt.
+`yarn verify:fast` vẫn exit 1 do metadata chứa NUL sau khi typecheck hoàn tất;
+không gọi lượt bổ sung là verify PASS. Source và tài liệu trong repository được
+commit cùng task; mã commit và kết quả hook ghi trong hồ sơ E27 ngoài Git source.
+Chưa full `yarn verify`, chưa migrate DB ứng dụng local/SIT, push/PR/deploy hoặc
+đóng toàn bộ DoD. Chi tiết tại
+[hồ sơ E27](../../Docs/angia/acceptance/v1.0/epic27-acceptance.md).
+
+## E27-S3-T3 — Xác nhận lời mời và lời mời lập nhà (2026-11-17)
+
+Đã có `POST /api/invitations/accept` (204, `{ token }`, token hoặc mã),
+`POST /api/admin/founding-invitations` (201, `{ kind: "found_family" }`) và
+`DELETE /api/admin/founding-invitations/{id}` (204, người tạo thu hồi).
+Hai route quản trị chỉ cho SystemAdmin qua OIDC, kiểm lại quyền DB dưới khoá.
+Mã hex 12 ký tự không phân biệt hoa thường; token base64url phân biệt hoa thường.
+
+Xác nhận `join_family` dùng scope từ tra hash bí mật, khoá account → family →
+invitation, kiểm lại hạn/trạng thái sau khi chờ khoá. Claim, membership và một
+`invitation_accepted` cùng transaction; không tự liên kết hồ sơ. Nhà pending
+xoá bị chặn. Hai người tranh một token chỉ một người thành công; một tài khoản
+tranh hai lời mời chỉ vào một nhà.
+
+Verifier đăng ký đã dùng DB thật. Transaction đăng ký kiểm lại công tắc/pháp lý/
+lời mời; `join_family` được claim cùng account + credential + hai legal acceptances.
+Lỗi rollback tất cả; phiên vẫn tạo sau commit theo thiết kế E26. `found_family`
+cho phép đăng ký khi công tắc tắt nhưng chỉ được claim khi tạo nhà. Token được
+cung cấp mà không còn hiệu lực khi ghi: `ERR_NOT_FOUND` khi đăng ký mở,
+`ERR_REGISTRATION_CLOSED` khi đăng ký đóng; nhà pending xoá: `ERR_DELETION_PENDING`.
+
+Migration `0044_founding_invitation_management.sql` bổ sung phát hành/thu hồi lập
+nhà qua hàm SECURITY DEFINER, hỗ trợ mã ở đường lập nhà cũ; UUIDv7 do ứng dụng
+sinh, DB tính hạn 7 ngày. Không đổi cấu trúc bảng; không mở SELECT hash, không
+EXECUTE cho PUBLIC; runtime giữ NOBYPASSRLS. Triển khai theo quy trình migration
+owner hiện hành; **chưa chạy trên DB ứng dụng local/SIT**.
+
+Kiểm chứng: TC-775–781 PASS trên Testcontainers. Hồi quy nhà/cô lập: 11 suite /
+401 PASS, 14 TODO thuộc task sau. Hồi quy account/pháp lý: 12 suite / 97 PASS.
+Migration/quyền/snapshot và đăng ký (gồm rollback pháp lý bổ sung): 4 suite /
+20 PASS. Các nhóm có test trùng, không cộng tổng. Unit bổ sung toàn workspace:
+656 suite / 3.389 PASS. Dùng cấu hình tạm ngoài repository chỉ loại metadata
+macOS ở từng project; test socket/Testcontainers chạy ngoài sandbox.
+OpenAPI/client, typecheck toàn workspace, lint/format phần đổi và diff check đạt.
+`yarn verify:fast` exit 1 do Vitest đọc metadata `._*` chứa NUL sau khi typecheck
+PASS. Chưa full verify, commit/push/PR/deploy hoặc đóng toàn bộ DoD.
+Bằng chứng tại [hồ sơ E27](../../Docs/angia/acceptance/v1.0/epic27-acceptance.md).
+
+Tài liệu thực thi T3: [runbook migration và kiểm chứng](../../Docs/angia/10-setup-and-ops-guide.md#e27-s3-t3--lời-mời-và-migration-0044-2026-11-17),
+[bảng TC/suite](../../Docs/angia/08-test-cases-specification.md#137-spec-065--lời-mời-vào-nhà-và-lời-mời-lập-nhà)
+và [runbook isolation](apps/api/test/isolation/README.md#e27-s3-t3--probe-xác-nhận-và-lập-nhà-2026-11-17).
+Các checkpoint T1/T2 và ghi chú stub tại E26 ở trên là lịch sử; verifier thật
+và trạng thái source hiện hành theo checkpoint T3. Bước phát triển kế tiếp là
+E27-S4-T1; các cổng nghiệm thu còn thiếu vẫn giữ nguyên.
+
+## E27-S4-T1 — Bộ ghi nhật ký quản lý (2026-11-17)
+
+Đã áp dụng theo phạm vi owner duyệt: `apps/api/src/shared/audit/writeAdminAuditEvent.ts`
+nhận transaction hiện tại, chỉ nhận bốn action đã triển khai (`family_created`,
+`invitation_created`, `invitation_revoked`, `invitation_accepted`), từ chối action
+khác ở runtime và luôn tự tạo `metadata: {}`. Không chuyển tiếp metadata/ID
+sự kiện từ DTO; thời điểm do DB cấp. Không bắt lỗi ghi hoặc mở transaction riêng.
+Năm tệp infrastructure nhà dùng chung bộ ghi; đăng ký kèm join tiếp tục dùng
+luồng xác nhận hiện có nên không thêm sự kiện trùng. Không đổi schema hoặc API.
+
+Tạo nhà bằng lời mời lập nhà giữ hai sự kiện: một `family_created` và một
+`invitation_accepted`; mỗi thao tác nghiệp vụ đúng một sự kiện tương ứng.
+Bộ test mới kiểm tra bảy luồng, actor/đối tượng/thời điểm/metadata, đúng số
+sự kiện và rollback ở commit bằng deferred trigger; so sánh toàn bộ snapshot
+accounts/families/invitations/audit trước và sau lỗi. Test bảo vệ metadata còn
+truyền thử mật khẩu/token/tên thuốc/số đo và xác nhận không lưu các trường đó.
+
+Phần TC-839/840 chưa triển khai tiếp tục là điều kiện nghiệm thu tại task nhận:
+
+| Thao tác                          | Task nhận    |
+| --------------------------------- | ------------ |
+| Rời nhà                           | E28-S1-T2    |
+| Yêu cầu/thu hồi/thực hiện xoá nhà | E28-S2-T2    |
+| Người giám hộ                     | E28-S2-T3    |
+| Đặt lại mật khẩu                  | E29-S1-T1/T2 |
+| Đổi công tắc đăng ký              | E31-S1-T1    |
+| Khoá/mở khoá tài khoản            | E31-S1-T2    |
+
+Mỗi task nhận bổ sung action khi triển khai, ghi trong transaction nghiệp vụ
+và kiểm tra đúng một sự kiện/rollback trước nghiệm thu. Worker triển khai
+adapter trong app worker theo cùng hợp đồng; không import source app API.
+TC-841/842 và quét toàn bộ v1.0 TC-880 vẫn theo E31/các cổng nghiệm thu tương ứng;
+không lấy test metadata cục bộ thay cho quét toàn bộ.
+
+Kiểm chứng: integration nhà/audit/đăng ký **10 suite / 92 PASS**, gồm **17 test mới**;
+unit household/account và kiểm tra phân tầng **16 suite / 170 PASS**. Typecheck
+workspace, ESLint/Prettier phần source đổi và `git diff --check` đạt.
+`yarn verify:fast` exit 1 sau typecheck PASS vì Vitest đọc metadata macOS `._*`
+chứa NUL. Lượt kiểm chứng bổ sung dùng cấu hình tạm ngoài repository chỉ loại
+metadata ở từng project; Testcontainers chạy ngoài sandbox qua Colima.
+Không sửa cấu hình test nguồn hoặc xoá metadata. Không gọi lượt bổ sung là
+`verify:fast` PASS. Chưa full verify, commit/push/PR/deploy; không đóng toàn bộ
+TC-839 hoặc tăng tổng task nghiệm thu. Giữ nguyên thay đổi Legal Update có trước.
+
+Tài liệu liên quan: [đối chiếu TC-839/840](../../Docs/angia/08-test-cases-specification.md#1318-spec-076--nhật-ký-quản-lý),
+[runbook S4](../../Docs/angia/10-setup-and-ops-guide.md#e27-s4-t1--ghi-nhật-ký-quản-lý-2026-11-17),
+[bàn giao S4](../../Docs/angia/12-onboarding-guide.md#e27-s4-t1--bàn-giao-bộ-ghi-audit-2026-11-17)
+và [báo cáo bằng chứng](../../Docs/angia/acceptance/v1.0/evidence/e27-s4-t1-2026-11-17/report.md).
+Bước phát triển kế tiếp là **E27-S5-T1**, phụ thuộc bản Stitch; các cổng nghiệm
+thu còn mở của E27 giữ nguyên. Ghi chú chưa commit ở trên mô tả checkpoint
+trước commit; mã commit source và kết quả hook được ghi tại hồ sơ E27.
+
+## E27-S5-T1 — Bắt đầu và tạo nhà
+
+**UI được owner duyệt ngày 2026-11-18** với xác nhận “UI đã đạt”.
+Chuỗi nhận diện trên web/mobile là **Sổ tay chăm sóc gia đình**.
+
+Tài khoản chưa có nhà vào `/waiting` (Bắt đầu); `/waiting?step=create` là form
+Tạo nhà mới. Tên mặc định trống, trim và kiểm tra 1–60 ký tự; gửi
+`POST /api/families` kèm CSRF. API thành công hoặc báo đã thuộc nhà thì tải lại
+phiên rồi điều hướng vào ứng dụng. Nếu tải phiên lỗi sau khi tạo, thử lại chỉ
+GET phiên, không POST tạo nhà lần nữa. Lỗi giữ tên, không lộ message nội bộ.
+Thẻ Tôi có mã mời hiện chưa khả dụng; luồng mã/link và chuyển tiếp token lập nhà
+thuộc E27-S5-T2. Backend dùng mã 12 ký tự.
+
+Giữ header/footer chung; chưa có nhà ẩn search và điều hướng chính, `/admin`
+ẩn ba tab và điều hướng đáy. Người đã có nhà giữ điều hướng theo quyền hiện tại.
+Menu gộp Hồ sơ cá nhân/Hồ sơ của tôi thành một lối vào `/my-profile` khi đã liên
+kết, bỏ Cài đặt gia đình. Trạng thái chưa có nhà lấy từ phiên, không suy ra vai
+trò hoặc dùng email mẫu.
+
+Hai trang giữ layout, typography, radius, shadow và glow theo Stitch owner chọn.
+Bắt đầu desktop dùng khung 580px/bo 28px; mobile không có thẻ trắng bao ngoài.
+Form desktop 560px, padding 32px, bo 16px; mobile có gợi ý tên và nút xóa ô nhập.
+Menu desktop dropdown 280px; mobile bottom sheet tối đa 420px, bo 28px, scrim
+40%/blur 3px, trượt 300ms. Native dialog giữ focus, Escape/bấm ngoài/nút đóng
+đều đóng được và trả focus; reduced motion tắt transition. Bộ chọn nền bằng
+icon cập nhật theme và localStorage thật. Hàng Cần hỗ trợ thiết lập?/Chính sách
+quyền riêng tư dưới Bắt đầu đã bỏ trên cả hai breakpoint theo owner 2026-11-18.
+
+Màu sáng khôi phục: nền `#F0FCFB`, xanh `#004135`, hover `#20594B`, nền nhấn
+`#EAF6F5`, chữ `#131D1D`/`#404945`, viền `#BFC9C4`, focus `#286958`.
+Không đổi màu dữ liệu sức khỏe hoặc bản in. Các khối dùng dữ liệu/câu mô tả đúng
+nghiệp vụ, không nhập tuyên bố chuẩn y khoa/HL7, lịch tiêm, hứa đổi tên, phiên bản
+mẫu hoặc script thành công giả trong HTML tham chiếu. Các ngoại lệ thị giác chỉ
+áp dụng vào hai trang/menu đã được owner chỉ định.
+
+Tham chiếu Stitch project `12209147960511107004`: Bắt đầu mobile
+`1e48d365401b4fa18a916ce014ca7bb7`, desktop `154a6f5498bc4ba8b32546bbfed77ea7`;
+Tạo nhà mobile `1a50e856b8fc48e4a9d3ae25b1b6276f`, desktop
+`482d847868674af790fb11815cb19fba`; menu desktop
+`04d3d0020b954ccea0fb4f250427e18f`, mobile `a3cd15e51d024bad8c2c5bb0e1e05a34`.
+Minh họa và icon/font tự lưu trữ; không tải CDN lúc mở trang.
+
+Kiểm chứng local: 15 suite / 92 unit và phân tầng PASS; 72 E2E PASS trên
+Chromium mobile/desktop và WebKit, hai nền, 360px/chữ 200% và animation thật.
+Hồi quy đăng nhập/enrollment trước đó 24 PASS. Typecheck, build, lint/format
+phần đổi đạt. Chạy E2E sau build bằng:
+
+```bash
+yarn exec playwright test --config playwright.account.config.ts householdStart.spec.ts
+```
+
+`yarn verify:fast` exit 1 sau typecheck PASS vì Vitest đọc metadata macOS `._*`;
+lượt unit bổ sung loại metadata bằng CLI không thay cổng chính thức.
+Đây là duyệt UI của owner, chưa phải nghiệm thu SIT hoặc đóng toàn bộ E27.
+Chưa full verify, smoke API/DB thật trong task web hoặc deploy. Bước tiếp theo
+là **E27-S5-T2**; các cổng migration, verify và SIT của E27 tiếp tục giữ mở.
+Tài liệu chi tiết tại [hồ sơ E27](../../Docs/angia/acceptance/v1.0/epic27-acceptance.md).
+
+## E27-S5-T2 — Lời mời vào nhà và giao diện dùng chung (2026-11-18, local)
+
+Owner đã duyệt triển khai và xác nhận giao diện hiện tại đạt trong chat.
+
+- **Gửi lời mời:** Tài khoản → Mời người thân (`/family/invite`). Chọn Thành viên
+  hoặc Đồng quản lý rồi bấm Tạo lời mời. Mỗi vai trò có mã/link riêng; chuyển vai
+  trò chỉ đổi mã đang xem. Ra/vào và reload lấy lại mã từ server, giữ nguyên hạn.
+  GET `/api/family/invitations/current` trả tối đa hai lời mời của chính người tạo.
+- **Chia sẻ:** copy/share có kết quả thật và một toast cố định, không đẩy bố cục
+  khi bấm lặp; có sao chép thủ công nếu clipboard không dùng được. Mã hết hạn
+  mờ/gạch ngang, khóa share/copy và có Tạo lời mời mới. Thu hồi có xác nhận.
+  Lịch sử và nút thu hồi-kèm-tạo mới không hiện trên UI; lịch sử chờ quyết định sau.
+- **Nhận mã:** “Tôi có mã mời” mở `/waiting?step=join`; chuẩn hóa mã hex 12 ký tự,
+  POST nhận lời mời với CSRF, sau 204 tải lại phiên. GET phiên lỗi thì chỉ tải
+  lại GET, không nhận mã lần hai. Không tự liên kết tài khoản với hồ sơ.
+- **Tạo nhà:** form gọn trong một block, giữ kiểm tra tên và phục hồi phiên hiện có.
+- **Khung dùng chung:** header có back/title không logo; member chưa liên kết
+  không có search/tab desktop hoặc bottom nav mobile. Member đã liên kết giữ
+  điều hướng cá nhân, main giữ giao diện quản lý. Footer hai nhóm trên desktop,
+  xếp hàng trên mobile, dùng shadow thay border. Button dùng cursor pointer;
+  indicator vai trò trượt 200ms, hỗ trợ reduced-motion. Menu tải khi mở để giữ budget.
+
+Lời mời mới lưu hash cùng AES-GCM ciphertext. API cần khóa độc lập
+`INVITATION_ENCRYPTION_KEY` tối thiểu 32 ký tự, giữ ổn định và sao lưu riêng
+ngoài DB/repo. Mất/đổi khóa khi chưa tái mã hóa sẽ không đọc lại được mã cũ.
+Không lưu mã/link/token vào browser storage; chỉ lưu lựa chọn vai trò theo
+account/family. Legacy hash-only không khôi phục mã được, vẫn thu hồi được.
+
+Dev `localhost:5433/angia_dev` đã backup trước migration 0041–0045; journal 46,
+chạy lại no pending. Runtime vẫn `angia_dev_app` NOBYPASSRLS; RLS và quyền đọc
+hash/audit đã kiểm tra. Không chạy smoke ghi dữ liệu trên tài khoản dev; API
+integration dùng PostgreSQL Testcontainers tạm. Không thay SIT/Production.
+
+Tham chiếu Stitch project `12209147960511107004`: gửi desktop
+`e8d584145aa44f24836a56f0e8a02019`, mobile `3cc7b3c52c9346c6902ed33b867c26d4`;
+hết hạn desktop `cb6582ee6870458ea9b74aa5acbc822c`, mobile
+`0b4fd0a920c84f0ab3813be4cc128ac2`; thu hồi desktop
+`30aa5e305ea74da7b61bdd4a52f1659f`, mobile `4babd60ba7594db2ae02d2bb47d03237`;
+Tạo nhà desktop `fafff946ed7b4a74b5a5844ebb8ddb81`, mobile
+`cfd254f045364a9193ea1f696cbd8df1`. Giữ mô tả quyền đúng sản phẩm.
+
+**Cập nhật giao diện owner duyệt ngày 2026-11-19:** arrow 3D chỉ giữ ở hai lựa
+chọn trên màn Bắt đầu; các màn khác dùng lại mũi tên cũ. Tạo nhà mới dùng icon
+từ màn desktop nêu trên, giữ form và hành vi hiện có. Avatar tài khoản dùng
+chung trên desktop/mobile. Màn mời dùng tab và khối mã theo từng breakpoint,
+với bộ icon desktop dùng chung cho mobile; modal/bottom sheet thu hồi dùng bộ
+icon của màn xác nhận desktop. Mười lăm SVG lưu local tại
+`apps/web/public/images/household/stitch/`, hiển thị qua `ClayIcon`; không đổi
+API, quyền hoặc vòng đời lời mời. Build/typecheck, lint/format phần đổi,
+**228/228 E2E** và **16/16 kiểm tra giao diện** tại 360/390/768/1440 px ở hai
+nền PASS. **50 unit test liên quan** PASS trên bản sao sạch metadata;
+`yarn verify:fast` trên bản sao đó PASS (52 test liên quan). Lệnh trên volume
+gốc vẫn vướng metadata macOS `._*`; chưa ghi full `yarn verify` PASS cho đợt này.
+
+API household/audit: 91 integration PostgreSQL tạm PASS ở checkpoint triển khai.
+Build/typecheck, lint/format phần đổi và budget mọi route PASS, lớn nhất
+199,2 KB/200 KB. Official `verify:fast` còn metadata macOS `._*` sau typecheck;
+knip còn LegalDocumentLink/HouseholdRequest ngoài phạm vi. Không ghi full verify PASS.
+
+Kiểm tra trước commit: **228/228 E2E** (Chromium touch/desktop và WebKit, hai nền)
+và **79 unit/phân tầng liên quan** PASS. `verify:fast` còn lỗi metadata như trên.
+
+**Chưa đóng toàn bộ E27-S5-T2:** nhận link `/invite#token`, chuyển tiếp qua đăng
+nhập/đăng ký và token lập nhà trên web còn chờ. Xác nhận UI của owner không thay
+nghiệm thu SIT hoặc các cổng API/ACL của E27. Bộ Docs/angia cập nhật riêng ngoài
+Git source; thay đổi Legal Update và chỉnh spacing có trước giữ ngoài commit này.
+
+## E27-S6-T1 — Chuyển đổi Chủ hộ của nhà hiện có
+
+Lệnh vận hành SPEC-071 dùng `DATABASE_OWNER_URL`, không dùng role runtime.
+Không đổi schema. Chuẩn bị hai tệp JSON riêng tư do owner xác nhận:
+
+- `family-owners.json`: `{ "<familyId>": "<ownerAccountId>" }`, khớp mọi nhà trong DB;
+  mỗi Chủ hộ phải là `main` cùng nhà.
+- `profile-creators.json`: `{ "<profileId>": "<creatorAccountId>" }`, khớp mọi hồ sơ
+  dưới 18 tuổi theo năm Việt Nam, chưa liên kết tài khoản. Không có hồ sơ thuộc
+  diện này thì dùng `{}`. Dùng UUID người tạo thực tế, kể cả người đã rời hoặc
+  bị xoá; thiếu căn cứ thì dừng, không tự suy từ người xác nhận đồng thuận.
+
+Schema lịch sử không lưu người tạo, nên tệp thứ hai là căn cứ chuyển đổi được
+owner duyệt. Người tạo còn `main` cùng nhà trở thành giám hộ; trường hợp khác
+dùng Chủ hộ đã chỉ định. Không đưa các tệp ánh xạ vào Git hoặc báo cáo công khai.
+
+```bash
+yarn ops:v1-family-owners --env sit --mapping /private/path/family-owners.json --creators /private/path/profile-creators.json --dry-run
+yarn ops:v1-family-owners --env sit --mapping /private/path/family-owners.json --creators /private/path/profile-creators.json
+```
+
+`--env` kiểm tên DB và role hiện tại là `angia_<env>` (`dev`, `sit`, `prod`, `test`);
+không chọn URL thay cho `DATABASE_OWNER_URL`. Bỏ `--env` vẫn kiểm role sở hữu bảng.
+Một transaction khoá các bảng đối chiếu; dry-run thực hiện đủ kiểm tra/constraint
+rồi rollback. Báo cáo JSON đếm trước/sau theo nhà cho sáu bảng dữ liệu chính,
+quota và operation OCR; kiểm checksum nội bộ bảo toàn cả nội dung, liên kết,
+đồng thuận và số lượt. Lệch hoặc xung đột với Chủ hộ/giám hộ đã gán thì rollback,
+exit 1. Chạy lại cùng ánh xạ không ghi thêm; không dùng lệnh này để chuyển quyền.
+Lệnh có thể chặn ghi trong thời gian ngắn; lock timeout 5 giây, statement timeout
+60 giây. Chỉ chạy trên bản sao đã chọn cho E27-S6-T2 trước khi xét Production.
+
+Kiểm tra local E27-S6-T1: **28 integration và 16 unit/phân tầng PASS**, gồm
+TC-815–818 và các ca rollback trên PostgreSQL Testcontainers dữ liệu giả.
+`verify:fast` chưa xanh vì metadata AppleDouble `._*`
+và hai test ngoài phần thay đổi (`healthDataRoutes`, `ProfileFrameNavigation`).
+Chưa chạy chuyển đổi trên DB ứng dụng, bản sao SIT hoặc Production; chưa đóng
+toàn bộ DoD E27. Hướng dẫn đối chiếu: `../../Docs/angia/10-setup-and-ops-guide.md` §10.3.
+
+## Cô lập dependency glob của build native
+
+Ghim node-gyp 13.0.2 bằng Yarn patch và thay riêng dependency
+node-gyp/tinyglobby bằng glob 14.0.4 đã có trong lockfile. Helper chỉ nhận
+hai mẫu `build/*.sln` và `build/*.mk`; lọc bằng stat để giữ hành vi chỉ lấy tệp,
+bao gồm symlink tới tệp, loại thư mục và symlink hỏng. Không thay Argon2,
+tham số băm mật khẩu, cơ chế xác thực hoặc phân quyền dữ liệu.
+
+Giữ nguyên lệnh audit production, không ignore advisory. Đồ thị production
+được loại đường dẫn tới picomatch; các công cụ dev vẫn còn picomatch và
+không được coi đã vá toàn bộ GHSA-fc5q-39xc-vjpf.
+
+Trước phát hành phải chạy regression tooling/nativeBuildGlobs.test.ts,
+kiểm thử hash/verify Argon2 và build image Linux Node 22. Không ghi đã
+kiểm native build Windows khi chỉ thử fixture trên Linux. Xem xét gỡ
+patch khi upstream cung cấp đường dependency phù hợp đã được kiểm chứng.
+
+## Kiểm tra trình duyệt theo yêu cầu
+
+CI tự động giữ audit dependency runtime, hợp đồng API, typecheck/lint/format,
+unit/coverage, integration Testcontainers/RLS và build/budget/model/Docker.
+Job verify phụ thuộc bốn nhóm kiểm tra này; lỗi hoặc hủy một nhóm vẫn chặn
+triển khai. Bước Playwright --list chỉ thu thập bộ test, không cài hoặc mở
+trình duyệt.
+
+Accessibility/axe/Lighthouse chuyển sang workflow Accessibility (manual),
+chỉ chạy bằng Actions → Run workflow khi cần kiểm giao diện hoặc chuẩn bị
+phát hành Production. Workflow dùng image Playwright có sẵn browser và thư
+viện hệ thống, ghim đúng phiên bản của package.json; không chạy apt hoặc
+playwright install mỗi lượt. Bộ test và báo cáo vẫn được giữ.
+
+Các thay đổi UI không còn tự động bị chặn bởi accessibility trên mọi PR;
+người phụ trách cần chủ động chạy workflow này khi đánh giá chất lượng UI.
+
+## E28-S1-T1 — Đổi vai trò và gỡ thành viên (local 2026-11-19)
+
+`PATCH /api/family/members/{targetAccountId}` nhận một trong hai body:
+
+```json
+{ "action": "change_role", "role": "main" }
+```
+
+```json
+{ "action": "remove" }
+```
+
+Vai trò nhận `main` hoặc `member`; thành công trả `204`, `Cache-Control: no-store`.
+Chỉ `main` cùng nhà quản lý người khác; tự thao tác bị chặn (`403 ERR_FORBIDDEN`),
+tự rời nhà thuộc E28-S1-T2. Chủ hộ được bảo vệ (`403 ERR_OWNER_PROTECTED`);
+người giám hộ cuối cùng không được hạ/gỡ (`409 ERR_LAST_GUARDIAN`).
+Đích khác nhà hoặc không tồn tại cùng trả `404 ERR_NOT_FOUND`.
+
+Một transaction `withFamilyScope` kiểm lại quyền DB, xử lý người giám hộ,
+giữ hồ sơ liên kết ở nhà với trạng thái `withdrawn`, bỏ liên kết, thu hồi push,
+ghi cửa sổ 168 giờ và `last_member_removed_at`, rồi gỡ tài khoản khỏi nhà.
+Bộ audit chung thêm `member_role_changed` và `member_removed`; chỉ sự kiện gỡ
+có metadata cố định `{ "reason": "removed_from_family" }`, không nhận metadata
+từ request. Lỗi audit rollback toàn bộ thao tác. Không đổi schema/migration.
+
+Hồi quy household/audit: **105/105 integration test PASS** trên bản sao tạm.
+`yarn verify:fast` trên bản sao không có metadata macOS: **3456/3456 unit test
+PASS**, typecheck PASS. Ở volume gốc, `verify:fast` lỗi parse `._*`; lint còn
+quét metadata và worktree cũ trong `.claude/worktrees`. Không coi hai cổng
+ở volume gốc đã PASS; không sửa cấu hình hoặc dọn các artifact đó trong task này.
+
+Kiểm cuối sau đồng bộ OIDC/CI: `yarn verify` trên bản sao mã hiện hành PASS,
+gồm **3460/3460 unit test** và các cổng lint/format/dup/knip/build/budget/model.
+Integration E28/audit ngay trên volume gốc: **14/14 PASS**; khung cô lập nhà:
+**315 PASS, 10 TODO** thuộc task sau. Manifest SHA-256 **27/27 tệp** và báo cáo:
+`../../Docs/angia/acceptance/v1.0/evidence/e28-s1-t1-2026-11-19.md`.
+
+TC-787 mới kiểm tiền đề tạo cửa sổ tải đúng 168 giờ; kiểm tải hồ sơ đầu-cuối
+chờ SPEC-072/E29. UI quản lý thành viên thuộc E28-S3; chưa nghiệm thu SIT.
+
+## E28-S1-T2 — Tự rời nhà (local 2026-11-19)
+
+`POST /api/family/leave` nhận body strict `{ ownProfileDisposition?: "keep" | "delete" }`,
+trả `204`, `Cache-Control: no-store`; yêu cầu phiên và CSRF. Tài khoản có hồ sơ
+liên kết phải chọn giữ hoặc xoá. Chủ hộ còn người khác nhận
+`409 ERR_OWNER_MUST_TRANSFER`; Chủ hộ một mình nhận
+`409 ERR_OWNER_MUST_DELETE_FAMILY`. Người giám hộ cuối cùng nhận
+`409 ERR_LAST_GUARDIAN` kèm `details.profileIds`.
+
+Một transaction `withFamilyScope` khoá và kiểm lại DB, xử lý tư cách giám hộ,
+gỡ membership/liên kết và đăng ký Push, ghi audit `member_left`.
+`keep` giữ nguyên hồ sơ và đồng thuận. `delete` xoá hồ sơ cùng dữ liệu phụ thuộc,
+enqueue `purge-profile-objects` cùng transaction rồi dọn ảnh sau COMMIT.
+Cửa sổ tải lịch sử cùng hồ sơ được bỏ tham chiếu hồ sơ, giữ thời hạn;
+không tạo cửa sổ tải mới hay cập nhật thời điểm gỡ thành viên.
+Lỗi queue/audit rollback toàn bộ; lỗi storage sau COMMIT để job vét dọn tiếp.
+Không đổi schema hoặc migration.
+
+TC-790–796 kiểm local: **15 integration mới**, cùng hồi quy T1/audit
+**43/43 PASS**; khung truy cập chéo gia đình **4/4 PASS**.
+`yarn verify:fast` trên bản sao sạch metadata PASS (typecheck + 165 unit liên quan); full `yarn verify` PASS (3466 unit test/684 suite, sinh API, lint/format/dup/knip/build/budget/model). Build còn cảnh báo chunk lớn nhưng cổng budget PASS.
+Volume gốc còn lỗi metadata macOS `._*.ts`; không coi cổng verify tại volume gốc PASS.
+Bản sao tạm không chứa metadata được dùng để kiểm chứng cùng source.
+Chưa nghiệm thu Garage/SIT, Push service hoặc UI; UI rời nhà thuộc E28-S3-T2.
+Bằng chứng: `../../Docs/angia/acceptance/v1.0/evidence/e28-s1-t2-2026-11-19.md`.
+
+## E28-S2-T1 — Trao quyền Chủ hộ (local 2026-11-19)
+
+- `POST /api/family/ownership-offers`: body strict `{ targetAccountId }`, trả `201`
+  với `{ id, targetAccountId, status: "pending", createdAt }`.
+- `POST /api/family/ownership-offers/{id}/decision`: body strict `{ accept: boolean }`, trả `204`.
+- `DELETE /api/family/ownership-offers/{id}`: Chủ hộ gửi đề nghị thu hồi, trả `204`.
+
+Yêu cầu phiên/CSRF và `Cache-Control: no-store`. Chỉ Chủ hộ đề nghị cho một
+Đồng quản lý khác cùng nhà; chỉ người nhận trả lời. Một nhà tối đa một đề nghị
+`pending` (`409 ERR_OWNERSHIP_TRANSFER_PENDING`). Quyền chỉ đổi khi chấp nhận;
+cả Chủ hộ mới và cũ vẫn có vai trò `main`.
+
+Trong `withFamilyScope`, khoá account theo UUID → family → offer, kiểm lại DB,
+đổi cờ sở hữu/kết thúc đề nghị và ghi audit cùng transaction. Hạ vai trò, gỡ hoặc
+tự rời nhà tự chuyển đề nghị liên quan từ `pending` sang `revoked` kèm `decidedAt`
+và audit `ownership_transfer_revoked` do người thực hiện thao tác; nâng vai trò
+lại không khôi phục đề nghị cũ. Lỗi audit rollback toàn bộ. Không đổi schema.
+
+TC-797–801 kiểm local: **14 integration mới PASS**, hồi quy household/audit
+**134/134 PASS**, khung cô lập **315 PASS/6 TODO**. `yarn verify:fast` trên bản sao
+sạch metadata PASS (typecheck + 163 unit liên quan). Full `yarn verify` PASS (3470 unit test, sinh API, lint/format/dup/knip/build/budget/model). Volume gốc còn metadata macOS `._*` gây lỗi runner.
+Chưa nghiệm thu SIT/UI; UI trao quyền thuộc E28-S3-T2.
+Bằng chứng: `../../Docs/angia/acceptance/v1.0/evidence/e28-s2-t1-2026-11-19.md`.
+
+## E28-S2-T3 — Người giám hộ hồ sơ trẻ (local 2026-11-19)
+
+Hồ sơ dưới 18 tuổi theo năm Việt Nam, chưa liên kết tài khoản, tự gán người tạo
+làm giám hộ trong cùng transaction. Chỉ giám hộ hiện tại thêm được người thứ hai
+là `main` cùng nhà; tối đa hai người. Hai API cần phiên, CSRF và vai trò `main`:
+
+- `POST /api/health-profiles/{id}/guardians`, body strict `{ guardianAccountId }`.
+- `DELETE /api/health-profiles/{id}/guardians/me`, chỉ tự gỡ; người cuối bị chặn.
+
+Thành công trả 204/no-store. Thay đổi và audit cùng transaction `withFamilyScope`;
+khóa account theo UUID → family → profile. Không đổi schema. Sinh/gửi nhắc thuốc,
+đọc lời nhắc và xác nhận liều dùng giám hộ hiện hành làm người nhận cho hồ sơ trẻ;
+không cho cấu hình người nhận riêng. Nhắc tái khám giữ quy tắc SPEC-051 hiện có.
+
+Owner chọn chặn `ERR_VALIDATION` các chuyển đổi để lại hồ sơ trẻ không có giám hộ:
+sửa người lớn/không rõ năm sinh thành trẻ, tự/admin gỡ liên kết, gỡ thành viên hoặc
+rời nhà chọn giữ hồ sơ trẻ đang liên kết. Rời nhà chọn xoá hồ sơ vẫn được phép.
+Quy trình chọn giám hộ khi chuyển đổi để task sau. Khi liên kết hoặc hồ sơ trở
+thành người lớn, bỏ tư cách giám hộ và ghi audit cùng transaction.
+
+TC-809–814 kiểm local; hồi quy API/worker/cô lập **611 PASS/2 TODO có sẵn**.
+`yarn verify:fast` trên bản sao sạch metadata PASS (typecheck + 153 unit liên quan).
+Full `yarn verify` dừng tại TC-860 do màu cứng có sẵn trong `clay-icon.css`
+(3501 unit PASS/1 FAIL); duplication, knip, build, budget và model check chạy riêng PASS.
+Volume gốc còn lỗi runner do metadata macOS `._*`; không ghi full verify PASS.
+
+Chưa nghiệm thu SIT/UI; giao diện giám hộ thuộc E28-S3-T3. Bằng chứng và giới hạn
+kiểm chứng: `../../Docs/angia/acceptance/v1.0/evidence/e28-s2-t3-2026-11-19.md`.
+
+## E28-S3-T1 — API danh sách thành viên
+
+`GET /api/family/members` trả `200`, `Cache-Control: no-store` và
+`{ members: [{ accountId, displayName, role, isOwner, isSelf }] }`.
+Cả `main` và `member` có nhà đều được đọc; chưa có nhà trả `403 ERR_FORBIDDEN`,
+chưa đăng nhập trả `401`. Chỉ chọn tài khoản có `family_id` của phiên, đọc trong
+`withFamilyScope` bằng role runtime và kiểm lại membership trong cùng câu SELECT.
+Chủ hộ đứng trước, rồi `main`, rồi `member`; mỗi nhóm theo `displayName`
+(collation mặc định của DB), cuối cùng theo UUID. Không trả email, username,
+ID hồ sơ hoặc dữ liệu sức khỏe. Không đổi schema, domain hay UI.
+
+Unit test: `application/listHouseholdMembers.test.ts`; kiểm quyền, thứ tự,
+cờ Chủ hộ/bản thân, khóa JSON và cô lập chéo nhà tại
+`apps/api/src/features/household/presentation/listHouseholdMembers.int.test.ts`.
+
+## E28-S3-T2b — Nhà của tôi và quản lý thành viên
+
+Menu tài khoản có một mục **Nhà của tôi** (`/family/home`). Trang dùng tên nhà,
+danh sách và số lượng từng vai trò từ API; không dựng số điện thoại, ngày tham gia
+hay mã nhà. Quyền mời, đổi vai trò, gỡ thành viên và quản trị nhà giữ luật hiện có.
+Chủ hộ và hàng “Bạn” không chọn được. Thiếu Đồng quản lý thì khối Trao quyền giữ
+câu hướng dẫn và vô hiệu hoá nút gửi.
+
+Chi tiết thành viên nằm ở panel bên phải từ 1024px; dưới mốc này là native modal
+bottom sheet. Sheet focus nút đóng, Escape đóng và trả focus về hàng đã chọn,
+dùng cơ chế khoá cuộn modal chung. Đổi kích thước giữ vai trò đang chọn và trạng
+thái request; khi xác nhận gỡ đang mở, giữ vỏ hiện tại đến lúc xác nhận đóng để
+không đảo thứ tự modal. Thành công tải lại danh sách và đề nghị trao quyền (có thể
+đã bị thu hồi khi đổi vai trò/gỡ người nhận), hiện toast và đóng chi tiết.
+
+E2E tại `apps/web/e2e/householdMembers.spec.ts`, gồm mốc 1023/1024px, focus sau
+click (WebKit), Escape, modal lồng nhau, resize và lỗi bảo vệ. Đã chạy
+`playwright.account.config.ts` (members, home, invitations): đạt; chưa nghiệm thu SIT.
+
+## Duyệt giấy tờ — UI owner duyệt 2026-11-26
+
+Owner xác nhận UI PASS và yêu cầu cập nhật tài liệu, commit. Checkpoint chỉ bàn giao
+`/review` và `/review/:documentId`, thuộc hàng chờ của E30-S2-T2 và phần duyệt của
+E30-S2-T3; chưa nghiệm thu trọn hai task hoặc Epic 30.
+
+- Nguồn Stitch: project `12209147960511107004`, Desktop
+  `bb3e9ab11d584919800215e149f0299b`, Mobile `6f8ab883ba0d48dd89dc27db4a3de755`.
+- Desktop: hàng chờ trên ảnh ở cột trái, form đối soát bên phải; ảnh dính khi cuộn.
+  Mobile: danh sách/chi tiết theo route, ảnh mở toàn màn hình, form một cột và nút lưu
+  dính đáy. Màu theo token hai nền, Newsreader, icon cục bộ và cỡ chữ hiện hành.
+- Chuyển giấy trước/sau và vị trí chỉ tính trong các chứng từ đã tải; “Xem thêm”
+  vẫn tải theo cursor. Không coi số đã tải là tổng hàng chờ khi còn trang tiếp theo.
+- Giữ luồng lưu/CSRF, xử lý trùng/xung đột, phân quyền và nhập tay khi hết lượt.
+  Ảnh chỉ là bản đã che; không thêm số chính xác AI, chứng nhận HIPAA hoặc tư vấn y khoa.
+- “Nắn giấy” và “Gợi ý vùng che” vẫn ở **Chụp/chọn ảnh → Che thông tin/Chỉnh lại**,
+  trước khi gửi; gợi ý phụ thuộc `features.redactionSuggestions`/`OCR_MASK_URL`.
+  Không chuyển hai công cụ sang trang review. Commit không bao gồm nhóm thay đổi
+  riêng của trang upload/danh sách giấy tờ; có component form và CSS dùng chung.
+
+Kiểm local trên bản sao chỉ chứa nội dung commit: `yarn verify:fast` PASS (typecheck
+và 43 test/9 tệp), 344 unit liên quan, ESLint, build
+và 18/18 E2E Chromium/WebKit PASS; 360/768/1024/1440px, hai nền/hai cỡ chữ,
+chữ 200%, tên dài, axe nội dung review ở 360px không có serious/critical.
+Bundle review 198,3 KB gzip, mọi trang đầu đạt 200 KB và TC-729 PASS.
+Chạy lại: `yarn playwright test --config playwright.review.config.ts`.
+Chưa chạy full `yarn verify`, PR/push/deploy hoặc kiểm SIT/Production từ checkpoint này.
+Bằng chứng chi tiết: `../../Docs/angia/acceptance/v1.0/evidence/e30-review-2026-11-26.md`.
+
+## E30-S2-T3 — Che ảnh và nhập tay, UI duyệt 2026-11-26
+
+Owner xác nhận **“UI đã pass giúp tôi cập nhật tài liệu liên quan và commit”**.
+Checkpoint này bàn giao phần trình che/nắn ảnh, xem bản sẽ tải lên và nhập tay
+của **E30-S2-T3**; phần review đã được duyệt tại commit `af176aeb`.
+Không suy từ duyệt UI local thành nghiệm thu SIT/Production hoặc đóng toàn Epic 30.
+
+- Trình che tại `/upload` dùng Clay Bento, Newsreader, token sáng/tối và cỡ chữ
+  hiện hành; nhóm công cụ có focus bàn phím, wrap trên mobile và vùng chạm theo token.
+- Giữ cắt/che/xoay/hoàn tác, chỉnh tọa độ, giới hạn 32 vùng; nắn giấy trên thiết bị.
+  Gợi ý vùng che vẫn do người dùng yêu cầu, phụ thuộc feature hiện có; ảnh chỉ gửi
+  máy chủ AN GIA theo ngoại lệ BR-085, không tự bật hoặc tự che thay người dùng.
+- Xem đúng bản xuất trước khi tải; giữ lựa chọn tự nhập/gửi AI, checkbox xác nhận,
+  cảnh báo không có vùng che, chặn AI khi hàng chờ đầy và xử lý quota hiện có.
+- `/profiles/:profileId/manual` đồng bộ thẻ/form/trạng thái lưu, nút về hồ sơ;
+  giữ đồng thuận, quyền main/member, loại dữ liệu theo hồ sơ, trùng và xung đột.
+  Form xét nghiệm/số đo và notice dùng chung có ảnh hưởng giao diện review.
+- Không đổi API, application/domain, schema, dependency, env hoặc quyền truy cập.
+
+Kiểm local: `yarn verify:fast` (56 test/10 tệp), 345 unit liên quan, ESLint,
+Prettier, build, 24/24 E2E Chromium/WebKit và `perf:budget` PASS.
+Review 198,5 KB; nhập tay 189,6 KB; upload 189,5 KB gzip.
+Chưa chạy full `yarn verify` hoặc kiểm SIT/Production. Chi tiết phạm vi axe và
+những luồng chưa tự động kiểm tại
+`../../Docs/angia/acceptance/v1.0/evidence/e30-s2-t3-2026-11-26.md`.
+
+## E30-S3-T1 — Thuốc và chuỗi đơn, UI duyệt 2026-11-26
+
+Owner xác nhận **“UI đã pass , cập nhật tài liệu liên quan và commit”**.
+Phạm vi E30-S3-T1: `/profiles/:profileId/medications`,
+`/profiles/:profileId/prescriptions` và `/:prescriptionId` của chuỗi đơn.
+
+- Thuốc theo buổi, thẻ đơn/chi tiết/so sánh dùng Clay Bento, Newsreader,
+  icon cục bộ, token sáng/tối; đồng bộ form khai thuốc bổ và dừng thuốc.
+- Số đợt thuốc lấy từ `courses.length`, không cộng các nhóm buổi; số dòng,
+  nguồn, ngày kê/ngày hẹn và dữ liệu so sánh lấy từ API. Chuỗi giữ thứ tự API,
+  có đơn trước/sau và chọn nhanh; Trước/Sau xếp dọc trên mobile.
+- Giữ đồng thuận, quyền ghi main/member, liều Khi cần, xác nhận buổi,
+  xử lý xung đột và ngày dừng. Nhãn Thêm/Bỏ/Thay đổi trung tính theo BR-033.
+- Không đổi API, application/domain, schema, dependency hoặc env.
+  Thành phần MedicationCard dùng chung có thay đổi hình thức trên màn tự xem;
+  không đổi quyền đọc/ghi. Nút nhắc thuốc dùng chung được đồng bộ giao diện.
+
+Kiểm local: `yarn verify:fast` PASS (typecheck toàn workspace, 56 test/10 tệp
+được chọn theo working tree, gồm thay đổi pháp lý ngoài commit); 72 unit liên quan,
+lint/format, build, 8/8 E2E Chromium/WebKit và `perf:budget` PASS.
+Thuốc 197,4 KB; chuỗi/chi tiết đơn 167,8 KB gzip; mọi trang đầu ≤200 KB,
+TC-729 PASS. Chưa full `yarn verify`, kiểm SIT/Production hoặc nghiệm thu toàn
+SPEC-081/Epic 30. Không tăng tổng task/giờ nghiệm thu từ checkpoint UI local.
+
+Bằng chứng: `../../Docs/angia/acceptance/v1.0/evidence/e30-s3-t1-2026-11-26.md`.
+
+## E30-S3-T2 — Số đo, xét nghiệm, nhiệt độ và liều Khi cần, UI duyệt 2026-11-26
+
+Owner xác nhận **“UI đã pass , giúp tôi cập nhật tài liệu liên quan và commit”**.
+Phạm vi E30-S3-T2: số đo tại `/profiles/:profileId?section=health`, xét nghiệm
+`/profiles/:profileId/lab-results`, nhiệt độ tại `/profiles/:profileId/timeline`,
+liều Khi cần và sheet nhật ký từ `/profiles/:profileId/medications`.
+
+- Đồng bộ Clay Bento, Newsreader, token sáng/tối, form, trạng thái tải/lỗi và nút.
+  Giữ các điểm truy cập riêng hiện hành; không ghép nhiệt độ/thuốc thành route mới.
+- Số đo và nhiệt độ dùng màu chữ trung tính, không đánh giá y khoa. Xét nghiệm
+  giữ nhãn “↑ Trên khoảng in trên phiếu” / “↓ Dưới khoảng in trên phiếu” và
+  thuật toán so khoảng cũ; bản UI owner duyệt bỏ màu warning ở số và chip,
+  dùng màu chữ trung tính. Không thêm đếm/tổng hợp ngoài khoảng hay khuyến nghị.
+- Giữ BR-049, đồng thuận, quyền main/member, tự xem chỉ đọc, xác nhận nhiệt độ
+  ngoài khoảng nhập liệu 34,0–43,0 °C và nghiệp vụ liều Khi cần/khoảng cách.
+  Không tính giờ liều tiếp theo. Component dùng chung ảnh hưởng hình thức tự xem.
+- Không đổi API, application/domain, schema, dependency hoặc env trong commit UI.
+  Bộ seed dev mới và lệnh `dev:seed:health` để ngoài commit: seed tự tính tuổi
+  với mốc 18 thay vì 16 của BR-049, cần review riêng; phiên này không chạy seed.
+
+Kiểm local: 190 unit/34 tệp liên quan, lint/format, build, 8/8 E2E Chromium/WebKit
+và `perf:budget` PASS. Mọi trang đầu ≤200 KB gzip; thuốc 197,5 KB,
+xét nghiệm 166,8 KB, dòng thời gian 191,2 KB, tự xem 196,5 KB; TC-729 PASS.
+`yarn verify:fast` chạy lại PASS: typecheck toàn workspace, 4.117 test/823 tệp
+(theo lựa chọn changed của working tree hiện hành, có phần ngoài commit).
+Chưa full `yarn verify`, SIT/Production hoặc nghiệm thu toàn SPEC-081/Epic 30;
+không tăng tổng task/giờ nghiệm thu từ checkpoint UI local.
+
+Bằng chứng ngoài repo: `../../Docs/angia/acceptance/v1.0/evidence/e30-s3-t2-2026-11-26.md`.

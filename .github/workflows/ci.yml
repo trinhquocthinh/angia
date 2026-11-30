@@ -56,7 +56,8 @@ jobs:
   rls-integration:
     name: Integration (Testcontainers)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Bộ integration ~1.455 tests cần >10 phút trên runner chậm; không hủy DB giữa test.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup

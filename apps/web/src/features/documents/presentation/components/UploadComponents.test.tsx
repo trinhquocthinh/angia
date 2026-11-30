@@ -11,6 +11,7 @@ import { UploadPhotoTips } from './UploadPhotoTips';
 import { UploadStepper } from './UploadStepper';
 
 vi.mock('@tanstack/react-router', () => ({ Link: ({ children }: { children: unknown }) => children }));
+const { FamilyUsageCard } = await import('./FamilyUsageCard');
 const { ProfilePicker } = await import('./ProfilePicker');
 const { UploadActions } = await import('./UploadActions');
 
@@ -71,6 +72,16 @@ describe('Giao diện /upload theo Stitch a48f7111', () => {
     const open = html(<UploadDropZone disabled={false} onFiles={() => undefined} />);
     expect(open).toContain('Tối đa 30 MB mỗi ảnh, ảnh được che và nén trên máy trước khi gửi');
     expect(open).toContain('multiple=""');
+    expect(open).toContain('capture="environment"');
+    const libraryId = open.match(/<input id="([^"]+)"[^>]*multiple=""/)?.[1];
+    const cameraId = open.match(/<input id="([^"]+)"[^>]*capture="environment"/)?.[1];
+    expect(libraryId).toBeTruthy();
+    expect(cameraId).toBeTruthy();
+    expect(cameraId).not.toBe(libraryId);
+    expect(open).toContain(`for="${cameraId}"`);
+    expect(open).toContain(`for="${libraryId}"`);
+    expect(open).toContain('Chụp ảnh trực tiếp');
+    expect(open).toContain('Duyệt ảnh từ thiết bị');
   });
   it('lưới ảnh hiển thị tiến trình, lỗi và nút thử lại; tệp bị loại nêu lý do', () => {
     const items = [
@@ -215,5 +226,28 @@ describe('Giao diện /upload theo Stitch a48f7111', () => {
     );
     expect(grid).toContain('scaleX(0.64)');
     expect(grid).toContain('64%');
+  });
+  it('E30-S2-T2: hết lượt nhận diện hiện lối mở "Nhập tay" khi đã chọn hồ sơ', () => {
+    const usage = {
+      storage: { usedBytes: 1024, limitBytes: 1024 * 1024 * 100 },
+      dailyUploads: { used: 1, limit: 20, resetsAt: '2026-11-27T00:00:00Z' },
+      pendingJobs: { used: 0, limit: 5 },
+      aiOcr: {
+        month: '2026-11',
+        usedPercent: 100,
+        anyUsed: true,
+        exhausted: true,
+        reason: 'scan_quota_exhausted' as const,
+      },
+    };
+    expect(html(<FamilyUsageCard usage={usage} manualProfileId="me" />)).toContain('Nhập tay');
+    expect(
+      html(
+        <FamilyUsageCard
+          usage={{ ...usage, aiOcr: { month: '2026-11', usedPercent: 20, anyUsed: true, exhausted: false } }}
+          manualProfileId="me"
+        />,
+      ),
+    ).not.toContain('Nhập tay');
   });
 });

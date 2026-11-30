@@ -15,6 +15,8 @@ const env = {
   OIDC_CLIENT_SECRET: 'secret',
   OIDC_REDIRECT_URI: 'http://localhost:5173/api/auth/callback',
   SESSION_COOKIE_SECRET: 'a'.repeat(48),
+  USERNAME_HASH_SECRET: 'u'.repeat(48),
+  INVITATION_ENCRYPTION_KEY: 'i'.repeat(48),
   ADMIN_GROUP_NAME: 'admin',
   APP_BASE_URL: 'http://localhost:5173',
 };
@@ -58,6 +60,25 @@ describe('Ân hạn dọn thư mục tạm upload mồ côi (F08b, nợ #21)', (
   });
 });
 
+describe('Địa chỉ ocr-mask cho gợi ý vùng che (SPEC-083, BR-085)', () => {
+  it('mặc định trống (tắt tính năng); nhận URL hợp lệ; từ chối chuỗi không phải URL', () => {
+    expect(loadApiConfig(env).OCR_MASK_URL).toBe('');
+    expect(loadApiConfig({ ...env, OCR_MASK_URL: 'http://ocr-mask:8000' }).OCR_MASK_URL).toBe(
+      'http://ocr-mask:8000',
+    );
+    expect(() => loadApiConfig({ ...env, OCR_MASK_URL: 'ocr-mask' })).toThrow();
+  });
+});
+
+describe('Dải proxy tin cậy để lấy IP client (SPEC-078, Tech Spec §10.4)', () => {
+  it('mặc định rỗng; tách danh sách phân cách dấu phẩy, bỏ khoảng trắng', () => {
+    expect(loadApiConfig(env).TRUSTED_PROXY_CIDRS).toEqual([]);
+    expect(
+      loadApiConfig({ ...env, TRUSTED_PROXY_CIDRS: ' 172.18.0.0/16, fd00::/8 ,' }).TRUSTED_PROXY_CIDRS,
+    ).toEqual(['172.18.0.0/16', 'fd00::/8']);
+  });
+});
+
 describe('Trần AI theo gia đình (SPEC-031, BR-018)', () => {
   it('TC-652: không còn AI_ESTIMATED_COST_USD, AI_DEFAULT_FAMILY_MONTHLY_CAP_USD; có đặt cũng bị bỏ qua', () => {
     const config = loadApiConfig({
@@ -80,4 +101,24 @@ describe('Trần AI theo gia đình (SPEC-031, BR-018)', () => {
     expect(loadApiConfig({ ...env, SCAN_QUOTA_RESERVE_PERCENT: '99' }).SCAN_QUOTA_RESERVE_PERCENT).toBe(99);
     expect(() => loadApiConfig({ ...env, SCAN_QUOTA_INITIAL_COST_PER_SCAN_USD: '1e-3' })).toThrow();
   });
+});
+
+describe('Cờ thiết lập mật khẩu trước cutover', () => {
+  it('TC-902: mặc định false, chỉ nhận true hoặc false', () => {
+    expect(loadApiConfig(env).LOCAL_ENROLLMENT_ENABLED).toBe(false);
+    expect(loadApiConfig({ ...env, LOCAL_ENROLLMENT_ENABLED: 'true' }).LOCAL_ENROLLMENT_ENABLED).toBe(true);
+    expect(loadApiConfig({ ...env, LOCAL_ENROLLMENT_ENABLED: 'false' }).LOCAL_ENROLLMENT_ENABLED).toBe(false);
+    for (const value of ['1', 'TRUE', ''])
+      expect(() => loadApiConfig({ ...env, LOCAL_ENROLLMENT_ENABLED: value })).toThrow();
+  });
+});
+
+it('TC-773: yêu cầu khóa mã hóa lời mời độc lập, không nhận khóa ngắn hoặc thiếu', () => {
+  expect(() => loadApiConfig({ ...env, INVITATION_ENCRYPTION_KEY: undefined })).toThrow();
+  expect(() => loadApiConfig({ ...env, INVITATION_ENCRYPTION_KEY: 'short' })).toThrow();
+});
+
+it('TC-827: yêu cầu khóa băm tên đăng nhập độc lập tối thiểu 32 ký tự', () => {
+  expect(() => loadApiConfig({ ...env, USERNAME_HASH_SECRET: undefined })).toThrow();
+  expect(() => loadApiConfig({ ...env, USERNAME_HASH_SECRET: 'short' })).toThrow();
 });

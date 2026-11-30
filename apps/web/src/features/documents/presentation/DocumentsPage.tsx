@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { DocumentEntry } from '@angia/contracts';
 import { ProfileHealthHeader } from '@src/features/measurements/presentation/components/ProfileHealthHeader';
-import type { HealthProfile, ProfileSession } from '@src/features/profiles/application/ports';
+import type { ProfileListItem, ProfileSession } from '@src/features/profiles/application/ports';
 import { ProfileSectionPage } from '@src/features/profiles/presentation/components/ProfileSectionPage';
 import type { EntryTypeFilter } from '../application/documentEntryPorts';
 import { useDocumentEntries } from '../application/useDocumentEntries';
@@ -13,6 +13,7 @@ import { DocumentEntryPanel } from './entries/DocumentEntryPanel';
 import { DocumentTypeFilter } from './entries/DocumentTypeFilter';
 import { ReusePrescriptionSheet } from './entries/ReusePrescriptionSheet';
 import { DocumentsHeading } from './entries/DocumentsHeading';
+import './documents-bento.css';
 
 const reviewRepository = createReviewRepository();
 const entriesRepository = createDocumentEntriesRepository();
@@ -26,7 +27,7 @@ export function DocumentsPage({ profileId }: { profileId: string }) {
   );
 }
 
-function DocumentsContent({ profile, session }: { profile: HealthProfile; session: ProfileSession }) {
+function DocumentsContent({ profile, session }: { profile: ProfileListItem; session: ProfileSession }) {
   const [deleted, setDeleted] = useState(false);
   const [type, setType] = useState<EntryTypeFilter | undefined>();
   const [opened, setOpened] = useState<DocumentEntry | null>(null);
@@ -42,7 +43,7 @@ function DocumentsContent({ profile, session }: { profile: HealthProfile; sessio
       <ProfileHealthHeader session={session} profile={profile} active="documents" />
       <DocumentsHeading profile={profile} />
       {profile.consentStatus !== 'confirmed' ? (
-        <p role="alert" className="rounded-[20px] bg-white p-6 text-sm">
+        <p role="alert" className="rounded-[20px] bg-surface p-6 text-body">
           Hồ sơ chưa được đồng ý lưu dữ liệu.
         </p>
       ) : (

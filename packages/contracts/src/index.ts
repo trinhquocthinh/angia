@@ -1,15 +1,11 @@
-export { meContextResponseSchema } from './auth/meContextResponseSchema.js';
-export type { MeContextResponse } from './auth/meContextResponseSchema.js';
-export { errorResponseSchema } from './errors/errorResponseSchema.js';
-export type { ErrorResponse } from './errors/errorResponseSchema.js';
-export {
-  accountSchema,
-  assignMembershipRequestSchema,
-  changeMembershipRequestSchema,
-} from './family/accountSchema.js';
-export type { Account, AssignMembershipRequest, ChangeMembershipRequest } from './family/accountSchema.js';
-export { createFamilyRequestSchema, familySchema } from './family/familySchema.js';
-export type { CreateFamilyRequest, Family } from './family/familySchema.js';
+export * from './profiles/profileGuardianSchemas.js';
+export * from './auth/index.js';
+export * from './household/createHouseholdRequestSchema.js';
+export { errorResponseSchema, type ErrorResponse } from './errors/errorResponseSchema.js';
+export { accountSchema } from './family/accountSchema.js';
+export type { Account } from './family/accountSchema.js';
+export { familySchema } from './family/familySchema.js';
+export type { Family } from './family/familySchema.js';
 export { aiBudgetSchema, updateAiBudgetRequestSchema } from './family/aiBudgetSchemas.js';
 export type { AiBudget, UpdateAiBudgetRequest } from './family/aiBudgetSchemas.js';
 export { familyUsageSchema } from './family/familyUsageSchema.js';
@@ -21,16 +17,8 @@ export {
   requeueAwaitingBudgetJobSchema,
 } from './jobs/requeueAwaitingBudgetJob.js';
 export type { RequeueAwaitingBudgetJob } from './jobs/requeueAwaitingBudgetJob.js';
-export {
-  PURGE_PROFILE_OBJECTS_QUEUE,
-  PURGE_PROFILE_OBJECTS_QUEUE_OPTIONS,
-  PURGE_PROFILE_OBJECTS_DELAY_SECONDS,
-  purgeProfileObjectsJobSchema,
-  profileObjectPrefix,
-} from './jobs/purgeProfileObjectsJob.js';
-export type { PurgeProfileObjectsJob } from './jobs/purgeProfileObjectsJob.js';
-export { healthResponseSchema } from './health/healthResponseSchema.js';
-export type { HealthResponse } from './health/healthResponseSchema.js';
+export * from './jobs/purgeProfileObjectsJob.js';
+export { healthResponseSchema, type HealthResponse } from './health/healthResponseSchema.js';
 export { consentConfirmationSchema } from './profiles/consentConfirmationSchema.js';
 export type { ConsentConfirmation } from './profiles/consentConfirmationSchema.js';
 export { profileListItemSchema } from './profiles/profileListItemSchema.js';
@@ -99,8 +87,7 @@ export {
 export type { CourseConflict } from './medications/courseConflictSchemas.js';
 export { prescriptionSchema } from './prescriptions/prescriptionSchema.js';
 export type { Prescription } from './prescriptions/prescriptionSchema.js';
-export { labResultSchema } from './labResults/labResultSchema.js';
-export type { LabResult } from './labResults/labResultSchema.js';
+export { labResultSchema, type LabResult } from './labResults/labResultSchema.js';
 export {
   labSeriesQuerySchema,
   labSeriesResponseSchema,
@@ -128,8 +115,8 @@ export {
   extractDocumentJobSchema,
 } from './jobs/extractDocumentJob.js';
 export type { ExtractDocumentJob } from './jobs/extractDocumentJob.js';
-export { privacyRectangleSchema, privacyEditsSchema } from './documents/privacySchemas.js';
-export type { PrivacyRectangle, PrivacyEdits } from './documents/privacySchemas.js';
+export * from './documents/privacySchemas.js';
+export * from './documents/redactionSuggestionsSchemas.js';
 
 export {
   deleteDocumentRequestSchema,
@@ -259,3 +246,18 @@ export * from './painJournal/bodyRegions.js';
 export * from './painJournal/limits.js';
 export * from './painJournal/forbiddenWords.js';
 export * from './painJournal/schemas.js';
+
+export * from './household/index.js';
+
+export * from './jobs/sendTransactionalEmailJob.js';
+
+export * from './auth/accountEmailSchemas.js';
+export * from './jobs/buildDataExportJob.js';
+export * from './jobs/cleanupDataExportsJob.js';
+
+export * from './registrationSwitch/registrationSwitchSchemas.js';
+
+export * from './accountLock/accountLockSchemas.js';
+
+export * from './adminAudit/adminAuditSchemas.js';
+export * from './adminStats/adminStatsSchemas.js';

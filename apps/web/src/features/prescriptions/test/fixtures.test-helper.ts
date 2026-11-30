@@ -6,9 +6,14 @@ export const firstId = '00000000-0000-4000-8000-000000000002';
 export const secondId = '00000000-0000-4000-8000-000000000003';
 export const session = {
   account: { id: 'a', displayName: 'An', isSystemAdmin: false, healthProfileId: null },
-  family: { id: 'f', name: 'Nhà' },
+  family: { id: 'f', name: 'Nhà', isOwner: false },
   role: 'main',
   csrfToken: 'csrf',
+  authMethod: 'local',
+  hasLocalCredential: true,
+  onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
+  emailStatus: { email: null, emailVerified: false, pendingEmail: null },
+  features: { redactionSuggestions: false, localEnrollmentEnabled: false },
 } satisfies ProfileSession;
 export const profile = { id: profileId, familyId: 'f', consentStatus: 'confirmed' } as HealthProfile;
 export const item = {
