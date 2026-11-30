@@ -6,6 +6,9 @@ import { defineConfig } from 'vite';
 import { serveLegalDocuments } from './serveLegalDocuments';
 
 export default defineConfig({
+  build: {
+    rolldownOptions: { input: ['index.html', 'gioi-thieu.html'] },
+  },
   plugins: [
     {
       name: 'local-legal-documents',

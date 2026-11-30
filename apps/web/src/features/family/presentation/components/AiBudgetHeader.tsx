@@ -1,11 +1,11 @@
 import { AdminCardHeading } from './AdminCardHeading';
-import { BudgetIcon } from './BudgetIcon';
+import { AdminClayIcon } from './AdminClayIcon';
 
 export function AiBudgetHeader({ monthLabel }: { monthLabel: string | null }) {
   return (
     <AdminCardHeading
       id="ai-budget-title"
-      icon={<BudgetIcon name="ai" size={20} />}
+      icon={<AdminClayIcon name="ai-budget" size={40} />}
       title="Chi phí AI tháng này"
       aside={
         monthLabel && (

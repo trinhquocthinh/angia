@@ -10,7 +10,7 @@ export function adminRegistrationInvitationCases() {
     await mockClipboard(page);
     const logs: string[] = [];
     page.on('console', (message) => logs.push(message.text()));
-    await page.goto('/admin');
+    await page.goto('/admin?tab=families');
     const card = page.getByRole('article', { name: 'Lời mời lập nhà', exact: true });
     await card.getByRole('button', { name: 'Tạo lời mời lập nhà', exact: true }).click();
     await expect(card.getByText('AN-REAL-1', { exact: true })).toBeVisible();

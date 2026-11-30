@@ -16,7 +16,7 @@ for (const theme of ['light', 'dark']) {
       const state = await householdStartFixture(page);
       state.family = true;
       state.role = 'member';
-      await page.goto('/admin');
+      await page.goto('/admin?tab=families');
       await expect(page.getByRole('switch', { name: 'Cho phép tự đăng ký' })).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Tạo lời mời lập nhà' })).toHaveCount(0);
       expect(state.registrationWrites).toHaveLength(0);

@@ -22,7 +22,7 @@ it('TC-844: bốn số tuần hiện tại và bảng đủ 12 dòng có tiêu �
     'Nhà dùng đều từ 4 tuần',
     'Số liệu theo tuần (thứ Hai – Chủ nhật, giờ Việt Nam)',
     '23/11/2026',
-    'admin-analytics.svg',
+    '/images/admin/stats-3d.png',
     'overflow-x-auto',
   ])
     expect(html).toContain(text);

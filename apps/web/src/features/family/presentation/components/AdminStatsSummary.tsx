@@ -7,7 +7,7 @@ export function AdminStatsSummary({ week }: { week: AdminStatsWeek }) {
     ['Nhà dùng đều từ 4 tuần', week.familiesActiveStreak4w],
   ] as const;
   return (
-    <dl className="m-0 grid min-w-0 grid-cols-2 gap-3 sm:gap-4">
+    <dl className="m-0 grid min-w-0 grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {metrics.map(([label, value]) => (
         <div
           key={label}

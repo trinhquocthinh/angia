@@ -21,4 +21,5 @@ Menu hiển thị 40×40px, chuông 30×30px trong vùng chạm 48×48px. Animat
 chạy một lần khi xuất hiện, hai nhịp khi hover/focus; `prefers-reduced-motion`
 tắt animation. Asset lưu nội bộ, không tải từ Stitch lúc chạy ứng dụng.
 
-Owner chọn lại icon Quản lý tài khoản: bánh răng gốm xanh, lõi vàng hổ phách; nền và lỗ giữa trong suốt. Asset riêng `account-settings-3d.png`; `settings-3d.png` tiếp tục dùng cho Quản trị hệ thống.
+Owner chọn lại icon Quản lý tài khoản: bánh răng gốm xanh, lõi vàng hổ phách; nền và lỗ giữa trong suốt. Asset riêng `account-settings-3d.png`.
+Ngày 2026-11-30: thay `settings-3d.png` (Quản trị hệ thống) sang icon 3D đất sét bảng điều phối 3 thanh trượt (`192×192px`, nền trong suốt, đồng bộ `apps/web/public/images/admin/system-admin-3d.png`).
