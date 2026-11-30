@@ -183,6 +183,16 @@ describe('E27-S3-T1: API tạo nhà trên role app', () => {
       () => t.call(user, 'GET', `/api/health-profiles/${randomUUID()}/measurements`),
     );
   });
+  it('TC-937: Quản trị hệ thống không được tạo nhà, trả 403 ERR_FORBIDDEN và giữ family_id NULL', async () => {
+    const admin = await seedSession(t.owner, await seedAccount(t.owner, { admin: true }));
+    const result = await create(admin);
+    expect(result.status).toBe(403);
+    expect(await result.json()).toMatchObject({ error: { code: 'ERR_FORBIDDEN' } });
+    expect(await familiesOf(admin.accountId)).toEqual([]);
+    const row = (await t.owner.query('SELECT family_id FROM accounts WHERE id=$1', [admin.accountId]))
+      .rows[0];
+    expect(row).toEqual({ family_id: null });
+  });
   it('chặn khi chưa đồng ý pháp lý và không ghi dữ liệu', async () => {
     const user = await waiting(false);
     const result = await create(user);
@@ -195,10 +205,7 @@ describe('E27-S3-T1: API tạo nhà trên role app', () => {
     const user = await waiting();
     const result = await t.app.request('/api/families', {
       method: 'POST',
-      headers: {
-        cookie: user.cookie,
-        'content-type': 'application/json',
-      },
+      headers: { cookie: user.cookie, 'content-type': 'application/json' },
       body: JSON.stringify({ name: 'Nhà' }),
     });
     expect(result.status).toBe(403);

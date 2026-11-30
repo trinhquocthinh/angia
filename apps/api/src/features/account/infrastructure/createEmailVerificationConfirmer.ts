@@ -24,7 +24,7 @@ export function createEmailVerificationConfirmer(db: Database): AccountEmails['c
           .from(accounts)
           .where(eq(accounts.id, lookup.accountId))
           .for('update');
-        if (!account) return invalid;
+        if (!account || account.lockedAt !== null || account.deletedAt !== null) return invalid;
         const [record] = await tx
           .select()
           .from(emailVerificationTokens)

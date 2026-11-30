@@ -20,7 +20,7 @@ export function accountLegalCurrentCase(theme: string) {
     await expect(page.getByRole('checkbox', { name: /Tôi đồng ý/ })).not.toBeChecked();
     await expect(page.getByRole('link', { name: 'Chính sách quyền riêng tư', exact: true })).toHaveAttribute(
       'href',
-      current.privacy.url,
+      '/legal-view?file=privacy-v2.md',
     );
     expect(state.legalReads).toBe(1);
     state.code = '';

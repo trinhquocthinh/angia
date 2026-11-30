@@ -2,14 +2,10 @@ export * from './profiles/profileGuardianSchemas.js';
 export * from './auth/index.js';
 export * from './household/createHouseholdRequestSchema.js';
 export { errorResponseSchema, type ErrorResponse } from './errors/errorResponseSchema.js';
-export {
-  accountSchema,
-  assignMembershipRequestSchema,
-  changeMembershipRequestSchema,
-} from './family/accountSchema.js';
-export type { Account, AssignMembershipRequest, ChangeMembershipRequest } from './family/accountSchema.js';
-export { createFamilyRequestSchema, familySchema } from './family/familySchema.js';
-export type { CreateFamilyRequest, Family } from './family/familySchema.js';
+export { accountSchema } from './family/accountSchema.js';
+export type { Account } from './family/accountSchema.js';
+export { familySchema } from './family/familySchema.js';
+export type { Family } from './family/familySchema.js';
 export { aiBudgetSchema, updateAiBudgetRequestSchema } from './family/aiBudgetSchemas.js';
 export type { AiBudget, UpdateAiBudgetRequest } from './family/aiBudgetSchemas.js';
 export { familyUsageSchema } from './family/familyUsageSchema.js';

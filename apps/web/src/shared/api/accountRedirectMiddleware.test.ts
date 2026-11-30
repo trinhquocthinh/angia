@@ -87,3 +87,13 @@ it('TC-925: phiên hạn chế vẫn ở lại màn xác minh email công khai',
   } as never);
   expect(navigate).not.toHaveBeenCalled();
 });
+
+it('TC-752: phiên hạn chế pháp lý vẫn đọc được trang /legal-view công khai', async () => {
+  vi.stubGlobal('location', { pathname: '/legal-view' });
+  const navigate = vi.fn();
+  registerAccountNavigator(navigate);
+  await accountRedirectMiddleware.onResponse!({
+    response: Response.json({ error: { code: 'ERR_LEGAL_ACCEPTANCE_REQUIRED' } }, { status: 403 }),
+  } as never);
+  expect(navigate).not.toHaveBeenCalled();
+});

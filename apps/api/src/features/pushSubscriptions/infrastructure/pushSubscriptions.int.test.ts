@@ -1,5 +1,4 @@
 import { createPushTestCaller } from '@src/shared/test/createPushTestCaller.js';
-import { createFamilyAdminRepository } from '@src/features/family/infrastructure/createFamilyAdminRepository.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 import { seedAccount, seedSession } from '@src/shared/test/seedAuthFixtures.js';
@@ -127,18 +126,24 @@ describe('SPEC-034 — đăng ký Web Push với PostgreSQL role app', () => {
   });
   it('TC-342: gỡ thành viên thu hồi push, giữ phiên chờ; đổi vai trò vẫn giữ đăng ký', async () => {
     const family = await test.family();
-    const user = await test.session(family);
+    const owner = await test.session(family, 'main', 'Chủ hộ');
+    await test.owner.query('UPDATE families SET owner_account_id=$1 WHERE id=$2', [owner.accountId, family]);
+    const user = await test.session(family, 'main', 'Đồng quản lý');
     await call(user, 'PUT', '/api/me/push-subscription', subscription(user.id));
-    const admin = createFamilyAdminRepository(test.database);
-    await admin.inTransaction(async (store) => {
-      await store.changeRole(user.accountId, 'member');
-    });
+    expect(
+      (
+        await call(owner, 'PATCH', `/api/family/members/${user.accountId}`, {
+          action: 'change_role',
+          role: 'member',
+        })
+      ).status,
+    ).toBe(204);
     const afterRole = await call(user, 'GET', '/api/me/push-config');
     expect(afterRole.status).toBe(200);
     expect(await afterRole.json()).toMatchObject({ registered: true });
-    await admin.inTransaction(async (store) => {
-      await store.remove(user.accountId);
-    });
+    expect(
+      (await call(owner, 'PATCH', `/api/family/members/${user.accountId}`, { action: 'remove' })).status,
+    ).toBe(204);
     expect(
       (await test.owner.query('SELECT family_id FROM accounts WHERE id=$1', [user.accountId])).rows[0]
         .family_id,

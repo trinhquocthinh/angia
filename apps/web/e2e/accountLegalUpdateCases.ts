@@ -17,8 +17,8 @@ export function accountLegalUpdateCases(theme: string) {
     await checkAccountLayout(page);
     const terms = page.getByRole('link', { name: /Đọc Điều khoản sử dụng/ });
     const privacy = page.getByRole('link', { name: /Đọc Chính sách quyền riêng tư/ });
-    await expect(terms).toHaveAttribute('href', currentLegal.terms.url);
-    await expect(privacy).toHaveAttribute('href', currentLegal.privacy.url);
+    await expect(terms).toHaveAttribute('href', '/legal-view?file=terms.md');
+    await expect(privacy).toHaveAttribute('href', '/legal-view?file=privacy.md');
     await expect(terms).toHaveAttribute('target', '_blank');
     await expect(privacy).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(page.getByText('Tải dữ liệu của tôi')).toHaveCount(0);

@@ -12,6 +12,7 @@ export type SubmitRegistration = (
   body: RegistrationRequest,
 ) => Promise<AccountResult<components['schemas']['RegisterAccountResponse']>>;
 export type FetchCurrentLegal = () => Promise<AccountResult<CurrentLegal>>;
+export type FetchLegalMarkdown = (file: string) => Promise<AccountResult<string>>;
 export type RegistrationValues = Pick<RegistrationRequest, 'username' | 'password'> & {
   displayName: string;
   email: string;

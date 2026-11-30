@@ -1,6 +1,4 @@
-import { eq } from 'drizzle-orm';
 import type { Database } from '@src/shared/db/createDatabase.js';
-import { accounts } from '@src/shared/db/schema/index.js';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
 import { checkHouseholdCreation } from './checkHouseholdCreation.js';
 import type { InvitationAcceptanceRepository } from '../application/acceptancePorts.js';
@@ -15,11 +13,6 @@ export function createInvitationAcceptanceRepository(db: Database): InvitationAc
         async (tx) => {
           const failure = await checkHouseholdCreation(tx, accountId);
           if (failure) return failure;
-          const [account] = await tx
-            .select({ admin: accounts.isSystemAdmin })
-            .from(accounts)
-            .where(eq(accounts.id, accountId));
-          if (account?.admin) return { ok: false, code: 'ERR_FORBIDDEN' };
           const digest = hashInvitationSecret(token);
           const invitation = await lookupJoinInvitation(tx, digest);
           if (!invitation) return { ok: false, code: 'ERR_NOT_FOUND' };

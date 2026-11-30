@@ -10,6 +10,7 @@ import { accountLegalUpdateCases } from './accountLegalUpdateCases.js';
 import { accountValidationCases } from './accountValidationCases.js';
 import { accountRegistrationErrorCases } from './accountRegistrationErrorCases.js';
 import { accountLegalCurrentCase } from './accountLegalCurrentCase.js';
+import { accountLegalReaderCases } from './accountLegalReaderCases.js';
 import { expect, test } from '@playwright/test';
 import { accountFixture, currentLegal } from './accountFixture.js';
 import {
@@ -39,6 +40,7 @@ for (const theme of ['light', 'dark']) {
   accountValidationCases(theme);
   accountRegistrationErrorCases(theme);
   accountLegalCurrentCase(theme);
+  accountLegalReaderCases(theme);
 
   test(`TC-744: đăng nhập đúng, trạng thái chờ, điều hướng và liên kết — ${theme}`, async ({
     page,
@@ -118,7 +120,7 @@ for (const theme of ['light', 'dark']) {
     await expect(page.getByLabel('Tôi trên 18 tuổi')).not.toBeChecked();
     await expect(page.getByRole('link', { name: 'Điều khoản sử dụng', exact: true })).toHaveAttribute(
       'href',
-      currentLegal.terms.url,
+      '/legal-view?file=terms.md',
     );
     await expect(page.getByRole('link', { name: 'Chính sách quyền riêng tư', exact: true })).toHaveAttribute(
       'rel',
@@ -201,7 +203,7 @@ for (const theme of ['light', 'dark']) {
     await expect(page.getByRole('checkbox', { name: /Tôi đồng ý/ })).not.toBeChecked();
     await expect(page.getByRole('link', { name: 'Điều khoản sử dụng', exact: true })).toHaveAttribute(
       'href',
-      '/legal/terms-v2.md',
+      '/legal-view?file=terms-v2.md',
     );
     expect(state.legalReads).toBe(2);
     state.code = '';

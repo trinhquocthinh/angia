@@ -14,4 +14,8 @@ describe('Tạo nhà tự phục vụ', () => {
       result,
     );
   });
+  it('TC-937: giữ nguyên ERR_FORBIDDEN khi Quản trị hệ thống gọi tạo nhà', async () => {
+    const result = { ok: false as const, code: 'ERR_FORBIDDEN' as const };
+    expect(await createHousehold({ create: async () => result }, 'admin', { name: 'Nhà' })).toEqual(result);
+  });
 });

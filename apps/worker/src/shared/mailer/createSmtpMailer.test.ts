@@ -11,8 +11,16 @@ describe('Adapter SMTP', () => {
     expect(sendMail).toHaveBeenCalledExactlyOnceWith({ from: config.from, ...message });
     expect(transport).toHaveBeenCalledExactlyOnceWith({ host: 'localhost', port: 1025, secure: false });
   });
-  it('cấu hình auth chỉ khi có đủ user và password', () => {
+  it('TC-939: bật requireTLS khi có auth và secure=false, giữ nguyên khi secure=true hoặc không auth', () => {
     const transport = vi.fn(() => ({ sendMail: vi.fn(async () => undefined) }));
+    createSmtpMailer({ ...config, user: 'user', password: 'pass', secure: false }, transport);
+    expect(transport).toHaveBeenLastCalledWith({
+      host: 'localhost',
+      port: 1025,
+      secure: false,
+      auth: { user: 'user', pass: 'pass' },
+      requireTLS: true,
+    });
     createSmtpMailer({ ...config, user: 'user', password: 'pass', secure: true }, transport);
     expect(transport).toHaveBeenLastCalledWith({
       host: 'localhost',
@@ -25,9 +33,9 @@ describe('Adapter SMTP', () => {
       expect(transport).toHaveBeenLastCalledWith({ host: 'localhost', port: 1025, secure: false });
     }
   });
-  it('TC-880: lỗi transport được trả lại cho bên gọi', async () => {
-    const error = new Error('SMTP lỗi');
+  it('TC-939: lỗi transport được chuẩn hoá thành SMTP_SEND_FAILED, không rò rỉ email hay lỗi thô', async () => {
+    const error = new Error('550 5.1.1 <reader@example.test>: Recipient address rejected');
     const mailer = createSmtpMailer(config, () => ({ sendMail: vi.fn().mockRejectedValue(error) }));
-    await expect(mailer.send(message)).rejects.toBe(error);
+    await expect(mailer.send(message)).rejects.toThrow(/^SMTP_SEND_FAILED$/);
   });
 });

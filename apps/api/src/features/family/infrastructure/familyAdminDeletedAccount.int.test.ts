@@ -13,7 +13,7 @@ describe('Quản trị bỏ qua tài khoản đã xoá (SPEC-073)', () => {
     await fixture?.close();
   });
 
-  it('TC-827: bia mộ không được liệt kê hoặc khoá để gán vào nhà', async () => {
+  it('TC-827: bia mộ không được liệt kê trong danh sách tài khoản quản trị', async () => {
     const deletedId = randomUUID();
     const activeId = randomUUID();
     await fixture.owner.query(
@@ -24,9 +24,5 @@ describe('Quản trị bỏ qua tài khoản đã xoá (SPEC-073)', () => {
     const rows = await repository.listAccounts();
     expect(rows.map((row) => row.id)).toContain(activeId);
     expect(rows.map((row) => row.id)).not.toContain(deletedId);
-    expect(await repository.inTransaction((store) => store.lockAccount(deletedId))).toBeNull();
-    expect(await repository.inTransaction((store) => store.lockAccount(activeId))).toMatchObject({
-      id: activeId,
-    });
   });
 });

@@ -172,4 +172,21 @@ describe('SPEC-085: đổi và xác minh email qua HTTP/PostgreSQL', () => {
       },
     });
   });
+  it('TC-938: tài khoản bị khoá không xác nhận được email bằng token chưa hết hạn, không tiêu token', async () => {
+    await setEmail();
+    expect((await send()).status).toBe(202);
+    const queued = await jobs();
+    const token = /#token=([A-Za-z0-9_-]+)/.exec(queued[0].data.text)?.[1];
+    expect(token).toBeTruthy();
+    const before = await state();
+    await t.owner.query('UPDATE accounts SET locked_at=now() WHERE id=$1', [accountId]);
+    const response = await confirm(token!);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: { code: 'ERR_VERIFICATION_TOKEN_INVALID' } });
+    expect(await state()).toEqual(before);
+    const stored = (
+      await t.owner.query('SELECT used_at FROM email_verification_tokens WHERE account_id=$1', [accountId])
+    ).rows;
+    expect(stored).toEqual([{ used_at: null }]);
+  });
 });

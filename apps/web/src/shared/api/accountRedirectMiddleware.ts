@@ -34,7 +34,8 @@ export const accountRedirectMiddleware: Middleware = {
       here !== '/register' &&
       here !== '/forgot-password' &&
       here !== '/reset-password' &&
-      here !== '/verify-email'
+      here !== '/verify-email' &&
+      here !== '/legal-view'
     ) {
       try {
         await navigate?.(to);

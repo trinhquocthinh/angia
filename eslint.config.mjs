@@ -45,6 +45,8 @@ export default defineConfig(
       '.playwright/**',
       '.lighthouseci/**',
       '.ua/**',
+      '.claude/worktrees/**',
+      '**/._*',
       '**/*.gen.ts',
     ],
   },

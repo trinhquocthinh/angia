@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
+import { lazy, Suspense } from 'react';
 import { useCourseConflictPrompt } from '@src/features/medications/application/useCourseConflictPrompt';
-import { CourseConflictNotice } from '@src/features/medications/presentation/CourseConflictNotice';
 import type { components } from '@src/shared/api/schema.gen';
 import type { ApproveDocumentRequest, ReviewRepository } from '../../application/reviewPorts';
 import { ReviewRequestError } from '../../application/ReviewRequestError';
@@ -9,6 +9,12 @@ import { useApproveDocument } from '../../application/useReviewWorkspace';
 import { DeleteDocumentControl } from './DeleteDocumentControl';
 import { DuplicateNotice } from './DuplicateNotice';
 import { ReviewDetailBody } from './ReviewDetailBody';
+
+const LazyCourseConflictNotice = lazy(() =>
+  import('@src/features/medications/presentation/CourseConflictNotice').then((module) => ({
+    default: module.CourseConflictNotice,
+  })),
+);
 
 type DocumentReview = components['schemas']['DocumentReview'];
 type ReviewFormColumnProps = DocumentReview & {
@@ -43,13 +49,15 @@ export function ReviewFormColumn({
         />
       </fieldset>
       {courses.prompt && (
-        <CourseConflictNotice
-          key={JSON.stringify(courses.prompt)}
-          prompt={courses.prompt}
-          pending={approve.isPending}
-          onSubmit={duplicate.submit}
-          onCancel={() => approve.reset()}
-        />
+        <Suspense fallback={null}>
+          <LazyCourseConflictNotice
+            key={JSON.stringify(courses.prompt)}
+            prompt={courses.prompt}
+            pending={approve.isPending}
+            onSubmit={duplicate.submit}
+            onCancel={() => approve.reset()}
+          />
+        </Suspense>
       )}
       {duplicate.prompt && (
         <DuplicateNotice

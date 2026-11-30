@@ -15,7 +15,8 @@ for (const entry of routes) {
   );
   for (const theme of ['light', 'dark'] as const) {
     for (const largeText of [false, true]) {
-      test(`TC-862/TC-876: Màn hợp lệ, axe, chữ và vùng chạm 360 px — ${screen.path}/${screen.access}/${theme}/${largeText ? 'Chữ lớn' : 'chuẩn'}`, async ({
+      const querySuffix = screen.suffix?.startsWith('?') ? screen.suffix : '';
+      test(`TC-862/TC-876: Màn hợp lệ, axe, chữ và vùng chạm 360 px — ${screen.path}${querySuffix}/${screen.access}/${theme}/${largeText ? 'Chữ lớn' : 'chuẩn'}`, async ({
         page,
       }, info) => {
         expect(routeCoverage).toEqual({});

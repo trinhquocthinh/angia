@@ -1,5 +1,6 @@
 import type { UseFormReturn } from 'react-hook-form';
 import type { CurrentLegal, RegistrationValues } from '../application/ports';
+import { buildLegalReaderHref } from '../domain/legalReaderPath';
 import { AccountCheckbox } from './AccountCheckbox';
 export function RegistrationAgreement({
   form,
@@ -23,7 +24,12 @@ export function RegistrationAgreement({
           <>
             Tôi đồng ý với{' '}
             {legal ? (
-              <a href={legal.terms.url} target="_blank" rel="noopener noreferrer" className="account-link">
+              <a
+                href={buildLegalReaderHref(legal.terms.url)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="account-link"
+              >
                 Điều khoản sử dụng
               </a>
             ) : (
@@ -31,7 +37,12 @@ export function RegistrationAgreement({
             )}{' '}
             và{' '}
             {legal ? (
-              <a href={legal.privacy.url} target="_blank" rel="noopener noreferrer" className="account-link">
+              <a
+                href={buildLegalReaderHref(legal.privacy.url)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="account-link"
+              >
                 Chính sách quyền riêng tư
               </a>
             ) : (

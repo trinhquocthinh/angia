@@ -10,6 +10,10 @@
 
 `terms-v0-2-draft.md`, `privacy-v0-2-draft.md` thay nội dung 0.1 (giữ nguyên byte 0.1 vì đã lên nhánh `sit`). Đã áp dụng: Điều khoản đổi chỗ mục Nhà và vai trò (3) lên trước Tài khoản (4); số cấp cứu ghi "hiện hành (hiện nay là 115)"; thêm nghĩa vụ lưu giữ và cung cấp chứng cứ đồng ý khi nhập dữ liệu người khác (Điều khoản 5.1, Chính sách mục 10); năm sinh và tên hồ sơ chuyển sang dữ liệu cơ bản (Chính sách 3.1); bên xử lý phải có hợp đồng/thỏa thuận xử lý dữ liệu và hồ sơ chuyển dữ liệu ra nước ngoài nộp A05 (Chính sách 6.3, 7, 13).
 
+## Bản phát hành chính thức 1.0 (2026-11-30) — đã được luật sư duyệt
+
+`terms-v1-0.md` và `privacy-v1-0.md` (`version: "1.0"`, `publishedAt: "2026-11-30T00:00:00.000Z"`, `material: true`) là bản chính thức đã được luật sư duyệt, hoàn tất điền chủ thể vận hành (`QoLgroup`), thời hạn lưu giữ nhật ký kỹ thuật/nhật ký quản lý/sao lưu và đồng bộ quy trình quên mật khẩu theo E29. Giữ nguyên byte của `0.0-draft`, `0.1-draft`, `0.2-draft` để `corepack yarn ops:legal-seed` kiểm hash các bản cũ đạt và chỉ thêm mới 2 dòng `1.0` trên SIT/Production (buộc mọi tài khoản hiện hữu đồng ý lại theo `BR-067`).
+
 Việc owner phải làm trước khi phát hành:
 
 - Theo dõi việc hợp nhất số 115 (luật sư báo dự kiến vào 113) và ra phiên bản mới khi số đổi.
