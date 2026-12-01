@@ -141,7 +141,7 @@ describe('Tuân thủ BR-033, BR-041 & NFR-9 cho trang Hướng dẫn và Tour',
       'Gợi ý vùng che',
       'Gửi tự động nhận diện',
       'Tôi tự nhập',
-      'XÓA',
+      'XOÁ',
     ];
     for (const role of ['owner', 'co_manager'] as const) {
       const docSection = guideSectionsForRole(role).find((section) => section.id === 'buoc-3-giay-to');

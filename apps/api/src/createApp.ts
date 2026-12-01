@@ -11,7 +11,8 @@ import type { HouseholdOwnershipRepository } from '@src/features/household/appli
 import type { HouseholdLeaveDependencies } from '@src/features/household/application/leavePorts.js';
 import type { InvitationAcceptanceDependencies } from '@src/features/household/presentation/registerInvitationAcceptanceRoutes.js';
 import type { HouseholdInvitationDependencies } from '@src/features/household/application/invitationPorts.js';
-import type { LocalCredentialLookup } from '@src/shared/auth/application/ports.js';
+import type { LocalCredentialLookup, OidcClient } from '@src/shared/auth/application/ports.js';
+import type { GoogleIdentityStore } from '@src/features/account/application/googleAuthPorts.js';
 import { registerAppRoutes } from './registerAppRoutes.js';
 import type { LegalRepository } from '@src/features/legal/application/ports.js';
 import { requireLegalAcceptance } from '@src/features/legal/presentation/requireLegalAcceptance.js';
@@ -106,6 +107,8 @@ export type AppDependencies = {
     EnrollLocalCredentialDeps &
     AccountEmailDeps &
     EmailPasswordResetDeps & {
+      googleOidc?: OidcClient | null;
+      googleAccounts?: GoogleIdentityStore;
       lookupLocalCredential: LocalCredentialLookup;
       appBaseUrl: string;
       rateLimit: RateLimitDependencies;
@@ -157,6 +160,10 @@ const PUBLIC_PATHS = [
   '/api/auth/password-reset-requests',
   '/api/auth/password-resets',
   '/api/auth/callback',
+  '/api/auth/google/login',
+  '/api/auth/google/callback',
+  '/api/auth/google/pending',
+  '/api/auth/google/complete',
   '/api/consent-invitations/view',
   '/api/consent-invitations/respond',
 ];

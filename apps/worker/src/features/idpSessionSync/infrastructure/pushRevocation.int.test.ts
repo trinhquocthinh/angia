@@ -96,21 +96,35 @@ describe('IdP thu hồi thiết bị không còn phiên', () => {
   });
 });
 
-it('TC-898: local-only không bị đồng bộ admin hoặc thu hồi phiên/Push không còn session', async () => {
-  const [local, keeper] = [await account(), await account()];
+it('TC-898: local-only và google không bị đồng bộ admin hoặc thu hồi phiên/Push', async () => {
+  const [local, google, keeper] = [await account(), await account(), await account()];
   await fx.owner.query('UPDATE accounts SET oidc_subject=NULL,is_system_admin=true WHERE id=$1', [local.id]);
+  await fx.owner.query(
+    "UPDATE accounts SET oidc_subject=NULL,google_subject='google-sync-skip' WHERE id=$1",
+    [google.id],
+  );
   const id = await push(local);
+  const googlePush = await push(google);
   await fx.owner.query("UPDATE push_subscriptions SET auth_method='local' WHERE id=$1", [id]);
+  await fx.owner.query("UPDATE push_subscriptions SET auth_method='google' WHERE id=$1", [googlePush]);
   await fx.owner.query(
     `INSERT INTO sessions(id,account_id,csrf_token,expires_at,auth_method,created_at)
     VALUES(gen_random_uuid(),$1,'csrf',$2,'local',$3)`,
     [local.id, new Date(now.getTime() + 60000), new Date(now.getTime() - 60000)],
   );
+  await fx.owner.query(
+    `INSERT INTO sessions(id,account_id,csrf_token,expires_at,auth_method,created_at)
+    VALUES(gen_random_uuid(),$1,'csrf',$2,'google',$3)`,
+    [google.id, new Date(now.getTime() + 60000), new Date(now.getTime() - 60000)],
+  );
   const store = createAccountSessionStore(fx.pool);
   expect((await store.listAccounts(now)).find((a) => a.id === local.id)).toBeUndefined();
+  expect((await store.listAccounts(now)).find((a) => a.id === google.id)).toBeUndefined();
   await syncIdpSessions({ store, directory: directory(keeper.oidc_subject) }, policy);
   expect(await remaining(local.id)).toEqual([{ id }]);
+  expect(await remaining(google.id)).toEqual([{ id: googlePush }]);
   expect((await fx.owner.query('SELECT 1 FROM sessions WHERE account_id=$1', [local.id])).rowCount).toBe(1);
+  expect((await fx.owner.query('SELECT 1 FROM sessions WHERE account_id=$1', [google.id])).rowCount).toBe(1);
   expect(
     (await fx.owner.query('SELECT is_system_admin FROM accounts WHERE id=$1', [local.id])).rows[0]
       .is_system_admin,

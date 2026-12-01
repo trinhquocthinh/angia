@@ -13,8 +13,9 @@ type Props = {
   state: EmailSettingsState;
   form: UseFormReturn<ChangeAccountEmailBody>;
   editing: boolean;
-  formError: string | null;
   verifyBusy: boolean;
+  canChangeEmail?: boolean;
+  formError: string | null;
   verifyNotice: string | null;
   verifyError: string | null;
   onOpenForm: () => void;
@@ -23,7 +24,14 @@ type Props = {
   onVerify: () => void;
 };
 
-export function AccountEmailCard({ emailStatus, state, editing, verifyBusy, ...props }: Props) {
+export function AccountEmailCard({
+  emailStatus,
+  state,
+  editing,
+  verifyBusy,
+  canChangeEmail = true,
+  ...props
+}: Props) {
   return (
     <section className="account-card account-email-card" aria-labelledby="account-email-heading">
       <div className="account-card-header">
@@ -40,6 +48,7 @@ export function AccountEmailCard({ emailStatus, state, editing, verifyBusy, ...p
         state={state}
         editing={editing}
         verifyBusy={verifyBusy}
+        canChangeEmail={canChangeEmail}
         onOpenForm={props.onOpenForm}
         onVerify={props.onVerify}
       />
@@ -55,7 +64,7 @@ export function AccountEmailCard({ emailStatus, state, editing, verifyBusy, ...p
           <span>{props.verifyError}</span>
         </p>
       )}
-      {editing && (
+      {editing && canChangeEmail && (
         <AccountEmailForm
           form={props.form}
           error={props.formError}

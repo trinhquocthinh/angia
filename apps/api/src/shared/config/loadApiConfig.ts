@@ -24,6 +24,11 @@ const apiEnvSchema = z.object({
   OIDC_CLIENT_ID: z.string().min(1),
   OIDC_CLIENT_SECRET: z.string().min(1),
   OIDC_REDIRECT_URI: z.string().url(),
+  // Google OIDC trực tiếp tại API AN GIA; để trống cả 3 biến CLIENT_ID/SECRET/REDIRECT_URI = chưa bật.
+  GOOGLE_ISSUER_URL: z.string().url().default('https://accounts.google.com'),
+  GOOGLE_CLIENT_ID: z.string().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().default(''),
+  GOOGLE_REDIRECT_URI: z.union([z.literal(''), z.string().url()]).default(''),
   // Khóa ký cookie phiên, tối thiểu 32 byte (`openssl rand -base64 48`).
   SESSION_COOKIE_SECRET: z.string().min(32),
   USERNAME_HASH_SECRET: z.string().min(32),
@@ -76,6 +81,12 @@ export function loadApiConfig(env: NodeJS.ProcessEnv): ApiConfig {
       !/^(mailto:[^\s@]+@[^\s@]+\.[^\s@]+|https:\/\/[^\s]+)$/.test(subject)
     ) {
       throw new Error('Cần khai báo đầy đủ bộ WEB_PUSH_PUBLIC_KEY/PRIVATE_KEY/SUBJECT hợp lệ.');
+    }
+  }
+  const { GOOGLE_CLIENT_ID: gid, GOOGLE_CLIENT_SECRET: gsec, GOOGLE_REDIRECT_URI: gredir } = config;
+  if (gid || gsec || gredir) {
+    if (!gid || !gsec || !gredir) {
+      throw new Error('Cần khai báo đầy đủ bộ GOOGLE_CLIENT_ID/CLIENT_SECRET/REDIRECT_URI hợp lệ.');
     }
   }
   return config;

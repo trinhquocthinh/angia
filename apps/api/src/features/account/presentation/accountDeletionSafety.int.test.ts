@@ -172,4 +172,22 @@ describe('SPEC-073: ràng buộc và hàm dọn tài khoản an toàn', () => {
       t.owner.query('UPDATE accounts SET onboarding_completed_at=now() WHERE id=$1', [f.member.accountId]),
     ).rejects.toMatchObject({ code: '23514', constraint: 'accounts_deleted_anonymized' });
   });
+
+  it('xoá tài khoản có cả local credential lẫn google_subject đặt google_subject về NULL', async () => {
+    const f = await accountDeletionFixture(t);
+    await t.owner.query("UPDATE accounts SET google_subject='google-sub-del' WHERE id=$1", [
+      f.member.accountId,
+    ]);
+    expect((await requestAccountDeletion(t, f.member)).status).toBe(204);
+    await expectAccountTombstone(t, f.member.accountId);
+    expect(
+      (await t.owner.query('SELECT google_subject FROM accounts WHERE id=$1', [f.member.accountId])).rows[0]
+        .google_subject,
+    ).toBeNull();
+    await expect(
+      t.owner.query("UPDATE accounts SET google_subject='google-sub-again' WHERE id=$1", [
+        f.member.accountId,
+      ]),
+    ).rejects.toMatchObject({ code: '23514', constraint: 'accounts_deleted_anonymized' });
+  });
 });

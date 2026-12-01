@@ -20,6 +20,8 @@ export function createStubAccountDeps(): AppDependencies['account'] {
     accounts: { isUsernameTaken: notConfigured, register: notConfigured },
     identity: { verifyPassword: notConfigured },
     enrollmentEnabled: false,
+    googleOidc: null,
+    googleAccounts: { findOrLink: notConfigured, register: notConfigured },
     lookupLocalCredential: async () => ({
       hasLocalCredential: false,
       onboardingCompletedAt: null,

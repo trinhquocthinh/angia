@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { DocumentDeletionImpact } from '@angia/contracts';
+import { isDeleteDocumentConfirmation } from '../../domain/isDeleteDocumentConfirmation';
 import { DeleteDocumentConfirmation } from './DeleteDocumentConfirmation';
 import { DeleteDocumentImpact } from './DeleteDocumentImpact';
 import { ModalDialog } from '@src/shared/ui/ModalDialog';
@@ -18,7 +19,7 @@ type Props = {
 export function DeleteDocumentDialog(props: Props) {
   const { impact, value, busy, error } = props;
   const id = useId();
-  const canConfirm = impact !== null && !busy && value === 'XÓA';
+  const canConfirm = impact !== null && !busy && isDeleteDocumentConfirmation(value);
   return (
     <ModalDialog
       labelledBy={`${id}-title`}

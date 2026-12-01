@@ -19,7 +19,7 @@ export function FirstPainEntryTime({ values, onChange }: FirstEntryFieldsProps) 
             max={localNow}
             value={values.recordedAt}
             onChange={(event) => onChange({ recordedAt: event.target.value })}
-            className="min-h-12 min-w-0 rounded-2xl border border-border/55 bg-surface px-3 text-body font-normal text-text-primary focus:border-accent focus:outline-none"
+            className="min-h-12 w-full min-w-0 rounded-2xl border border-border/55 bg-surface px-3 text-body font-normal text-text-primary focus:border-accent focus:outline-none"
           />
           <button
             type="button"

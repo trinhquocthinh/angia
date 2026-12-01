@@ -100,13 +100,13 @@ describe('API xóa chứng từ và xem trước tác động (SPEC-037, BR-048)
     expect(again.status).toBe(404);
   });
 
-  it('TC-411: chứng từ ảnh NULL vẫn xóa được', async () => {
+  it('TC-411: chứng từ ảnh NULL vẫn xóa được và chấp nhận XOÁ', async () => {
     const f = await fixture();
     await t.owner.query('UPDATE source_documents SET image_key=NULL, image_sha256=NULL WHERE id=$1', [
       f.documentId,
     ]);
     const response = await t.call(f.main, 'DELETE', `/api/source-documents/${f.documentId}`, {
-      confirm: 'XÓA',
+      confirm: 'XOÁ',
     });
     expect(response.status).toBe(204);
     expect(await count('source_documents', 'id', f.documentId)).toBe(0);

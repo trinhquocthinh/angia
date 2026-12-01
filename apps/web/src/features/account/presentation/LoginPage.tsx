@@ -8,13 +8,19 @@ import { LoginLayout } from './LoginLayout';
 import { LoginForm } from './LoginForm';
 import { LoginAlternative } from './LoginAlternative';
 import { LoginClayIcon } from './LoginClayIcon';
-export function LoginPage({ hasAuthError = false }: { hasAuthError?: boolean }) {
+export function LoginPage({
+  authError,
+  hasAuthError = false,
+}: {
+  authError?: 'auth' | 'locked' | undefined;
+  hasAuthError?: boolean;
+}) {
   const client = useQueryClient();
   const navigate = useNavigate();
   const { form, error, submit } = useLoginForm(
     submitPasswordLogin,
     (session) => completePasswordLogin(session, (options) => client.invalidateQueries(options), navigate),
-    hasAuthError,
+    authError ?? hasAuthError,
   );
   return (
     <LoginLayout clayIcons>

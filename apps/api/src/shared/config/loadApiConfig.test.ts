@@ -122,3 +122,36 @@ it('TC-827: yêu cầu khóa băm tên đăng nhập độc lập tối thiểu 
   expect(() => loadApiConfig({ ...env, USERNAME_HASH_SECRET: undefined })).toThrow();
   expect(() => loadApiConfig({ ...env, USERNAME_HASH_SECRET: 'short' })).toThrow();
 });
+
+describe('Cấu hình Google OIDC', () => {
+  it('mặc định trống (tắt Google OIDC); khai báo đủ cả bộ thì nhận; khai báo thiếu bộ thì lỗi', () => {
+    expect(loadApiConfig(env)).toMatchObject({
+      GOOGLE_ISSUER_URL: 'https://accounts.google.com',
+      GOOGLE_CLIENT_ID: '',
+      GOOGLE_CLIENT_SECRET: '',
+      GOOGLE_REDIRECT_URI: '',
+    });
+    expect(
+      loadApiConfig({
+        ...env,
+        GOOGLE_CLIENT_ID: 'google-client',
+        GOOGLE_CLIENT_SECRET: 'google-secret',
+        GOOGLE_REDIRECT_URI: 'http://localhost:5173/api/auth/google/callback',
+      }),
+    ).toMatchObject({
+      GOOGLE_CLIENT_ID: 'google-client',
+      GOOGLE_CLIENT_SECRET: 'google-secret',
+      GOOGLE_REDIRECT_URI: 'http://localhost:5173/api/auth/google/callback',
+    });
+    expect(() => loadApiConfig({ ...env, GOOGLE_CLIENT_ID: 'only-id' })).toThrow();
+    expect(() => loadApiConfig({ ...env, GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'sec' })).toThrow();
+    expect(() =>
+      loadApiConfig({
+        ...env,
+        GOOGLE_CLIENT_ID: 'id',
+        GOOGLE_CLIENT_SECRET: 'sec',
+        GOOGLE_REDIRECT_URI: 'not-a-url',
+      }),
+    ).toThrow();
+  });
+});

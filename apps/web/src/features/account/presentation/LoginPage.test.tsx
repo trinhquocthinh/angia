@@ -21,8 +21,12 @@ it('có form local, liên kết công khai và lỗi OIDC ngay dưới nút', ()
   expect(html).toContain('aria-busy="false"');
   expect(html).toContain('href="/register"');
   expect(html).toContain('href="/forgot-password"');
+  expect(html).toContain('href="/api/auth/google/login"');
   expect(html).toContain('href="/api/auth/login"');
-  expect(html).toContain('Đăng nhập bằng Authentik');
+  expect(html).toContain('/images/login/google.svg');
+  expect(html).toContain('Google');
+  expect(html).toContain('Authentik');
+  expect(html).toContain('Đăng nhập bằng');
   for (const name of ['medication', 'heart', 'family', 'lock', 'user', 'key']) {
     expect(html).toContain(`/images/login/clay/desktop-${name}.svg`);
   }
@@ -35,5 +39,12 @@ it('có form local, liên kết công khai và lỗi OIDC ngay dưới nút', ()
   expect(html.indexOf('role="alert"')).toBeGreaterThan(html.indexOf('type="submit"'));
   expect(html).toContain('Không thể xác thực tài khoản. Vui lòng thử lại.');
   expect(html).not.toContain('Đăng nhập an toàn');
+
+  const lockedHtml = renderToStaticMarkup(
+    <QueryClientProvider client={client}>
+      <LoginPage authError="locked" />
+    </QueryClientProvider>,
+  );
+  expect(lockedHtml).toContain('Tài khoản đang bị khoá. Liên hệ quản trị.');
   client.clear();
 });

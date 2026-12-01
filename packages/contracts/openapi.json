@@ -348,6 +348,111 @@
           "storage"
         ]
       },
+      "GooglePendingSignupResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "displayName"
+        ]
+      },
+      "CompleteGoogleSignupResponse": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "familyId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "id",
+              "displayName",
+              "familyId"
+            ]
+          },
+          "session": {
+            "type": "object",
+            "properties": {
+              "csrfToken": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "csrfToken",
+              "expiresAt"
+            ]
+          }
+        },
+        "required": [
+          "account",
+          "session"
+        ]
+      },
+      "CompleteGoogleSignupRequest": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "ageConfirmed": {
+            "type": "boolean"
+          },
+          "invitationToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "legalAcceptance": {
+            "type": "object",
+            "properties": {
+              "termsVersionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "privacyVersionId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "termsVersionId",
+              "privacyVersionId"
+            ]
+          }
+        },
+        "required": [
+          "displayName",
+          "ageConfirmed",
+          "legalAcceptance"
+        ]
+      },
       "AccountEmailResponse": {
         "type": "object",
         "properties": {
@@ -742,7 +847,8 @@
             "type": "string",
             "enum": [
               "local",
-              "oidc"
+              "oidc",
+              "google"
             ]
           },
           "hasLocalCredential": {
@@ -3347,6 +3453,7 @@
           "confirm": {
             "type": "string",
             "enum": [
+              "XOÁ",
               "XÓA"
             ]
           }
@@ -11413,6 +11520,162 @@
           },
           "403": {
             "description": "ERR_FORBIDDEN: thiếu hoặc sai X-CSRF-Token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google/login": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Chuyển hướng sang Google OIDC (Code + PKCE S256)",
+        "responses": {
+          "302": {
+            "description": "Chuyển hướng"
+          }
+        }
+      }
+    },
+    "/api/auth/google/callback": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Nhận code từ Google OIDC, đăng nhập/liên kết hoặc chuyển bước hoàn tất đăng ký",
+        "responses": {
+          "302": {
+            "description": "Chuyển hướng"
+          }
+        }
+      }
+    },
+    "/api/auth/google/pending": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Đọc thông tin email và tên từ phiên chờ hoàn tất đăng ký Google",
+        "responses": {
+          "200": {
+            "description": "Thông tin Google đang chờ xác nhận tạo tài khoản",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GooglePendingSignupResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ERR_UNAUTHENTICATED: thiếu hoặc hết hạn phiên chờ đăng ký Google",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google/complete": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Hoàn tất tạo tài khoản mới từ Google OIDC (tuổi, pháp lý, lời mời)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteGoogleSignupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tài khoản đã tạo và cookie phiên angia_session đã đặt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompleteGoogleSignupResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ERR_UNAUTHENTICATED: phiên chờ Google không hợp lệ hoặc đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ERR_FORBIDDEN: sai Origin/JSON; ERR_REGISTRATION_CLOSED; ERR_ACCOUNT_LOCKED: tài khoản bị khoá",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ERR_NOT_FOUND: lời mời không tồn tại hoặc đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ERR_DELETION_PENDING; ERR_EMAIL_TAKEN; ERR_LEGAL_VERSION_OUTDATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "ERR_REQUEST_TOO_LARGE: body vượt quá 1 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ERR_VALIDATION: dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "ERR_RATE_LIMITED: vượt giới hạn đăng ký theo IP",
             "content": {
               "application/json": {
                 "schema": {

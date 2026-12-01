@@ -3,6 +3,10 @@ import { currentLegal } from '../accountFixture.js';
 
 type Schemas = components['schemas'];
 export const commonRouteResponses: Record<string, unknown> = {
+  '/api/auth/google/pending': {
+    email: 'lan@gmail.com',
+    displayName: 'Cô Lan',
+  } satisfies Schemas['GooglePendingSignupResponse'],
   '/api/legal/current': currentLegal,
   '/api/me/consent': { profile: null },
   '/api/me/push-config': {

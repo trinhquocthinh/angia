@@ -1,32 +1,36 @@
-import type { EmailPasswordResetDeps } from '@src/features/account/application/passwordResetPorts.js';
-import { registerPasswordResetRoutes } from './registerPasswordResetRoutes.js';
-import { registerEmailRoutes } from './registerEmailRoutes.js';
-import { requireTrustedJson } from './requireTrustedJson.js';
-import { registerResetMemberPasswordRoute } from './registerResetMemberPasswordRoute.js';
-import { PasswordHashBusyError } from '@src/shared/identity/application/PasswordHashBusyError.js';
-import { rateLimitByIp } from '@src/shared/rateLimit/presentation/rateLimitByIp.js';
-import { rateLimitPolicies } from '@src/shared/rateLimit/domain/rateLimitPolicies.js';
-import type { RateLimitDependencies } from '@src/shared/rateLimit/application/ports.js';
-import type { ClientIpResolver } from '@src/shared/rateLimit/application/ClientIpResolver.js';
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { Logger } from 'pino';
-import type { AppEnv } from '@src/shared/http/AppEnv.js';
-import { errorJson } from '@src/shared/http/errorResponse.js';
+import type { EmailPasswordResetDeps } from '@src/features/account/application/passwordResetPorts.js';
+import type { LegalRepository } from '@src/features/legal/application/ports.js';
+import type { OidcClient } from '@src/shared/auth/application/ports.js';
 import type { CookieSettings } from '@src/shared/auth/presentation/pendingLoginCookie.js';
 import { writeSessionCookie } from '@src/shared/auth/presentation/sessionCookie.js';
-import { registerLocalCredentialRoute } from './registerLocalCredentialRoute.js';
-import { registerChangePasswordRoute } from './registerChangePasswordRoute.js';
+import type { AppEnv } from '@src/shared/http/AppEnv.js';
+import { errorJson } from '@src/shared/http/errorResponse.js';
+import { PasswordHashBusyError } from '@src/shared/identity/application/PasswordHashBusyError.js';
+import type { ClientIpResolver } from '@src/shared/rateLimit/application/ClientIpResolver.js';
+import type { RateLimitDependencies } from '@src/shared/rateLimit/application/ports.js';
+import { rateLimitPolicies } from '@src/shared/rateLimit/domain/rateLimitPolicies.js';
+import { rateLimitByIp } from '@src/shared/rateLimit/presentation/rateLimitByIp.js';
+import type { GoogleIdentityStore } from '../application/googleAuthPorts.js';
 import { loginLocalAccount } from '../application/loginLocalAccount.js';
-import { registerLocalAccount } from '../application/registerLocalAccount.js';
 import type {
-  EnrollLocalCredentialDeps,
   AccountEmailDeps,
   ChangeLocalPasswordDeps,
-  ResetMemberPasswordDeps,
+  EnrollLocalCredentialDeps,
   LoginLocalAccountDeps,
   RegisterLocalAccountDeps,
+  ResetMemberPasswordDeps,
 } from '../application/ports.js';
+import { registerLocalAccount } from '../application/registerLocalAccount.js';
 import { passwordLoginRoute, registerAccountRoute } from './registerAccountRouteDefinitions.js';
+import { registerChangePasswordRoute } from './registerChangePasswordRoute.js';
+import { registerEmailRoutes } from './registerEmailRoutes.js';
+import { registerGoogleAuthRoutes } from './registerGoogleAuthRoutes.js';
+import { registerLocalCredentialRoute } from './registerLocalCredentialRoute.js';
+import { registerPasswordResetRoutes } from './registerPasswordResetRoutes.js';
+import { registerResetMemberPasswordRoute } from './registerResetMemberPasswordRoute.js';
+import { requireTrustedJson } from './requireTrustedJson.js';
 
 type AccountRouteDeps = RegisterLocalAccountDeps &
   LoginLocalAccountDeps &
@@ -35,6 +39,9 @@ type AccountRouteDeps = RegisterLocalAccountDeps &
   EnrollLocalCredentialDeps &
   AccountEmailDeps &
   EmailPasswordResetDeps & {
+    googleOidc?: OidcClient | null;
+    googleAccounts?: GoogleIdentityStore;
+    legal?: Pick<LegalRepository, 'status'>;
     appBaseUrl: string;
     cookies: CookieSettings;
     rateLimit: RateLimitDependencies;
@@ -43,12 +50,27 @@ type AccountRouteDeps = RegisterLocalAccountDeps &
   };
 
 export function registerAccountRoutes(app: OpenAPIHono<AppEnv>, deps: AccountRouteDeps): void {
+  if (deps.legal) {
+    registerGoogleAuthRoutes(app, {
+      ...deps,
+      googleOidc: deps.googleOidc ?? null,
+      googleAccounts: deps.googleAccounts ?? {
+        findOrLink: () => Promise.reject(new Error('Google auth chưa cấu hình trong ngữ cảnh này')),
+        register: () => Promise.reject(new Error('Google auth chưa cấu hình trong ngữ cảnh này')),
+      },
+      legal: deps.legal,
+    });
+  }
   registerEmailRoutes(app, deps);
   registerPasswordResetRoutes(app, deps);
   registerPasswordLogin(app, deps);
   registerChangePasswordRoute(app, deps);
   registerResetMemberPasswordRoute(app, deps);
   registerLocalCredentialRoute(app, deps);
+  registerLocalRegistration(app, deps);
+}
+
+function registerLocalRegistration(app: OpenAPIHono<AppEnv>, deps: AccountRouteDeps): void {
   requireTrustedJson(app, registerAccountRoute.path, deps.appBaseUrl);
   app.use(
     registerAccountRoute.path,

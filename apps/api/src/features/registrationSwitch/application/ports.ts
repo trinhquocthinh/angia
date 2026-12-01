@@ -3,7 +3,7 @@ import type { RegistrationGate } from '@src/features/account/application/ports.j
 export interface RegistrationSwitchActor {
   accountId: string;
   isSystemAdmin: boolean;
-  authMethod: 'oidc' | 'local';
+  authMethod: 'oidc' | 'local' | 'google';
 }
 
 export interface RegistrationSwitchRepository {
