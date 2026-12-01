@@ -5,6 +5,8 @@ const VIEWPORTS = [
   { width: 360, height: 800 },
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
+  { width: 1024, height: 800 },
+  { width: 1280, height: 800 },
   { width: 1440, height: 900 },
 ] as const;
 
@@ -23,13 +25,25 @@ async function checkImagesAndOverflow(page: Page) {
     const broken = imgs
       .filter((img) => getComputedStyle(img).display !== 'none' && img.naturalWidth === 0)
       .map((img) => img.getAttribute('src'));
+    const header = document.querySelector<HTMLElement>('.intro-header');
+    const headerRect = header?.getBoundingClientRect();
+    const headerOverflow =
+      header && headerRect
+        ? header.scrollWidth > header.clientWidth + 1 ||
+          Array.from(header.children).some((child) => {
+            const rect = child.getBoundingClientRect();
+            return rect.width > 0 && (rect.right > headerRect.right + 1 || rect.left < headerRect.left - 1);
+          })
+        : false;
     return {
       overflow: document.documentElement.scrollWidth > window.innerWidth,
+      headerOverflow,
       broken,
     };
   });
   expect(result.broken).toEqual([]);
   expect(result.overflow).toBe(false);
+  expect(result.headerOverflow).toBe(false);
 }
 
 async function assertAxeClean(page: Page) {
