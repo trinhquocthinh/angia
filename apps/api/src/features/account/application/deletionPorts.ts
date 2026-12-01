@@ -26,7 +26,7 @@ export interface AccountDeletionStore {
   deleteAccount(input: {
     accountId: string;
     expectedCredentialVersion: number;
-    usernameHash: string;
+    usernameHash: string | null;
     ownProfileDisposition?: 'keep' | 'delete' | undefined;
   }): Promise<AccountDeletionStoreResult>;
 }

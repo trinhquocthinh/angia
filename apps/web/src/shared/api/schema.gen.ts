@@ -3095,6 +3095,222 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/auth/google/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Chuyển hướng sang Google OIDC (Code + PKCE S256) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Chuyển hướng */
+        302: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/auth/google/callback': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nhận code từ Google OIDC, đăng nhập/liên kết hoặc chuyển bước hoàn tất đăng ký */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Chuyển hướng */
+        302: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/auth/google/pending': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Đọc thông tin email và tên từ phiên chờ hoàn tất đăng ký Google */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Thông tin Google đang chờ xác nhận tạo tài khoản */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['GooglePendingSignupResponse'];
+          };
+        };
+        /** @description ERR_UNAUTHENTICATED: thiếu hoặc hết hạn phiên chờ đăng ký Google */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/auth/google/complete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Hoàn tất tạo tài khoản mới từ Google OIDC (tuổi, pháp lý, lời mời) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CompleteGoogleSignupRequest'];
+        };
+      };
+      responses: {
+        /** @description Tài khoản đã tạo và cookie phiên angia_session đã đặt */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['CompleteGoogleSignupResponse'];
+          };
+        };
+        /** @description ERR_UNAUTHENTICATED: phiên chờ Google không hợp lệ hoặc đã hết hạn */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_FORBIDDEN: sai Origin/JSON; ERR_REGISTRATION_CLOSED; ERR_ACCOUNT_LOCKED: tài khoản bị khoá */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_NOT_FOUND: lời mời không tồn tại hoặc đã hết hạn */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_DELETION_PENDING; ERR_EMAIL_TAKEN; ERR_LEGAL_VERSION_OUTDATED */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_REQUEST_TOO_LARGE: body vượt quá 1 MiB */
+        413: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_VALIDATION: dữ liệu không hợp lệ */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_RATE_LIMITED: vượt giới hạn đăng ký theo IP */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/me/email': {
     parameters: {
       query?: never;
@@ -13901,6 +14117,36 @@ export interface components {
       /** @enum {string} */
       storage: 'ok' | 'down';
     };
+    GooglePendingSignupResponse: {
+      /** Format: email */
+      email: string;
+      displayName: string;
+    };
+    CompleteGoogleSignupResponse: {
+      account: {
+        /** Format: uuid */
+        id: string;
+        displayName: string;
+        /** Format: uuid */
+        familyId: string | null;
+      };
+      session: {
+        csrfToken: string;
+        /** Format: date-time */
+        expiresAt: string;
+      };
+    };
+    CompleteGoogleSignupRequest: {
+      displayName: string;
+      ageConfirmed: boolean;
+      invitationToken?: string;
+      legalAcceptance: {
+        /** Format: uuid */
+        termsVersionId: string;
+        /** Format: uuid */
+        privacyVersionId: string;
+      };
+    };
     AccountEmailResponse: {
       email: string | null;
       emailVerified: boolean;
@@ -14001,7 +14247,7 @@ export interface components {
       role: 'main' | 'member' | null;
       csrfToken: string;
       /** @enum {string} */
-      authMethod: 'local' | 'oidc';
+      authMethod: 'local' | 'oidc' | 'google';
       hasLocalCredential: boolean;
       emailStatus: components['schemas']['AccountEmailResponse'];
       /** Format: date-time */
@@ -14577,7 +14823,7 @@ export interface components {
     };
     DeleteDocumentRequest: {
       /** @enum {string} */
-      confirm: 'XÓA';
+      confirm: 'XOÁ' | 'XÓA';
     };
     ManualRecordsResponse: {
       measurements: components['schemas']['Measurement'][];

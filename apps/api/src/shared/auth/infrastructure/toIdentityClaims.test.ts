@@ -43,3 +43,11 @@ it('TC-900: chuyển auth_time giây epoch thành Date', () => {
 it.each([undefined, '1794614400', NaN, Infinity])('TC-901: không nhận auth_time sai kiểu %s', (auth_time) => {
   expect(toIdentityClaims({ sub: 'sub', auth_time }).authTime).toBeUndefined();
 });
+
+it('ánh xạ email_verified boolean khi có và bỏ qua giá trị sai kiểu', () => {
+  expect(toIdentityClaims({ sub: 'sub', email: 'a@b.c', email_verified: true }).emailVerified).toBe(true);
+  expect(toIdentityClaims({ sub: 'sub', email: 'a@b.c', email_verified: false }).emailVerified).toBe(false);
+  expect(
+    toIdentityClaims({ sub: 'sub', email: 'a@b.c', email_verified: 'true' }).emailVerified,
+  ).toBeUndefined();
+});

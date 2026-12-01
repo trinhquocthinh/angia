@@ -3,7 +3,7 @@ import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { SEND_TRANSACTIONAL_EMAIL_QUEUE, sendTransactionalEmailJobSchema } from '@angia/contracts';
 import type { PgBoss } from 'pg-boss';
 import type { Database } from '@src/shared/db/createDatabase.js';
-import { accounts, passwordResetTokens } from '@src/shared/db/schema/index.js';
+import { accountCredentials, accounts, passwordResetTokens } from '@src/shared/db/schema/index.js';
 import { toPgBossDb } from '@src/shared/queue/toPgBossDb.js';
 import type { EmailPasswordResets } from '../application/passwordResetPorts.js';
 
@@ -15,8 +15,9 @@ export function createPasswordResetRequester(
   return (email, now) =>
     db.transaction(async (tx) => {
       const [account] = await tx
-        .select()
+        .select({ id: accounts.id, email: accounts.email })
         .from(accounts)
+        .innerJoin(accountCredentials, eq(accountCredentials.accountId, accounts.id))
         .where(
           and(
             sql`lower(${accounts.email}) = ${email}`,
@@ -24,7 +25,7 @@ export function createPasswordResetRequester(
             isNull(accounts.lockedAt),
           ),
         )
-        .for('update');
+        .for('update', { of: accounts });
       if (!account) return;
       const token = randomBytes(32).toString('base64url');
       const job = sendTransactionalEmailJobSchema.safeParse({

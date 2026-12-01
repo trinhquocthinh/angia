@@ -209,6 +209,7 @@
 .reminder-slot-tile {
   display: flex;
   min-width: 0;
+  overflow: hidden;
   flex-direction: column;
   gap: 12px;
   border: 1.5px solid color-mix(in srgb, var(--color-border) 50%, transparent);
@@ -233,9 +234,14 @@
 }
 
 .reminder-time-input {
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
   min-height: 52px;
   width: 100%;
   min-width: 0;
+  max-width: 100%;
   border: 1.5px solid color-mix(in srgb, var(--color-border) 75%, transparent);
   border-radius: 16px;
   padding: 8px 12px;

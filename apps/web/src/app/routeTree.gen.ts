@@ -33,6 +33,7 @@ import { Route as FamilyHomeRouteImport } from './routes/family.home'
 import { Route as FamilyInviteRouteImport } from './routes/family.invite'
 import { Route as ProfilesProfileIdRouteImport } from './routes/profiles.$profileId'
 import { Route as ProfilesNewRouteImport } from './routes/profiles.new'
+import { Route as RegisterGoogleRouteImport } from './routes/register_.google'
 import { Route as RemindersReminderIdRouteImport } from './routes/reminders.$reminderId'
 import { Route as ReviewIndexRouteImport } from './routes/review.index'
 import { Route as ReviewDocumentIdRouteImport } from './routes/review.$documentId'
@@ -174,6 +175,11 @@ const ProfilesNewRoute = ProfilesNewRouteImport.update({
   path: '/profiles/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegisterGoogleRoute = RegisterGoogleRouteImport.update({
+  id: '/register_/google',
+  path: '/register/google',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RemindersReminderIdRoute = RemindersReminderIdRouteImport.update({
   id: '/reminders/$reminderId',
   path: '/reminders/$reminderId',
@@ -312,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/family/invite': typeof FamilyInviteRoute
   '/profiles/$profileId': typeof ProfilesProfileIdRoute
   '/profiles/new': typeof ProfilesNewRoute
+  '/register/google': typeof RegisterGoogleRoute
   '/reminders/$reminderId': typeof RemindersReminderIdRoute
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/revisit-reminders/$reminderId': typeof RevisitRemindersReminderIdRoute
@@ -358,6 +365,7 @@ export interface FileRoutesByTo {
   '/family/invite': typeof FamilyInviteRoute
   '/profiles/$profileId': typeof ProfilesProfileIdRoute
   '/profiles/new': typeof ProfilesNewRoute
+  '/register/google': typeof RegisterGoogleRoute
   '/reminders/$reminderId': typeof RemindersReminderIdRoute
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/revisit-reminders/$reminderId': typeof RevisitRemindersReminderIdRoute
@@ -405,6 +413,7 @@ export interface FileRoutesById {
   '/family/invite': typeof FamilyInviteRoute
   '/profiles/$profileId': typeof ProfilesProfileIdRoute
   '/profiles/new': typeof ProfilesNewRoute
+  '/register_/google': typeof RegisterGoogleRoute
   '/reminders/$reminderId': typeof RemindersReminderIdRoute
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/revisit-reminders/$reminderId': typeof RevisitRemindersReminderIdRoute
@@ -453,6 +462,7 @@ export interface FileRouteTypes {
     | '/family/invite'
     | '/profiles/$profileId'
     | '/profiles/new'
+    | '/register/google'
     | '/reminders/$reminderId'
     | '/review/$documentId'
     | '/revisit-reminders/$reminderId'
@@ -499,6 +509,7 @@ export interface FileRouteTypes {
     | '/family/invite'
     | '/profiles/$profileId'
     | '/profiles/new'
+    | '/register/google'
     | '/reminders/$reminderId'
     | '/review/$documentId'
     | '/revisit-reminders/$reminderId'
@@ -545,6 +556,7 @@ export interface FileRouteTypes {
     | '/family/invite'
     | '/profiles/$profileId'
     | '/profiles/new'
+    | '/register_/google'
     | '/reminders/$reminderId'
     | '/review/$documentId'
     | '/revisit-reminders/$reminderId'
@@ -592,6 +604,7 @@ export interface RootRouteChildren {
   FamilyInviteRoute: typeof FamilyInviteRoute
   ProfilesProfileIdRoute: typeof ProfilesProfileIdRoute
   ProfilesNewRoute: typeof ProfilesNewRoute
+  RegisterGoogleRoute: typeof RegisterGoogleRoute
   RemindersReminderIdRoute: typeof RemindersReminderIdRoute
   ReviewDocumentIdRoute: typeof ReviewDocumentIdRoute
   RevisitRemindersReminderIdRoute: typeof RevisitRemindersReminderIdRoute
@@ -785,6 +798,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfilesNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/register_/google': {
+      id: '/register_/google'
+      path: '/register/google'
+      fullPath: '/register/google'
+      preLoaderRoute: typeof RegisterGoogleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reminders/$reminderId': {
       id: '/reminders/$reminderId'
       path: '/reminders/$reminderId'
@@ -952,6 +972,7 @@ const rootRouteChildren: RootRouteChildren = {
   FamilyInviteRoute: FamilyInviteRoute,
   ProfilesProfileIdRoute: ProfilesProfileIdRoute,
   ProfilesNewRoute: ProfilesNewRoute,
+  RegisterGoogleRoute: RegisterGoogleRoute,
   RemindersReminderIdRoute: RemindersReminderIdRoute,
   ReviewDocumentIdRoute: ReviewDocumentIdRoute,
   RevisitRemindersReminderIdRoute: RevisitRemindersReminderIdRoute,

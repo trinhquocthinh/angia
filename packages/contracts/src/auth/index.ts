@@ -9,3 +9,4 @@ export {
 } from './resetMemberPasswordSchemas.js';
 
 export * from './passwordResetSchemas.js';
+export * from './googleAuthSchemas.js';

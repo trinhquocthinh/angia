@@ -80,3 +80,24 @@ it('TC-748: chuyển thông tin phiên hạn chế cho bước hoàn tất đăn
   await model.submit();
   expect(success).toHaveBeenCalledWith(data.session);
 });
+
+it('hiển thị lỗi ban đầu cho auth và locked từ URL callback', () => {
+  let authModel!: ReturnType<typeof useLoginForm>;
+  let lockedModel!: ReturnType<typeof useLoginForm>;
+  function Probe() {
+    authModel = useLoginForm(
+      async () => ({ ok: false, code: 'NETWORK' }),
+      async () => undefined,
+      'auth',
+    );
+    lockedModel = useLoginForm(
+      async () => ({ ok: false, code: 'NETWORK' }),
+      async () => undefined,
+      'locked',
+    );
+    return null;
+  }
+  renderToStaticMarkup(<Probe />);
+  expect(authModel.error).toBe('Không thể xác thực tài khoản. Vui lòng thử lại.');
+  expect(lockedModel.error).toBe('Tài khoản đang bị khoá. Liên hệ quản trị.');
+});

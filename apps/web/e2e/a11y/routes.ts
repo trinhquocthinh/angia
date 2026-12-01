@@ -33,6 +33,7 @@ export const routes = [
   { path: '/my-profile', access: 'member' },
   { path: '/notifications', access: 'main' },
   { path: '/register', access: 'public' },
+  { path: '/register/google', access: 'public' },
   { path: '/reset-password', access: 'public', suffix: '#token=v1.a11y_synthetic' },
   { path: '/upload', access: 'main' },
   { path: '/verify-email', access: 'public', suffix: '#token=v1.a11y_synthetic' },

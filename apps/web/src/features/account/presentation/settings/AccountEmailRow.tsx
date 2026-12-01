@@ -7,19 +7,29 @@ type Props = {
   state: EmailSettingsState;
   editing: boolean;
   verifyBusy: boolean;
+  canChangeEmail?: boolean;
   onOpenForm: () => void;
   onVerify: () => void;
 };
 
-export function AccountEmailRow({ emailStatus, state, editing, verifyBusy, onOpenForm, onVerify }: Props) {
+export function AccountEmailRow({
+  emailStatus,
+  state,
+  editing,
+  verifyBusy,
+  canChangeEmail = true,
+  onOpenForm,
+  onVerify,
+}: Props) {
   const changeLabel = state.mode === 'empty' ? 'Thêm email' : 'Đổi email';
+  const showActions = !editing && (state.canVerify || canChangeEmail);
   return (
     <div className="account-email-box">
       <div className="account-email-main">
         <p className={emailStatus.email ? 'account-email-value' : 'account-email-empty'}>
           {emailStatus.email ?? 'Chưa có email'}
         </p>
-        {!editing && (
+        {showActions && (
           <div className="account-email-actions">
             {state.canVerify && (
               <button type="button" className="account-primary-btn" disabled={verifyBusy} onClick={onVerify}>
@@ -27,14 +37,16 @@ export function AccountEmailRow({ emailStatus, state, editing, verifyBusy, onOpe
                 <span>{verifyBusy ? 'Đang gửi…' : 'Xác minh email'}</span>
               </button>
             )}
-            <button
-              type="button"
-              className={state.mode === 'empty' ? 'account-primary-btn' : 'account-text-btn'}
-              onClick={onOpenForm}
-            >
-              {state.mode !== 'empty' && <AccountSettingsIcon name="edit" className="account-icon-sm" />}
-              <span>{changeLabel}</span>
-            </button>
+            {canChangeEmail && (
+              <button
+                type="button"
+                className={state.mode === 'empty' ? 'account-primary-btn' : 'account-text-btn'}
+                onClick={onOpenForm}
+              >
+                {state.mode !== 'empty' && <AccountSettingsIcon name="edit" className="account-icon-sm" />}
+                <span>{changeLabel}</span>
+              </button>
+            )}
           </div>
         )}
       </div>

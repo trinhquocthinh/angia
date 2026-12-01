@@ -14,7 +14,7 @@ export const meContextResponseSchema = z
     role: z.enum(['main', 'member']).nullable(),
     // Web gửi lại qua header X-CSRF-Token ở mọi POST/PUT/PATCH/DELETE (Tech Spec §5.1).
     csrfToken: z.string(),
-    authMethod: z.enum(['local', 'oidc']),
+    authMethod: z.enum(['local', 'oidc', 'google']),
     hasLocalCredential: z.boolean(),
     emailStatus: accountEmailResponseSchema,
     onboardingCompletedAt: z.iso.datetime().nullable(),

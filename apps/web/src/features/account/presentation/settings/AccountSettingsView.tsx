@@ -52,6 +52,7 @@ export function AccountSettingsView({
         state={emailState}
         form={email.form}
         editing={email.editing}
+        canChangeEmail={session.hasLocalCredential}
         formError={email.formError}
         verifyBusy={email.verifyBusy}
         verifyNotice={email.verifyNotice}

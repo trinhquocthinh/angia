@@ -38,7 +38,7 @@ describe('TC-437 adapter xóa chứng từ', () => {
       repository(Response.json({ ...impact, measurements: -1 })).deletionImpact('d'),
     ).rejects.toThrow();
   });
-  it('DELETE gửi CSRF, từ khóa XÓA và chấp nhận 204 không body', async () => {
+  it('DELETE gửi CSRF, từ khóa XOÁ và chấp nhận 204 không body', async () => {
     const sent: Request[] = [];
     await expect(
       repository(new Response(null, { status: 204 }), sent).deleteDocument('d', 'csrf'),
@@ -46,7 +46,7 @@ describe('TC-437 adapter xóa chứng từ', () => {
     expect(sent[0]!.url).toBe('https://test.local/api/source-documents/d');
     expect(sent[0]!.method).toBe('DELETE');
     expect(sent[0]!.headers.get('x-csrf-token')).toBe('csrf');
-    expect(await sent[0]!.json()).toEqual({ confirm: 'XÓA' });
+    expect(await sent[0]!.json()).toEqual({ confirm: 'XOÁ' });
   });
   it('giữ lỗi nghiệp vụ, che lỗi server; lỗi mạng vẫn thất bại', async () => {
     await expect(

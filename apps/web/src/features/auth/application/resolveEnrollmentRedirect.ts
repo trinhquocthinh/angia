@@ -1,6 +1,6 @@
 type EnrollmentSession = {
   account: { isSystemAdmin: boolean };
-  authMethod: 'local' | 'oidc';
+  authMethod: 'local' | 'oidc' | 'google';
   hasLocalCredential: boolean;
   features: { localEnrollmentEnabled: boolean };
 };

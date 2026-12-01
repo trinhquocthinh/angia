@@ -25,12 +25,14 @@ const render = (value: string, busy = false, data: typeof impact | null = impact
     />,
   );
 describe('TC-436 xác nhận xóa chứng từ', () => {
-  it('chỉ bật nút khi gõ chính xác XÓA, có tác động và không bận', () => {
+  it('hiển thị nhãn Nhập XOÁ để xác nhận và bật nút khi gõ XOÁ hoặc XÓA', () => {
     const disabled = (html: string) => /<button[^>]*disabled=""[^>]*>Xóa vĩnh viễn<\/button>/.test(html);
-    for (const value of ['', 'xoa', 'XOA', 'xóa', ' XÓA', 'XÓA ']) expect(disabled(render(value))).toBe(true);
-    expect(disabled(render('XÓA'))).toBe(false);
-    expect(render('XÓA', true)).toMatch(/<button[^>]*disabled=""[^>]*>Đang xóa…<\/button>/);
-    expect(disabled(render('XÓA', false, null))).toBe(true);
+    expect(render('')).toContain('Nhập XOÁ để xác nhận');
+    for (const value of ['', 'xoa', 'XOA', 'xoá', 'xóa', ' XOÁ', 'XOÁ '])
+      expect(disabled(render(value))).toBe(true);
+    for (const value of ['XOÁ', 'XÓA', 'XOA\u0301', 'XO\u0301A']) expect(disabled(render(value))).toBe(false);
+    expect(render('XOÁ', true)).toMatch(/<button[^>]*disabled=""[^>]*>Đang xóa…<\/button>/);
+    expect(disabled(render('XOÁ', false, null))).toBe(true);
   });
   it('liệt kê số khác 0, kể cả đợt đang dùng; cảnh báo không khôi phục', () => {
     const html = render('');

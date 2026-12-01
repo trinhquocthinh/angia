@@ -112,7 +112,7 @@ const DOCUMENTS_SECTION: GuideSection = {
       id: 'review-queue',
       title: 'Kiểm tra và duyệt trong Giấy tờ chờ duyệt',
       summary:
-        'Mở Giấy tờ chờ duyệt để kiểm tra ngày ghi trên chứng từ, dòng thuốc, liều dùng hoặc chỉ số trước khi phê duyệt lưu vào hồ sơ. Nếu lỡ che sót thông tin cá nhân, mở chứng từ chọn xoá vĩnh viễn (nhập XÓA) rồi tải lại bản mới.',
+        'Mở Giấy tờ chờ duyệt để kiểm tra ngày ghi trên chứng từ, dòng thuốc, liều dùng hoặc chỉ số trước khi phê duyệt lưu vào hồ sơ. Nếu lỡ che sót thông tin cá nhân, mở chứng từ chọn xoá vĩnh viễn (nhập XOÁ) rồi tải lại bản mới.',
       screenshotSlug: 'review',
       screenshotLabel: 'Màn hình Giấy tờ · Giấy tờ chờ duyệt đối chiếu chứng từ',
       screenshotAlt: 'Ảnh chụp Giấy tờ chờ duyệt hiển thị các chứng từ chờ đối chiếu của gia đình',

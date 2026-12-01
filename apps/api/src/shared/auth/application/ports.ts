@@ -35,7 +35,7 @@ interface NewSession {
   accountId: string;
   csrfToken: string;
   expiresAt: Date;
-  authMethod?: 'local' | 'oidc';
+  authMethod?: 'local' | 'oidc' | 'google';
   oidcAuthTime?: Date | null;
 }
 

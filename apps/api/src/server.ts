@@ -1,23 +1,12 @@
+import { createAccountServerDependencies } from './createAccountServerDependencies.js';
 import { createAdminAccountDependencies } from './createAdminAccountDependencies.js';
 import { createAccountDeletionDependencies } from '@src/features/account/infrastructure/createAccountDeletionDependencies.js';
 import { createDataExportDependencies } from '@src/features/dataExport/infrastructure/createDataExportDependencies.js';
-import { createEmailPasswordResets } from '@src/features/account/infrastructure/createEmailPasswordResets.js';
-import { createAccountEmails } from '@src/features/account/infrastructure/createAccountEmails.js';
-import { createPasswordResetDependencies } from '@src/features/account/infrastructure/createPasswordResetDependencies.js';
 import { createHouseholdLeaveRepository } from '@src/features/household/infrastructure/createHouseholdLeaveRepository.js';
 import { createHouseholdDependencies } from '@src/features/household/infrastructure/createHouseholdDependencies.js';
-import { createLocalCredentialLookup } from '@src/features/account/infrastructure/createLocalCredentialLookup.js';
 import { createLegalRepository } from '@src/features/legal/infrastructure/createLegalRepository.js';
-import { createLocalCredentialEnrollments } from '@src/features/account/infrastructure/createLocalCredentialEnrollments.js';
-import { createLocalPasswordChanges } from '@src/features/account/infrastructure/createLocalPasswordChanges.js';
-import { createLocalLoginSessions } from '@src/features/account/infrastructure/createLocalLoginSessions.js';
 import { createLocalIdentityProvider } from '@src/shared/identity/infrastructure/createLocalIdentityProvider.js';
 import { createCredentialRepository } from '@src/shared/identity/infrastructure/createCredentialRepository.js';
-import { createTrustedProxyClientIp } from '@src/shared/rateLimit/infrastructure/createTrustedProxyClientIp.js';
-import { createAccountRegistrationUnitOfWork } from '@src/features/account/infrastructure/createAccountRegistrationUnitOfWork.js';
-import { createRegistrationGate } from '@src/features/account/infrastructure/createRegistrationGate.js';
-import { createLegalVersions } from '@src/features/account/infrastructure/createLegalVersions.js';
-import { createInvitationVerifier } from '@src/features/account/infrastructure/createInvitationVerifier.js';
 import { createArgon2PasswordHasher } from '@src/shared/identity/infrastructure/createArgon2PasswordHasher.js';
 import { createPainJournalDependencies } from '@src/features/painJournal/infrastructure/createPainJournalDependencies.js';
 import { createSelfProfileRepository } from '@src/features/selfProfile/infrastructure/createSelfProfileRepository.js';
@@ -132,28 +121,16 @@ const app = createApp({
   },
   ...createHouseholdDependencies(db, config.APP_BASE_URL, config.INVITATION_ENCRYPTION_KEY),
   legal: createLegalRepository(db),
-  account: {
-    clientIp: createTrustedProxyClientIp(config.TRUSTED_PROXY_CIDRS),
-    rateLimit: accountDeletion.rateLimit,
-    accounts: createAccountRegistrationUnitOfWork(db, accountDeletion.hashUsername),
-    gate: createRegistrationGate(db),
-    legalVersions: createLegalVersions(db, () => new Date()),
-    invitationVerifier: createInvitationVerifier(db),
+  account: createAccountServerDependencies({
+    db,
+    boss,
+    config,
     hasher,
     identity,
-    localLoginSessions: createLocalLoginSessions(db),
-    passwords: createLocalPasswordChanges(db),
-    emailPasswordResets: createEmailPasswordResets(db, boss, config.APP_BASE_URL),
-    emails: createAccountEmails(db, boss, config.APP_BASE_URL),
-    ...createPasswordResetDependencies(db),
-    lookupLocalCredential: createLocalCredentialLookup(db),
-    enrollments: createLocalCredentialEnrollments(db),
-    enrollmentEnabled: config.LOCAL_ENROLLMENT_ENABLED,
     sessions: sessionRepository,
-    generateToken: () => randomBytes(32).toString('base64url'),
-    now: () => new Date(),
-    appBaseUrl: config.APP_BASE_URL,
-  },
+    rateLimit: accountDeletion.rateLimit,
+    hashUsername: accountDeletion.hashUsername,
+  }),
   push: createPushDependencies(db, config),
   ...(config.OCR_MASK_URL
     ? { redactionSuggestions: { analyzer: createOcrMaskAnalyzer(config.OCR_MASK_URL), logger } }

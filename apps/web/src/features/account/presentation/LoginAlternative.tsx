@@ -6,13 +6,23 @@ export function LoginAlternative() {
       <div className="login-divider">
         <span>Hoặc tiếp tục với</span>
       </div>
-      <a className="login-authentik" href="/api/auth/login">
-        <picture>
-          <source media="(min-width: 1024px)" srcSet="/images/login/authentik-desktop.svg" />
-          <img src="/images/login/authentik-mobile.svg" width="24" height="24" alt="" />
-        </picture>
-        <span>Đăng nhập bằng Authentik</span>
-      </a>
+      <div className="login-sso-grid">
+        <a className="login-sso-btn login-google" href="/api/auth/google/login">
+          <img src="/images/login/google.svg" width="24" height="24" alt="" />
+          <span>
+            <span className="sr-only sm:not-sr-only">Đăng nhập bằng </span>Google
+          </span>
+        </a>
+        <a className="login-sso-btn login-authentik" href="/api/auth/login">
+          <picture>
+            <source media="(min-width: 1024px)" srcSet="/images/login/authentik-desktop.svg" />
+            <img src="/images/login/authentik-mobile.svg" width="24" height="24" alt="" />
+          </picture>
+          <span>
+            <span className="sr-only sm:not-sr-only">Đăng nhập bằng </span>Authentik
+          </span>
+        </a>
+      </div>
       <p className="login-registration">
         Chưa có tài khoản? <Link to="/register">Tạo tài khoản</Link>
       </p>

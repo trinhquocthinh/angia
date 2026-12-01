@@ -39,7 +39,7 @@ export function createReviewRepository(client = apiClient): ReviewRepository {
     deleteDocument: async (id, csrfToken) => {
       const result = await client.DELETE('/api/source-documents/{id}', {
         params: { path: { id } },
-        body: { confirm: 'XÓA' },
+        body: { confirm: 'XOÁ' },
         headers: { 'X-CSRF-Token': csrfToken },
       });
       if (!result.response.ok) await readReviewResponse(result);

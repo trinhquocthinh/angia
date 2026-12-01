@@ -5,11 +5,14 @@ import type { SelfSectionKey } from '../application/selfSections';
 import { useSelfQuery } from '../application/useSelfQuery';
 import { selfProfileRepository as repository } from './selfProfileRepository';
 import { SelfRevisits } from './SelfRevisits';
-import { SelfTimeline } from './SelfTimeline';
 import { SelfToday } from './SelfToday';
 
-// Chỉ tải biểu đồ khi mở tab Chỉ số, giống các tab xét nghiệm và đau nhức.
+// Chỉ tải biểu đồ và dòng thời gian khi mở tab tương ứng.
 const SelfHealth = lazy(() => import('./SelfHealth').then((module) => ({ default: module.SelfHealth })));
+
+const SelfTimeline = lazy(() =>
+  import('./SelfTimeline').then((module) => ({ default: module.SelfTimeline })),
+);
 
 const LabSeriesList = lazy(() =>
   import('@src/features/labResults/presentation/LabSeriesList').then((module) => ({
@@ -43,7 +46,11 @@ export function SelfSection({ session, section, profile, issueId }: Props) {
     case 'revisits':
       return <SelfRevisits session={session} />;
     case 'timeline':
-      return <SelfTimeline session={session} />;
+      return (
+        <Suspense fallback={<p role="status">Đang tải dòng thời gian…</p>}>
+          <SelfTimeline session={session} />
+        </Suspense>
+      );
     case 'health':
       return (
         <Suspense fallback={<p role="status">Đang tải chỉ số sức khỏe…</p>}>
