@@ -1,4 +1,5 @@
 User-agent: *
+Allow: /
 Disallow: /api/
 
 Sitemap: https://angia.toniboy.io.vn/sitemap.xml

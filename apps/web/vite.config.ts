@@ -4,6 +4,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { serveLegalDocuments } from './serveLegalDocuments';
+import { servePublicIntroduction } from './servePublicIntroduction';
 
 export default defineConfig({
   build: {
@@ -11,11 +12,13 @@ export default defineConfig({
   },
   plugins: [
     {
-      name: 'local-legal-documents',
+      name: 'local-public-static-routes',
       configureServer(server) {
+        server.middlewares.use(servePublicIntroduction());
         server.middlewares.use(serveLegalDocuments(new URL('../../legal/', import.meta.url)));
       },
       configurePreviewServer(server) {
+        server.middlewares.use(servePublicIntroduction());
         server.middlewares.use(serveLegalDocuments(new URL('../../legal/', import.meta.url)));
       },
     },
