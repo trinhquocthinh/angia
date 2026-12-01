@@ -66,4 +66,5 @@ export type LocalCredentialLookup = (accountId: string) => Promise<{
   email: string | null;
   emailVerified: boolean;
   pendingEmail: string | null;
+  hasMedicationData?: boolean;
 }>;

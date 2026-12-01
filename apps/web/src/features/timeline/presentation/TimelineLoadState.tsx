@@ -1,9 +1,14 @@
 export function TimelineLoadState({ error, retry }: { error: unknown; retry: () => void }) {
   if (!error)
     return (
-      <div role="status" className="profile-bento-card space-y-3 p-6 text-body text-text-secondary">
-        <p>Đang tải dòng thời gian…</p>
-        <div className="h-16 animate-pulse rounded-2xl bg-surface-container motion-reduce:animate-none" />
+      <div role="status" className="flex min-h-[320px] flex-col gap-3">
+        <p className="sr-only">Đang tải dòng thời gian…</p>
+        {[0, 1, 2].map((key) => (
+          <div key={key} className="profile-bento-card flex flex-col gap-2.5 p-5" aria-hidden="true">
+            <div className="h-4 w-32 animate-pulse rounded-lg bg-surface-container motion-reduce:animate-none" />
+            <div className="h-14 w-full animate-pulse rounded-2xl bg-surface-container motion-reduce:animate-none" />
+          </div>
+        ))}
       </div>
     );
   const status = error instanceof Error && 'status' in error ? error.status : null;

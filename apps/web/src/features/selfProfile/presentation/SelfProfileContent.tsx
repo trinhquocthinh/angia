@@ -42,7 +42,9 @@ export function SelfProfileContent({ session, section, issueId }: Props) {
       {profile.consentStatus === 'confirmed' ? (
         <>
           <SelfTabs active={active} showsVitals={profile.showsVitals} />
-          <SelfSection session={session} section={active} profile={profile} issueId={issueId} />
+          <div className="min-h-[360px]">
+            <SelfSection session={session} section={active} profile={profile} issueId={issueId} />
+          </div>
         </>
       ) : (
         <Notice text="Hồ sơ chưa được đồng ý lưu dữ liệu." />

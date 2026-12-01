@@ -153,7 +153,7 @@ describe('SEO, GEO, CSP và tuân thủ y đức trang /gioi-thieu', () => {
     }
 
     expect(html.match(/<h1\b[^>]*>/g)?.length).toBe(1);
-    expect(html).toMatch(/<h1\b[^>]*>Sổ sức khỏe cho cả gia đình<\/h1>/);
+    expect(html).toMatch(/<h1\b[^>]*>Mẹ uống thuốc chưa\? Mở sổ là biết\.<\/h1>/);
     for (const marker of [
       '<header',
       '<nav',

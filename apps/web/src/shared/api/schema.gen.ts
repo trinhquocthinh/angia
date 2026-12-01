@@ -14252,6 +14252,7 @@ export interface components {
       emailStatus: components['schemas']['AccountEmailResponse'];
       /** Format: date-time */
       onboardingCompletedAt: string | null;
+      hasMedicationData?: boolean;
       features: {
         redactionSuggestions: boolean;
         localEnrollmentEnabled: boolean;

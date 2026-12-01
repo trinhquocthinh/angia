@@ -97,4 +97,9 @@ describe('Sheet khai báo thuốc bổ', () => {
     expect(html).toContain('Danh sách đã thay đổi: hiện không còn đợt trùng tên có hiệu lực.');
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Lưu với lựa chọn này/);
   });
+  it('bottom sheet thêm thuốc bổ chặn cuộn ngang trên di động', () => {
+    const html = render();
+    expect(html).toContain('overflow-x-hidden');
+    expect(html).toContain('max-w-full');
+  });
 });

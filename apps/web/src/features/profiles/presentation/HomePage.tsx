@@ -6,6 +6,7 @@ import { useProfileSessionRecovery } from '../application/useProfileSessionRecov
 import { useState } from 'react';
 import { useReviewQueue } from '@src/features/documents/application/useReviewWorkspace';
 import { createReviewRepository } from '@src/features/documents/infrastructure/createReviewRepository';
+import { OnboardingChecklist } from '@src/features/guide/presentation/checklist/OnboardingChecklist';
 import { useCurrentSession } from '@src/features/auth/application/useCurrentSession';
 import { fetchCurrentSession } from '@src/features/auth/infrastructure/fetchCurrentSession';
 import { useProfilesWorkspace } from '../application/useProfilesWorkspace';
@@ -26,6 +27,30 @@ const sumPending = (pages: { items: unknown[] }[] | undefined) =>
 
 type DialogState = { kind: 'consent' | 'link' | 'delete'; profile: ProfileListItem } | null;
 
+function renderHomeBody(
+  main: boolean,
+  profiles: ProfileListItem[],
+  workspace: ReturnType<typeof useProfilesWorkspace>,
+  session: NonNullable<ReturnType<typeof useCurrentSession>['data']>,
+  setDialog: (next: DialogState) => void,
+  setWithdrawing: (open: boolean) => void,
+) {
+  if (!main) return session.account.healthProfileId ? <SelfProfileEntry /> : <RecipientNotice />;
+  return (
+    <ProfilesContent
+      profiles={profiles}
+      loading={workspace.profiles.isPending}
+      error={workspace.profiles.isError}
+      retry={() => void workspace.profiles.refetch()}
+      onConsent={(profile) => setDialog({ kind: 'consent', profile })}
+      onLink={(profile) => setDialog({ kind: 'link', profile })}
+      onDelete={(profile) => setDialog({ kind: 'delete', profile })}
+      ownProfileId={session.account.healthProfileId}
+      onWithdraw={() => setWithdrawing(true)}
+    />
+  );
+}
+
 export function HomePage() {
   const session = useCurrentSession(fetchCurrentSession);
   const workspace = useProfilesWorkspace(repository, session.data);
@@ -43,7 +68,19 @@ export function HomePage() {
     <ProfileFrame session={session.data} profiles={main ? profiles : []} logout={workspace.logout}>
       <div className="profile-home-shell flex flex-col gap-6 pb-8">
         {main && <ProfileSearch profiles={profiles} className="lg:hidden" />}
-        <HomeHeading familyName={session.data.family?.name} subtitle={subtitle} canCreate={main} />
+        <HomeHeading
+          familyName={session.data.family?.name}
+          subtitle={subtitle}
+          canCreate={main}
+          showToday={session.data.hasMedicationData !== false}
+        />
+        {main && workspace.profiles.isSuccess && (
+          <OnboardingChecklist
+            session={session.data}
+            profiles={profiles}
+            onLinkProfile={(profile) => setDialog({ kind: 'link', profile })}
+          />
+        )}
         {main && <PendingReviewBanner count={sumPending(queue.data?.pages)} />}
         <MyConsentSection
           repository={consentRepository}
@@ -52,23 +89,7 @@ export function HomePage() {
           setOpen={setWithdrawing}
           showCard
         />
-        {main ? (
-          <ProfilesContent
-            profiles={profiles}
-            loading={workspace.profiles.isPending}
-            error={workspace.profiles.isError}
-            retry={() => void workspace.profiles.refetch()}
-            onConsent={(profile) => setDialog({ kind: 'consent', profile })}
-            onLink={(profile) => setDialog({ kind: 'link', profile })}
-            onDelete={(profile) => setDialog({ kind: 'delete', profile })}
-            ownProfileId={session.data.account.healthProfileId}
-            onWithdraw={() => setWithdrawing(true)}
-          />
-        ) : session.data.account.healthProfileId ? (
-          <SelfProfileEntry />
-        ) : (
-          <RecipientNotice />
-        )}
+        {renderHomeBody(main, profiles, workspace, session.data, setDialog, setWithdrawing)}
       </div>
       {main && (
         <ProfileDialogs

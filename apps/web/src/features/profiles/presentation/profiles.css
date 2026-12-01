@@ -199,8 +199,8 @@
 
 .profile-self-rail {
   display: flex;
-  gap: 10px;
-  padding: 2px 2px 6px;
+  gap: 8px;
+  padding: 2px 0 4px;
   overflow-x: auto;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
@@ -213,17 +213,24 @@
 
 .profile-self-rail .profile-bento-tile {
   flex: 0 0 auto;
-  width: 112px;
-  min-height: 92px;
-  gap: 6px;
-  padding: 10px 8px;
-  border-radius: 18px;
+  flex-direction: row;
+  width: auto;
+  min-height: 44px;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
   scroll-snap-align: start;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-household-shadow) 5%, transparent);
 }
 
 .profile-self-rail .profile-clay-icon {
-  width: 36px;
-  height: 36px;
+  width: 22px;
+  height: 22px;
+}
+
+.profile-self-rail .profile-bento-tile-dot {
+  display: none;
 }
 
 .profile-bento-tile {
@@ -302,11 +309,9 @@
   max-width: 100%;
   min-width: 0;
   align-items: center;
-  gap: 6px;
-  padding: 6px;
-  border: 1px solid color-mix(in srgb, var(--color-border) 38%, transparent);
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--color-surface-container-high) 78%, var(--color-surface));
+  gap: 8px;
+  padding: 2px 2px 4px;
+  background: transparent;
   overflow-x: auto;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
@@ -325,29 +330,40 @@
   flex-shrink: 0;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
-  border-radius: 14px;
+  padding: 8px 15px;
+  border: 1px solid color-mix(in srgb, var(--color-border) 48%, transparent);
+  border-radius: 999px;
+  background: var(--color-surface);
   color: var(--color-text-secondary);
   font-size: var(--font-caption);
   line-height: var(--line-caption);
   font-weight: 600;
   white-space: nowrap;
   scroll-snap-align: start;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-household-shadow) 4%, transparent);
   transition:
     background-color 160ms ease-out,
-    color 160ms ease-out;
+    border-color 160ms ease-out,
+    color 160ms ease-out,
+    transform 140ms ease-out;
+}
+
+.profile-tab-pill:active {
+  transform: scale(0.97);
 }
 
 .profile-tab-pill:hover:not([aria-current='page']) {
-  background: color-mix(in srgb, var(--color-surface) 58%, transparent);
-  color: var(--color-text-primary);
+  border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
 }
 
 .profile-tab-pill[aria-current='page'] {
-  background: var(--color-surface);
-  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-weight: 700;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-household-shadow) 10%, transparent);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-accent) 24%, transparent);
 }
 
 @media (min-width: 640px) {
@@ -372,11 +388,17 @@
   }
 
   .profile-self-rail .profile-bento-tile {
+    flex-direction: column;
     width: auto;
     min-height: 116px;
     gap: 8px;
     padding: 14px 10px;
     border-radius: 22px;
+    white-space: normal;
+  }
+
+  .profile-self-rail .profile-bento-tile-dot {
+    display: block;
   }
 
   .profile-self-rail .profile-clay-icon {
@@ -432,8 +454,19 @@
 }
 
 :root[data-theme='dark'] .profile-tabs-pillbar {
+  background: transparent;
+}
+
+:root[data-theme='dark'] .profile-tab-pill {
   border-color: var(--color-border);
-  background: var(--color-surface-container-high);
+  background: var(--color-surface-raised);
+  box-shadow: none;
+}
+
+:root[data-theme='dark'] .profile-tab-pill[aria-current='page'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 :root[data-theme='dark'] .angia-tab-indicator {

@@ -17,15 +17,25 @@ export function AccountMenuDestinations({
           onClose={onClose}
         />
       )}
-      {session.account.healthProfileId && (
-        <AccountMenuItem
-          to="/my-profile"
-          icon="profile"
-          label="Hồ sơ của tôi"
-          description="Thuốc & sức khoẻ của bạn"
-          onClose={onClose}
-        />
-      )}
+      {session.account.healthProfileId &&
+        (session.role === 'main' ? (
+          <AccountMenuItem
+            to="/profiles/$profileId"
+            params={{ profileId: session.account.healthProfileId }}
+            icon="profile"
+            label="Hồ sơ của tôi"
+            description="Sổ sức khỏe cá nhân của bạn"
+            onClose={onClose}
+          />
+        ) : (
+          <AccountMenuItem
+            to="/my-profile"
+            icon="profile"
+            label="Hồ sơ của tôi"
+            description="Thuốc & sức khoẻ của bạn"
+            onClose={onClose}
+          />
+        ))}
       {session.account.isSystemAdmin && (
         <AccountMenuItem
           to="/admin"

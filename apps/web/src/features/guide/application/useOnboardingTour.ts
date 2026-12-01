@@ -36,7 +36,9 @@ export function useOnboardingTour({
       ? null
       : isReplay
         ? 'replay'
-        : session.onboardingCompletedAt === null && !hasOnboardingFlag(session.account.id)
+        : role === 'member' &&
+            session.onboardingCompletedAt === null &&
+            !hasOnboardingFlag(session.account.id)
           ? 'auto'
           : null;
 

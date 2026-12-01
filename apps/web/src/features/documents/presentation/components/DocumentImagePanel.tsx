@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { SourceDocument } from '../../application/reviewPorts';
+import { useScrollIntoViewOnMount } from '../../application/useScrollIntoViewOnMount';
 import { documentImageUrl } from '../../infrastructure/createReviewRepository';
 import { DocumentIcon } from './DocumentIcon';
 import { DocumentImageFullscreen } from './DocumentImageFullscreen';
@@ -24,6 +25,7 @@ export function DocumentImagePanel({ document }: { document: SourceDocument }) {
   const [turns, setTurns] = useState(0);
   const [failed, setFailed] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const panelRef = useScrollIntoViewOnMount<HTMLElement>(document.id);
   const rotate = () => setTurns((turn) => (turn + 1) % 4);
   const viewerProps = {
     src: documentImageUrl(document.id),
@@ -33,8 +35,9 @@ export function DocumentImagePanel({ document }: { document: SourceDocument }) {
   };
   return (
     <section
+      ref={panelRef}
       aria-label="Hình chụp giấy tờ"
-      className="review-image-panel flex flex-col gap-3 overflow-hidden rounded-3xl bg-surface p-3.5 shadow-card"
+      className="review-image-panel flex scroll-mt-20 flex-col gap-3 overflow-hidden rounded-3xl bg-surface p-3.5 shadow-card"
     >
       <div className="flex items-center justify-between gap-2 px-1 text-text-secondary">
         <span className="flex items-center gap-2.5 text-body font-semibold text-accent">

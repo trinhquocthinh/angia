@@ -29,21 +29,26 @@ export function ProfileHealthHeader({ profile, session, latest, active = 'health
   const age = profile.birthYear ? currentVietnamYear() - profile.birthYear : null;
   const confirmed = profile.consentStatus === 'confirmed';
   return (
-    <div className="flex min-w-0 max-w-full flex-col gap-4">
-      <section className="@container profile-bento-card min-w-0 max-w-full p-4 sm:p-5 lg:p-6">
-        <div className="flex flex-col justify-between gap-4 @5xl:flex-row @5xl:items-center">
-          <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
-            <span className="profile-ceramic-avatar profile-ceramic-avatar-lg" aria-hidden="true">
-              <ProfileAgeAvatar displayName={profile.displayName} birthYear={profile.birthYear} size={68} />
+    <div className="flex min-w-0 max-w-full flex-col gap-3 sm:gap-4">
+      <section className="@container profile-bento-card min-w-0 max-w-full p-3.5 sm:p-5 lg:p-6">
+        <div className="flex flex-col justify-between gap-3 sm:gap-4 @5xl:flex-row @5xl:items-center">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <span className="profile-ceramic-avatar h-13 w-13 sm:h-[68px] sm:w-[68px]" aria-hidden="true">
+              <ProfileAgeAvatar
+                displayName={profile.displayName}
+                birthYear={profile.birthYear}
+                size={68}
+                eager
+              />
               {confirmed && (
                 <span className="profile-ceramic-badge">
-                  <AdminIcon name="verified_user" size={15} />
+                  <AdminIcon name="verified_user" size={14} />
                 </span>
               )}
             </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="auth-heading break-words text-heading-1 font-semibold tracking-tight text-text-primary">
+                <h1 className="auth-heading break-words text-heading-2 font-semibold tracking-tight text-text-primary sm:text-heading-1">
                   {profile.displayName}
                 </h1>
                 {age !== null && (
@@ -55,7 +60,7 @@ export function ProfileHealthHeader({ profile, session, latest, active = 'health
               {showsVitals && latest !== undefined && <LatestReading latest={latest} />}
             </div>
           </div>
-          <div className="flex w-full flex-wrap items-center gap-2 border-t border-border/35 pt-3 @5xl:w-auto @5xl:shrink-0 @5xl:flex-nowrap @5xl:self-center @5xl:border-t-0 @5xl:pt-0">
+          <div className="flex w-full flex-nowrap items-center gap-2 overflow-x-auto border-t border-border/35 pt-2.5 pb-0.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pt-3 sm:pb-0 @5xl:w-auto @5xl:shrink-0 @5xl:flex-nowrap @5xl:self-center @5xl:border-t-0 @5xl:pt-0 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">
             <ProfileEditControls profile={profile} session={session} />
             {actions}
             <VisitSummaryLink profileId={profile.id} />
@@ -82,7 +87,7 @@ function LatestReading({ latest }: { latest: Measurement | null }) {
           alt=""
           width={18}
           height={18}
-          loading="lazy"
+          decoding="sync"
           aria-hidden="true"
           className="profile-clay-icon h-[18px] w-[18px]"
         />

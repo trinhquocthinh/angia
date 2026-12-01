@@ -40,7 +40,9 @@ async function assertAxeClean(page: Page) {
 test.describe('Trang công khai /gioi-thieu — responsive, dark mode, chữ lớn và axe WCAG AA', () => {
   test('không tràn ngang, tải đủ ảnh và đạt 0 lỗi axe ở cả nền sáng và nền tối', async ({ page }) => {
     await page.goto('/gioi-thieu');
-    await expect(page.getByRole('heading', { level: 1, name: 'Sổ sức khỏe cho cả gia đình' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Mẹ uống thuốc chưa? Mở sổ là biết.' }),
+    ).toBeVisible();
 
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize(viewport);
