@@ -143,6 +143,10 @@ describe('SEO, GEO, CSP và tuân thủ y đức trang /gioi-thieu', () => {
       acceptedAnswer: { text: string };
     }>;
     expect(faq.length).toBeGreaterThanOrEqual(5);
+    const privacy = faq.find(
+      (item) => item.name === 'Làm sao để che thông tin cá nhân trước khi gửi ảnh cho AI?',
+    );
+    expect(privacy?.acceptedAnswer.text).toContain('kiểm tra lại ảnh');
     for (const item of faq) {
       expect(visibleText).toContain(item.name);
       expect(visibleText).toContain(item.acceptedAnswer.text);
@@ -172,7 +176,7 @@ describe('SEO, GEO, CSP và tuân thủ y đức trang /gioi-thieu', () => {
     expect(readWebText('public/sitemap.xml').match(/<loc>[^<]+<\/loc>/g)).toEqual([
       `<loc>${canonical}</loc>`,
     ]);
-    expect(readWebText('public/sitemap.xml')).toContain('<lastmod>2026-11-30</lastmod>');
+    expect(readWebText('public/sitemap.xml')).toContain('<lastmod>2026-12-01</lastmod>');
 
     const robots = readWebText('public/robots.txt');
     expect(robots).toContain('User-agent: *');
