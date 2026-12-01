@@ -23,3 +23,4 @@ tắt animation. Asset lưu nội bộ, không tải từ Stitch lúc chạy ứ
 
 Owner chọn lại icon Quản lý tài khoản: bánh răng gốm xanh, lõi vàng hổ phách; nền và lỗ giữa trong suốt. Asset riêng `account-settings-3d.png`.
 Ngày 2026-11-30: thay `settings-3d.png` (Quản trị hệ thống) sang icon 3D đất sét bảng điều phối 3 thanh trượt (`192×192px`, nền trong suốt, đồng bộ `apps/web/public/images/admin/system-admin-3d.png`).
+Ngày 2026-12-01: thay `notification-bell-3d.png` sang chuông 3D đất sét tông xanh rừng – mint – vàng ấm (`192×192px`, nền trong suốt, ~30 KB) đồng bộ cùng 4 icon thanh điều hướng di động `apps/web/public/icons/mobile-nav-{today,profiles,documents,household}-3d.png`.

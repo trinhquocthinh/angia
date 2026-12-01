@@ -74,23 +74,34 @@ describe('useOnboardingTour', () => {
     client.clear();
   });
 
-  it('TC-863: lần đầu vào / khi chưa hoàn tất sẽ bật mode auto; ở ?view=profiles hoặc route khác là null', () => {
+  it('TC-863: thành viên lần đầu vào / bật mode auto; chủ hộ dùng Checklist nên không tự bật popup; ?view=profiles hoặc route khác là null', () => {
     stubStorage();
     const client = new QueryClient();
     const repo: GuideTourRepository = { completeOnboarding: vi.fn(async () => undefined) };
+    const memberSession: ProfileSession = { ...baseSession, role: 'member' };
 
-    const home = mountHook(client, {
+    const ownerHome = mountHook(client, {
       session: baseSession,
       pathname: '/',
       search: {},
       repository: repo,
       clearReplay: vi.fn(),
     });
-    expect(home.mode).toBe('auto');
-    expect(home.role).toBe('owner');
+    expect(ownerHome.mode).toBeNull();
+    expect(ownerHome.role).toBe('owner');
+
+    const memberHome = mountHook(client, {
+      session: memberSession,
+      pathname: '/',
+      search: {},
+      repository: repo,
+      clearReplay: vi.fn(),
+    });
+    expect(memberHome.mode).toBe('auto');
+    expect(memberHome.role).toBe('member');
 
     const profilesView = mountHook(client, {
-      session: baseSession,
+      session: memberSession,
       pathname: '/',
       search: { view: 'profiles' },
       repository: repo,
@@ -99,7 +110,7 @@ describe('useOnboardingTour', () => {
     expect(profilesView.mode).toBeNull();
 
     const otherRoute = mountHook(client, {
-      session: baseSession,
+      session: memberSession,
       pathname: '/family/home',
       search: {},
       repository: repo,
@@ -112,14 +123,15 @@ describe('useOnboardingTour', () => {
   it('TC-865: đã hoàn tất hoặc đã có cờ phiên thì mode null; finish(auto) đặt cờ, gọi API 1 lần và nuốt lỗi mạng', async () => {
     stubStorage();
     const client = new QueryClient();
-    client.setQueryData(CURRENT_SESSION_KEY, baseSession);
+    const memberSession: ProfileSession = { ...baseSession, role: 'member' };
+    client.setQueryData(CURRENT_SESSION_KEY, memberSession);
     const completeOnboarding = vi.fn(async () => {
       throw new Error('Network error');
     });
     const clearReplay = vi.fn();
 
     const completed = mountHook(client, {
-      session: { ...baseSession, onboardingCompletedAt: '2026-11-28T10:00:00.000Z' },
+      session: { ...memberSession, onboardingCompletedAt: '2026-11-28T10:00:00.000Z' },
       pathname: '/',
       search: {},
       repository: { completeOnboarding },
@@ -128,7 +140,7 @@ describe('useOnboardingTour', () => {
     expect(completed.mode).toBeNull();
 
     const active = mountHook(client, {
-      session: baseSession,
+      session: memberSession,
       pathname: '/',
       search: {},
       repository: { completeOnboarding },
@@ -146,7 +158,7 @@ describe('useOnboardingTour', () => {
     expect(client.getQueryState(CURRENT_SESSION_KEY)?.isInvalidated).toBe(true);
 
     const afterFlag = mountHook(client, {
-      session: baseSession,
+      session: memberSession,
       pathname: '/',
       search: {},
       repository: { completeOnboarding },

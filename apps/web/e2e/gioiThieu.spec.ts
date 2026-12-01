@@ -5,6 +5,8 @@ const VIEWPORTS = [
   { width: 360, height: 800 },
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
+  { width: 1024, height: 800 },
+  { width: 1280, height: 800 },
   { width: 1440, height: 900 },
 ] as const;
 
@@ -23,13 +25,25 @@ async function checkImagesAndOverflow(page: Page) {
     const broken = imgs
       .filter((img) => getComputedStyle(img).display !== 'none' && img.naturalWidth === 0)
       .map((img) => img.getAttribute('src'));
+    const header = document.querySelector<HTMLElement>('.intro-header');
+    const headerRect = header?.getBoundingClientRect();
+    const headerOverflow =
+      header && headerRect
+        ? header.scrollWidth > header.clientWidth + 1 ||
+          Array.from(header.children).some((child) => {
+            const rect = child.getBoundingClientRect();
+            return rect.width > 0 && (rect.right > headerRect.right + 1 || rect.left < headerRect.left - 1);
+          })
+        : false;
     return {
       overflow: document.documentElement.scrollWidth > window.innerWidth,
+      headerOverflow,
       broken,
     };
   });
   expect(result.broken).toEqual([]);
   expect(result.overflow).toBe(false);
+  expect(result.headerOverflow).toBe(false);
 }
 
 async function assertAxeClean(page: Page) {
@@ -40,7 +54,9 @@ async function assertAxeClean(page: Page) {
 test.describe('Trang công khai /gioi-thieu — responsive, dark mode, chữ lớn và axe WCAG AA', () => {
   test('không tràn ngang, tải đủ ảnh và đạt 0 lỗi axe ở cả nền sáng và nền tối', async ({ page }) => {
     await page.goto('/gioi-thieu');
-    await expect(page.getByRole('heading', { level: 1, name: 'Sổ sức khỏe cho cả gia đình' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Mẹ uống thuốc chưa? Mở sổ là biết.' }),
+    ).toBeVisible();
 
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize(viewport);

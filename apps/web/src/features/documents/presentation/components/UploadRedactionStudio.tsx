@@ -46,8 +46,8 @@ export function UploadRedactionStudio({ item, onDone, onClose, suggest, scan, ..
     dispatch,
   });
   const hasMasks = state.edits.masks.length > 0;
-  // Nút "Che thông tin" nằm dưới lưới ảnh, còn khung che thay chỗ lưới: đưa khung về đầu màn hình khi mở.
-  const ref = useScrollIntoViewOnMount<HTMLElement>();
+  // Nút "Che thông tin" nằm dưới lưới ảnh, còn khung che/xem bản tải lên thay chỗ lưới: luôn đưa về đầu màn hình khi mở hoặc đổi bước.
+  const ref = useScrollIntoViewOnMount<HTMLElement>(`${item.id}:${step}`);
   return (
     <section
       ref={ref}

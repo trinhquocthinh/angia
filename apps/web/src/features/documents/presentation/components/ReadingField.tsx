@@ -8,10 +8,8 @@ type ReadingFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   error?: string | undefined;
   flagged?: boolean;
   hint?: ReactNode;
-  // Ô chữ (nơi khám, chẩn đoán, cách dùng) dùng cỡ chữ thường thay cho con số lớn.
+  // Ô chữ (nơi khám, chẩn đoán, cách dùng) không cần tabular-nums; giữ đồng nhất font và cỡ chữ.
   compact?: boolean;
-  // Tên thuốc: chữ serif đậm để dễ đọc lướt và đối chiếu với ảnh.
-  emphasis?: boolean;
   icon?: DocumentIconName;
 };
 
@@ -19,21 +17,16 @@ type ReadingFieldProps = InputHTMLAttributes<HTMLInputElement> & {
 const boxClass =
   'flex min-h-12 items-center gap-2 rounded-xl bg-accent-soft px-3 transition-colors duration-200 has-[input:focus-visible]:bg-surface has-[input:focus-visible]:outline-2 motion-reduce:transition-none sm:px-4 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus has-[input[aria-invalid=true]]:outline-2 has-[input[aria-invalid=true]]:outline-danger';
 const inputClass =
-  'min-h-12 min-w-0 flex-1 bg-transparent text-text-primary outline-none read-only:opacity-50';
+  'min-h-12 min-w-0 flex-1 bg-transparent font-sans text-body font-medium text-text-primary outline-none read-only:opacity-50';
 
 const CLAY_FIELD_ICONS: Partial<Record<DocumentIconName, string>> = {
   hospital: '/images/documents/doc-clinic.svg',
   stethoscope: '/images/documents/doc-stethoscope.svg',
 };
 
-const textClass = (compact: boolean, emphasis: boolean) =>
-  emphasis
-    ? "font-['Newsreader',Georgia,serif] text-button-primary font-semibold text-accent"
-    : compact
-      ? 'text-body'
-      : 'text-body font-semibold tabular-nums';
+const textClass = (compact: boolean) => (compact ? '' : 'tabular-nums');
 
-// Ô số đo: con số lớn (Design §3), đơn vị nhỏ màu phụ; lỗi hiển thị ngay dưới ô (SPEC-010).
+// Ô nhập dữ liệu giấy tờ: đồng nhất font sans-serif và cỡ chữ body giữa mọi trường trên web lẫn di động.
 export function ReadingField({
   id,
   label,
@@ -42,7 +35,6 @@ export function ReadingField({
   flagged = false,
   hint,
   compact = false,
-  emphasis = false,
   icon,
   ...input
 }: ReadingFieldProps) {
@@ -73,7 +65,7 @@ export function ReadingField({
           id={id}
           aria-invalid={Boolean(error) || flagged || undefined}
           aria-describedby={describedBy}
-          className={`${inputClass} ${textClass(compact, emphasis)}`}
+          className={`${inputClass} ${textClass(compact)}`.trim()}
           {...input}
         />
         {unit && <span className="shrink-0 text-caption whitespace-nowrap text-text-secondary">{unit}</span>}

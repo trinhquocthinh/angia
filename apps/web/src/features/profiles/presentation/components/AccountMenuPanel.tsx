@@ -4,6 +4,7 @@ import { AccountMenuIcon } from './AccountMenuIcon';
 import { AccountMenuItem } from './AccountMenuItem';
 import { AccountMenuIdentity } from './AccountMenuIdentity';
 import { AccountMenuDestinations } from './AccountMenuDestinations';
+import { AccountMenuElderToggle } from './AccountMenuElderToggle';
 import type { AccountMenuProps } from './accountMenuTypes';
 type Props = AccountMenuProps & { onClose?: (() => void) | undefined };
 export function AccountMenuPanel({ session, pending, error, onLogout, onClose }: Props) {
@@ -23,6 +24,7 @@ export function AccountMenuPanel({ session, pending, error, onLogout, onClose }:
         </Link>
       )}
       <AccountMenuDestinations session={session} onClose={onClose} />
+      <AccountMenuElderToggle />
       <div className="account-menu-links">
         <AccountMenuItem
           to="/account"

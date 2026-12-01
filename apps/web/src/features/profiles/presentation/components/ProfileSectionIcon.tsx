@@ -15,15 +15,22 @@ const ICON_SRC = {
 
 export type ProfileSectionIconName = keyof typeof ICON_SRC;
 
-export function ProfileSectionIcon({ name, size = 48 }: { name: ProfileSectionIconName; size?: number }) {
+export function ProfileSectionIcon({
+  name,
+  size = 48,
+  eager = false,
+}: {
+  name: ProfileSectionIconName;
+  size?: number;
+  eager?: boolean;
+}) {
   return (
     <img
       src={ICON_SRC[name]}
       alt=""
       width={size}
       height={size}
-      loading="lazy"
-      decoding="async"
+      {...(eager ? { decoding: 'sync' as const } : { loading: 'lazy' as const, decoding: 'async' as const })}
       className="profile-clay-icon"
       style={{ width: size, height: size }}
     />

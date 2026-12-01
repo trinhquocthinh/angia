@@ -57,6 +57,7 @@ export function ProfilesContent(props: ProfilesContentProps) {
           <div key={profile.id} className="angia-enter grid" style={revealStyle(index)}>
             <ProfileCard
               profile={profile}
+              isOwn={profile.id === ownProfileId}
               onConsent={onConsent}
               onLink={onLink}
               onDelete={onDelete}

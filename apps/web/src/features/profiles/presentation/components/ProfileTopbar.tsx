@@ -13,6 +13,7 @@ type Props = {
   account: ReactNode;
   personal: boolean;
   showNavigation: boolean;
+  showToday?: boolean;
   showSearch: boolean;
 };
 
@@ -24,6 +25,7 @@ export function ProfileTopbar({
   account,
   personal,
   showNavigation,
+  showToday = true,
   showSearch,
 }: Props) {
   return (
@@ -39,7 +41,9 @@ export function ProfileTopbar({
           </span>
         </a>
         <div className="flex min-w-0 flex-1 items-center justify-center">
-          {showNavigation && <TopbarNav pendingCount={pendingCount} personal={personal} />}
+          {showNavigation && (
+            <TopbarNav pendingCount={pendingCount} personal={personal} showToday={showToday} />
+          )}
         </div>
         <div className="profile-topbar-actions flex shrink-0 items-center gap-1">
           {hasFamily && !personal && showSearch && (

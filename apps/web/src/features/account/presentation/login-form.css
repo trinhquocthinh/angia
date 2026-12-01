@@ -111,6 +111,9 @@
   border-radius: 16px;
   background: var(--color-login-accent);
   color: var(--color-login-on-accent);
+  font-size: var(--font-body);
+  font-weight: 600;
+  line-height: var(--line-body);
   box-shadow: 0 6px 18px color-mix(in srgb, var(--color-overlay) 18%, transparent);
 }
 .login-screen .login-submit:hover {

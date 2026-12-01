@@ -864,6 +864,9 @@
             ],
             "format": "date-time"
           },
+          "hasMedicationData": {
+            "type": "boolean"
+          },
           "features": {
             "type": "object",
             "properties": {

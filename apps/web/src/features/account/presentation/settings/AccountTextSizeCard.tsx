@@ -9,15 +9,16 @@ export function AccountTextSizeCard() {
   return (
     <section className="account-card" aria-labelledby={`${hintId}-heading`}>
       <h2 id={`${hintId}-heading`} className="account-card-title">
-        Cỡ chữ
+        Cỡ chữ & Chế độ dễ đọc
       </h2>
       <div className="account-text-size-row">
         <div>
           <label htmlFor={`${hintId}-switch`} className="text-body font-semibold">
-            Chữ lớn
+            Chữ lớn (Người lớn tuổi)
           </label>
           <p id={hintId} className="text-caption text-text-secondary">
-            Tăng cỡ chữ trên mọi màn hình để dễ đọc hơn. Lựa chọn được lưu trên thiết bị này.
+            Tăng cỡ chữ lớn, nút bấm rộng, ẩn bớt chữ phụ và rút gọn thao tác để người lớn tuổi dễ dùng. Lưu
+            trên thiết bị này.
           </p>
         </div>
         <button

@@ -43,7 +43,7 @@ export function ProfileIdentityHero({
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex min-w-0 items-center gap-4">
           <span className="profile-ceramic-avatar profile-ceramic-avatar-lg" aria-hidden="true">
-            <ProfileAgeAvatar displayName={displayName} birthYear={birthYear} size={68} />
+            <ProfileAgeAvatar displayName={displayName} birthYear={birthYear} size={68} eager />
             {consentStatus === 'confirmed' && (
               <span className="profile-ceramic-badge">
                 <AdminIcon name="verified_user" size={15} />

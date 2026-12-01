@@ -27,7 +27,7 @@ export function TodayHeader({ familyName, main }: { familyName: string | undefin
             <span className="capitalize">{formatTodayDate()}</span>
           </span>
           {familyName && (
-            <span className="reminder-pill reminder-pill-muted">
+            <span className="elder-hide reminder-pill reminder-pill-muted">
               <MemberClayGlyph name="family-home" size={18} />
               <span className="truncate">{familyName}</span>
             </span>
@@ -35,7 +35,7 @@ export function TodayHeader({ familyName, main }: { familyName: string | undefin
         </div>
         <h1 className="auth-heading text-heading-1 font-semibold tracking-tight text-accent">Liều hôm nay</h1>
       </div>
-      <Link to="/" search={{ view: 'profiles' }} className="today-header-link">
+      <Link to="/" search={{ view: 'profiles' }} className="elder-hide today-header-link">
         <img
           src="/images/today/today-family-profiles.svg"
           alt=""

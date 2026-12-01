@@ -22,7 +22,7 @@ export function LoginForm({ form, onSubmit, error }: Props) {
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="Nhập tên đăng nhập hoặc email đã xác minh"
+          placeholder="Tên đăng nhập hoặc email"
           required
           {...form.register('identifier')}
         />

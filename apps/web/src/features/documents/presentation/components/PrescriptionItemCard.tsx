@@ -28,7 +28,7 @@ export function PrescriptionItemCard({ form, index, onRemove }: ItemCardProps) {
           id={`items-${index}-name`}
           label="Tên thuốc *"
           autoComplete="off"
-          emphasis
+          compact
           error={errors?.name?.message}
           {...form.register(`items.${index}.name`)}
         />

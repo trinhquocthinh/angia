@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { HealthProfile, ProfileSession } from '@src/features/profiles/application/ports';
 import { createMedicationStoppingRepository } from '../infrastructure/createMedicationStoppingRepository';
-import { StopCourseSheet } from './StopCourseSheet';
+
+const StopCourseSheet = lazy(() =>
+  import('./StopCourseSheet').then((module) => ({ default: module.StopCourseSheet })),
+);
 const repository = createMedicationStoppingRepository();
 export function StopCourseAction({ profile, session }: { profile: HealthProfile; session: ProfileSession }) {
   const [open, setOpen] = useState(false);
@@ -22,13 +25,15 @@ export function StopCourseAction({ profile, session }: { profile: HealthProfile;
         Đánh dấu dừng thuốc
       </button>
       {open && (
-        <StopCourseSheet
-          key={`${session.account.id}:${session.family.id}:${profile.id}`}
-          profile={profile}
-          session={session}
-          repository={repository}
-          onClose={() => setOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <StopCourseSheet
+            key={`${session.account.id}:${session.family.id}:${profile.id}`}
+            profile={profile}
+            session={session}
+            repository={repository}
+            onClose={() => setOpen(false)}
+          />
+        </Suspense>
       )}
     </div>
   );
