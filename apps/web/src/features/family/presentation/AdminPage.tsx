@@ -19,6 +19,7 @@ import { fetchCurrentSession } from '@src/features/auth/infrastructure/fetchCurr
 import { useProfilesWorkspace } from '@src/features/profiles/application/useProfilesWorkspace';
 import { createProfilesRepository } from '@src/features/profiles/infrastructure/createProfilesRepository';
 import { AdminRequestError } from '../application/AdminRequestError';
+import { resolveAdminTab, type AdminTabKey } from '../application/parseAdminTab';
 import { useAdminWorkspace } from '../application/useAdminWorkspace';
 import { useAiBudget } from '../application/useAiBudget';
 import { createAdminRepository } from '../infrastructure/createAdminRepository';
@@ -36,7 +37,7 @@ const aiRoutingRepository = createAiRoutingRepository();
 const repository = createAdminRepository();
 const aiBudgetRepository = createAiBudgetRepository();
 const profilesRepository = createProfilesRepository();
-export function AdminPage() {
+export function AdminPage({ tab }: { tab?: AdminTabKey | undefined } = {}) {
   const session = useCurrentSession(fetchCurrentSession);
   const client = useQueryClient();
   const shell = useProfilesWorkspace(profilesRepository, session.data);
@@ -66,6 +67,7 @@ export function AdminPage() {
   if (!csrf || !session.data) return null;
   return (
     <AdminWorkspaceView
+      activeTab={resolveAdminTab(tab)}
       reporting={reporting}
       registrationSwitch={registrationSwitch}
       foundingInvitations={foundingInvitations}

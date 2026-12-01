@@ -18,7 +18,7 @@ function statsCase(theme: string) {
   test('TC-844: bốn số đúng API, 12 tuần và không tràn ở 360 px', async ({ page }) => {
     const state = await adminAuditStatsFixture(page);
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto('/admin');
+    await page.goto('/admin?tab=stats');
     const card = page.getByRole('article', { name: 'Thống kê không định danh', exact: true });
     for (const [label, value] of [
       ['Tổng số nhà', '12'],
@@ -38,19 +38,19 @@ function statsCase(theme: string) {
     await expect(card.getByRole('rowheader').first()).toHaveText('23/11/2026');
     await expect(card.getByText(/Lượt quét|Tỷ lệ lỗi/)).toHaveCount(0);
     expect(state.statsRequests[0]?.searchParams.get('weeks')).toBe('12');
-    await expect(
-      page
-        .getByRole('article', { name: 'Nhật ký quản trị', exact: true })
-        .getByRole('listitem')
-        .getByText('Khoá tài khoản', { exact: true }),
-    ).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const region = card.getByRole('region', { name: 'Bảng thống kê 12 tuần' });
     expect(await region.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
     await region.focus();
     await expect(region).toBeFocused();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await page
+      .getByRole('navigation', { name: 'Phân mục quản trị hệ thống' })
+      .getByRole('link', { name: /Nhật ký quản trị/ })
+      .click();
     const audit = page.getByRole('article', { name: 'Nhật ký quản trị', exact: true });
+    await expect(audit.getByRole('listitem').getByText('Khoá tài khoản', { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     for (const button of await audit.getByRole('button').all()) {
       const box = await button.boundingBox();
       expect(box?.height).toBeGreaterThanOrEqual(44);
@@ -61,7 +61,7 @@ function statsCase(theme: string) {
 function auditRowsCase() {
   test('TC-841: nhãn, giờ Việt Nam, id rút gọn; tải thêm nối trang', async ({ page }) => {
     const state = await adminAuditStatsFixture(page);
-    await page.goto('/admin');
+    await page.goto('/admin?tab=audit');
     const card = page.getByRole('article', { name: 'Nhật ký quản trị', exact: true });
     await expect(card.locator('li')).toHaveCount(1);
     await expect(card.locator('li').first()).toContainText('27/11/2026 01:04 · Quản trị hệ thống');
@@ -81,7 +81,7 @@ function auditRowsCase() {
 function filtersCase() {
   test('TC-841: lọc ngày và mã, đổi lọc/xoá lọc bỏ cursor', async ({ page }) => {
     const state = await adminAuditStatsFixture(page);
-    await page.goto('/admin');
+    await page.goto('/admin?tab=audit');
     const card = page.getByRole('article', { name: 'Nhật ký quản trị', exact: true });
     await card.getByRole('button', { name: 'Tải thêm' }).click();
     await expect(card.locator('li')).toHaveCount(2);
@@ -112,7 +112,7 @@ function filtersCase() {
 function invalidFiltersCase() {
   test('TC-841: UUID sai và khoảng ngày ngược hiện lỗi, không gọi API', async ({ page }) => {
     const state = await adminAuditStatsFixture(page);
-    await page.goto('/admin');
+    await page.goto('/admin?tab=audit');
     const card = page.getByRole('article', { name: 'Nhật ký quản trị', exact: true });
     await expect(card.locator('li')).toHaveCount(1);
     const count = state.auditRequests.length;

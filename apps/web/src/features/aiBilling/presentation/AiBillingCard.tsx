@@ -1,5 +1,5 @@
 import { AdminCardHeading } from '@src/features/family/presentation/components/AdminCardHeading';
-import { BudgetIcon } from '@src/features/family/presentation/components/BudgetIcon';
+import { AdminClayIcon } from '@src/features/family/presentation/components/AdminClayIcon';
 import type { useAiBilling } from '../application/useAiBilling';
 import { AiBillingContent } from './AiBillingContent';
 
@@ -21,7 +21,7 @@ export function AiBillingCard({ state }: { state: ReturnType<typeof useAiBilling
       <div className="relative z-10 flex flex-col gap-4">
         <AdminCardHeading
           id="ai-billing-title"
-          icon={<BudgetIcon name="receipt" size={20} />}
+          icon={<AdminClayIcon name="ai-billing" size={40} />}
           title="Phí thực từ nhà cung cấp"
         />
         {state.isError && (

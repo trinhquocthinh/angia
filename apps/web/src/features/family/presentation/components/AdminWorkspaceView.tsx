@@ -6,14 +6,17 @@ import type { useAdminScanQuota } from '@src/features/scanQuota/application/useA
 import type { useAiBilling } from '@src/features/aiBilling/application/useAiBilling';
 import type { useAiRouting } from '@src/features/aiRouting/application/useAiRouting';
 import { useState } from 'react';
+import type { AdminTabKey } from '../../application/parseAdminTab';
 import type { useAdminWorkspace } from '../../application/useAdminWorkspace';
 import type { useAiBudget } from '../../application/useAiBudget';
 import type { AdminSession } from '../AdminSession';
 import { AdminFrame, type AdminFrameShell } from './AdminFrame';
 import { AdminHeading } from './AdminHeading';
+import { AdminTabs } from './AdminTabs';
 import { AdminDataContent } from './AdminDataContent';
 
 type AdminWorkspaceViewProps = {
+  activeTab: AdminTabKey;
   session: AdminSession;
   shell: AdminFrameShell;
   reporting: { stats: ReturnType<typeof useAdminStats>; audit: ReturnType<typeof useAdminAuditEvents> };
@@ -27,17 +30,18 @@ type AdminWorkspaceViewProps = {
 };
 
 export function AdminWorkspaceView(props: AdminWorkspaceViewProps) {
-  const { session, shell, workspace, aiBudget, aiRouting, aiBilling, scanQuota } = props;
+  const { activeTab, session, shell, workspace, aiBudget, aiRouting, aiBilling, scanQuota } = props;
   const { families, accounts } = workspace;
   const [accountQuery, setAccountQuery] = useState('');
+  const familiesCount = families.data?.length ?? 0;
+  const accountsCount = accounts.data?.length ?? 0;
+  const waitingCount = accounts.data?.filter((account) => !account.familyId).length ?? 0;
   return (
     <AdminFrame session={session} shell={shell}>
-      <AdminHeading
-        families={families.data?.length ?? 0}
-        accounts={accounts.data?.length ?? 0}
-        waiting={accounts.data?.filter((account) => !account.familyId).length ?? 0}
-      />
+      <AdminHeading families={familiesCount} accounts={accountsCount} waiting={waitingCount} />
+      <AdminTabs active={activeTab} familiesCount={familiesCount} accountsCount={accountsCount} />
       <AdminDataContent
+        activeTab={activeTab}
         reporting={props.reporting}
         registrationSwitch={props.registrationSwitch}
         foundingInvitations={props.foundingInvitations}

@@ -26,6 +26,7 @@ export default defineConfig({
     '**/accountDataDeletion.spec.ts',
     '**/onboardingTour.spec.ts',
     '**/helpPage.spec.ts',
+    '**/gioiThieu.spec.ts',
   ],
   testIgnore: '**/._*',
   forbidOnly: Boolean(process.env.CI),

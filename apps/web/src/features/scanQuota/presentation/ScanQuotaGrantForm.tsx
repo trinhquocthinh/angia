@@ -32,18 +32,20 @@ export function ScanQuotaGrantForm({ initial, pending, onSave }: ScanQuotaGrantF
           tối đa 100 gia đình. Nhập tổng lượt sau khi duyệt, không phải số tăng thêm; không giảm tổng đã cấp.
           Lượt riêng không tự gia hạn sang tháng sau.
         </p>
-        {initial.families.map((family) => (
-          <ScanQuotaGrantRow
-            key={family.familyId}
-            family={family}
-            draft={drafts[family.familyId]!}
-            error={errors[family.familyId]}
-            onChange={(draft) => {
-              setDrafts((current) => ({ ...current, [family.familyId]: draft }));
-              setErrors({});
-            }}
-          />
-        ))}
+        <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2">
+          {initial.families.map((family) => (
+            <ScanQuotaGrantRow
+              key={family.familyId}
+              family={family}
+              draft={drafts[family.familyId]!}
+              error={errors[family.familyId]}
+              onChange={(draft) => {
+                setDrafts((current) => ({ ...current, [family.familyId]: draft }));
+                setErrors({});
+              }}
+            />
+          ))}
+        </div>
         {errors.selection && (
           <p role="alert" className="m-0 text-body text-danger">
             {errors.selection}

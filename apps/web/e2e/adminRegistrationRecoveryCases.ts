@@ -20,7 +20,7 @@ function pendingSwitchCase() {
       await hold;
       await route.fulfill({ status: 503, json: { error: { code: 'ERR_INTERNAL' } } });
     });
-    await page.goto('/admin');
+    await page.goto('/admin?tab=families');
     const toggle = page.getByRole('switch');
     await toggle.focus();
     await toggle.press('Enter');
@@ -59,7 +59,7 @@ function clipboardFailureCase() {
         },
       });
     });
-    await page.goto('/admin');
+    await page.goto('/admin?tab=families');
     const card = page.getByRole('article', { name: 'Lời mời lập nhà', exact: true });
     await card.getByRole('button', { name: 'Tạo lời mời lập nhà', exact: true }).click();
     await expect(card.getByText('AN-REAL-1', { exact: true })).toBeVisible();
@@ -76,7 +76,7 @@ function invitationFailureCase() {
   test('SPEC-065: lỗi tạo/thu hồi giữ state an toàn, ERR_NOT_FOUND xoá lời mời', async ({ page }) => {
     const state = await householdStartFixture(page);
     state.admin = true;
-    await page.goto('/admin');
+    await page.goto('/admin?tab=families');
     const card = page.getByRole('article', { name: 'Lời mời lập nhà', exact: true });
     state.registrationError = 'ERR_FORBIDDEN';
     await card.getByRole('button', { name: 'Tạo lời mời lập nhà', exact: true }).click();
@@ -106,7 +106,7 @@ function registrationReadFailureCase() {
     const state = await householdStartFixture(page);
     state.admin = true;
     state.registrationReadError = true;
-    await page.goto('/admin');
+    await page.goto('/admin?tab=families');
     const card = page.getByRole('article', { name: 'Mở đăng ký công khai', exact: true });
     await expect(card.getByRole('alert')).toHaveText('Không tải được trạng thái đăng ký.');
     await expect(card.getByRole('switch')).toHaveCount(0);
