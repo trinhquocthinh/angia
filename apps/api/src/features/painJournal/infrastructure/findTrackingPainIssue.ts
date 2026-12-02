@@ -1,5 +1,4 @@
 import { and, eq, ne } from 'drizzle-orm';
-import type { PainIssue } from '../domain/painIssue.js';
 import { painIssues } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import { painIssueWhere } from './painIssueWhere.js';
@@ -8,7 +7,7 @@ export async function findTrackingPainIssue(
   tx: FamilyScopedTx,
   familyId: string,
   profileId: string,
-  location: Pick<PainIssue, 'region' | 'side'>,
+  location: { region: string; side: string },
   excludeIssueId?: string,
 ) {
   return (
@@ -20,8 +19,7 @@ export async function findTrackingPainIssue(
           and(
             painIssueWhere(familyId, profileId),
             eq(painIssues.status, 'tracking'),
-            eq(painIssues.region, location.region),
-            eq(painIssues.side, location.side),
+            eq(painIssues.locationHmac, `${location.region}:${location.side}`),
             excludeIssueId === undefined ? undefined : ne(painIssues.id, excludeIssueId),
           ),
         )

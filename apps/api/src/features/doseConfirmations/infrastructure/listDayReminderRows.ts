@@ -32,7 +32,9 @@ export async function listDayReminderRows(
   return rows.map((row) => ({
     ...row,
     scheduledAt: row.scheduledAt.toISOString(),
-    medications: row.medications as StoredDayReminder['medications'],
+    medications: (typeof row.medications === 'string'
+      ? JSON.parse(row.medications)
+      : row.medications) as StoredDayReminder['medications'],
     confirmation: confirmations.find((c) => c.slot === row.slot) ?? null,
   }));
 }

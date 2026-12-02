@@ -18,6 +18,7 @@ export function insertStoredPainIssue(tx: FamilyScopedTx, familyId: string, inpu
           region: input.region,
           side: input.side,
           title: input.title,
+          locationHmac: `${input.region}:${input.side}`,
           status: 'tracking',
           createdByAccountId: input.accountId,
           updatedByAccountId: input.accountId,

@@ -12,7 +12,7 @@ export async function releaseMemberGuardians(tx: FamilyScopedTx, familyId: strin
   const profiles = await tx
     .select({
       id: healthProfiles.id,
-      needsGuardian: sql<boolean>`COALESCE(extract(year FROM clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int - ${healthProfiles.birthYear} < 18, false)
+      needsGuardian: sql<boolean>`COALESCE(extract(year FROM clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int - (CASE WHEN ${healthProfiles.birthYear} ~ '^[0-9]{4}$' THEN (${healthProfiles.birthYear})::int END) < 18, false)
       AND NOT EXISTS (SELECT 1 FROM accounts WHERE health_profile_id=${healthProfiles.id})`,
     })
     .from(healthProfiles)
@@ -34,6 +34,11 @@ export async function releaseMemberGuardians(tx: FamilyScopedTx, familyId: strin
   }
   if (blocked.length > 0)
     return { ok: false, code: 'ERR_LAST_GUARDIAN', details: { profileIds: blocked } } as const;
+  for (const profile of profiles) {
+    if (!profile.needsGuardian) {
+      await tx.execute(sql`SELECT set_config('app.allow_clear_guardians', ${profile.id}, true)`);
+    }
+  }
   await tx
     .delete(profileGuardians)
     .where(and(eq(profileGuardians.familyId, familyId), eq(profileGuardians.accountId, accountId)));

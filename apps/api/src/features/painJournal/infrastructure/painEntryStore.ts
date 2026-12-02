@@ -20,6 +20,7 @@ export function painEntryStore(
           healthProfileId: profileId,
           painIssueId: issueId,
           ...value,
+          level: String(value.level),
           recordedAt: new Date(value.recordedAt),
           createdByAccountId: audit.accountId,
           updatedByAccountId: audit.accountId,
@@ -36,6 +37,7 @@ export function painEntryStore(
         .update(painEntries)
         .set({
           ...value,
+          level: String(value.level),
           recordedAt: new Date(value.recordedAt),
           updatedByAccountId: audit.accountId,
           updatedAt: audit.at,

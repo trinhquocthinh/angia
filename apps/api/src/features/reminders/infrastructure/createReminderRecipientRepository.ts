@@ -20,7 +20,7 @@ export function createReminderRecipientRepository(db: Database): ReminderRecipie
               await tx
                 .select({
                   consentStatus: healthProfiles.consentStatus,
-                  guardianManaged: sql<boolean>`COALESCE(extract(year FROM clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int - ${healthProfiles.birthYear} < 18, false) AND NOT EXISTS (SELECT 1 FROM accounts WHERE health_profile_id=${healthProfiles.id})`,
+                  guardianManaged: sql<boolean>`COALESCE(extract(year FROM clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int - (CASE WHEN ${healthProfiles.birthYear} ~ '^[0-9]{4}$' THEN (${healthProfiles.birthYear})::int END) < 18, false) AND NOT EXISTS (SELECT 1 FROM accounts WHERE health_profile_id=${healthProfiles.id})`,
                 })
                 .from(healthProfiles)
                 .where(and(eq(healthProfiles.id, id), eq(healthProfiles.familyId, familyId)))

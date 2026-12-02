@@ -18,5 +18,5 @@ export async function findSelfProfile(
     })
     .from(healthProfiles)
     .where(and(eq(healthProfiles.id, profileId), eq(healthProfiles.familyId, familyId)));
-  return row ?? null;
+  return row ? { ...row, birthYear: row.birthYear === null ? null : Number(row.birthYear) } : null;
 }

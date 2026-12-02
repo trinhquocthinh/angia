@@ -10,7 +10,7 @@ export async function canUnlinkStoredProfile(
 ): Promise<boolean> {
   const [profile] = await tx
     .select({
-      allowed: sql<boolean>`NOT COALESCE(extract(year FROM clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int - ${healthProfiles.birthYear} < 18, false)`,
+      allowed: sql<boolean>`NOT COALESCE(extract(year FROM clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int - (CASE WHEN ${healthProfiles.birthYear} ~ '^[0-9]{4}$' THEN (${healthProfiles.birthYear})::int END) < 18, false)`,
     })
     .from(healthProfiles)
     .where(and(eq(healthProfiles.familyId, familyId), eq(healthProfiles.id, profileId)))

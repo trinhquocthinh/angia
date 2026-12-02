@@ -9,7 +9,7 @@ export async function listEffectiveReminderAssignments(
   const { rows } = await client.query<{ profileId: string; accountId: string }>(
     `
     WITH p AS (
-      SELECT id, COALESCE(extract(year FROM clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int - birth_year < 18, false)
+      SELECT id, COALESCE(extract(year FROM clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int - (CASE WHEN birth_year ~ '^[0-9]{4}$' THEN birth_year::int END) < 18, false)
         AND NOT EXISTS (SELECT 1 FROM accounts a WHERE a.health_profile_id=health_profiles.id) AS guarded
       FROM health_profiles WHERE family_id=$1 AND ($2::uuid IS NULL OR id=$2)
     )

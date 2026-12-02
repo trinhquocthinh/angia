@@ -134,7 +134,7 @@ export function buildFakeProfileRows(
   const linked = members.map((m) => ({
     ...base,
     displayName: m.displayName,
-    birthYear: m.birthYear,
+    birthYear: m.birthYear === null ? null : String(m.birthYear),
     vitalsEnabled: true,
     consentSource: 'self' as const,
     consentBasis: 'self' as const,
@@ -148,7 +148,7 @@ export function buildFakeProfileRows(
           {
             ...attested,
             displayName: FAKE_DEPENDENT_PROFILE_NAMES.familyAUnlinkedAdult,
-            birthYear: 1956,
+            birthYear: '1956',
             vitalsEnabled: true,
             consentBasis: 'self' as const,
             consentRespondentName: FAKE_DEPENDENT_PROFILE_NAMES.familyAUnlinkedAdult,
@@ -161,7 +161,7 @@ export function buildFakeProfileRows(
       family.key === 'A'
         ? FAKE_DEPENDENT_PROFILE_NAMES.familyAMinor
         : FAKE_DEPENDENT_PROFILE_NAMES.familyBMinor,
-    birthYear: vnYear - (family.key === 'A' ? 8 : 10),
+    birthYear: String(vnYear - (family.key === 'A' ? 8 : 10)),
     vitalsEnabled: false,
     consentBasis: 'guardian' as const,
     consentRespondentName: family.ownerDisplayName,

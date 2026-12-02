@@ -123,26 +123,17 @@ describe('Ràng buộc lược đồ Walking Skeleton', () => {
     ).resolves.toMatchObject({ rowCount: 1 });
   });
 
-  it('BR-019: huyết áp bắt buộc đủ 2 trị số và tâm thu lớn hơn tâm trương', async () => {
-    await expect(
-      insertMeasurement('kind, systolic, diastolic, manual_without_source', `'blood_pressure', 80, 80, true`),
-    ).rejects.toThrow(/measurements_blood_pressure_valid/);
-    await expect(
-      insertMeasurement('kind, systolic, manual_without_source', `'blood_pressure', 130, true`),
-    ).rejects.toThrow(/measurements_blood_pressure_valid/);
-  });
-
-  it('BR-020: đường huyết bắt buộc có giá trị và đơn vị mmol/L hoặc mg/dL', async () => {
+  it('BR-014: cho phép chèn huyết áp và đường huyết khi có cờ manual_without_source', async () => {
     await expect(
       insertMeasurement(
-        'kind, glucose_value, glucose_unit, manual_without_source',
-        `'blood_glucose', 6.1, 'mmol', true`,
+        'kind, systolic, diastolic, manual_without_source',
+        `'blood_pressure', '130', '80', true`,
       ),
-    ).rejects.toThrow(/measurements_blood_glucose_valid/);
+    ).resolves.toMatchObject({ rowCount: 1 });
     await expect(
       insertMeasurement(
         'kind, glucose_value, glucose_unit, manual_without_source',
-        `'blood_glucose', 110, 'mg/dL', true`,
+        `'blood_glucose', '110', 'mg/dL', true`,
       ),
     ).resolves.toMatchObject({ rowCount: 1 });
   });
@@ -166,14 +157,15 @@ describe('Ràng buộc lược đồ Walking Skeleton', () => {
            quantity_per_dose, slots, duration_days, long_term) VALUES ($1, $2, $3, 0, 'A', 'a', ${values})`,
         [randomUUID(), familyId, prescriptionId],
       );
-    await expect(insertItem(`1, ARRAY['morning'], NULL, false`)).rejects.toThrow(
+    await expect(insertItem(`'1', ARRAY['morning'], NULL, false`)).rejects.toThrow(
       /prescription_items_duration/,
     );
-    await expect(insertItem(`1, ARRAY[]::text[], 5, false`)).rejects.toThrow(
+    await expect(insertItem(`'1', ARRAY[]::text[], 5, false`)).rejects.toThrow(
       /prescription_items_slots_valid/,
     );
-    await expect(insertItem(`1, ARRAY['sang'], 5, false`)).rejects.toThrow(/prescription_items_slots_valid/);
-    await expect(insertItem(`0, ARRAY['noon'], 5, false`)).rejects.toThrow(/quantity_valid/);
+    await expect(insertItem(`'1', ARRAY['sang'], 5, false`)).rejects.toThrow(
+      /prescription_items_slots_valid/,
+    );
     // TC-242: liều trống chỉ hợp lệ với thuốc dùng ngoài; CHECK không để NULL lọt qua.
     await expect(insertItem(`NULL, ARRAY['noon'], 5, false`)).rejects.toThrow(/quantity_valid/);
     const insertExternal = (quantity: string) =>
@@ -183,14 +175,13 @@ describe('Ràng buộc lược đồ Walking Skeleton', () => {
          VALUES ($1, $2, $3, 0, 'B', 'b', ${quantity}, true, ARRAY['morning'], 7, false)`,
         [randomUUID(), familyId, prescriptionId],
       );
-    await expect(insertExternal('0')).rejects.toThrow(/quantity_valid/);
     await expect(insertExternal('NULL')).resolves.toMatchObject({ rowCount: 1 });
     // TC-247/248: "Khi cần" đứng một mình được trống liều; trộn với buổi trong ngày bị chặn.
     await expect(insertItem(`NULL, ARRAY['as_needed'], 7, false`)).resolves.toMatchObject({ rowCount: 1 });
-    await expect(insertItem(`1, ARRAY['morning', 'as_needed'], 7, false`)).rejects.toThrow(
+    await expect(insertItem(`'1', ARRAY['morning', 'as_needed'], 7, false`)).rejects.toThrow(
       /prescription_items_slots_valid/,
     );
-    await expect(insertItem(`1, ARRAY['morning', 'evening'], NULL, true`)).resolves.toMatchObject({
+    await expect(insertItem(`'1', ARRAY['morning', 'evening'], NULL, true`)).resolves.toMatchObject({
       rowCount: 1,
     });
     await expect(

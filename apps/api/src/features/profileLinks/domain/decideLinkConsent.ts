@@ -13,7 +13,7 @@ export function decideLinkConsent(
       consentStatus: 'confirmed',
       consentSource: 'self',
       consentBasis: 'self',
-      consentRespondentName: account.displayName,
+      consentRespondentName: account.displayName.trim().normalize('NFC').slice(0, 60),
       consentConfirmedBy: account.id,
       consentConfirmedAt: at,
     };

@@ -17,7 +17,7 @@ export const painSummaryColumns = {
   createdBy: issues.createdByAccountId,
   updatedBy: issues.updatedByAccountId,
   updatedAt: issues.updatedAt,
-  level: sql<number>`(SELECT ${entries.level} FROM ${entries} WHERE ${ofIssue} ORDER BY ${entries.recordedAt} DESC, ${entries.id} DESC LIMIT 1)`,
+  level: sql<number>`(SELECT CASE WHEN ${entries.level} ~ '^[0-9]+$' THEN ${entries.level}::int END FROM ${entries} WHERE ${ofIssue} ORDER BY ${entries.recordedAt} DESC, ${entries.id} DESC LIMIT 1)`,
   recordedAt:
     sql`(SELECT ${entries.recordedAt} FROM ${entries} WHERE ${ofIssue} ORDER BY ${entries.recordedAt} DESC, ${entries.id} DESC LIMIT 1)`.mapWith(
       entries.recordedAt,

@@ -414,6 +414,13 @@
       "when": 1796208248462,
       "tag": "0058_family_data_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1796210955885,
+      "tag": "0059_family_health_ciphertext_columns",
+      "breakpoints": true
     }
   ]
 }

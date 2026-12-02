@@ -46,7 +46,7 @@ describe('Sửa hồ sơ: route thật, phân quyền và phạm vi gia đình',
     const disabled = await t.call(main, 'PATCH', path, { vitalsEnabled: false });
     expect(disabled.status).toBe(200);
     expect(await disabled.json()).toEqual({ ...profile, birthYear: 1980, vitalsEnabled: null });
-    expect(await row(profile.id)).toEqual({ ...before, birth_year: 1980, vitals_enabled: null });
+    expect(await row(profile.id)).toEqual({ ...before, birth_year: '1980', vitals_enabled: null });
     expect(
       (await t.owner.query('SELECT health_profile_id FROM accounts WHERE id=$1', [main.accountId])).rows[0]
         .health_profile_id,
@@ -64,7 +64,7 @@ describe('Sửa hồ sơ: route thật, phân quyền và phạm vi gia đình',
     });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ...profile, vitalsEnabled: true });
-    expect(await row(profile.id)).toEqual({ ...before, birth_year: 2020, vitals_enabled: true });
+    expect(await row(profile.id)).toEqual({ ...before, birth_year: '2020', vitals_enabled: true });
     expect(
       (await t.owner.query('SELECT health_profile_id FROM accounts WHERE id=$1', [main.accountId])).rows[0]
         .health_profile_id,

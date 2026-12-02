@@ -7,6 +7,7 @@ import { accounts, dataExports, healthProfiles, removedMemberWindows } from '@sr
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import { toPgBossDb } from '@src/shared/queue/toPgBossDb.js';
 import type { ProfileStore } from '../application/ports.js';
+import { insertStoredProfile, toHealthProfile, updateStoredProfile } from './profileRowMapper.js';
 
 async function deleteProfileWithExports(tx: FamilyScopedTx, familyId: string, id: string): Promise<void> {
   await tx
@@ -36,12 +37,14 @@ export function createProfileStore(tx: FamilyScopedTx, familyId: string, boss: P
   return {
     ...createProfileConsentStore(tx, familyId),
     ...createProfileGuardianStore(tx, familyId),
-    listProfiles: () =>
-      tx
-        .select()
-        .from(healthProfiles)
-        .where(eq(healthProfiles.familyId, familyId))
-        .orderBy(asc(healthProfiles.createdAt), asc(healthProfiles.id)),
+    listProfiles: async () =>
+      (
+        await tx
+          .select()
+          .from(healthProfiles)
+          .where(eq(healthProfiles.familyId, familyId))
+          .orderBy(asc(healthProfiles.createdAt), asc(healthProfiles.id))
+      ).map(toHealthProfile),
     listLinkableAccounts: () =>
       tx
         .select({ id: accounts.id, displayName: accounts.displayName })
@@ -60,24 +63,15 @@ export function createProfileStore(tx: FamilyScopedTx, familyId: string, boss: P
           .where(sameAccount(id))
           .for('update')
       )[0] ?? null,
-    insertProfile: async ({ displayName, birthYear }, receipt) => {
-      const [profile] = await tx
-        .insert(healthProfiles)
-        .values({ familyId, displayName, birthYear, ...receipt })
-        .returning();
-      if (!profile) throw new Error('Không tạo được hồ sơ');
-      return profile;
-    },
+    insertProfile: (input, receipt) => insertStoredProfile(tx, familyId, input, receipt),
     linkAccount: async (id, profileId) => {
       await tx.update(accounts).set({ healthProfileId: profileId }).where(sameAccount(id));
     },
-    lockProfile: async (id) =>
-      (await tx.select().from(healthProfiles).where(sameProfile(id)).for('update'))[0] ?? null,
-    updateProfile: async (id, patch) => {
-      const [profile] = await tx.update(healthProfiles).set(patch).where(sameProfile(id)).returning();
-      if (!profile) throw new Error('Không cập nhật được hồ sơ');
-      return profile;
+    lockProfile: async (id) => {
+      const row = (await tx.select().from(healthProfiles).where(sameProfile(id)).for('update'))[0];
+      return row ? toHealthProfile(row) : null;
     },
+    updateProfile: (id, patch) => updateStoredProfile(tx, familyId, id, patch),
     // FK ON DELETE CASCADE xóa mọi dữ liệu phụ thuộc; xóa gói xuất liên quan và gỡ tham chiếu cửa sổ trước khi xóa hồ sơ.
     deleteProfile: (id) => deleteProfileWithExports(tx, familyId, id),
     // Cùng transaction: COMMIT thì job chắc chắn có, rollback thì không (SPEC-007).

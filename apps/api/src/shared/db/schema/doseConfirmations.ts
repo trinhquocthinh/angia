@@ -31,7 +31,6 @@ export const doseConfirmations = pgTable(
       foreignColumns: [healthProfiles.id, healthProfiles.familyId],
     }).onDelete('cascade'),
     check('dose_confirmations_slot_valid', sql`${t.slot} IN ('morning', 'noon', 'afternoon', 'evening')`),
-    check('dose_confirmations_name_length', sql`char_length(${t.confirmedByName}) BETWEEN 1 AND 60`),
     ...selfReadOnlyPolicies(),
     selfIsolationPolicy('health_profile_id'),
   ],

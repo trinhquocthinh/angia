@@ -27,7 +27,9 @@ export function createVisitSummaryRepository(db: Database): VisitSummaryReposito
               })
               .from(healthProfiles)
               .where(and(eq(healthProfiles.id, profileId), eq(healthProfiles.familyId, familyId)));
-            return profile ?? null;
+            return profile
+              ? { ...profile, birthYear: profile.birthYear === null ? null : Number(profile.birthYear) }
+              : null;
           },
           findMedicationHistory: (profileId) => findMedicationHistory(tx, familyId, profileId),
           listMeasurementsBetween: (profileId, from, to) =>

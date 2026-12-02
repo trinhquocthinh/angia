@@ -87,7 +87,7 @@ describe('SPEC-070: tương thích vòng đời hồ sơ và khóa transaction',
     expect(response.status).toBe(422);
     expect(
       (await t.owner.query('SELECT birth_year FROM health_profiles WHERE id=$1', [f.id])).rows[0].birth_year,
-    ).toBe(1980);
+    ).toBe('1980');
   });
   it('TC-809: tự gỡ và admin gỡ liên kết hồ sơ trẻ bị chặn, không đổi liên kết', async () => {
     const f = await setup();

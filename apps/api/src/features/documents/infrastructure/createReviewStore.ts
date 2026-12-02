@@ -26,15 +26,17 @@ export function createReviewStore(tx: FamilyScopedTx, familyId: string): ReviewS
   return {
     listDocuments: (filter) => listDocumentPage(tx, familyId, filter),
     findDocument: (id, options) => findDocumentWithConsent(tx, familyId, id, options?.lock ?? false),
-    findLatestExtraction: async (documentId) =>
-      (
+    findLatestExtraction: async (documentId) => {
+      const raw = (
         await tx
           .select({ payload: extractions.payload })
           .from(extractions)
           .where(and(eq(extractions.sourceDocumentId, documentId), eq(extractions.familyId, familyId)))
           .orderBy(desc(extractions.createdAt), desc(extractions.id))
           .limit(1)
-      )[0]?.payload ?? null,
+      )[0]?.payload;
+      return typeof raw === 'string' ? JSON.parse(raw) : (raw ?? null);
+    },
     insertMeasurement: async (input) => {
       const [row] = await tx.insert(measurements).values(toMeasurementRow(input, familyId)).returning();
       if (!row) throw new Error('Không tạo được số đo');

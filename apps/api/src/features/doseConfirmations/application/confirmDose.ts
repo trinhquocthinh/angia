@@ -26,9 +26,10 @@ export function confirmDose(
     const blocked = consentGate(reminder.consentStatus);
     if (blocked) return { ok: false, code: blocked };
     if (reminder.date !== medicationToday(now)) return { ok: false, code: 'ERR_VALIDATION' };
-    const stored =
-      confirmation ??
-      (await store.insert(reminder, actor.accountId, actor.displayName.slice(0, MAX_NAME_LENGTH), now()));
+    if (confirmation) return { ok: true, value: { ...confirmation, reminderId: reminder.id } };
+    const snapshotName = actor.displayName.trim().slice(0, MAX_NAME_LENGTH);
+    if (!snapshotName) return { ok: false, code: 'ERR_VALIDATION' };
+    const stored = await store.insert(reminder, actor.accountId, snapshotName, now());
     return { ok: true, value: { ...stored, reminderId: reminder.id } };
   });
 }

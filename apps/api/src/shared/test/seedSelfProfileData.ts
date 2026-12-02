@@ -57,7 +57,7 @@ export async function seedSelfProfileData(
   });
   await t.owner.query(
     `INSERT INTO reminders(id,family_id,health_profile_id,date,slot,scheduled_at,medications)
-     VALUES ($1,$2,$3,$4,'morning','2026-10-23T00:00:00.000Z',$5::jsonb)`,
+     VALUES ($1,$2,$3,$4,'morning','2026-10-23T00:00:00.000Z',$5)`,
     [
       reminderId,
       familyId,

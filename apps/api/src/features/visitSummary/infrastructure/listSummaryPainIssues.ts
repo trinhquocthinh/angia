@@ -39,12 +39,12 @@ export async function listSummaryPainIssues(
   }));
 }
 
-function readIssues(scope: Scope, profileId: string): Promise<IssueRow[]> {
+async function readIssues(scope: Scope, profileId: string): Promise<IssueRow[]> {
   const hasEntryInRange = scope.tx
     .select({ id: painEntries.id })
     .from(painEntries)
     .where(and(eq(painEntries.painIssueId, painIssues.id), entryInRange(scope)));
-  return scope.tx
+  const rows = await scope.tx
     .select({
       id: painIssues.id,
       region: painIssues.region,
@@ -61,6 +61,7 @@ function readIssues(scope: Scope, profileId: string): Promise<IssueRow[]> {
         or(eq(painIssues.status, 'tracking'), exists(hasEntryInRange)),
       ),
     );
+  return rows.map((row) => ({ ...row, side: row.side as VisitSummaryPainIssue['side'] }));
 }
 
 async function readEntries(scope: Scope, ids: string[]) {
@@ -76,7 +77,7 @@ async function readEntries(scope: Scope, ids: string[]) {
   return rows.map((row) => ({
     issueId: row.painIssueId,
     recordedAt: row.recordedAt.toISOString(),
-    level: row.level,
+    level: Number(row.level),
     note: row.note,
     createdBy: actor(row.createdByAccountId),
   }));

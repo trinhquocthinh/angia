@@ -15,6 +15,7 @@ export async function seedReminderMedicationData(
   now: Date,
 ) {
   const { slots, medications } = createReminderSeedData(profileId);
+  const serializedMedications = JSON.stringify(medications);
   await seedReminderSchedule(tx, familyId, profileId, actorIds, date);
   const rows = slots.map(({ slot, timeOfDay }) => ({
     id: reminderSeedId(profileId, `${date}-${slot}`),
@@ -23,7 +24,7 @@ export async function seedReminderMedicationData(
     date,
     slot,
     scheduledAt: new Date(`${date}T${timeOfDay}:00+07:00`),
-    medications,
+    medications: serializedMedications,
     sentAt: now,
   }));
   await tx.insert(reminders).values(rows).onConflictDoNothing();

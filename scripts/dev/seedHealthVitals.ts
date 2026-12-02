@@ -38,9 +38,9 @@ async function seedBloodPressure(tx: FamilyScopedTx, familyId: string, profileId
       kind: 'blood_pressure' as const,
       measuredOn: shiftDay(today, -s.daysAgo),
       measuredTime: s.time,
-      systolic: s.sys,
-      diastolic: s.dia,
-      pulse: s.pulse,
+      systolic: String(s.sys),
+      diastolic: String(s.dia),
+      pulse: String(s.pulse),
       manualWithoutSource: true,
     })),
   );

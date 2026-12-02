@@ -18,7 +18,7 @@ export async function listStoredProfileGuardians(
         eq(profileGuardians.healthProfileId, healthProfiles.id),
         eq(profileGuardians.familyId, actor.familyId),
         eq(profileGuardians.familyId, healthProfiles.familyId),
-        sql`COALESCE(extract(year FROM clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int - ${healthProfiles.birthYear} < 18, false)`,
+        sql`COALESCE(extract(year FROM clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int - (CASE WHEN ${healthProfiles.birthYear} ~ '^[0-9]{4}$' THEN (${healthProfiles.birthYear})::int END) < 18, false)`,
         sql`NOT EXISTS (SELECT 1 FROM accounts linked WHERE linked.health_profile_id = ${healthProfiles.id} AND linked.family_id = ${healthProfiles.familyId})`,
       ),
     )

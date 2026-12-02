@@ -23,7 +23,7 @@ export async function readPainEntries(
   );
   return rows.map((r) => ({
     id: r.id,
-    level: r.level,
+    level: Number(r.level),
     recordedAt: r.recordedAt.toISOString(),
     note: r.note,
     createdBy: actor(r.createdByAccountId),

@@ -69,7 +69,7 @@ async function insertReminders(
     const { profileId, date, slot, scheduledAt, medications } = reminder;
     values.push(newId(), familyId, profileId, date, slot, scheduledAt, JSON.stringify(medications));
     const at = index * 7;
-    return `($${at + 1}, $${at + 2}, $${at + 3}, $${at + 4}, $${at + 5}, $${at + 6}, $${at + 7}::jsonb)`;
+    return `($${at + 1}, $${at + 2}, $${at + 3}, $${at + 4}, $${at + 5}, $${at + 6}, $${at + 7})`;
   });
   const result = await client.query(
     `INSERT INTO reminders (id, family_id, health_profile_id, date, slot, scheduled_at, medications)

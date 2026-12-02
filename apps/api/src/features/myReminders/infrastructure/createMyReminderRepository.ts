@@ -35,7 +35,9 @@ export function createMyReminderRepository(db: Database): MyReminderRepository {
           reminder: {
             ...reminder,
             scheduledAt: scheduledAt.toISOString(),
-            medications: medications as StoredReminderMedication[],
+            medications: (typeof medications === 'string'
+              ? JSON.parse(medications)
+              : medications) as StoredReminderMedication[],
             consentConfirmed: consentStatus === 'confirmed',
             confirmation: confirmations.find((c) => c.slot === row.slot) ?? null,
           },

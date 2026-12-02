@@ -34,7 +34,7 @@ export async function findStoredPainIssue(
     id: row.id,
     healthProfileId: row.healthProfileId,
     region: row.region,
-    side: row.side,
+    side: row.side as StoredPainIssue['issue']['side'],
     title: row.title,
   };
   if (row.status === 'resolved' && row.resolvedOn === null) throw new Error('Vấn đề đã khỏi thiếu ngày khỏi');

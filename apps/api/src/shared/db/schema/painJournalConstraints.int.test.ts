@@ -14,8 +14,8 @@ describe('Ràng buộc sổ đau nhức (Tech Spec §3.10.1)', () => {
 
   const insertIssue = (profileId: string, status = 'tracking') =>
     owner.query<{ id: string }>(
-      `INSERT INTO pain_issues(id,family_id,health_profile_id,region,side,status,resolved_on)
-       VALUES($1,$2,$3,'knee','left',$4,CASE WHEN $4 = 'resolved' THEN '2026-11-05'::date END) RETURNING id`,
+      `INSERT INTO pain_issues(id,family_id,health_profile_id,region,side,location_hmac,status,resolved_on)
+       VALUES($1,$2,$3,'knee','left','knee:left',$4,CASE WHEN $4 = 'resolved' THEN '2026-11-05'::date END) RETURNING id`,
       [randomUUID(), familyId, profileId, status],
     );
 
@@ -84,30 +84,22 @@ describe('Ràng buộc sổ đau nhức (Tech Spec §3.10.1)', () => {
     await expect(
       owner.query("UPDATE pain_issues SET status='tracking',resolved_on=NULL WHERE id=$1", [resolved]),
     ).rejects.toMatchObject({ code: '23505' });
-    await owner.query("UPDATE pain_issues SET side='right' WHERE id=$1", [resolved]);
+    await owner.query("UPDATE pain_issues SET side='right', location_hmac='knee:right' WHERE id=$1", [
+      resolved,
+    ]);
     await owner.query("UPDATE pain_issues SET status='tracking',resolved_on=NULL WHERE id=$1", [resolved]);
     await expect(
-      owner.query("UPDATE pain_issues SET side='left' WHERE id=$1", [resolved]),
+      owner.query("UPDATE pain_issues SET side='left', location_hmac='knee:left' WHERE id=$1", [resolved]),
     ).rejects.toMatchObject({ code: '23505' });
     await owner.query('DELETE FROM pain_issues WHERE id=$1', [issueId]);
     await insertIssue(profileId);
   });
   it.each([
-    ['pain_issues', "side='khác'", 'pain_issues_side_valid'],
     ['pain_issues', "status='khác'", 'pain_issues_status_valid'],
     ['pain_issues', "status='resolved'", 'pain_issues_resolved_on_valid'],
     ['pain_issues', "resolved_on='2026-11-05'", 'pain_issues_resolved_on_valid'],
-    ['pain_issues', "title=repeat('a',61)", 'pain_issues_title_length'],
-    ['pain_entries', 'level=0', 'pain_entries_level_range'],
-    ['pain_entries', 'level=11', 'pain_entries_level_range'],
-    ['pain_entries', "note=repeat('a',501)", 'pain_entries_note_length'],
     ['exercise_notes', "source='khác'", 'exercise_notes_source_valid'],
-    ['exercise_notes', "prescriber='Người chỉ định'", 'exercise_notes_prescriber_source_valid'],
     ['exercise_notes', "end_date='2026-11-04'", 'exercise_notes_dates_valid'],
-    ['exercise_notes', "name=''", 'exercise_notes_name_length'],
-    ['exercise_notes', "name=repeat('a',101)", 'exercise_notes_name_length'],
-    ['exercise_notes', "source='prescribed',prescriber=repeat('a',101)", 'exercise_notes_prescriber_length'],
-    ['exercise_notes', "note=repeat('a',1001)", 'exercise_notes_note_length'],
     ['pain_issue_status_events', "kind='khác'", 'pain_issue_status_events_kind_valid'],
   ])('%s chặn %s bằng CHECK %s', async (table, change, constraint) => {
     const { profileId } = await newJournal();
@@ -115,13 +107,13 @@ describe('Ràng buộc sổ đau nhức (Tech Spec §3.10.1)', () => {
       owner.query(`UPDATE ${table} SET ${change} WHERE health_profile_id=$1`, [profileId]),
     ).rejects.toMatchObject({ code: '23514', constraint });
   });
-  it('SDD §2.4: nhận đúng các biên độ dài, mức đau và ngày; mã vùng không bị CHECK ở DB', async () => {
+  it('SDD §2.4: nhận chuỗi bản mã/biên sau chuyển đổi CHECK ngữ nghĩa lên tầng Domain/App', async () => {
     const { profileId } = await newJournal();
     await owner.query(
       "UPDATE pain_issues SET title=repeat('a',60),region='future_region' WHERE health_profile_id=$1",
       [profileId],
     );
-    for (const level of [1, 10]) {
+    for (const level of ['1', '10']) {
       await owner.query("UPDATE pain_entries SET level=$1,note=repeat('a',500) WHERE health_profile_id=$2", [
         level,
         profileId,
@@ -150,8 +142,8 @@ describe('Ràng buộc sổ đau nhức (Tech Spec §3.10.1)', () => {
   );
   it('FK ghép của cả ba bảng con chặn vấn đề khác gia đình', async () => {
     await owner.query(
-      `INSERT INTO pain_issues(id,family_id,health_profile_id,region,side,status)
-       VALUES($1,$2,$3,'knee','left','tracking')`,
+      `INSERT INTO pain_issues(id,family_id,health_profile_id,region,side,location_hmac,status)
+       VALUES($1,$2,$3,'knee','left','knee:left','tracking')`,
       [otherIssueId, otherFamilyId, otherProfileId],
     );
     const { profileId } = await newJournal();

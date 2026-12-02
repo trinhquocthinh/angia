@@ -55,11 +55,16 @@ describe('Sinh lời nhắc trên PostgreSQL thật, role app NOBYPASSRLS (SPEC-
   });
   const rowsOf = async (profileId: string) =>
     (
-      await fx.owner.query<{ slot: string; scheduled_at: Date; medications: { name: string }[] }>(
+      await fx.owner.query<{ slot: string; scheduled_at: Date; medications: { name: string }[] | string }>(
         'SELECT slot, scheduled_at, medications FROM reminders WHERE health_profile_id=$1 ORDER BY scheduled_at',
         [profileId],
       )
-    ).rows;
+    ).rows.map((r) => ({
+      ...r,
+      medications: (typeof r.medications === 'string' ? JSON.parse(r.medications) : r.medications) as {
+        name: string;
+      }[],
+    }));
 
   it('TC-071/072/073/074: gộp theo buổi, bỏ đợt đã kết thúc, chạy lại không đổi số dòng, tách gia đình', async () => {
     const a = await seedFamily(fx.owner);

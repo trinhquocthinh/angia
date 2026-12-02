@@ -39,7 +39,11 @@ it('TC-442: migration giữ hồ sơ cũ, không backfill năm sinh hoặc công
     const before = (await owner.query('SELECT * FROM health_profiles ORDER BY id')).rows;
     expect(await runMigrations(db.ownerUrl)).toBe(journal.entries.length - index);
     expect((await owner.query('SELECT * FROM health_profiles ORDER BY id')).rows).toEqual(
-      before.map((profile) => ({ ...profile, vitals_enabled: null })),
+      before.map((profile) => ({
+        ...profile,
+        birth_year: profile.birth_year === null ? null : String(profile.birth_year),
+        vitals_enabled: null,
+      })),
     );
     expect(await runMigrations(db.ownerUrl)).toBe(0);
   } finally {

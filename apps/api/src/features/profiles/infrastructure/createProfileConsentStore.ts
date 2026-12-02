@@ -2,6 +2,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { accounts, consentInvitations, healthProfiles } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import type { ProfileStore } from '../application/ports.js';
+import { toHealthProfile } from './profileRowMapper.js';
 
 // Cùng transaction/phạm vi gia đình; thao tác ghi chỉ gọi sau khi khóa hồ sơ.
 export function createProfileConsentStore(
@@ -35,7 +36,7 @@ export function createProfileConsentStore(
         .where(and(eq(healthProfiles.id, profileId), eq(healthProfiles.familyId, familyId)))
         .returning();
       if (!profile) throw new Error('Không lưu được bằng chứng đồng thuận');
-      return profile;
+      return toHealthProfile(profile);
     },
     revokePendingInvitations: async (profileId, at) => {
       await tx

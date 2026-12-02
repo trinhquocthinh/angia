@@ -20,7 +20,12 @@ export function updateStoredPainIssue(
     async (savepoint) => {
       await savepoint
         .update(painIssues)
-        .set({ ...value, updatedByAccountId: audit.accountId, updatedAt: audit.at })
+        .set({
+          ...value,
+          locationHmac: `${value.region}:${value.side}`,
+          updatedByAccountId: audit.accountId,
+          updatedAt: audit.at,
+        })
         .where(painIssueWhere(familyId, profileId, issueId));
       const summary = (await readPainSummaries(savepoint, familyId, profileId, 'all', issueId))[0];
       if (!summary) throw new Error('Không đọc được vấn đề vừa sửa');

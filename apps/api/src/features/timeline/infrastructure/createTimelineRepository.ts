@@ -29,8 +29,8 @@ export function createTimelineRepository(
     withFamily: (familyId, work) =>
       scope(reader, familyId, (tx) =>
         work({
-          profile: async (id) =>
-            (
+          profile: async (id) => {
+            const row = (
               await tx
                 .select({
                   consentStatus: healthProfiles.consentStatus,
@@ -39,7 +39,9 @@ export function createTimelineRepository(
                 })
                 .from(healthProfiles)
                 .where(and(eq(healthProfiles.familyId, familyId), eq(healthProfiles.id, id)))
-            )[0] ?? null,
+            )[0];
+            return row ? { ...row, birthYear: row.birthYear === null ? null : Number(row.birthYear) } : null;
+          },
           sources: async (profileId, query, includeMeasurements) => {
             const scope = { tx, familyId, profileId };
             // Cùng một pg client: chạy tuần tự, không xếp nhiều query đang thực thi.

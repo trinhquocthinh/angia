@@ -38,7 +38,7 @@ export async function seedDeliveryFamily(owner: pg.Client) {
     const id = randomUUID();
     await owner.query(
       `INSERT INTO reminders(id,family_id,health_profile_id,date,slot,scheduled_at,medications)
-       VALUES ($1,$2,$3,'2026-10-23',$4,$5,$6::jsonb)`,
+       VALUES ($1,$2,$3,'2026-10-23',$4,$5,$6)`,
       [id, familyId, profileId, slot, scheduledAt, JSON.stringify([{ name: DRUG_NAME }])],
     );
     return id;

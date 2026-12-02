@@ -102,7 +102,11 @@ describe('Worker extract-document trên PostgreSQL thật (E2-S5-T2, Nợ #11)',
       });
     const extraction = await owner.query('SELECT family_id, provider, payload FROM extractions');
     expect(extraction.rows[0]).toMatchObject({ family_id: familyId, provider: 'fake' });
-    expect(extraction.rows[0].payload.items[0].name).toBe('Amlodipin');
+    const parsedPayload =
+      typeof extraction.rows[0].payload === 'string'
+        ? JSON.parse(extraction.rows[0].payload)
+        : extraction.rows[0].payload;
+    expect(parsedPayload.items[0].name).toBe('Amlodipin');
     // TC-095: outcome nằm ở output của job để `yarn ops:ocr-latency` tách chứng từ có bản trích xuất.
     await expect
       .poll(async () => (await boss.getJobById(EXTRACT_DOCUMENT_QUEUE, jobId ?? ''))?.output, {

@@ -18,7 +18,14 @@ export function recordAsNeededDose(
   return repository.withFamily(request.familyId, async (store) => {
     const blocked = consentGate((await store.findProfile(request.profileId))?.consentStatus ?? null);
     if (blocked) return { ok: false, code: blocked };
-    if (request.givenAt.getTime() > now().getTime()) return { ok: false, code: 'ERR_VALIDATION' };
+    if (
+      request.givenAt.getTime() > now().getTime() ||
+      (request.quantity !== null &&
+        (!Number.isFinite(request.quantity) || request.quantity <= 0 || request.quantity > 1000)) ||
+      (request.unit !== null && (request.unit.trim().length < 1 || request.unit.length > 20))
+    ) {
+      return { ok: false, code: 'ERR_VALIDATION' };
+    }
     const course = await store.findCourse(request.profileId, request.courseId);
     if (
       !canRecordAsNeededDose(

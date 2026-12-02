@@ -61,7 +61,7 @@ export function createExtractionStore(
           id,
           extraction.provider,
           extraction.model,
-          extraction.payload,
+          JSON.stringify(extraction.payload),
           extraction.costUsd,
         ],
       );
