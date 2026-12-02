@@ -2,6 +2,15 @@
 (() => {
   const THEME_KEY = 'angia-theme';
   const TEXT_SIZE_KEY = 'angia-large-text';
+  const GA_ID_PATTERN = /^G-[A-Z0-9]{4,20}$/;
+  const ALLOWED_UTM = new Set([
+    'utm_source',
+    'utm_medium',
+    'utm_campaign',
+    'utm_term',
+    'utm_content',
+    'utm_id',
+  ]);
   const root = document.documentElement;
 
   const readStored = (key) => {
@@ -98,7 +107,55 @@
     }
   };
 
+  const sanitizeIntroUrl = () => {
+    const filtered = new URLSearchParams();
+    if (window.location.search) {
+      const incoming = new URLSearchParams(window.location.search);
+      for (const [key, value] of incoming.entries()) {
+        if (ALLOWED_UTM.has(key) && value) filtered.append(key, value);
+      }
+    }
+    const query = filtered.toString();
+    const pagePath = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+    return { pagePath, pageLocation: `${window.location.origin}${pagePath}` };
+  };
+
+  const loadGoogleAnalytics = (measurementId) => {
+    if (!GA_ID_PATTERN.test(measurementId) || document.head.querySelector('script[data-angia-ga]')) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() {
+      // gtag.js yêu cầu đối tượng IArguments trong dataLayer thay vì mảng thường.
+      window.dataLayer.push(arguments);
+    };
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+    script.dataset.angiaGa = 'true';
+    document.head.appendChild(script);
+    const { pagePath, pageLocation } = sanitizeIntroUrl();
+    window.gtag('js', new Date());
+    window.gtag('config', measurementId, {
+      page_path: pagePath,
+      page_location: pageLocation,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+  };
+
+  const initGoogleAnalytics = () => {
+    if (typeof fetch !== 'function') return;
+    void fetch('/api/browser-policy', { credentials: 'same-origin', cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((policy) => {
+        if (policy && typeof policy.gaMeasurementId === 'string') {
+          loadGoogleAnalytics(policy.gaMeasurementId);
+        }
+      })
+      .catch(() => {});
+  };
+
   initThemeControl();
   initTextSizeControl();
   initShotSwitch();
+  initGoogleAnalytics();
 })();

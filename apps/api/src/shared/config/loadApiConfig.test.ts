@@ -156,3 +156,15 @@ describe('Cấu hình Google OIDC', () => {
     ).toThrow();
   });
 });
+
+describe('Mã đo lường Google Analytics 4 trong cấu hình API', () => {
+  it('mặc định rỗng (tắt); nhận mã G-* hợp lệ; từ chối định dạng sai', () => {
+    expect(loadApiConfig(env).GA_MEASUREMENT_ID).toBe('');
+    expect(loadApiConfig({ ...env, GA_MEASUREMENT_ID: 'G-ABCD1234EF' }).GA_MEASUREMENT_ID).toBe(
+      'G-ABCD1234EF',
+    );
+    for (const bad of ['UA-12345-1', 'G-abc', 'G-123', 'G-AB<script>', 'GTM-ABC123']) {
+      expect(() => loadApiConfig({ ...env, GA_MEASUREMENT_ID: bad })).toThrow();
+    }
+  });
+});

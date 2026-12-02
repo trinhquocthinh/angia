@@ -54,6 +54,7 @@
     "ops:seed-fake": "tsx --env-file-if-exists=.env scripts/ops/seedFake.ts",
     "ops:ocr-latency": "tsx --env-file-if-exists=.env scripts/ops/measureOcrLatency.ts",
     "ops:reminder-audit": "tsx --env-file-if-exists=.env scripts/ops/auditReminders.ts",
+    "ops:ga4-verify": "tsx scripts/ops/verifyGa4.ts",
     "postinstall": "husky",
     "test:e2e": "node --env-file-if-exists=.env.e2e node_modules/@playwright/test/cli.js test",
     "test:e2e:sit-smoke": "node --env-file-if-exists=.env.e2e node_modules/@playwright/test/cli.js test e2e/e26-account-smoke.spec.ts --project chromium",
