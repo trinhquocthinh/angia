@@ -30,13 +30,13 @@ export function QuickPainEntryDialog(props: QuickPainEntryProps) {
         </button>
       </header>
       <form
-        className="flex min-h-0 flex-1 flex-col overflow-hidden"
+        className="flex min-h-0 flex-auto flex-col overflow-hidden"
         onSubmit={(event) => {
           event.preventDefault();
           void state.submit(state.needsReopen);
         }}
       >
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5">
+        <div className="min-h-0 flex-auto overflow-y-auto overscroll-contain p-5">
           <fieldset disabled={state.pending} aria-busy={state.pending} className="min-w-0">
             {props.message && (
               <p role="status" className="mb-3">

@@ -2,7 +2,8 @@ import type { FamilyScanQuota, FamilyUsage } from '@angia/contracts';
 import { Link } from '@tanstack/react-router';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import { revealStyle } from '@src/shared/ui/revealStyle';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import '../documents-bento.css';
 import {
   aiQueueBlockReason,
   formatAiUsage,
@@ -105,45 +106,43 @@ function ManualEntryShortcut({ profileId }: { profileId: string }) {
   );
 }
 
-// SPEC-030 + E30-S2-T2: mức đã dùng / trần tài nguyên theo 3D Bento v2.0; hết lượt có lối mở "Nhập tay".
-export function FamilyUsageCard({
+function collapsedSummaryText(usage: FamilyUsage | null, quota: FamilyScanQuota | null | undefined) {
+  if (quota && quota.status !== 'unconfigured')
+    return `Còn ${quota.remainingScans} / ${quota.grantedScans} lượt nhận diện`;
+  if (usage) return `Dung lượng ${formatStorageUsage(usage.storage.usedBytes, usage.storage.limitBytes)}`;
+  return 'Xem dung lượng, ảnh hôm nay và lượt nhận diện';
+}
+
+function UsageToggleButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls="family-usage-details"
+      onClick={onToggle}
+      className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border/55 bg-bg px-4 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    >
+      <span>{open ? 'Thu gọn' : 'Xem hạn mức'}</span>
+      <span className={`inline-flex transition-transform duration-200 ${open ? 'rotate-180' : ''}`}>
+        <AdminIcon name="expand_more" size={18} />
+      </span>
+    </button>
+  );
+}
+
+function FamilyUsageBody({
   usage,
   scanQuota,
-  manualProfileId = null,
+  reason,
   children,
 }: {
   usage: FamilyUsage | null;
-  scanQuota?: FamilyScanQuota | null;
-  manualProfileId?: string | null;
+  scanQuota?: FamilyScanQuota | null | undefined;
+  reason: string | null;
   children?: ReactNode;
 }) {
-  const reason = usage && (usageBlockReason(usage) ?? aiQueueBlockReason(usage, 0));
   return (
-    <section
-      aria-labelledby="family-usage-title"
-      className="doc-bento-card angia-modal-reveal flex flex-col gap-4 p-5 sm:p-6"
-      style={revealStyle(2)}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="doc-clay-tile" aria-hidden="true">
-            <img
-              src="/images/documents/doc-usage-gauge.svg"
-              alt=""
-              width={28}
-              height={28}
-              loading="lazy"
-              aria-hidden="true"
-            />
-          </span>
-          <h2 id="family-usage-title" className="auth-heading text-heading-2 font-semibold text-accent">
-            Mức sử dụng của gia đình
-          </h2>
-        </div>
-        {isAiExhausted(usage, scanQuota) && manualProfileId && (
-          <ManualEntryShortcut profileId={manualProfileId} />
-        )}
-      </div>
+    <div id="family-usage-details" className="flex flex-col gap-4">
       {usage && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {usageMeters(usage, scanQuota).map((meter) => (
@@ -158,6 +157,66 @@ export function FamilyUsageCard({
         <p role="status" className="rounded-2xl bg-danger-soft/75 p-3.5 text-body font-medium text-danger">
           {reason}
         </p>
+      )}
+    </div>
+  );
+}
+
+// SPEC-030 + E30-S2-T2: mức đã dùng / trần tài nguyên theo 3D Bento v2.0; hỗ trợ thu gọn mặc định trên Hồ sơ gia đình.
+export function FamilyUsageCard({
+  usage,
+  scanQuota,
+  manualProfileId = null,
+  collapsible = false,
+  children,
+}: {
+  usage: FamilyUsage | null;
+  scanQuota?: FamilyScanQuota | null;
+  manualProfileId?: string | null;
+  collapsible?: boolean;
+  children?: ReactNode;
+}) {
+  const [open, setOpen] = useState(!collapsible);
+  const expanded = !collapsible || open;
+  const reason = usage ? (usageBlockReason(usage) ?? aiQueueBlockReason(usage, 0)) : null;
+  return (
+    <section
+      aria-labelledby="family-usage-title"
+      className="doc-bento-card angia-modal-reveal flex flex-col gap-4 p-4 sm:p-5"
+      style={revealStyle(2)}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="doc-clay-tile" aria-hidden="true">
+            <img
+              src="/images/documents/doc-usage-gauge.svg"
+              alt=""
+              width={28}
+              height={28}
+              loading="lazy"
+              aria-hidden="true"
+            />
+          </span>
+          <div className="min-w-0">
+            <h2 id="family-usage-title" className="auth-heading text-heading-2 font-semibold text-accent">
+              Mức sử dụng của gia đình
+            </h2>
+            {collapsible && !expanded && (
+              <p className="text-caption text-text-secondary">{collapsedSummaryText(usage, scanQuota)}</p>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {expanded && isAiExhausted(usage, scanQuota) && manualProfileId && (
+            <ManualEntryShortcut profileId={manualProfileId} />
+          )}
+          {collapsible && <UsageToggleButton open={expanded} onToggle={() => setOpen((prev) => !prev)} />}
+        </div>
+      </div>
+      {expanded && (
+        <FamilyUsageBody usage={usage} scanQuota={scanQuota} reason={reason}>
+          {children}
+        </FamilyUsageBody>
       )}
     </section>
   );

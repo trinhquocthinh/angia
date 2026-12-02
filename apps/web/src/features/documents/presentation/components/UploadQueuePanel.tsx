@@ -16,12 +16,23 @@ type Props = {
   /** SPEC-030: lý do khóa chọn ảnh (dung lượng, ảnh/ngày). */
   blocked: string | null;
   profileChosen: boolean;
+  selectedProfileName?: string | null | undefined;
+  onPickProfile?: (() => void) | undefined;
   onSubmit: () => void;
   onRedact: (id: string) => void;
 };
 
-// Chọn ảnh, lưới ảnh đã chọn và nút gửi; ẩn đi khi đang che một ảnh.
-export function UploadQueuePanel({ queue, usage, blocked, profileChosen, onSubmit, onRedact }: Props) {
+// Chọn ảnh, lưới ảnh đã chọn và thanh gửi dính đáy; khi đã có ảnh thì ẩn khung kéo thả lớn (giữ ô "+ Thêm ảnh khác").
+export function UploadQueuePanel({
+  queue,
+  usage,
+  blocked,
+  profileChosen,
+  selectedProfileName,
+  onPickProfile,
+  onSubmit,
+  onRedact,
+}: Props) {
   const [tooMany, setTooMany] = useState(false);
   const { summary } = queue;
   const sending = summary.active > 0;
@@ -29,12 +40,16 @@ export function UploadQueuePanel({ queue, usage, blocked, profileChosen, onSubmi
   return (
     <>
       <UploadStepper current={1} />
-      <UploadDropZone
-        disabled={sending || blocked !== null}
-        blockedReason={sending ? null : blocked}
-        onFiles={pick}
-      />
-      {summary.total === 0 && <UploadPhotoTips />}
+      {summary.total === 0 && (
+        <>
+          <UploadDropZone
+            disabled={sending || blocked !== null}
+            blockedReason={sending ? null : blocked}
+            onFiles={pick}
+          />
+          <UploadPhotoTips />
+        </>
+      )}
       <UploadPickNotices tooMany={tooMany} usage={usage} readyCount={summary.ready} />
       <UploadGrid
         items={queue.items}
@@ -50,7 +65,13 @@ export function UploadQueuePanel({ queue, usage, blocked, profileChosen, onSubmi
         validCount={summary.total}
         onDismiss={() => queue.dispatch({ type: 'dismissRejected' })}
       />
-      <UploadActions summary={summary} profileChosen={profileChosen} onSubmit={onSubmit} />
+      <UploadActions
+        summary={summary}
+        profileChosen={profileChosen}
+        selectedProfileName={selectedProfileName}
+        onPickProfile={onPickProfile}
+        onSubmit={onSubmit}
+      />
     </>
   );
 }

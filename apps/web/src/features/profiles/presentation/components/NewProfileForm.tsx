@@ -33,7 +33,7 @@ export function NewProfileForm({
         event.preventDefault();
         void save(event.currentTarget);
       }}
-      className="min-h-0 flex-1 overflow-y-auto border-t border-border px-6 pt-5 max-md:px-5"
+      className="min-h-0 flex-auto overflow-y-auto overscroll-contain border-t border-border px-6 pt-5 max-md:px-5"
     >
       <fieldset disabled={pending} className="space-y-5">
         <ProfileFormFields
