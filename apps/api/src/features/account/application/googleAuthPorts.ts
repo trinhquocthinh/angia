@@ -35,6 +35,7 @@ export type GoogleSignupRecordOutcome =
 export interface GoogleIdentityStore {
   findOrLink(input: { googleSubject: string; emailNormalized: string }): Promise<GoogleFindOrLinkResult>;
   register(input: {
+    registrationIpHash?: string;
     googleSubject: string;
     emailNormalized: string;
     displayName: string;

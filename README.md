@@ -305,3 +305,21 @@ Các script vận hành đặt tại `scripts/ops/` hỗ trợ kiểm tra, đố
 - **Hướng dẫn kiểm thử E2E & Seed**: [`e2e/README.md`](e2e/README.md) · [`scripts/dev/README.md`](scripts/dev/README.md)
 - **Kiểm thử cô lập đa gia đình (RLS)**: [`apps/api/test/isolation/README.md`](apps/api/test/isolation/README.md)
 - **Hồ sơ đặc tả sản phẩm & kiến trúc**: Được quản lý tập trung tại kho tài liệu dự án (`project-docs/angia/` — bao gồm Business Rules, PRD, SDD, Tech Spec & Architecture, Test Cases Specification và Master Plan).
+
+## Chống spam đăng ký
+
+Đăng ký local cần PoW tự host dùng một lần, có hạn 2 phút, được giải trong Web Worker
+cùng origin. API tiêu thụ proof nguyên tử trước Argon2. Google không cần PoW nhưng
+cùng chịu quota account mới theo IP: 2/5 phút, 5/giờ và 10/24 giờ, tính theo cửa sổ
+trượt và ghi cùng transaction tạo account. Các lần trùng username, lệch điều khoản
+hoặc liên kết account Google hiện có không tiêu hao quota tạo mới.
+
+API bắt buộc `REGISTRATION_POW_SECRET` riêng tối thiểu 32 ký tự. Áp migration
+`0056_registration_security` trước API/worker mới và truyền biến vào container API.
+Negative cache có giới hạn giúp request đã bị khóa không tiếp tục cập nhật bộ đếm
+PostgreSQL. PoW không bảo đảm phân biệt người thật với script có khả năng giải challenge.
+
+Worker dọn metadata định kỳ và có thể báo Kuma khi đạt 20 account mới/60 phút qua
+`REGISTRATION_KUMA_PUSH_URL`. Cần tạo monitor riêng, cấu hình notification và kiểm
+heartbeat trước khi coi cảnh báo đã hoạt động. Không thay đổi health check, VPS hay
+Caddy dùng chung. Chặn F12/Inspect chỉ là cản thao tác giao diện trên Production.

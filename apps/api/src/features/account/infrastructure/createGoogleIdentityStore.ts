@@ -11,6 +11,9 @@ import { acceptRegistrationInvitation } from './acceptRegistrationInvitation.js'
 import { checkRegistrationInvitation } from './checkRegistrationInvitation.js';
 import { isVerifiedEmailConflict } from './isVerifiedEmailConflict.js';
 import { RegistrationRejected } from './RegistrationRejected.js';
+import { lockRegistrationIp } from '@src/shared/registration/infrastructure/lockRegistrationIp.js';
+import { assertRegistrationQuota } from '@src/shared/registration/infrastructure/assertRegistrationQuota.js';
+import { registrationEvents } from '@src/shared/db/schema/registrationEvents.js';
 
 type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 type RegisterInput = Parameters<GoogleIdentityStore['register']>[0];
@@ -77,6 +80,7 @@ async function finalizeExistingAccount(
 }
 
 async function insertGoogleAccount(tx: Tx, input: RegisterInput): Promise<GoogleSignupRecordOutcome> {
+  if (input.registrationIpHash) await lockRegistrationIp(tx, input.registrationIpHash);
   const invitation = await checkRegistrationInvitation(tx, input);
   const bySub = await findByGoogleSubject(tx, input.googleSubject);
   if (bySub) {
@@ -97,6 +101,7 @@ async function insertGoogleAccount(tx: Tx, input: RegisterInput): Promise<Google
     }
     return finalizeExistingAccount(tx, byEmail, input, invitation?.kind);
   }
+  if (input.registrationIpHash) await assertRegistrationQuota(tx, input.registrationIpHash);
   const [created] = await tx
     .insert(accounts)
     .values({
@@ -108,6 +113,8 @@ async function insertGoogleAccount(tx: Tx, input: RegisterInput): Promise<Google
     })
     .returning({ id: accounts.id, displayName: accounts.displayName, legalRef: accounts.legalRef });
   if (!created) throw new Error('INSERT accounts Google không trả về dòng nào');
+  if (input.registrationIpHash)
+    await tx.insert(registrationEvents).values({ accountId: created.id, ipHash: input.registrationIpHash });
   await recordLegalAcceptances(tx, created.legalRef, input.legalAcceptance);
   const familyId =
     invitation?.kind === 'join_family' && input.invitationToken

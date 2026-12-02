@@ -393,6 +393,13 @@
       "when": 1796109585194,
       "tag": "0055_google_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796140762302,
+      "tag": "0056_registration_security",
+      "breakpoints": true
     }
   ]
 }

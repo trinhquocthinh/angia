@@ -12,6 +12,10 @@ import { rateLimitPolicies } from '@src/shared/rateLimit/domain/rateLimitPolicie
 import { rateLimitByIp } from '@src/shared/rateLimit/presentation/rateLimitByIp.js';
 import { authenticateGoogleCallback } from '../application/authenticateGoogleCallback.js';
 import { completeGoogleSignup } from '../application/completeGoogleSignup.js';
+import type { RegistrationSecurity } from '@src/shared/registration/application/RegistrationSecurity.js';
+import { RegistrationQuotaExceeded } from '@src/shared/registration/application/RegistrationQuotaExceeded.js';
+import { RegistrationQuotaUnavailable } from '@src/shared/registration/application/RegistrationQuotaUnavailable.js';
+import { registrationQuotaResponse } from '@src/shared/registration/presentation/registrationQuotaResponse.js';
 import type { CompleteGoogleSignupDeps, GoogleIdentityStore } from '../application/googleAuthPorts.js';
 import {
   googleCallbackRoute,
@@ -30,6 +34,7 @@ import { requireTrustedJson } from './requireTrustedJson.js';
 
 export type GoogleAuthRouteDeps = Omit<CompleteGoogleSignupDeps, 'googleAccounts'> & {
   googleOidc: OidcClient | null;
+  registrationSecurity?: RegistrationSecurity;
   googleAccounts: GoogleIdentityStore;
   legal: Pick<LegalRepository, 'status'>;
   appBaseUrl: string;
@@ -121,12 +126,35 @@ function registerGoogleSignupRoutes(app: OpenAPIHono<AppEnv>, deps: GoogleAuthRo
   });
 
   requireTrustedJson(app, googleCompleteRoute.path, deps.appBaseUrl);
-  app.use(googleCompleteRoute.path, rateLimitByIp(deps.rateLimit, rateLimitPolicies.register, deps.clientIp));
+  app.use(
+    googleCompleteRoute.path,
+    rateLimitByIp(
+      deps.rateLimit,
+      rateLimitPolicies.register,
+      deps.clientIp,
+      deps.registrationSecurity?.blockCache,
+    ),
+  );
   app.openapi(googleCompleteRoute, async (c) => {
     c.header('Cache-Control', 'no-store');
     const pending = await readPendingGoogleSignup(c, deps.cookies);
     if (!pending) return c.json(...errorJson('ERR_UNAUTHENTICATED'));
-    const result = await completeGoogleSignup(deps, pending, c.req.valid('json'));
+    let result;
+    const security = deps.registrationSecurity;
+    if (!security) return c.json(...errorJson('ERR_AUTH_UNAVAILABLE'));
+    try {
+      result = await completeGoogleSignup(
+        deps,
+        pending,
+        c.req.valid('json'),
+        security.hashIp(deps.clientIp(c)),
+      );
+    } catch (error) {
+      if (error instanceof RegistrationQuotaUnavailable) return c.json(...errorJson('ERR_AUTH_UNAVAILABLE'));
+      if (error instanceof RegistrationQuotaExceeded)
+        return registrationQuotaResponse(c, error, deps.registrationSecurity, deps.clientIp(c));
+      throw error;
+    }
     if (!result.ok) {
       return c.json(...errorJson(result.code, 'details' in result ? result.details : undefined));
     }

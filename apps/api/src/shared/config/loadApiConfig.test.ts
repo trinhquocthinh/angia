@@ -19,6 +19,7 @@ const env = {
   INVITATION_ENCRYPTION_KEY: 'i'.repeat(48),
   ADMIN_GROUP_NAME: 'admin',
   APP_BASE_URL: 'http://localhost:5173',
+  REGISTRATION_POW_SECRET: 'p'.repeat(48),
 };
 describe('Origin ứng dụng trong cấu hình API', () => {
   it('yêu cầu URL cấu hình rõ ràng, không suy ra từ header người gọi', () => {

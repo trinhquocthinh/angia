@@ -1,3 +1,5 @@
+import { registerMonitorRegistrationsJob } from '@src/jobs/registerMonitorRegistrationsJob.js';
+import { createRegistrationMonitorDependencies } from '@src/features/registrationMonitor/infrastructure/createRegistrationMonitorDependencies.js';
 import { registerPurgeRateLimitBucketsJob } from '@src/jobs/registerPurgeRateLimitBucketsJob.js';
 import { createRateLimitCleanupRepository } from '@src/features/rateLimitCleanup/infrastructure/createRateLimitCleanupRepository.js';
 import { registerPurgeDeletedUsernamesJob } from '@src/jobs/registerPurgeDeletedUsernamesJob.js';
@@ -58,13 +60,10 @@ import {
 import { loadWorkerConfig, type WorkerConfig } from '@src/shared/config/loadWorkerConfig.js';
 import { createPgBoss } from '@src/shared/queue/createPgBoss.js';
 import { createS3Client } from '@src/shared/storage/createS3Client.js';
-// Composition root của worker: pg-boss (role app, migrate:false) + job extract-document (SPEC-009),
-// dead-letter phục hồi chứng từ kẹt, job đầu tháng đưa awaiting_budget vào lại hàng đợi (BR-018)
-// job hằng ngày dọn object S3 mồ côi (BR-044), job 00:05 sinh lời nhắc thuốc, job mỗi phút gửi lời nhắc qua Web Push (SPEC-027; tắt nếu thiếu WEB_PUSH_*) và job 5 phút đồng bộ phiên với Authentik (BR-045).
+// Composition root: pg-boss role app, OCR/ngân sách, dọn dữ liệu, lời nhắc, IdP và giám sát đăng ký.
 const config = loadWorkerConfig(process.env);
 const logger = pino({ level: config.LOG_LEVEL, base: { service: 'angia-worker', stack: config.STACK } });
-// BR-045/SPEC-033: config bắt buộc đủ biến ở sit/prod; dev không có token thì tắt job và gỡ lịch cũ.
-// Trả về job có được bật hay không.
+// BR-045/SPEC-033: trả về trạng thái job; dev thiếu token thì tắt/gỡ lịch cũ, sit/prod bắt buộc đủ biến.
 async function registerIdpSessionSync(workerConfig: WorkerConfig, pool: pg.Pool): Promise<boolean> {
   const {
     AUTHENTIK_URL: baseUrl,
@@ -193,6 +192,11 @@ try {
   await registerPurgeRateLimitBucketsJob(
     boss,
     { repository: createRateLimitCleanupRepository(pool) },
+    logger,
+  );
+  await registerMonitorRegistrationsJob(
+    boss,
+    createRegistrationMonitorDependencies(pool, config.REGISTRATION_KUMA_PUSH_URL),
     logger,
   );
   await registerBuildDataExportJob(

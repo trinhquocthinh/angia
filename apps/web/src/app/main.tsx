@@ -15,6 +15,15 @@ import { hideSplash } from './hideSplash';
 import { ignoreSkippedViewTransitions } from './ignoreSkippedViewTransitions';
 import { routeTree } from './routeTree.gen';
 import './styles.css';
+import { fetchBrowserPolicy } from '@src/shared/security/fetchBrowserPolicy';
+import { blockInspectShortcuts } from './blockInspectShortcuts';
+
+// Runtime STACK do API cung cấp: cùng một image vẫn giữ DevTools cho SIT.
+void fetchBrowserPolicy()
+  .then((config) => {
+    blockInspectShortcuts(config.blockInspect);
+  })
+  .catch(() => {});
 
 capturePendingInvitation(window.location, window.history);
 const queryClient = new QueryClient();

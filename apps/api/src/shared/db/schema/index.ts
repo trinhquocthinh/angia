@@ -44,6 +44,8 @@ export { legalDocumentVersions } from './legalDocumentVersions.js';
 export { legalAcceptances } from './legalAcceptances.js';
 export { systemSettings } from './systemSettings.js';
 export { rateLimitBuckets } from './rateLimitBuckets.js';
+export { registrationEvents } from './registrationEvents.js';
+export { registrationProofUses } from './registrationProofUses.js';
 export { familyInvitations } from './familyInvitations.js';
 export { ownershipTransferOffers } from './ownershipTransferOffers.js';
 export { familyDeletionRequests } from './familyDeletionRequests.js';

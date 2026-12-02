@@ -22,8 +22,10 @@ function setup(options?: {
   register?: GoogleIdentityStore['register'];
   acceptedLegal?: boolean;
   isOpen?: boolean;
+  withoutSecurity?: boolean;
 }) {
   const stubAccount = createStubAccountDeps();
+  if (options?.withoutSecurity) delete stubAccount.registrationSecurity;
   const stubAuth = createStubAuthDeps();
   const app = createApp({
     ...createStubReviewDeps(),
@@ -120,6 +122,26 @@ const cookiePairs = (res: Response) =>
     .join('; ');
 
 describe('Routes /api/auth/google/*', () => {
+  it('Google pending hợp lệ nhưng thiếu quota dependency phải trả 503', async () => {
+    const register = vi.fn();
+    const app = setup({ withoutSecurity: true, findOrLink: async () => ({ kind: 'not_found' }), register });
+    const login = await app.request('/api/auth/google/login');
+    const pending = await app.request('/api/auth/google/callback?code=c&state=g-state', {
+      headers: { cookie: cookiePairs(login) },
+    });
+    const response = await app.request('/api/auth/google/complete', {
+      method: 'POST',
+      headers: {
+        origin: 'https://angia.test',
+        'content-type': 'application/json',
+        cookie: cookiePairs(pending),
+      },
+      body: JSON.stringify({ displayName: 'Lan', ageConfirmed: true, legalAcceptance: legalIds }),
+    });
+    expect(response.status).toBe(503);
+    expect(register).not.toHaveBeenCalled();
+    expect(response.headers.get('set-cookie')).toBeNull();
+  });
   it('GET /api/auth/google/login chuyển hướng Google khi đã cấu hình, về /login?error=auth khi chưa cấu hình', async () => {
     const unconfigured = await setup({ googleOidcConfigured: false }).request('/api/auth/google/login');
     expect(unconfigured.status).toBe(302);

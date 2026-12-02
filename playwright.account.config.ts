@@ -6,6 +6,8 @@ import { join } from 'node:path';
 export default defineConfig({
   testDir: './apps/web/e2e',
   testMatch: [
+    '**/browserPolicy.spec.ts',
+    '**/registrationProof.spec.ts',
     '**/loginClayIcons.spec.ts',
     '**/mobileBottomNav.spec.ts',
     '**/textSize.spec.ts',

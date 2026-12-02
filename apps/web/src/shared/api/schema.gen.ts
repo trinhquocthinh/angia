@@ -3095,6 +3095,60 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/auth/register-challenge': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Cấp PoW SHA-256 dùng một lần, hết hạn 120 giây */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Challenge ký HMAC, purpose register */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['RegistrationProofChallenge'];
+          };
+        };
+        /** @description ERR_RATE_LIMITED: quá 10 yêu cầu/5 phút/IP */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_AUTH_UNAVAILABLE: kho rate limit hoặc proof chưa sẵn sàng */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/auth/google/login': {
     parameters: {
       query?: never;
@@ -3294,8 +3348,17 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse'];
           };
         };
-        /** @description ERR_RATE_LIMITED: vượt giới hạn đăng ký theo IP */
+        /** @description ERR_RATE_LIMITED: attempt 10/5 phút/IP; quota account mới trượt dùng chung 2/5 phút, 5/giờ, 10/24 giờ/IP */
         429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_AUTH_UNAVAILABLE: kho giới hạn đăng ký gián đoạn */
+        503: {
           headers: {
             [name: string]: unknown;
           };
@@ -4246,7 +4309,7 @@ export interface paths {
             'application/json': components['schemas']['RegisterAccountResponse'];
           };
         };
-        /** @description ERR_FORBIDDEN: thiếu/sai Origin hoặc không phải JSON; ERR_REGISTRATION_CLOSED: chưa mở đăng ký và không có lời mời hợp lệ */
+        /** @description ERR_FORBIDDEN: Origin/JSON sai hoặc PoW thiếu/sai/hết hạn/đã dùng; ERR_REGISTRATION_CLOSED: chưa mở đăng ký và không có lời mời hợp lệ */
         403: {
           headers: {
             [name: string]: unknown;
@@ -4291,7 +4354,7 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse'];
           };
         };
-        /** @description ERR_RATE_LIMITED: vượt 5 request/IP/giờ; header Retry-After là số giây nguyên tới hết cửa sổ */
+        /** @description ERR_RATE_LIMITED: attempt 10/5 phút/IP; quota account mới trượt dùng chung local/Google 2/5 phút, 5/giờ, 10/24 giờ/IP; kèm Retry-After */
         429: {
           headers: {
             [name: string]: unknown;
@@ -14010,6 +14073,42 @@ export interface paths {
     };
     trace?: never;
   };
+  '/api/browser-policy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Cờ cản thao tác Inspect theo môi trường runtime */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Cấu hình giao diện công khai, không chứa dữ liệu sức khỏe */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['BrowserPolicy'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -14116,6 +14215,27 @@ export interface components {
       db: 'ok' | 'down';
       /** @enum {string} */
       storage: 'ok' | 'down';
+    };
+    RegistrationProofChallenge: {
+      parameters: {
+        /** @enum {string} */
+        algorithm: 'SHA-256';
+        nonce: string;
+        salt: string;
+        /** @enum {number} */
+        cost: 1;
+        /** @enum {number} */
+        keyLength: 32;
+        /** @enum {string} */
+        keyPrefix: '000';
+        expiresAt: number;
+        data: {
+          /** @enum {string} */
+          purpose: 'register';
+          jti: string;
+        };
+      };
+      signature: string;
     };
     GooglePendingSignupResponse: {
       /** Format: email */
@@ -14227,6 +14347,15 @@ export interface components {
         privacyVersionId: string;
       };
       invitationToken?: string;
+      registrationProof?: components['schemas']['RegistrationProof'];
+    };
+    RegistrationProof: {
+      challenge: components['schemas']['RegistrationProofChallenge'];
+      solution: {
+        counter: number;
+        derivedKey: string;
+        time?: number;
+      };
     };
     MeContextResponse: {
       account: {
@@ -16056,6 +16185,9 @@ export interface components {
       /** Format: date */
       endDate?: string | null;
       note?: string;
+    };
+    BrowserPolicy: {
+      blockInspect: boolean;
     };
   };
   responses: never;

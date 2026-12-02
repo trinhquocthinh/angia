@@ -17,6 +17,23 @@ const workerEnvSchema = z
   .object({
     STACK: z.enum(['dev', 'sit', 'prod']),
     DATABASE_URL: z.string().url(),
+    REGISTRATION_KUMA_PUSH_URL: unsetWhenEmpty(
+      z.string().refine((value) => {
+        try {
+          const url = new URL(value);
+          return (
+            ['http:', 'https:'].includes(url.protocol) &&
+            !url.username &&
+            !url.password &&
+            !value.includes('?') &&
+            !value.includes('#') &&
+            /^\/api\/push\/[a-zA-Z0-9_-]+$/.test(url.pathname)
+          );
+        } catch {
+          return false;
+        }
+      }, 'REGISTRATION_KUMA_PUSH_URL không hợp lệ'),
+    ),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
     S3_ENDPOINT: z.string().url(),
     S3_REGION: z.string().min(1),
