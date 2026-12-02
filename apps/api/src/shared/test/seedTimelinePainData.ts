@@ -9,8 +9,8 @@ export async function seedTimelinePainData(t: ProfileTestApp, f: { familyId: str
   );
   const scope = [f.familyId, f.profileId, issueId];
   await t.owner.query(
-    `INSERT INTO pain_issues(id,family_id,health_profile_id,region,side,status)
-     VALUES ($3,$1,$2,'knee','left','tracking')`,
+    `INSERT INTO pain_issues(id,family_id,health_profile_id,region,side,location_hmac,status)
+     VALUES ($3,$1,$2,'knee','left','knee:left','tracking')`,
     scope,
   );
   await t.owner.query(

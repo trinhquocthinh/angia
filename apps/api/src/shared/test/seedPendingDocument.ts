@@ -38,7 +38,7 @@ export async function seedPendingDocument(t: ProfileTestApp, owner: Owner, paylo
   await t.owner.query(
     `INSERT INTO extractions(id,family_id,source_document_id,provider,model,payload,cost_usd)
      VALUES ($1,$2,$3,'fake','fake',$4,0)`,
-    [randomUUID(), familyId, documentId, payload],
+    [randomUUID(), familyId, documentId, JSON.stringify(payload)],
   );
   t.objects.set(key, { body: PENDING_JPEG, contentType: 'image/jpeg' });
   return { documentId, key };

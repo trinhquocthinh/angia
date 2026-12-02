@@ -24,9 +24,9 @@ describe('Mục đau nhức trong bản tóm tắt tái khám (SPEC-024 v0.3, BR
     const issue = async (region: string, side: string, resolvedOn: string | null = null) => {
       const id = randomUUID();
       await t.owner.query(
-        `INSERT INTO pain_issues(id,family_id,health_profile_id,region,side,status,resolved_on)
-         VALUES ($3,$1,$2,$4,$5,$6,$7)`,
-        [...scope, id, region, side, resolvedOn ? 'resolved' : 'tracking', resolvedOn],
+        `INSERT INTO pain_issues(id,family_id,health_profile_id,region,side,location_hmac,status,resolved_on)
+         VALUES ($3,$1,$2,$4,$5,$6,$7,$8)`,
+        [...scope, id, region, side, `${region}:${side}`, resolvedOn ? 'resolved' : 'tracking', resolvedOn],
       );
       return id;
     };

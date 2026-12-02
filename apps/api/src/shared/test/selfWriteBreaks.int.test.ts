@@ -37,8 +37,8 @@ describe('Phá thử quyền ghi tự quản trước khi mở route E20', () =>
     ]) {
       const issueId = randomUUID();
       await owner.query(
-        `INSERT INTO pain_issues(id,family_id,health_profile_id,region,side,status)
-        VALUES($1,$2,$3,'knee','left','tracking')`,
+        `INSERT INTO pain_issues(id,family_id,health_profile_id,region,side,location_hmac,status)
+        VALUES($1,$2,$3,'knee','left','knee:left','tracking')`,
         [issueId, familyId, profileId],
       );
       await owner.query(
@@ -149,8 +149,8 @@ describe('Phá thử quyền ghi tự quản trước khi mở route E20', () =>
         ).rows,
       ).toEqual([{ id }]);
       expect(
-        (await tx.execute(sql`UPDATE pain_entries SET level=6 WHERE id=${id} RETURNING level`)).rows,
-      ).toEqual([{ level: 6 }]);
+        (await tx.execute(sql`UPDATE pain_entries SET level='6' WHERE id=${id} RETURNING level`)).rows,
+      ).toEqual([{ level: '6' }]);
       expect((await tx.execute(sql`DELETE FROM pain_entries WHERE id=${id} RETURNING id`)).rows).toEqual([
         { id },
       ]);
