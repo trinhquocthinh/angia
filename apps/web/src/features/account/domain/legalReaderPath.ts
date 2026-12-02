@@ -15,6 +15,10 @@ const STATIC_PDF_MAP: Readonly<Record<string, LegalPdfTarget>> = {
     href: '/legal-pdf/privacy-v1-0.pdf',
     downloadName: 'chinh-sach-quyen-rieng-tu-an-gia-v1.0.pdf',
   },
+  'privacy-v1-1.md': {
+    href: '/legal-pdf/privacy-v1-1.pdf',
+    downloadName: 'chinh-sach-quyen-rieng-tu-an-gia-v1.1.pdf',
+  },
 };
 
 export function parseLegalFileParam(raw: unknown): string | null {

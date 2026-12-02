@@ -63,6 +63,6 @@ Ngoài ra, mỗi hồ sơ hỗ trợ kết xuất **Bản tóm tắt đi khám k
 - Tạo tài khoản: https://angia.toniboy.io.vn/register
 - Đăng nhập: https://angia.toniboy.io.vn/login
 - Điều khoản sử dụng (Markdown): https://angia.toniboy.io.vn/legal/terms-v1-0.md
-- Chính sách quyền riêng tư (Markdown): https://angia.toniboy.io.vn/legal/privacy-v1-0.md
+- Chính sách quyền riêng tư (Markdown): https://angia.toniboy.io.vn/legal/privacy-v1-1.md
 - Điều khoản sử dụng (PDF): https://angia.toniboy.io.vn/legal-pdf/terms-v1-0.pdf
-- Chính sách quyền riêng tư (PDF): https://angia.toniboy.io.vn/legal-pdf/privacy-v1-0.pdf
+- Chính sách quyền riêng tư (PDF): https://angia.toniboy.io.vn/legal-pdf/privacy-v1-1.pdf

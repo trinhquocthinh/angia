@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 import { readLegalManifest } from './readLegalManifest.js';
 
-it('TC-752: manifest thực bảo toàn bản nháp lịch sử, có bản chính thức 1.0 sạch placeholder và khớp sha256', async () => {
+it('TC-752: manifest thực bảo toàn bản lịch sử, có bản chính thức mới nhất sạch placeholder và khớp sha256', async () => {
   const root = fileURLToPath(new URL('../../', import.meta.url));
   const docs = await readLegalManifest(root);
   expect([...new Set(docs.map((d) => d.kind))].sort()).toEqual(['privacy', 'terms']);
@@ -22,11 +22,12 @@ it('TC-752: manifest thực bảo toàn bản nháp lịch sử, có bản chín
     expect(doc.sha256).toBe(createHash('sha256').update(bytes).digest('hex'));
     expect(doc.material).toBe(true);
   }
+  const expectedLatest = { terms: '1.0', privacy: '1.1' } as const;
   for (const kind of ['privacy', 'terms'] as const) {
     const latest = docs
       .filter((d) => d.kind === kind)
       .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())[0];
-    expect(latest?.version).toBe('1.0');
+    expect(latest?.version).toBe(expectedLatest[kind]);
   }
 });
 it('TC-752: không đọc symlink trỏ ra ngoài thư mục legal', async () => {

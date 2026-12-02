@@ -26,6 +26,11 @@ const JOBS: readonly LegalPdfJob[] = [
     outputName: 'privacy-v1-0.pdf',
     footerLabel: 'AN GIA — Chính sách quyền riêng tư (Phiên bản 1.0)',
   },
+  {
+    file: 'privacy-v1-1.md',
+    outputName: 'privacy-v1-1.pdf',
+    footerLabel: 'AN GIA — Chính sách quyền riêng tư (Phiên bản 1.1)',
+  },
 ];
 
 function buildFooterTemplate(label: string): string {

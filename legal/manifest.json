@@ -54,5 +54,12 @@
     "publishedAt": "2026-11-30T00:00:00.000Z",
     "material": true,
     "file": "legal/privacy-v1-0.md"
+  },
+  {
+    "kind": "privacy",
+    "version": "1.1",
+    "publishedAt": "2026-12-02T00:00:00.000Z",
+    "material": true,
+    "file": "legal/privacy-v1-1.md"
   }
 ]

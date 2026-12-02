@@ -165,7 +165,7 @@ describe('SEO, GEO, CSP và tuân thủ y đức trang /gioi-thieu', () => {
       'href="/register"',
       'href="/login"',
       'href="/legal-pdf/terms-v1-0.pdf"',
-      'href="/legal-pdf/privacy-v1-0.pdf"',
+      'href="/legal-pdf/privacy-v1-1.pdf"',
       'href="/llms.txt"',
     ]) {
       expect(html).toContain(marker);
@@ -199,7 +199,7 @@ describe('SEO, GEO, CSP và tuân thủ y đức trang /gioi-thieu', () => {
       '/register',
       '/login',
       '/legal/terms-v1-0.md',
-      '/legal/privacy-v1-0.md',
+      '/legal/privacy-v1-1.md',
     ]) {
       expect(llms).toContain(token);
     }

@@ -30,8 +30,11 @@ function toSwitchLinks(legal: CurrentLegal): LegalSwitchLinks | null {
 }
 
 function fallbackSwitchLinks(file: string | null): LegalSwitchLinks | null {
-  if (file === 'terms-v1-0.md' || file === 'privacy-v1-0.md') {
+  if (file === 'privacy-v1-0.md') {
     return { termsFile: 'terms-v1-0.md', privacyFile: 'privacy-v1-0.md' };
+  }
+  if (file === 'terms-v1-0.md' || file === 'privacy-v1-1.md') {
+    return { termsFile: 'terms-v1-0.md', privacyFile: 'privacy-v1-1.md' };
   }
   return null;
 }

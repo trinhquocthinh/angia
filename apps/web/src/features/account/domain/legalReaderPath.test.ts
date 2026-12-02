@@ -53,6 +53,10 @@ describe('Đường dẫn văn bản pháp lý', () => {
       href: '/legal-pdf/privacy-v1-0.pdf',
       downloadName: 'chinh-sach-quyen-rieng-tu-an-gia-v1.0.pdf',
     });
+    expect(resolveLegalPdfHref('privacy-v1-1.md')).toEqual({
+      href: '/legal-pdf/privacy-v1-1.pdf',
+      downloadName: 'chinh-sach-quyen-rieng-tu-an-gia-v1.1.pdf',
+    });
     expect(resolveLegalPdfHref('terms-v0-2-draft.md')).toBeNull();
     expect(resolveLegalPdfHref('terms.md')).toBeNull();
     expect(resolveLegalPdfHref('toString')).toBeNull();

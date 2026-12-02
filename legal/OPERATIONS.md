@@ -21,6 +21,10 @@ Việc owner phải làm trước khi phát hành:
 - Lập hồ sơ đánh giá tác động chuyển dữ liệu xuyên biên giới và nộp A05.
 - Màn cam kết đồng thuận `main_attested` nên nhắc người dùng giữ chứng cứ đồng ý (đổi chuỗi UI, chưa làm).
 
+## Bản phát hành 1.1 cho Chính sách quyền riêng tư (2026-12-02) — bổ sung Google Analytics 4
+
+`privacy-v1-1.md` (`version: "1.1"`, `publishedAt: "2026-12-02T00:00:00.000Z"`, `material: true`) bổ sung công khai việc sử dụng Google Analytics 4 (mục 3.4, 3.5, 4, 5, 6.3, 7, 8, 9) với đường dẫn đã lược bỏ UUID/tham số nhạy cảm và tắt quảng cáo/Google Signals. Giữ nguyên byte của `privacy-v1-0.md` và các bản cũ để `corepack yarn ops:legal-seed` kiểm hash đạt và chỉ thêm mới 1 dòng `privacy 1.1` trên SIT/Production (buộc người dùng đọc và đồng ý lại theo mục 14 và `BR-067`).
+
 ## Đọc văn bản trên local
 
 Khi chạy `yarn dev` hoặc `yarn workspace @angia/web dev`, Vite phục vụ công khai
