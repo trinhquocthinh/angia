@@ -70,6 +70,7 @@ export interface ReviewRepository {
 export interface StoredObject {
   body: ReadableStream<Uint8Array>;
   contentType: string;
+  contentLength?: number;
 }
 export interface ObjectReader {
   get(key: string): Promise<StoredObject | null>;

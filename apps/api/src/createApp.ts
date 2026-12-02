@@ -58,6 +58,7 @@ import type { DocumentEntryRepository } from '@src/features/documents/applicatio
 import type { MeasurementRepository } from '@src/features/measurements/application/ports.js';
 import type { VisitSummaryRepository } from '@src/features/visitSummary/application/ports.js';
 import type { ProfileDependencies } from '@src/features/profiles/application/ports.js';
+import { EncryptionKeyUnavailableError } from '@angia/crypto';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { except } from 'hono/combine';
 import type { FamilyAdminRepository } from '@src/features/family/application/ports.js';
@@ -184,6 +185,9 @@ export function createApp(deps: AppDependencies): OpenAPIHono<AppEnv> {
   app.onError((error, c) => {
     // Body JSON rỗng/hỏng do validator ném HTTPException 400: cùng nhóm 422 như dữ liệu sai định dạng.
     if (error instanceof HTTPException && error.status === 400) return errorResponse(c, 'ERR_VALIDATION');
+    if (error instanceof EncryptionKeyUnavailableError) {
+      return errorResponse(c, 'ERR_ENCRYPTION_KEY_UNAVAILABLE');
+    }
     deps.auth.logger.error({ reason: error.name }, 'Lỗi chưa xử lý');
     return errorResponse(c, 'ERR_INTERNAL');
   });

@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { mkdtemp, readdir, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -136,6 +136,29 @@ describe('Nhận multipart theo luồng ra đĩa tạm (SPEC-008, E3-S1-T1)', ()
       (await spoolDirs()).find((name) => !before.includes(name))!,
     );
     expect((await stat(created)).mode & 0o777).toBe(0o700);
+    await result.value.dispose();
+    expect(existsSync(created)).toBe(false);
+  });
+
+  it('TC-959: mã hóa tệp tạm /tmp/angia-upload-* bằng khóa RAM, không lộ magic JPEG hay chữ plaintext trên đĩa', async () => {
+    const before = await spoolDirs();
+    const secret = Buffer.from('BENH VIEN CHO RAY - NGUYEN VAN A');
+    const payload = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), secret]);
+    const result = await spoolMultipartFiles(multipart([{ name: 'don-thuoc.jpg', bytes: payload }]), limits);
+    if (!result.ok) throw new Error(result.code);
+    const created = join(
+      tmpdir(),
+      (await spoolDirs()).find((name) => !before.includes(name))!,
+    );
+    const diskBytes = await readFile(join(created, '0'));
+    expect(diskBytes.subarray(0, 8).toString('ascii')).toBe('ANGIAE01');
+    expect(diskBytes.includes(Buffer.from([0xff, 0xd8, 0xff]))).toBe(false);
+    expect(diskBytes.includes(secret)).toBe(false);
+
+    const [first] = result.value.files;
+    expect([...first!.head.subarray(0, 4)]).toEqual([0xff, 0xd8, 0xff, 0xe0]);
+    expect(Buffer.from(await new Response(first!.open()).arrayBuffer()).equals(payload)).toBe(true);
+
     await result.value.dispose();
     expect(existsSync(created)).toBe(false);
   });

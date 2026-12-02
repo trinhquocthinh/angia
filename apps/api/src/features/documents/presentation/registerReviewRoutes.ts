@@ -52,6 +52,9 @@ export function registerReviewRoutes(app: OpenAPIHono<AppEnv>, deps: ReviewDepen
     });
     if (!result.ok) return c.json(...errorJson(result.code));
     c.header('Content-Type', result.value.contentType);
+    if (result.value.contentLength !== undefined) {
+      c.header('Content-Length', String(result.value.contentLength));
+    }
     c.header('X-Content-Type-Options', 'nosniff');
     return c.body(result.value.body, 200);
   });

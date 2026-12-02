@@ -1,3 +1,31 @@
+export {
+  ANGIAE01_CHUNK_BYTES,
+  ANGIAE01_CONTENT_TYPE,
+  ANGIAE01_HEADER_BYTES,
+  ANGIAE01_MAGIC,
+  ANGIAE01_TAG_BYTES,
+  angiae01EncryptedLength,
+  angiae01PlaintextLength,
+  buildAngiae01ChunkAad,
+  buildAngiae01ExportAadPrefix,
+  buildAngiae01ObjectAadPrefix,
+  buildAngiae01SpoolAadPrefix,
+  deriveAngiae01ChunkIv,
+  encodeAngiae01Header,
+  extractFamilyIdFromObjectKey,
+  parseAngiae01Header,
+} from './angiae01Format.js';
+export type { ActiveFamilyObjectKey, Angiae01Header, FamilyObjectKeyProvider } from './angiae01Format.js';
+export { Angiae01PlaintextLimitError, createAngiae01DecryptStream } from './angiae01DecryptStream.js';
+export type { Angiae01DecryptOptions } from './angiae01DecryptStream.js';
+export { createAngiae01EncryptStream, encryptBytesToAngiae01 } from './angiae01EncryptStream.js';
+export type { Angiae01EncryptOptions } from './angiae01EncryptStream.js';
+export {
+  decryptAngiae01StreamChunks,
+  decryptAngiae01StreamToBuffer,
+  openAngiae01WebReadStream,
+} from './angiae01ObjectStreams.js';
+export type { DecryptObjectStreamParams } from './angiae01ObjectStreams.js';
 export { computeBlindIndex, computeSha256BlindIndex } from './blindIndex.js';
 export type { BlindIndexInput, Sha256BlindIndexInput } from './blindIndex.js';
 export { canonicalizeNumericString } from './canonicalizeNumericString.js';
