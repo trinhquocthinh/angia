@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { Readable } from 'node:stream';
+import { decryptAngiae01ExportToBuffer, loadHealthMasterKeys, unwrapExportDek } from '@angia/crypto';
 import { strFromU8, unzipSync } from 'fflate';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
@@ -8,6 +10,10 @@ import { buildDataExport } from '../application/buildDataExport.js';
 import { createDataExportRepository } from './createDataExportRepository.js';
 import { createExportArchive } from './createExportArchive.js';
 import { createExportImageReader } from './createExportImageReader.js';
+
+const masterKeys = loadHealthMasterKeys({
+  masterKeysEnv: `k1:${Buffer.alloc(32, 0x66).toString('base64')}`,
+});
 
 let fixture: Awaited<ReturnType<typeof createSanitizePgFixture>>;
 let seed: Awaited<ReturnType<typeof seedDataExportWindow>>;
@@ -51,15 +57,24 @@ async function run(profileId: string | null = null) {
   const outcome = await buildDataExport(
     {
       repository: createDataExportRepository(fixture.pool),
-      archive: createExportArchive(s3.client, 'bucket'),
+      archive: createExportArchive(s3.client, 'bucket', masterKeys),
       images: createExportImageReader(s3.client, 'bucket'),
     },
     exportId,
   );
   expect(outcome).toBe('ready');
-  const row = (await fixture.owner.query('SELECT status FROM data_exports WHERE id=$1', [exportId])).rows[0];
+  const row = (
+    await fixture.owner.query('SELECT status,kek_id,wrapped_key FROM data_exports WHERE id=$1', [exportId])
+  ).rows[0];
   expect(row.status).toBe('ready');
-  return unzipSync(s3.objects.get(`exports/${exportId}.zip`)!);
+  const objectKey = `exports/${exportId}.zip`;
+  const decrypted = await decryptAngiae01ExportToBuffer({
+    source: Readable.from([s3.objects.get(objectKey)!]),
+    exportId,
+    objectKey,
+    key: unwrapExportDek(masterKeys, { exportId, kekId: row.kek_id, wrappedKey: row.wrapped_key }),
+  });
+  return unzipSync(decrypted);
 }
 function profileFiles(profile: typeof seed.mother) {
   return [`profile-${profile.id}.json`, `images/${profile.id}/${profile.documentId}.jpg`];

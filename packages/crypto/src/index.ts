@@ -21,11 +21,21 @@ export type { Angiae01DecryptOptions } from './angiae01DecryptStream.js';
 export { createAngiae01EncryptStream, encryptBytesToAngiae01 } from './angiae01EncryptStream.js';
 export type { Angiae01EncryptOptions } from './angiae01EncryptStream.js';
 export {
+  decryptAngiae01ExportToBuffer,
   decryptAngiae01StreamChunks,
   decryptAngiae01StreamToBuffer,
+  openAngiae01ExportWebReadStream,
   openAngiae01WebReadStream,
 } from './angiae01ObjectStreams.js';
-export type { DecryptObjectStreamParams } from './angiae01ObjectStreams.js';
+export type { DecryptExportStreamParams, DecryptObjectStreamParams } from './angiae01ObjectStreams.js';
+export {
+  ANGIAE01_EXPORT_DEK_VERSION,
+  WRAPPED_EXPORT_DEK_BYTES,
+  generateExportDek,
+  unwrapExportDek,
+  wrapExportDek,
+} from './exportDataKeyWrap.js';
+export type { UnwrapExportDekInput, WrapExportDekInput, WrappedExportDek } from './exportDataKeyWrap.js';
 export { computeBlindIndex, computeSha256BlindIndex } from './blindIndex.js';
 export type { BlindIndexInput, Sha256BlindIndexInput } from './blindIndex.js';
 export { canonicalizeNumericString } from './canonicalizeNumericString.js';

@@ -41,8 +41,10 @@ export function createMemoryObjectStorage() {
   };
   const reader: ObjectReader = {
     get: async (key) => {
-      const object = objects.get(key);
-      return object ? { body: new Blob([object.body]).stream(), contentType: object.contentType } : null;
+      const o = objects.get(key);
+      return o
+        ? { body: new Blob([o.body]).stream(), contentType: o.contentType, contentLength: o.body.byteLength }
+        : null;
     },
   };
   // Lần xóa theo tiền tố kế tiếp ném lỗi (giả lập S3 hỏng sau COMMIT xóa hồ sơ).

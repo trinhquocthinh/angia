@@ -45,6 +45,7 @@ export function registerDataExportRoutes(app: OpenAPIHono<AppEnv>, deps: DataExp
     const file = await openDataExport(deps, session.account.id, c.req.valid('param').id);
     if (!file) return c.json(...errorJson('ERR_NOT_FOUND'));
     c.header('Content-Type', 'application/zip');
+    if (file.contentLength !== undefined) c.header('Content-Length', String(file.contentLength));
     c.header('Content-Disposition', `attachment; filename="${file.filename}"`);
     return c.body(file.body, 200);
   });

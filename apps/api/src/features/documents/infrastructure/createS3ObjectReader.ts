@@ -24,6 +24,7 @@ export function createS3ObjectReader(
           return {
             body: object.Body.transformToWebStream() as ReadableStream<Uint8Array>,
             contentType: object.ContentType ?? ANGIAE01_CONTENT_TYPE,
+            ...(typeof object.ContentLength === 'number' ? { contentLength: object.ContentLength } : {}),
           };
         }
         const familyId = extractFamilyIdFromObjectKey(key);

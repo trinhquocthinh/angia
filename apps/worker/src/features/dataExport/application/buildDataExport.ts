@@ -18,8 +18,8 @@ export async function buildDataExport(
       return 'failed';
     }
     const key = `exports/${exportId}.zip`;
-    await deps.archive.write(key, exportEntries(deps, session, account, scope));
-    await session.markReady(key);
+    const wrapped = await deps.archive.write(exportId, key, exportEntries(deps, session, account, scope));
+    await session.markReady({ key, ...wrapped });
     return 'ready';
   });
 }

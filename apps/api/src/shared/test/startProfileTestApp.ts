@@ -1,7 +1,11 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { createGuideRepository } from '@src/features/guide/infrastructure/createGuideRepository.js';
 import type { RateLimitDependencies } from '@src/shared/rateLimit/application/ports.js';
 import { createProfileTestAccountDeletionDependencies } from './createProfileTestAccountDeletionDependencies.js';
-import { createProfileTestDataExportDependencies } from './createProfileTestDataExportDependencies.js';
+import {
+  TEST_HEALTH_MASTER_KEYS,
+  createProfileTestDataExportDependencies,
+} from './createProfileTestDataExportDependencies.js';
 import { createHouseholdLeaveRepository } from '@src/features/household/infrastructure/createHouseholdLeaveRepository.js';
 import { createHouseholdDependencies } from '@src/features/household/infrastructure/createHouseholdDependencies.js';
 import { createLegalRepository } from '@src/features/legal/infrastructure/createLegalRepository.js';
@@ -68,6 +72,7 @@ export interface ProfileTestOptions {
   redactionSuggestions?: RedactionSuggestionDependencies;
   quota?: Partial<QuotaLimits>;
   heavyRateLimit?: { perMinute: number; now(): number };
+  healthDataMasterKeys?: HealthMasterKeyRing;
 }
 
 // Repository dữ liệu sức khỏe theo hồ sơ, đều chạy trên PostgreSQL thật qua withFamilyScope.
@@ -99,6 +104,21 @@ function profileTestAccount(options: ProfileTestOptions) {
   return account;
 }
 
+function createTestExportDeps(
+  database: Database,
+  boss: PgBoss,
+  reader: ReturnType<typeof createMemoryObjectStorage>['reader'],
+  options: ProfileTestOptions,
+) {
+  return createProfileTestDataExportDependencies(
+    database,
+    boss,
+    reader,
+    options.now,
+    options.healthDataMasterKeys ?? TEST_HEALTH_MASTER_KEYS,
+  );
+}
+
 function buildApp(
   database: Database,
   appBaseUrl: string,
@@ -119,7 +139,7 @@ function buildApp(
     },
     ...createHouseholdDependencies(database, appBaseUrl, 'test-invitation-key'.repeat(3)),
     legal: createLegalRepository(database),
-    dataExport: createProfileTestDataExportDependencies(database, boss, memory.reader, options.now),
+    dataExport: createTestExportDeps(database, boss, memory.reader, options),
     account,
     ...(options.push ? { push: options.push(database) } : {}),
     ...(options.redactionSuggestions ? { redactionSuggestions: options.redactionSuggestions } : {}),
@@ -217,6 +237,7 @@ export async function startProfileTestApp(
     holdNextPut: memory.holdNextPut,
     failNextDeletePrefix: memory.failNextDeletePrefix,
     codec: createProfileLinkTokenCodec(TEST_COOKIE_SECRET),
+    masterKeys: options.healthDataMasterKeys ?? TEST_HEALTH_MASTER_KEYS,
   };
 }
 export type ProfileTestApp = Awaited<ReturnType<typeof startProfileTestApp>>;

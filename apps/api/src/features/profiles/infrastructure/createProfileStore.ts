@@ -1,12 +1,33 @@
 import { createProfileGuardianStore } from '../guardians/infrastructure/createProfileGuardianStore.js';
 import { createProfileConsentStore } from './createProfileConsentStore.js';
 import { PURGE_PROFILE_OBJECTS_DELAY_SECONDS, PURGE_PROFILE_OBJECTS_QUEUE } from '@angia/contracts';
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull, or, sql } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
-import { accounts, healthProfiles } from '@src/shared/db/schema/index.js';
+import { accounts, dataExports, healthProfiles, removedMemberWindows } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import { toPgBossDb } from '@src/shared/queue/toPgBossDb.js';
 import type { ProfileStore } from '../application/ports.js';
+
+async function deleteProfileWithExports(tx: FamilyScopedTx, familyId: string, id: string): Promise<void> {
+  await tx
+    .delete(dataExports)
+    .where(
+      or(
+        eq(dataExports.profileId, id),
+        and(
+          isNull(dataExports.profileId),
+          sql`(EXISTS (SELECT 1 FROM accounts a WHERE a.id = ${dataExports.accountId} AND a.family_id = ${familyId} AND a.health_profile_id = ${id}) OR EXISTS (SELECT 1 FROM removed_member_windows w WHERE w.account_id = ${dataExports.accountId} AND w.family_id = ${familyId} AND w.health_profile_id = ${id}))`,
+        ),
+      ),
+    );
+  await tx
+    .update(removedMemberWindows)
+    .set({ healthProfileId: null })
+    .where(and(eq(removedMemberWindows.familyId, familyId), eq(removedMemberWindows.healthProfileId, id)));
+  await tx
+    .delete(healthProfiles)
+    .where(and(eq(healthProfiles.id, id), eq(healthProfiles.familyId, familyId)));
+}
 
 // Mọi thao tác dùng transaction đã có SET LOCAL app.family_id; bộ lọc bổ sung phòng thủ theo chiều sâu.
 export function createProfileStore(tx: FamilyScopedTx, familyId: string, boss: PgBoss): ProfileStore {
@@ -57,10 +78,8 @@ export function createProfileStore(tx: FamilyScopedTx, familyId: string, boss: P
       if (!profile) throw new Error('Không cập nhật được hồ sơ');
       return profile;
     },
-    // FK ON DELETE CASCADE xóa mọi dữ liệu phụ thuộc; accounts.health_profile_id → NULL (BR-010).
-    deleteProfile: async (id) => {
-      await tx.delete(healthProfiles).where(sameProfile(id));
-    },
+    // FK ON DELETE CASCADE xóa mọi dữ liệu phụ thuộc; xóa gói xuất liên quan và gỡ tham chiếu cửa sổ trước khi xóa hồ sơ.
+    deleteProfile: (id) => deleteProfileWithExports(tx, familyId, id),
     // Cùng transaction: COMMIT thì job chắc chắn có, rollback thì không (SPEC-007).
     enqueuePurge: async (job) => {
       const jobId = await boss.send(PURGE_PROFILE_OBJECTS_QUEUE, job, {

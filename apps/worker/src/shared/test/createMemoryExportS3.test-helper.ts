@@ -9,6 +9,7 @@ import {
 
 export function createMemoryExportS3() {
   const objects = new Map<string, Uint8Array>();
+  const contentTypes = new Map<string, string | undefined>();
   const parts: Uint8Array[] = [];
   const events: string[] = [];
   const state = { fail: '', creates: 0, aborts: 0 };
@@ -20,6 +21,7 @@ export function createMemoryExportS3() {
       if (command instanceof CreateMultipartUploadCommand) {
         state.creates++;
         parts.length = 0;
+        contentTypes.set(command.input.Key!, command.input.ContentType);
         return { UploadId: 'upload' };
       }
       if (command instanceof UploadPartCommand) {
@@ -47,5 +49,5 @@ export function createMemoryExportS3() {
       throw new Error('unsupported_command');
     },
   } as unknown as S3Client;
-  return { client, objects, parts, events, state };
+  return { client, objects, contentTypes, parts, events, state };
 }

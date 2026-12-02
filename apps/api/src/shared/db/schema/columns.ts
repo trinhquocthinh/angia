@@ -1,7 +1,11 @@
 import { type SQL, sql } from 'drizzle-orm';
-import { pgPolicy, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { customType, pgPolicy, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { families } from './families.js';
 import { newId } from './newId.js';
+
+export const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => 'bytea',
+});
 
 export const idColumn = () => uuid('id').primaryKey().$defaultFn(newId);
 

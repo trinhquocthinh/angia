@@ -1,9 +1,12 @@
+import type { KeyObject } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { createAngiae01DecryptStream } from './angiae01DecryptStream.js';
 import {
   ANGIAE01_HEADER_BYTES,
+  buildAngiae01ExportAadPrefix,
   buildAngiae01ObjectAadPrefix,
   parseAngiae01Header,
+  type Angiae01Header,
   type FamilyObjectKeyProvider,
 } from './angiae01Format.js';
 import { EncryptionIntegrityError } from './errors.js';
@@ -16,14 +19,26 @@ export interface DecryptObjectStreamParams {
   readonly maxPlaintextBytes?: number;
 }
 
+export interface DecryptExportStreamParams {
+  readonly source: Readable | AsyncIterable<Uint8Array>;
+  readonly exportId: string;
+  readonly objectKey: string;
+  readonly key: KeyObject;
+  readonly maxPlaintextBytes?: number;
+}
+
 function destroySource(source: Readable | AsyncIterable<Uint8Array>, err?: Error): void {
   if (source instanceof Readable && !source.destroyed) {
     source.destroy(err);
   }
 }
 
-async function prepareDecryption(params: DecryptObjectStreamParams): Promise<Readable> {
-  const iterator = params.source[Symbol.asyncIterator]();
+async function prepareDecryptionWithResolver(
+  source: Readable | AsyncIterable<Uint8Array>,
+  maxPlaintextBytes: number | undefined,
+  resolve: (header: Angiae01Header) => Promise<{ readonly key: KeyObject; readonly aadPrefixBytes: Buffer }>,
+): Promise<Readable> {
+  const iterator = source[Symbol.asyncIterator]();
   const headerChunks: Buffer[] = [];
   let headerBytes = 0;
   try {
@@ -36,12 +51,12 @@ async function prepareDecryption(params: DecryptObjectStreamParams): Promise<Rea
     const combined = Buffer.concat(headerChunks);
     const header = parseAngiae01Header(combined.subarray(0, ANGIAE01_HEADER_BYTES));
     const remainder = combined.subarray(ANGIAE01_HEADER_BYTES);
-    const key = await params.keyProvider.getObjectKeyByVersion(params.familyId, header.dekVersion);
+    const { key, aadPrefixBytes } = await resolve(header);
     const decryptTransform = createAngiae01DecryptStream({
       key,
-      aadPrefixBytes: buildAngiae01ObjectAadPrefix(params.familyId, params.objectKey),
+      aadPrefixBytes,
       preParsedHeader: header,
-      ...(params.maxPlaintextBytes !== undefined ? { maxPlaintextBytes: params.maxPlaintextBytes } : {}),
+      ...(maxPlaintextBytes !== undefined ? { maxPlaintextBytes } : {}),
     });
     async function* replayAndContinue(): AsyncGenerator<Uint8Array> {
       try {
@@ -59,25 +74,20 @@ async function prepareDecryption(params: DecryptObjectStreamParams): Promise<Rea
     upstream.on('error', (err) => decryptTransform.destroy(err));
     decryptTransform.on('close', () => {
       upstream.destroy();
-      destroySource(params.source);
+      destroySource(source);
     });
     return upstream.pipe(decryptTransform);
   } catch (error) {
-    destroySource(params.source);
+    destroySource(source);
     if (typeof iterator.return === 'function') await iterator.return().catch(() => undefined);
     throw error;
   }
 }
 
-export async function openAngiae01WebReadStream(
-  params: DecryptObjectStreamParams,
-): Promise<ReadableStream<Uint8Array>> {
-  const nodeStream = await prepareDecryption(params);
-  return Readable.toWeb(nodeStream) as ReadableStream<Uint8Array>;
-}
-
-export async function decryptAngiae01StreamToBuffer(params: DecryptObjectStreamParams): Promise<Buffer> {
-  const nodeStream = await prepareDecryption(params);
+async function collectNodeStream(
+  source: Readable | AsyncIterable<Uint8Array>,
+  nodeStream: Readable,
+): Promise<Buffer> {
   const chunks: Buffer[] = [];
   try {
     for await (const chunk of nodeStream as AsyncIterable<Buffer>) {
@@ -85,16 +95,46 @@ export async function decryptAngiae01StreamToBuffer(params: DecryptObjectStreamP
     }
     return Buffer.concat(chunks);
   } catch (error) {
-    destroySource(params.source);
+    destroySource(source);
     nodeStream.destroy();
     throw error;
   }
 }
 
+function prepareObjectDecryption(params: DecryptObjectStreamParams): Promise<Readable> {
+  return prepareDecryptionWithResolver(params.source, params.maxPlaintextBytes, async (header) => ({
+    key: await params.keyProvider.getObjectKeyByVersion(params.familyId, header.dekVersion),
+    aadPrefixBytes: buildAngiae01ObjectAadPrefix(params.familyId, params.objectKey),
+  }));
+}
+
+function prepareExportDecryption(params: DecryptExportStreamParams): Promise<Readable> {
+  return prepareDecryptionWithResolver(params.source, params.maxPlaintextBytes, async (header) => {
+    if (header.dekVersion !== 0) {
+      throw new EncryptionIntegrityError('Header ANGIAE01 gói xuất bắt buộc dek_version = 0.');
+    }
+    return {
+      key: params.key,
+      aadPrefixBytes: buildAngiae01ExportAadPrefix(params.exportId, params.objectKey),
+    };
+  });
+}
+
+export async function openAngiae01WebReadStream(
+  params: DecryptObjectStreamParams,
+): Promise<ReadableStream<Uint8Array>> {
+  const nodeStream = await prepareObjectDecryption(params);
+  return Readable.toWeb(nodeStream) as ReadableStream<Uint8Array>;
+}
+
+export async function decryptAngiae01StreamToBuffer(params: DecryptObjectStreamParams): Promise<Buffer> {
+  return collectNodeStream(params.source, await prepareObjectDecryption(params));
+}
+
 export async function* decryptAngiae01StreamChunks(
   params: DecryptObjectStreamParams,
 ): AsyncGenerator<Uint8Array> {
-  const nodeStream = await prepareDecryption(params);
+  const nodeStream = await prepareObjectDecryption(params);
   try {
     for await (const chunk of nodeStream as AsyncIterable<Uint8Array>) {
       yield chunk;
@@ -103,4 +143,15 @@ export async function* decryptAngiae01StreamChunks(
     destroySource(params.source);
     nodeStream.destroy();
   }
+}
+
+export async function openAngiae01ExportWebReadStream(
+  params: DecryptExportStreamParams,
+): Promise<ReadableStream<Uint8Array>> {
+  const nodeStream = await prepareExportDecryption(params);
+  return Readable.toWeb(nodeStream) as ReadableStream<Uint8Array>;
+}
+
+export async function decryptAngiae01ExportToBuffer(params: DecryptExportStreamParams): Promise<Buffer> {
+  return collectNodeStream(params.source, await prepareExportDecryption(params));
 }

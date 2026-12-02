@@ -1,4 +1,12 @@
 import { randomUUID } from 'node:crypto';
+import { Readable } from 'node:stream';
+import {
+  ANGIAE01_CONTENT_TYPE,
+  ANGIAE01_MAGIC,
+  decryptAngiae01ExportToBuffer,
+  loadHealthMasterKeys,
+  unwrapExportDek,
+} from '@angia/crypto';
 import { strFromU8, unzipSync } from 'fflate';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
@@ -8,6 +16,10 @@ import { buildDataExport } from '../application/buildDataExport.js';
 import { createDataExportRepository } from './createDataExportRepository.js';
 import { createExportArchive } from './createExportArchive.js';
 import { createExportImageReader } from './createExportImageReader.js';
+
+const masterKeys = loadHealthMasterKeys({
+  masterKeysEnv: `k1:${Buffer.alloc(32, 0x44).toString('base64')}`,
+});
 
 let fixture: Awaited<ReturnType<typeof createSanitizePgFixture>>;
 let seed: Awaited<ReturnType<typeof seedDataExport>>;
@@ -32,13 +44,25 @@ async function run(profileId: string | null = null) {
   }
   const deps = {
     repository: createDataExportRepository(fixture.pool),
-    archive: createExportArchive(s3.client, 'bucket'),
+    archive: createExportArchive(s3.client, 'bucket', masterKeys),
     images: createExportImageReader(s3.client, 'bucket'),
   };
   const outcome = await buildDataExport(deps, exportId);
   const row = (await fixture.owner.query(`SELECT * FROM data_exports WHERE id=$1`, [exportId])).rows[0];
-  const bytes = s3.objects.get(`exports/${exportId}.zip`);
-  return { exportId, outcome, row, zip: bytes ? unzipSync(bytes) : {}, s3, deps };
+  const objectKey = `exports/${exportId}.zip`;
+  const raw = s3.objects.get(objectKey);
+  let zip: Record<string, Uint8Array> = {};
+  if (raw && row?.kek_id && row?.wrapped_key) {
+    const key = unwrapExportDek(masterKeys, { exportId, kekId: row.kek_id, wrappedKey: row.wrapped_key });
+    const decrypted = await decryptAngiae01ExportToBuffer({
+      source: Readable.from([raw]),
+      exportId,
+      objectKey,
+      key,
+    });
+    zip = unzipSync(decrypted);
+  }
+  return { exportId, outcome, row, raw, zip, s3, deps };
 }
 function assertOnlyProfile(zip: Record<string, Uint8Array>, target: typeof seed.mother) {
   expect(Object.keys(zip).sort()).toEqual(
@@ -69,9 +93,14 @@ function assertOnlyProfile(zip: Record<string, Uint8Array>, target: typeof seed.
     Buffer.from(target.marker),
   );
 }
-it('TC-819: self chỉ xuất Mẹ, ảnh đã che, ready 24 giờ và chạy lại không ghi thêm', async () => {
+it('TC-819 & TC-949: self chỉ xuất Mẹ, object S3 mã hóa ANGIAE01 kèm wrapped_key và chạy lại bỏ qua', async () => {
   const result = await run();
   expect(result.outcome).toBe('ready');
+  expect(Buffer.from(result.raw!.subarray(0, 8)).equals(ANGIAE01_MAGIC)).toBe(true);
+  expect(result.s3.contentTypes.get(`exports/${result.exportId}.zip`)).toBe(ANGIAE01_CONTENT_TYPE);
+  expect(Buffer.from(result.raw!).toString('utf8')).not.toContain(seed.mother.marker);
+  expect(result.row.kek_id).toBe('k1');
+  expect(Buffer.from(result.row.wrapped_key).byteLength).toBe(60);
   assertOnlyProfile(result.zip, seed.mother);
   const account = JSON.parse(strFromU8(result.zip['account.json']!));
   expect(account.id).toBe(seed.mother.accountId);
@@ -99,6 +128,8 @@ it('TC-821: main không xuất hồ sơ Bố liên kết tài khoản khác', as
   expect(result.outcome).toBe('failed');
   expect(result.row.status).toBe('failed');
   expect(result.row.object_key).toBeNull();
+  expect(result.row.kek_id).toBeNull();
+  expect(result.row.wrapped_key).toBeNull();
   expect(result.s3.state.creates).toBe(0);
 });
 it('TC-821: không xuất hồ sơ nhà khác', async () => {

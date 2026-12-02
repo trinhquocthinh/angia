@@ -32,11 +32,12 @@ export function createExportSession(
       return rows.map((row) => ({ familyId: row.family_id, profileId: row.health_profile_id }));
     },
     leaveRemovedWindowScope: () => leaveDataExportRole(client),
-    markReady: async (key) => {
+    markReady: async ({ key, kekId, wrappedKey }) => {
       await client.query(
-        `UPDATE data_exports SET status='ready',object_key=$2,expires_at=now()+interval '24 hours'
-        WHERE id=$1 AND status='pending'`,
-        [exportId, key],
+        `UPDATE data_exports
+         SET status='ready',object_key=$2,expires_at=now()+interval '24 hours',kek_id=$3,wrapped_key=$4
+         WHERE id=$1 AND status='pending'`,
+        [exportId, key, kekId, wrappedKey],
       );
     },
     markFailed: async () => {

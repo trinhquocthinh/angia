@@ -203,7 +203,7 @@ try {
     boss,
     {
       repository: createDataExportRepository(pool),
-      archive: createExportArchive(createS3Client(config), config.S3_BUCKET),
+      archive: createExportArchive(createS3Client(config), config.S3_BUCKET, config.healthDataMasterKeys),
       images: createExportImageReader(createS3Client(config), config.S3_BUCKET),
     },
     logger,

@@ -12,8 +12,8 @@ export async function createIsolationTarget(
   const pain = await seedPainJournal(t, victim.main, victim.profile.id);
   const exportId = randomUUID();
   await t.owner.query(
-    `INSERT INTO data_exports(id,account_id,status,object_key,expires_at)
-     VALUES($1,$2,'ready',$3,now()+interval '24 hours')`,
+    `INSERT INTO data_exports(id,account_id,status,object_key,expires_at,kek_id,wrapped_key)
+     VALUES($1,$2,'ready',$3,now()+interval '24 hours','k1',decode(repeat('ab', 60), 'hex'))`,
     [exportId, victim.main.accountId, `exports/${exportId}.zip`],
   );
   return {

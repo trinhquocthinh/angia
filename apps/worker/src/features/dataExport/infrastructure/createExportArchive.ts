@@ -1,22 +1,73 @@
+import { createSecretKey, type KeyObject } from 'node:crypto';
+import type { Transform } from 'node:stream';
 import type { S3Client } from '@aws-sdk/client-s3';
+import {
+  ANGIAE01_EXPORT_DEK_VERSION,
+  buildAngiae01ExportAadPrefix,
+  createAngiae01EncryptStream,
+  generateExportDek,
+  type HealthMasterKeyRing,
+  wrapExportDek,
+} from '@angia/crypto';
 import { Zip, ZipDeflate, ZipPassThrough } from 'fflate';
 import type { DataExportDependencies } from '../application/ports.js';
 import { createMultipartSink } from './createMultipartSink.js';
 
-export function createExportArchive(client: S3Client, bucket: string): DataExportDependencies['archive'] {
+function createExportEncryptor(exportId: string, key: string, exportKey: KeyObject) {
+  const chunks: Buffer[] = [];
+  let streamError: Error | null = null;
+  const stream = createAngiae01EncryptStream({
+    dekVersion: ANGIAE01_EXPORT_DEK_VERSION,
+    key: exportKey,
+    aadPrefixBytes: buildAngiae01ExportAadPrefix(exportId, key),
+  });
+  stream.on('data', (chunk: Buffer) => chunks.push(chunk));
+  stream.on('error', (error: Error) => {
+    streamError = error;
+  });
   return {
-    write: async (key, entries) => {
+    stream,
+    takeChunks: () => {
+      if (streamError) throw streamError;
+      return chunks.splice(0, chunks.length);
+    },
+  };
+}
+
+function closeEncryptStream(stream: Transform): Promise<void> {
+  return new Promise((resolve, reject) => {
+    stream.once('error', reject);
+    stream.once('end', resolve);
+    stream.end();
+  });
+}
+
+export function createExportArchive(
+  client: S3Client,
+  bucket: string,
+  masterKeys: HealthMasterKeyRing,
+): DataExportDependencies['archive'] {
+  return {
+    write: async (exportId, key, entries) => {
+      const dek = generateExportDek();
+      let exportKey: KeyObject;
+      let wrapped: { kekId: string; wrappedKey: Buffer };
+      try {
+        wrapped = wrapExportDek(masterKeys, { exportId, dek });
+        exportKey = createSecretKey(dek);
+      } finally {
+        dek.fill(0);
+      }
       const sink = await createMultipartSink(client, bucket, key);
-      const chunks: Uint8Array[] = [];
+      const encryptor = createExportEncryptor(exportId, key, exportKey);
       let zipError: Error | null = null;
       const zip = new Zip((error, data) => {
         if (error) zipError = error;
-        else chunks.push(data);
+        else encryptor.stream.write(data);
       });
       const drain = async () => {
         if (zipError) throw zipError;
-        for (const chunk of chunks) await sink.append(chunk);
-        chunks.length = 0;
+        for (const chunk of encryptor.takeChunks()) await sink.append(chunk);
       };
       try {
         for await (const entry of entries) {
@@ -30,10 +81,14 @@ export function createExportArchive(client: S3Client, bucket: string): DataExpor
           await drain();
         }
         zip.end();
-        await drain();
+        if (zipError) throw zipError;
+        await closeEncryptStream(encryptor.stream);
+        for (const chunk of encryptor.takeChunks()) await sink.append(chunk);
         await sink.complete();
+        return wrapped;
       } catch (error) {
         zip.terminate();
+        encryptor.stream.destroy();
         await sink.abort().catch(() => undefined);
         throw error;
       }

@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import type { RateLimitDependencies } from '@src/shared/rateLimit/application/ports.js';
 import type { ObjectReader } from '@src/features/documents/application/reviewPorts.js';
 
@@ -23,15 +24,21 @@ export interface ExportRecord {
   expiresAt: Date | null;
   createdAt: Date;
 }
+export interface OpenableExportRecord extends ExportRecord {
+  kekId: string | null;
+  wrappedKey: Buffer | null;
+}
 export interface DataExportRepository {
   withRequest(
     accountId: string,
     work: (session: ExportRequestSession) => Promise<ExportRequestResult>,
   ): Promise<ExportRequestResult>;
   find(accountId: string, id: string): Promise<ExportRecord | null>;
+  findForOpen(accountId: string, id: string): Promise<OpenableExportRecord | null>;
 }
 export interface DataExportDependencies {
   repository: DataExportRepository;
   reader: ObjectReader;
+  masterKeys: HealthMasterKeyRing;
   now(): Date;
 }
