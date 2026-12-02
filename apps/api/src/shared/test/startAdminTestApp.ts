@@ -1,3 +1,4 @@
+import { TEST_HEALTH_MASTER_KEYS } from './createProfileTestDataExportDependencies.js';
 import { createHouseholdRepository } from '@src/features/household/infrastructure/createHouseholdRepository.js';
 import { createLegalRepository } from '@src/features/legal/infrastructure/createLegalRepository.js';
 import { createScanQuotaRepository } from '@src/features/scanQuota/infrastructure/createScanQuotaRepository.js';
@@ -76,7 +77,7 @@ export async function startAdminTestApp(options: AdminTestOptions = {}) {
     profileLinks: createStubProfileLinkDeps(),
     documents: createStubDocumentDeps(),
     ...createStubReviewDeps(),
-    household: createHouseholdRepository(database),
+    household: createHouseholdRepository(database, TEST_HEALTH_MASTER_KEYS),
     legal: createLegalRepository(database),
     healthProbes: { db: () => Promise.resolve(), storage: () => Promise.resolve() },
     auth: {

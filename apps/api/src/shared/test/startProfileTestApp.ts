@@ -104,6 +104,15 @@ function profileTestAccount(options: ProfileTestOptions) {
   return account;
 }
 
+function createTestHouseholdDeps(database: Database, appBaseUrl: string, options: ProfileTestOptions) {
+  return createHouseholdDependencies(
+    database,
+    appBaseUrl,
+    'test-invitation-key'.repeat(3),
+    options.healthDataMasterKeys ?? TEST_HEALTH_MASTER_KEYS,
+  );
+}
+
 function createTestExportDeps(
   database: Database,
   boss: PgBoss,
@@ -137,7 +146,7 @@ function buildApp(
       storage: memory.profileStorage,
       logger: createSilentLogger(),
     },
-    ...createHouseholdDependencies(database, appBaseUrl, 'test-invitation-key'.repeat(3)),
+    ...createTestHouseholdDeps(database, appBaseUrl, options),
     legal: createLegalRepository(database),
     dataExport: createTestExportDeps(database, boss, memory.reader, options),
     account,

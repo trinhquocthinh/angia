@@ -41,6 +41,7 @@ const SKELETON_TABLES = [
   'extraction_spend',
   'extractions',
   'families',
+  'family_data_keys',
   'family_deletion_requests',
   'family_extraction_spend',
   'family_invitations',
@@ -180,6 +181,7 @@ describe('runMigrations trên PostgreSQL rỗng', () => {
     });
     for (const { table, column } of [
       ...DATA_EXPORT_WINDOW_TABLES,
+      { table: 'family_data_keys', column: '' },
       { table: 'prescription_items', column: '' },
     ]) {
       expected.push({

@@ -27,6 +27,9 @@ const isolationPolicy = (using: SQL) =>
 // Bảng không gắn với hồ sơ: chặn hẳn khi đang ở phạm vi tự xem (fail closed, Tech Spec §3.9.3).
 export const familyIsolationPolicy = () => isolationPolicy(sql`${SAME_FAMILY} AND ${NOT_SELF_SCOPE}`);
 
+// Dành riêng cho family_data_keys: không gắn NOT_SELF_SCOPE để withSelfScope giải mã được dữ liệu hồ sơ.
+export const familySharedReadIsolationPolicy = () => isolationPolicy(SAME_FAMILY);
+
 // Bảng có quan hệ với hồ sơ: phạm vi tự xem chỉ thấy dòng thỏa điều kiện; ngoài phạm vi này hành vi như cũ.
 export const selfIsolationPolicyWhen = (belongsToSelf: SQL) =>
   isolationPolicy(sql`${SAME_FAMILY} AND (${NOT_SELF_SCOPE} OR ${belongsToSelf})`);

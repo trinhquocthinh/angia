@@ -119,7 +119,12 @@ const app = createApp({
     storage: createProfileObjectStorage(s3, config.S3_BUCKET),
     logger: logger,
   },
-  ...createHouseholdDependencies(db, config.APP_BASE_URL, config.INVITATION_ENCRYPTION_KEY),
+  ...createHouseholdDependencies(
+    db,
+    config.APP_BASE_URL,
+    config.INVITATION_ENCRYPTION_KEY,
+    config.healthDataMasterKeys,
+  ),
   legal: createLegalRepository(db),
   account: createAccountServerDependencies({
     db,

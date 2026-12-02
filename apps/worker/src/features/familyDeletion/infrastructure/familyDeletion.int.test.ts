@@ -42,7 +42,16 @@ describe('SPEC-069: execute-family-deletion trên PostgreSQL thật, role app NO
     const aProfileExport = await seedReadyExport(a.accountId, a.profileId);
     const removedExport = await seedReadyExport(removedMemberId, null);
     const bExport = await seedReadyExport(b.accountId, null);
+    for (const familyId of [a.familyId, b.familyId]) {
+      await fx.owner.query(
+        `INSERT INTO family_data_keys(family_id,dek_version,state,kek_id,wrapped_dek)
+         VALUES($1,1,'active','k1',$2)`,
+        [familyId, randomBytes(60)],
+      );
+    }
     expect(await run()).toEqual({ executed: 1, cancelled: 0, failed: 0 });
+    expect(await count('SELECT count(*) n FROM family_data_keys WHERE family_id=$1', [a.familyId])).toBe(0);
+    expect(await count('SELECT count(*) n FROM family_data_keys WHERE family_id=$1', [b.familyId])).toBe(1);
     expect(
       await count('SELECT count(*) n FROM data_exports WHERE id IN ($1,$2,$3)', [
         aSelfExport,
@@ -162,6 +171,7 @@ describe('SPEC-069: execute-family-deletion trên PostgreSQL thật, role app NO
     expect(rows).toEqual([
       'accounts',
       'admin_audit_events',
+      'family_data_keys',
       'family_deletion_requests',
       'family_extraction_spend',
       'family_invitations',

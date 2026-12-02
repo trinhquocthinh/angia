@@ -1,3 +1,4 @@
+import { TEST_HEALTH_MASTER_KEYS } from './createProfileTestDataExportDependencies.js';
 import { createAdminAccountDependencies } from '@src/createAdminAccountDependencies.js';
 import { createUsernameHasher } from '@src/features/account/infrastructure/createUsernameHasher.js';
 import { createEmailPasswordResets } from '@src/features/account/infrastructure/createEmailPasswordResets.js';
@@ -119,7 +120,12 @@ function buildRegistrationApp(db: Database, account: AppDependencies['account'])
   return createApp({
     ...createAdminAccountDependencies(db),
     ...createStubReviewDeps(),
-    ...createHouseholdDependencies(db, account.appBaseUrl, 'test-invitation-key'.repeat(3)),
+    ...createHouseholdDependencies(
+      db,
+      account.appBaseUrl,
+      'test-invitation-key'.repeat(3),
+      TEST_HEALTH_MASTER_KEYS,
+    ),
     legal: createLegalRepository(db),
     medications: createMedicationRepository(db),
     profileLinks: createStubProfileLinkDeps(),

@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { createInvitationVerifier } from '@src/features/account/infrastructure/createInvitationVerifier.js';
 import { createProfileGuardianRepository } from '@src/features/profiles/guardians/infrastructure/createProfileGuardianRepository.js';
 import { createHouseholdDeletionRepository } from './createHouseholdDeletionRepository.js';
@@ -9,12 +10,17 @@ import { createHouseholdInvitationRepository } from './createHouseholdInvitation
 import { createInvitationAcceptanceRepository } from './createInvitationAcceptanceRepository.js';
 import { createFoundingInvitationRepository } from './createFoundingInvitationRepository.js';
 
-export function createHouseholdDependencies(db: Database, appBaseUrl: string, invitationSecret: string) {
+export function createHouseholdDependencies(
+  db: Database,
+  appBaseUrl: string,
+  invitationSecret: string,
+  masterKeys: HealthMasterKeyRing,
+) {
   return {
     profileGuardians: createProfileGuardianRepository(db),
     householdDeletion: createHouseholdDeletionRepository(db),
     householdOwnership: createHouseholdOwnershipRepository(db),
-    household: createHouseholdRepository(db),
+    household: createHouseholdRepository(db, masterKeys),
     householdMembership: createHouseholdMembershipRepository(db),
     householdInvitations: {
       repository: createHouseholdInvitationRepository(db, invitationSecret),
