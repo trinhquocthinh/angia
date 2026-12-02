@@ -125,7 +125,7 @@ it('TC-925: menu tài khoản luôn có mục Quản lý tài khoản trước �
   expect(html).toContain('href="/account"');
   expect(html.indexOf('Quản lý tài khoản')).toBeLessThan(html.indexOf('Đăng xuất'));
 });
-it('menu tài khoản có công tắc Chữ to (Người lớn tuổi) và chủ hộ mở thẳng /profiles/$profileId', () => {
+it('menu tài khoản không lặp công tắc Chữ to (đã đưa vào Quản lý tài khoản) và chủ hộ mở thẳng /profiles/$profileId', () => {
   const html = renderToStaticMarkup(
     <TextSizeProvider>
       <ThemeProvider>
@@ -143,7 +143,8 @@ it('menu tài khoản có công tắc Chữ to (Người lớn tuổi) và chủ
       </ThemeProvider>
     </TextSizeProvider>,
   );
-  expect(html).toContain('Chữ to · Người lớn tuổi');
-  expect(html).toContain('role="switch"');
+  expect(html).not.toContain('Chữ to · Người lớn tuổi');
+  expect(html).not.toContain('role="switch"');
+  expect(html).toContain('href="/account"');
   expect(html).toContain('href="/profiles/$profileId"');
 });

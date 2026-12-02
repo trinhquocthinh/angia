@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import { VisitSummaryLink } from '@src/features/visitSummary/presentation/VisitSummaryLink';
 import type { ProfileListItem, ProfileSession } from '../../application/ports';
+import { ProfileConditionSearch } from './ProfileConditionSearch';
 import { ProfileConsentStatus } from './ProfileConsentStatus';
 import { ProfileDeleteSection } from './ProfileDeleteSection';
 import { ProfileDirectory } from './ProfileDirectory';
@@ -34,6 +35,9 @@ export function ProfileOverview({ profile, session }: { profile: ProfileListItem
           profile.consentStatus !== 'confirmed' ? <ProfileConsentStatus profile={profile} /> : undefined
         }
       />
+      {session.role === 'main' && profile.consentStatus === 'confirmed' && (
+        <ProfileConditionSearch profile={profile} session={session} />
+      )}
       <ProfileDirectory profile={profile} session={session} />
       <ProfileDeleteSection profile={profile} session={session} />
     </div>

@@ -82,7 +82,7 @@
             "url": "https://angia.toniboy.io.vn/gioi-thieu",
             "applicationCategory": "HealthApplication",
             "operatingSystem": "Web",
-            "softwareVersion": "1.0",
+            "softwareVersion": "1.1.0",
             "inLanguage": "vi-VN",
             "areaServed": {
               "@type": "Country",
@@ -103,7 +103,7 @@
             "url": "https://angia.toniboy.io.vn/gioi-thieu",
             "name": "AN GIA – Mẹ uống thuốc chưa? Mở sổ là biết",
             "inLanguage": "vi-VN",
-            "dateModified": "2026-12-01",
+            "dateModified": "2026-12-02",
             "about": { "@id": "https://angia.toniboy.io.vn/#app" }
           },
           {
@@ -661,7 +661,7 @@
             <h3 class="intro-h3">Giao diện Hồ sơ của tôi rõ chữ cho người lớn tuổi</h3>
             <p>
               Hỗ trợ bật chế độ Chữ lớn (20px, nút bấm rộng, ẩn bớt chữ phụ) và Giao diện tối dịu mắt ngay
-              trong menu tài khoản để bố mẹ mở máy là đọc rõ ngay.
+              trong mục Quản lý tài khoản để bố mẹ mở máy là đọc rõ ngay.
             </p>
             <div class="intro-shot-box" data-shot-stage data-active-view="desktop">
               <img
@@ -814,17 +814,18 @@
       </section>
 
       <!-- 9. FINAL CTA -->
-      <section class="intro-section">
+      <section class="intro-section intro-cta-section">
         <div class="intro-container">
           <div class="intro-cta-panel">
-            <div>
+            <div class="intro-cta-copy">
+              <span class="intro-eyebrow">Bắt đầu miễn phí</span>
               <h2 class="intro-h2">Lập sổ thuốc cho cả nhà ngay hôm nay</h2>
               <p class="intro-cta-quote">
                 Mất vài phút để tạo sổ và chụp tờ đơn đầu tiên. Từ mai, cả nhà cùng biết mẹ đã uống thuốc
                 chưa.
               </p>
             </div>
-            <div class="intro-hero-cta">
+            <div class="intro-cta-actions">
               <a class="intro-btn intro-btn-primary" href="/register">Tạo sổ miễn phí</a>
               <a class="intro-btn intro-btn-secondary" href="/login">Đăng nhập</a>
             </div>
@@ -834,23 +835,58 @@
     </main>
 
     <footer class="intro-footer">
-      <div class="intro-container intro-footer-grid">
-        <div>
-          <p>
-            <strong>AN GIA</strong> · Chăm chút từng thói quen, chở che từng thế hệ · Đơn vị vận hành:
-            <strong>QoLgroup</strong>
-          </p>
-          <p>Safira Khang Điền, 454 Võ Chí Công, Phường Long Trường, Thủ Đức, TP. Hồ Chí Minh, Việt Nam</p>
-          <p>
-            Liên hệ: <a href="mailto:koolmaster1408@gmail.com">koolmaster1408@gmail.com</a> · Phiên bản v1.0 ·
-            Cập nhật ngày 01/12/2026
-          </p>
+      <div class="intro-container">
+        <div class="intro-footer-top">
+          <div class="intro-footer-brand-col">
+            <a class="intro-footer-brand" href="/gioi-thieu">
+              <img class="intro-brand-logo" src="/logo.webp" width="40" height="40" alt="Logo AN GIA" />
+              <span class="intro-brand-text">
+                <span class="intro-brand-name">AN GIA</span>
+                <span class="intro-footer-tagline">Chăm chút từng thói quen, chở che từng thế hệ.</span>
+              </span>
+            </a>
+            <p class="intro-footer-desc">
+              Sổ sức khỏe chung cho gia đình Việt: lưu đơn thuốc, nhắc liều mỗi ngày và theo dõi chỉ số tại
+              nhà — miễn phí, không quảng cáo.
+            </p>
+            <div class="intro-footer-operator">
+              <p><strong>Đơn vị vận hành:</strong> QoLgroup</p>
+              <p>
+                Safira Khang Điền, 454 Võ Chí Công, Phường Long Trường, Thủ Đức, TP. Hồ Chí Minh, Việt Nam
+              </p>
+              <p>Liên hệ: <a href="mailto:koolmaster1408@gmail.com">koolmaster1408@gmail.com</a></p>
+            </div>
+          </div>
+
+          <nav class="intro-footer-col" aria-label="Điều hướng cuối trang">
+            <h2 class="intro-footer-heading">Khám phá</h2>
+            <ul class="intro-footer-list">
+              <li><a href="#van-de">Vấn đề &amp; giải pháp</a></li>
+              <li><a href="#cach-dung">Cách dùng 3 bước</a></li>
+              <li><a href="#bao-mat">Bảo mật &amp; riêng tư</a></li>
+              <li><a href="#vai-tro">Vai trò trong nhà</a></li>
+              <li><a href="#hoi-dap">Câu hỏi thường gặp</a></li>
+            </ul>
+          </nav>
+
+          <div class="intro-footer-col">
+            <h2 class="intro-footer-heading">Pháp lý &amp; tài nguyên</h2>
+            <ul class="intro-footer-list">
+              <li><a href="/legal-pdf/terms-v1-0.pdf">Điều khoản sử dụng (PDF)</a></li>
+              <li><a href="/legal-pdf/privacy-v1-0.pdf">Chính sách quyền riêng tư (PDF)</a></li>
+              <li><a href="/llms.txt">Tóm tắt cho AI (llms.txt)</a></li>
+              <li><a href="/register">Tạo sổ miễn phí</a></li>
+              <li><a href="/login">Đăng nhập sổ gia đình</a></li>
+            </ul>
+          </div>
         </div>
-        <div class="intro-footer-links">
-          <a href="#bao-mat">Bảo mật</a>
-          <a href="/legal-pdf/terms-v1-0.pdf">Điều khoản sử dụng</a>
-          <a href="/legal-pdf/privacy-v1-0.pdf">Chính sách quyền riêng tư</a>
-          <a href="/llms.txt">Tóm tắt cho AI (llms.txt)</a>
+
+        <div class="intro-footer-bottom">
+          <p>© 2026 QoLgroup · AN GIA. Bảo lưu mọi quyền.</p>
+          <p class="intro-footer-version">
+            <span class="intro-version-badge">Phiên bản v1.1.0</span>
+            <span>Cập nhật ngày 02/12/2026</span>
+          </p>
         </div>
       </div>
     </footer>

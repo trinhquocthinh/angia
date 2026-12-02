@@ -60,7 +60,8 @@
       const saved = readStored(THEME_KEY);
       const prefersDark =
         typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      root.dataset.theme = saved === 'light' || saved === 'dark' ? saved : prefersDark ? 'dark' : 'light';
+      root.dataset.theme =
+        saved === 'dark' ? 'dark' : saved === 'system' ? (prefersDark ? 'dark' : 'light') : 'light';
     }
     syncThemeButton(themeBtn);
     themeBtn?.addEventListener('click', () => {

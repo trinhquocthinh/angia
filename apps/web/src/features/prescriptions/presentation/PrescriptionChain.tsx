@@ -34,6 +34,9 @@ function PrescriptionChainRow({
           <p className="mt-1 text-body font-medium text-text-primary">
             {entry.facility ?? 'Không ghi nơi khám'}
           </p>
+          {entry.diagnosis && (
+            <p className="mt-0.5 text-caption text-text-secondary">Chẩn đoán: {entry.diagnosis}</p>
+          )}
           <div className="mt-2 flex flex-wrap items-center gap-2 text-caption">
             <span className="rounded-full bg-secondary-container px-3 py-0.5 font-semibold text-on-secondary-container tabular-nums">
               {entry.itemCount} dòng thuốc

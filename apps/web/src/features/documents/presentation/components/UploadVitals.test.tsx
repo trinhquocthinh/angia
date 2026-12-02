@@ -62,12 +62,6 @@ const props = {
   csrfToken: 'csrf',
   usage: null,
   profiles: [adult, child],
-  scanQuota: {
-    data: undefined,
-    isPending: false,
-    isError: false,
-    refetch: vi.fn(),
-  } as unknown as React.ComponentProps<typeof UploadWorkspace>['scanQuota'],
   loading: false,
   error: false,
   retry: vi.fn(),

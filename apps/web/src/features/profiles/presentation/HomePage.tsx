@@ -18,6 +18,7 @@ import { ProfileDialogs } from './components/ProfileDialogs';
 import { HomeHeading } from './components/HomeHeading';
 import { PendingReviewBanner } from './components/PendingReviewBanner';
 import { ProfileSearch } from './components/ProfileSearch';
+import { HomeFamilyUsageSection } from './components/HomeFamilyUsageSection';
 import './profiles.css';
 const repository = createProfilesRepository();
 const consentRepository = createMyConsentRepository();
@@ -90,6 +91,7 @@ export function HomePage() {
           showCard
         />
         {renderHomeBody(main, profiles, workspace, session.data, setDialog, setWithdrawing)}
+        {main && <HomeFamilyUsageSection session={session.data} />}
       </div>
       {main && (
         <ProfileDialogs

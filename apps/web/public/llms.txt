@@ -5,7 +5,7 @@
 ## Thông tin tổng quan
 
 - Tên sản phẩm: AN GIA
-- Phiên bản hiện hành: v1.0 (cập nhật ngày 30/11/2026)
+- Phiên bản hiện hành: v1.1.0 (cập nhật ngày 02/12/2026)
 - Đơn vị kiểm soát và vận hành dữ liệu: QoLgroup
 - Địa chỉ: Safira Khang Điền, 454 Võ Chí Công, Phường Long Trường, Thủ Đức, TP. Hồ Chí Minh, Việt Nam
 - Thư điện tử liên hệ: koolmaster1408@gmail.com

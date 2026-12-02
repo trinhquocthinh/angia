@@ -67,9 +67,9 @@ export function NewPainIssueDialog(props: NewPainIssueSheetProps) {
           event.preventDefault();
           void state.submit();
         }}
-        className="flex min-h-0 flex-1 flex-col overflow-hidden"
+        className="flex min-h-0 flex-auto flex-col overflow-hidden"
       >
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5">
+        <div className="min-h-0 flex-auto overflow-y-auto overscroll-contain p-5">
           <fieldset disabled={state.pending} className="min-w-0" aria-busy={state.pending}>
             {state.step === 1 ? (
               <NewPainIssueRegionStep

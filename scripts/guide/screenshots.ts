@@ -62,7 +62,7 @@ async function captureTarget(
     locale: 'vi-VN',
     timezoneId: 'Asia/Ho_Chi_Minh',
     reducedMotion: 'reduce',
-    deviceScaleFactor: 1,
+    deviceScaleFactor: 2,
   });
   try {
     const page = await context.newPage();
