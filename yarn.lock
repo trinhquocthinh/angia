@@ -10,6 +10,7 @@ __metadata:
   resolution: "@angia/api@workspace:apps/api"
   dependencies:
     "@angia/contracts": "workspace:*"
+    "@angia/crypto": "workspace:*"
     "@angia/web-push": "workspace:*"
     "@aws-sdk/client-s3": "npm:3.1139.0"
     "@hono/node-server": "npm:2.1.6"
@@ -43,6 +44,15 @@ __metadata:
   dependencies:
     typescript: "npm:5.9.3"
     zod: "npm:4.6.7"
+  languageName: unknown
+  linkType: soft
+
+"@angia/crypto@workspace:*, @angia/crypto@workspace:packages/crypto":
+  version: 0.0.0-use.local
+  resolution: "@angia/crypto@workspace:packages/crypto"
+  dependencies:
+    "@types/node": "npm:22.20.4"
+    typescript: "npm:5.9.3"
   languageName: unknown
   linkType: soft
 
@@ -99,6 +109,7 @@ __metadata:
   resolution: "@angia/worker@workspace:apps/worker"
   dependencies:
     "@angia/contracts": "workspace:*"
+    "@angia/crypto": "workspace:*"
     "@angia/web-push": "workspace:*"
     "@aws-sdk/client-s3": "npm:3.1139.0"
     "@opentelemetry/api": "npm:1.9.1"

@@ -1,3 +1,4 @@
+import { loadHealthMasterKeys, type HealthMasterKeyRing } from '@angia/crypto';
 import { z } from 'zod';
 
 // Nguồn duy nhất đọc biến môi trường của API (10-setup-and-ops-guide §3).
@@ -33,6 +34,9 @@ const apiEnvSchema = z.object({
   SESSION_COOKIE_SECRET: z.string().min(32),
   USERNAME_HASH_SECRET: z.string().min(32),
   INVITATION_ENCRYPTION_KEY: z.string().min(32),
+  // SPEC-087 (ADR-CRYPTO-001): ưu tiên HEALTH_DATA_MASTER_KEYS_FILE, fallback HEALTH_DATA_MASTER_KEYS.
+  HEALTH_DATA_MASTER_KEYS_FILE: z.string().default(''),
+  HEALTH_DATA_MASTER_KEYS: z.string().default(''),
   APP_BASE_URL: z.string().url(),
   REGISTRATION_POW_SECRET: z.string().min(32),
   ADMIN_GROUP_NAME: z.string().min(1),
@@ -70,7 +74,9 @@ const apiEnvSchema = z.object({
   OCR_MASK_URL: z.union([z.literal(''), z.string().url()]).default(''),
 });
 
-export type ApiConfig = z.infer<typeof apiEnvSchema>;
+export type ApiConfig = z.infer<typeof apiEnvSchema> & {
+  readonly healthDataMasterKeys: HealthMasterKeyRing;
+};
 
 export function loadApiConfig(env: NodeJS.ProcessEnv): ApiConfig {
   const config = apiEnvSchema.parse(env);
@@ -90,5 +96,15 @@ export function loadApiConfig(env: NodeJS.ProcessEnv): ApiConfig {
       throw new Error('Cần khai báo đầy đủ bộ GOOGLE_CLIENT_ID/CLIENT_SECRET/REDIRECT_URI hợp lệ.');
     }
   }
-  return config;
+  const healthDataMasterKeys = loadHealthMasterKeys({
+    masterKeysFile: config.HEALTH_DATA_MASTER_KEYS_FILE,
+    masterKeysEnv: config.HEALTH_DATA_MASTER_KEYS,
+    forbiddenSecrets: [
+      { name: 'SESSION_COOKIE_SECRET', value: config.SESSION_COOKIE_SECRET },
+      { name: 'USERNAME_HASH_SECRET', value: config.USERNAME_HASH_SECRET },
+      { name: 'INVITATION_ENCRYPTION_KEY', value: config.INVITATION_ENCRYPTION_KEY },
+      { name: 'REGISTRATION_POW_SECRET', value: config.REGISTRATION_POW_SECRET },
+    ],
+  });
+  return { ...config, healthDataMasterKeys };
 }

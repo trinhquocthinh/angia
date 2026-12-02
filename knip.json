@@ -59,6 +59,10 @@
     "packages/contracts": {
       "project": ["src/**/*.ts!"]
     },
+    "packages/crypto": {
+      "entry": ["src/index.ts!"],
+      "project": ["src/**/*.ts!"]
+    },
     "packages/web-push": {
       "project": ["src/**/*.ts!"],
       "ignoreDependencies": ["web-push"]
