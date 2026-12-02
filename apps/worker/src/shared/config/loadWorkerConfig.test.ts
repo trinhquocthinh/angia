@@ -239,3 +239,30 @@ it('TC-544: cấu hình nguồn phí không rỗng phải bao phủ key OpenRout
     }),
   ).toThrow('Nguồn phí phải bao phủ credential OpenRouter đang cấu hình');
 });
+
+it('monitor đăng ký tùy chọn và không lộ secret trong lỗi cấu hình', () => {
+  expect(loadWorkerConfig(base).REGISTRATION_KUMA_PUSH_URL).toBeUndefined();
+  expect(
+    loadWorkerConfig({ ...base, REGISTRATION_KUMA_PUSH_URL: '' }).REGISTRATION_KUMA_PUSH_URL,
+  ).toBeUndefined();
+  for (const url of ['https://kuma.internal/api/push/secret', 'http://uptime-kuma:3001/api/push/secret'])
+    expect(loadWorkerConfig({ ...base, REGISTRATION_KUMA_PUSH_URL: url }).REGISTRATION_KUMA_PUSH_URL).toBe(
+      url,
+    );
+  for (const url of [
+    'ftp://kuma/api/push/secret',
+    'https://user:pass@kuma/api/push/secret',
+    'https://kuma/wrong/secret',
+    'https://kuma/api/push/secret?x=y',
+    'https://kuma/api/push/secret?',
+    'https://kuma/api/push/secret#',
+  ]) {
+    expect(() => loadWorkerConfig({ ...base, REGISTRATION_KUMA_PUSH_URL: url })).toThrow();
+    try {
+      loadWorkerConfig({ ...base, REGISTRATION_KUMA_PUSH_URL: url });
+    } catch (error) {
+      expect(String(error)).not.toContain(url);
+      expect(String(error)).not.toContain('secret');
+    }
+  }
+});

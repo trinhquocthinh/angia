@@ -19,6 +19,8 @@ import type { Database } from '@src/shared/db/createDatabase.js';
 import type { IdentityProvider, PasswordHasher } from '@src/shared/identity/application/ports.js';
 import type { RateLimitDependencies } from '@src/shared/rateLimit/application/ports.js';
 import { createTrustedProxyClientIp } from '@src/shared/rateLimit/infrastructure/createTrustedProxyClientIp.js';
+import { createRegistrationSecurity } from '@src/shared/registration/infrastructure/createRegistrationSecurity.js';
+import { assertRegistrationQuota } from '@src/shared/registration/infrastructure/assertRegistrationQuota.js';
 
 // Tách lắp ráp account (bao gồm Google OIDC) để composition root server.ts giữ giới hạn dòng.
 export function createAccountServerDependencies(input: {
@@ -43,6 +45,12 @@ export function createAccountServerDependencies(input: {
       : null;
 
   return {
+    registrationSecurity: createRegistrationSecurity(
+      db,
+      config.REGISTRATION_POW_SECRET,
+      config.USERNAME_HASH_SECRET,
+    ),
+    registrationCheck: (ipHash: string) => assertRegistrationQuota(db, ipHash),
     clientIp: createTrustedProxyClientIp(config.TRUSTED_PROXY_CIDRS),
     rateLimit,
     accounts: createAccountRegistrationUnitOfWork(db, hashUsername),

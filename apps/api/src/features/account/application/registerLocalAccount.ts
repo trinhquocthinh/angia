@@ -6,6 +6,8 @@ import type { LocalAccountSession, RegisterLocalAccountDeps, RegisterLocalAccoun
 export async function registerLocalAccount(
   deps: RegisterLocalAccountDeps,
   input: RegistrationInput,
+  registrationIpHash?: string,
+  beforeHash?: () => Promise<void>,
 ): Promise<RegisterLocalAccountOutcome> {
   const validation = validateRegistrationInput(input);
   if (!validation.ok) return validation;
@@ -35,8 +37,11 @@ export async function registerLocalAccount(
     return { ok: false, code: 'ERR_USERNAME_TAKEN' };
   }
 
+  if (registrationIpHash) await deps.registrationCheck?.(registrationIpHash);
+  await beforeHash?.();
   const passwordHash = await deps.hasher.hash(validated.password);
   const recordResult = await deps.accounts.register({
+    ...(registrationIpHash ? { registrationIpHash } : {}),
     usernameNormalized: validated.usernameNormalized,
     passwordHash,
     displayName: validated.displayName,

@@ -10,3 +10,9 @@ export {
 
 export * from './passwordResetSchemas.js';
 export * from './googleAuthSchemas.js';
+export {
+  registrationProofChallengeSchema,
+  registrationProofSchema,
+  type RegistrationProofChallenge,
+  type RegistrationProof,
+} from './registrationProofSchemas.js';

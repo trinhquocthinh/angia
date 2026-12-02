@@ -66,6 +66,9 @@ export const googleCompleteRoute = createRoute({
     404: error('ERR_NOT_FOUND: lời mời không tồn tại hoặc đã hết hạn'),
     409: error('ERR_DELETION_PENDING; ERR_EMAIL_TAKEN; ERR_LEGAL_VERSION_OUTDATED'),
     422: error('ERR_VALIDATION: dữ liệu không hợp lệ'),
-    429: error('ERR_RATE_LIMITED: vượt giới hạn đăng ký theo IP'),
+    429: error(
+      'ERR_RATE_LIMITED: attempt 10/5 phút/IP; quota account mới trượt dùng chung 2/5 phút, 5/giờ, 10/24 giờ/IP',
+    ),
+    503: error('ERR_AUTH_UNAVAILABLE: kho giới hạn đăng ký gián đoạn'),
   },
 });

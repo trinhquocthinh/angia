@@ -37,10 +37,13 @@ import { createStubProfileLinkDeps } from './createStubProfileLinkDeps.js';
 import { createStubReviewDeps } from './createStubReviewDeps.js';
 import { TEST_COOKIE_SECRET } from './seedAuthFixtures.js';
 import { startTestDatabase } from './startTestDatabase.js';
+import { createSecureRegistrationTestDeps } from './createSecureRegistrationTestDeps.js';
+import { createStubRegistrationSecurity } from './createStubRegistrationSecurity.js';
 
 export async function startRegistrationTestApp(
   enrollmentEnabled = false,
   resetOptions: Pick<AppDependencies['account'], 'runInBackground' | 'now'> = { now: () => new Date() },
+  secureRegistration = false,
 ) {
   const testDb = await startTestDatabase();
   await runMigrations(testDb.ownerUrl);
@@ -55,6 +58,8 @@ export async function startRegistrationTestApp(
   const hasher = createArgon2PasswordHasher();
   const identity = await createLocalIdentityProvider(createCredentialRepository(db), hasher);
   const account: AppDependencies['account'] = {
+    registrationSecurity: createStubRegistrationSecurity(),
+    ...(secureRegistration ? createSecureRegistrationTestDeps(db) : {}),
     clientIp: (c) => c.req.header('x-test-ip') ?? 'test',
     rateLimit: {
       store: createRateLimitStore(db),

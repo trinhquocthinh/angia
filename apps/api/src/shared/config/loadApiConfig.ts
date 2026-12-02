@@ -34,6 +34,7 @@ const apiEnvSchema = z.object({
   USERNAME_HASH_SECRET: z.string().min(32),
   INVITATION_ENCRYPTION_KEY: z.string().min(32),
   APP_BASE_URL: z.string().url(),
+  REGISTRATION_POW_SECRET: z.string().min(32),
   ADMIN_GROUP_NAME: z.string().min(1),
   // BR-018: trần hiển thị/khởi tạo khi extraction_spend chưa có tháng nào; phải trùng giá trị của worker.
   AI_DEFAULT_MONTHLY_CAP_USD: z.coerce.number().nonnegative().default(10),

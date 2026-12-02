@@ -22,6 +22,7 @@ export async function completeGoogleSignup(
   deps: CompleteGoogleSignupDeps,
   pending: PendingGoogleSignup,
   input: CompleteGoogleSignupRequest,
+  registrationIpHash?: string,
 ): Promise<CompleteGoogleSignupOutcome> {
   const validated = validateInput(input);
   if (!validated.ok) return validated;
@@ -42,6 +43,7 @@ export async function completeGoogleSignup(
   }
 
   const created = await deps.googleAccounts.register({
+    ...(registrationIpHash ? { registrationIpHash } : {}),
     googleSubject: pending.googleSubject,
     emailNormalized: pending.email,
     displayName: validated.displayName,

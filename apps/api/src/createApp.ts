@@ -71,6 +71,8 @@ import { requireSession } from '@src/shared/auth/presentation/requireSession.js'
 import type { AppEnv } from '@src/shared/http/AppEnv.js';
 import { errorResponse } from '@src/shared/http/errorResponse.js';
 import { limitRequestBody } from '@src/shared/http/limitRequestBody.js';
+import { registerBrowserPolicyRoute } from '@src/shared/http/registerBrowserPolicyRoute.js';
+import type { RegistrationSecurity } from '@src/shared/registration/application/RegistrationSecurity.js';
 import type { PushDependencies } from '@src/features/pushSubscriptions/application/ports.js';
 
 import type { HouseholdRepository } from '@src/features/household/application/ports.js';
@@ -79,6 +81,7 @@ import type { HouseholdMembershipRepository } from '@src/features/household/appl
 import type { ProfileGuardianRepository } from '@src/features/profiles/guardians/application/ports.js';
 
 export type AppDependencies = {
+  browserPolicy?: { blockInspect: boolean };
   guide?: GuideDependencies;
   adminAudit?: AdminAuditDependencies;
   adminStats?: AdminStatsDependencies;
@@ -108,6 +111,7 @@ export type AppDependencies = {
     AccountEmailDeps &
     EmailPasswordResetDeps & {
       googleOidc?: OidcClient | null;
+      registrationSecurity?: RegistrationSecurity;
       googleAccounts?: GoogleIdentityStore;
       lookupLocalCredential: LocalCredentialLookup;
       appBaseUrl: string;
@@ -149,6 +153,8 @@ export type AppDependencies = {
 
 // Ngoại lệ duy nhất của "mọi route /api cần phiên" (Tech Spec §4); logout vẫn cần phiên + CSRF.
 const PUBLIC_PATHS = [
+  '/api/auth/register-challenge',
+  '/api/browser-policy',
   '/api/invitations/inspect',
   '/api/registration-switch',
   '/api/legal/current',
@@ -202,5 +208,6 @@ export function createApp(deps: AppDependencies): OpenAPIHono<AppEnv> {
   app.use('/api/*', except(PUBLIC_PATHS, requireLegalAcceptance(deps.legal, deps.auth.logger)));
   registerLegalRoutes(app, deps.legal);
   registerAppRoutes(app, deps);
+  registerBrowserPolicyRoute(app, deps.browserPolicy?.blockInspect ?? false);
   return app;
 }

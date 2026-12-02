@@ -23,6 +23,13 @@ import type {
   ResetMemberPasswordDeps,
 } from '../application/ports.js';
 import { registerLocalAccount } from '../application/registerLocalAccount.js';
+import type { RegistrationSecurity } from '@src/shared/registration/application/RegistrationSecurity.js';
+import { RegistrationQuotaExceeded } from '@src/shared/registration/application/RegistrationQuotaExceeded.js';
+import { registrationQuotaResponse } from '@src/shared/registration/presentation/registrationQuotaResponse.js';
+import { registerRegistrationChallengeRoute } from './registerRegistrationChallengeRoute.js';
+import { requireRegistrationProof } from '@src/shared/registration/application/requireRegistrationProof.js';
+import { RegistrationProofRejected } from '@src/shared/registration/application/RegistrationProofRejected.js';
+import { RegistrationQuotaUnavailable } from '@src/shared/registration/application/RegistrationQuotaUnavailable.js';
 import { passwordLoginRoute, registerAccountRoute } from './registerAccountRouteDefinitions.js';
 import { registerChangePasswordRoute } from './registerChangePasswordRoute.js';
 import { registerEmailRoutes } from './registerEmailRoutes.js';
@@ -40,6 +47,7 @@ type AccountRouteDeps = RegisterLocalAccountDeps &
   AccountEmailDeps &
   EmailPasswordResetDeps & {
     googleOidc?: OidcClient | null;
+    registrationSecurity?: RegistrationSecurity;
     googleAccounts?: GoogleIdentityStore;
     legal?: Pick<LegalRepository, 'status'>;
     appBaseUrl: string;
@@ -50,6 +58,7 @@ type AccountRouteDeps = RegisterLocalAccountDeps &
   };
 
 export function registerAccountRoutes(app: OpenAPIHono<AppEnv>, deps: AccountRouteDeps): void {
+  registerRegistrationChallengeRoute(app, deps);
   if (deps.legal) {
     registerGoogleAuthRoutes(app, {
       ...deps,
@@ -74,13 +83,26 @@ function registerLocalRegistration(app: OpenAPIHono<AppEnv>, deps: AccountRouteD
   requireTrustedJson(app, registerAccountRoute.path, deps.appBaseUrl);
   app.use(
     registerAccountRoute.path,
-    rateLimitByIp(deps.rateLimit, rateLimitPolicies.register, deps.clientIp),
+    rateLimitByIp(
+      deps.rateLimit,
+      rateLimitPolicies.register,
+      deps.clientIp,
+      deps.registrationSecurity?.blockCache,
+    ),
   );
   app.openapi(registerAccountRoute, async (c) => {
+    const security = deps.registrationSecurity;
+    if (!security) return c.json(...errorJson('ERR_AUTH_UNAVAILABLE'));
     let result;
     try {
-      result = await registerLocalAccount(deps, c.req.valid('json'));
+      result = await registerLocalAccount(deps, c.req.valid('json'), security.hashIp(deps.clientIp(c)), () =>
+        requireRegistrationProof(security, c.req.valid('json').registrationProof),
+      );
     } catch (error) {
+      if (error instanceof RegistrationQuotaUnavailable) return c.json(...errorJson('ERR_AUTH_UNAVAILABLE'));
+      if (error instanceof RegistrationProofRejected) return c.json(...errorJson(error.code));
+      if (error instanceof RegistrationQuotaExceeded)
+        return registrationQuotaResponse(c, error, deps.registrationSecurity, deps.clientIp(c));
       if (error instanceof PasswordHashBusyError) {
         c.header('Set-Cookie', undefined);
         return c.json(...errorJson('ERR_AUTH_UNAVAILABLE'));

@@ -139,6 +139,7 @@ const app = createApp({
     db: createPostgresProbe(pool),
     storage: createS3BucketProbe(s3, config.S3_BUCKET),
   },
+  browserPolicy: { blockInspect: config.STACK === 'prod' },
   auth: {
     login: {
       oidc: createOpenIdClient({

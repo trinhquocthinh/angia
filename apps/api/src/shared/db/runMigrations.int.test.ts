@@ -65,6 +65,8 @@ const SKELETON_TABLES = [
   'profile_link_invitations',
   'push_subscriptions',
   'rate_limit_buckets',
+  'registration_events',
+  'registration_proof_uses',
   'reminder_deliveries',
   'reminder_recipients',
   'reminders',
@@ -221,6 +223,8 @@ describe('runMigrations trên PostgreSQL rỗng', () => {
       expect(rows[0]?.bypass).toBe(false);
       await expect(app.query('SELECT count(*) FROM health_profiles')).resolves.toBeDefined();
       await expect(app.query('SELECT count(*) FROM object_purges')).resolves.toBeDefined();
+      await expect(app.query('SELECT count(*) FROM registration_events')).resolves.toBeDefined();
+      await expect(app.query('SELECT count(*) FROM registration_proof_uses')).resolves.toBeDefined();
     } finally {
       await app.end();
     }
