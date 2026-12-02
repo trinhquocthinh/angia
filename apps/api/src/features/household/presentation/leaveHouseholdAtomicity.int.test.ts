@@ -115,7 +115,7 @@ describe('SPEC-067: nguyên tử và cạnh tranh khi rời nhà', () => {
 
   it('TC-793: quyền Chủ hộ được đọc lại từ DB, không tin actor cũ', async () => {
     const f = await fixture();
-    const repository = createHouseholdLeaveRepository(t.database, t.boss);
+    const repository = createHouseholdLeaveRepository(t.database, t.boss, t.masterKeys);
     expect(
       await repository.leave({ accountId: f.owner.accountId, familyId: f.family, role: 'member' }, {}),
     ).toEqual({ ok: false, code: 'ERR_OWNER_MUST_TRANSFER' });

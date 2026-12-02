@@ -4,6 +4,7 @@ import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
+import { seedWorkerFamilyKey } from './workerTestMasterKeys.js';
 const OWNER = 'angia_sanitize_worker';
 const APP = 'angia_sanitize_worker_app';
 const migrations = fileURLToPath(new URL('../../../../api/drizzle', import.meta.url));
@@ -44,6 +45,7 @@ async function seed(owner: pg.Client, approved: boolean) {
     randomUUID(),
   ] as const;
   await owner.query(`INSERT INTO families(id,name) VALUES ($1,'Nhà')`, [familyId]);
+  await seedWorkerFamilyKey(owner, familyId);
   await owner.query(
     `INSERT INTO accounts(id,oidc_subject,display_name,family_id,family_role) VALUES ($1,$3,'Main',$2,'main')`,
     [accountId, familyId, `sub-${accountId}`],

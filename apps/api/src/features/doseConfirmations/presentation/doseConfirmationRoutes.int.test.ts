@@ -104,12 +104,15 @@ describe('Xác nhận "Đã dùng" (SPEC-046, E14-S4-T1)', () => {
     let written = () => undefined as void;
     const canCommit = new Promise<void>((resolve) => (commit = resolve));
     const wrote = new Promise<void>((resolve) => (written = resolve));
-    const first = createDoseConfirmationRepository(t.database).withFamily(f.familyId, async (store) => {
-      const reminder = await store.lockReminder(f.motherReminder);
-      await store.insert(reminder!, f.linked.accountId, 'Bà M', new Date());
-      written();
-      await canCommit;
-    });
+    const first = createDoseConfirmationRepository(t.database, t.masterKeys).withFamily(
+      f.familyId,
+      async (store) => {
+        const reminder = await store.lockReminder(f.motherReminder);
+        await store.insert(reminder!, f.linked.accountId, 'Bà M', new Date());
+        written();
+        await canCommit;
+      },
+    );
     await wrote;
     const late = t.call(f.father, 'POST', path(f.motherReminder), {});
     await new Promise((resolve) => setTimeout(resolve, 200));

@@ -7,6 +7,7 @@ import { createFallbackExtractor } from '@src/features/extraction/infrastructure
 import { createOpenRouterExtractor } from '@src/features/extraction/infrastructure/createOpenRouterExtractor.js';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
 import { APPROVED_OCR_BYTES, seedExtractingDocument } from '@src/shared/test/seedExtractingDocument.js';
+import { TEST_WORKER_MASTER_KEYS } from '@src/shared/test/workerTestMasterKeys.js';
 import { seedOcrGate } from '@src/shared/test/seedOcrGate.js';
 import { handleExtractDocumentJob } from './handleExtractDocumentJob.js';
 
@@ -51,7 +52,7 @@ function openRouter(byModel: Record<string, () => Response | Promise<Response>>)
 describe('Model dự phòng trên PostgreSQL thật (E3-S6-T2, SPEC-009, BR-016)', () => {
   let fx: Awaited<ReturnType<typeof createSanitizePgFixture>>;
   const deps = (extractor: ExtractionDependencies['extractor']): ExtractionDependencies => ({
-    repository: createExtractionRepository(fx.pool, () => NOW),
+    repository: createExtractionRepository(fx.pool, TEST_WORKER_MASTER_KEYS, () => NOW),
     budget: {
       defaultMonthlyCapUsd: 5,
       defaultMonthlyScans: 0,
@@ -60,7 +61,7 @@ describe('Model dự phòng trên PostgreSQL thật (E3-S6-T2, SPEC-009, BR-016)
     extractor,
     ocrImages: {
       get: async () => ({
-        bytes: APPROVED_OCR_BYTES,
+        bytes: Uint8Array.from(APPROVED_OCR_BYTES),
         mimeType: 'image/jpeg',
         sha256: createHash('sha256').update(APPROVED_OCR_BYTES).digest('hex'),
       }),

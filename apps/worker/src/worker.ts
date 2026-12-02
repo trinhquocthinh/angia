@@ -57,6 +57,7 @@ import {
   registerSyncIdpSessionsJob,
   unregisterSyncIdpSessionsJob,
 } from '@src/jobs/registerSyncIdpSessionsJob.js';
+import { createWorkerFamilyObjectKeyProvider } from '@src/shared/crypto/loadWorkerFamilyCrypto.js';
 import { loadWorkerConfig, type WorkerConfig } from '@src/shared/config/loadWorkerConfig.js';
 import { createPgBoss } from '@src/shared/queue/createPgBoss.js';
 import { createS3Client } from '@src/shared/storage/createS3Client.js';
@@ -108,15 +109,17 @@ try {
   const billingSource = config.AI_BILLING_SOURCES_JSON.find(
     (source) => source.provider === 'openrouter' && source.apiKey === config.OPENROUTER_API_KEY?.trim(),
   );
+  const s3 = createS3Client(config);
+  const objectKeys = createWorkerFamilyObjectKeyProvider(pool, config.healthDataMasterKeys);
   const extraction = {
-    repository: createExtractionRepository(pool),
+    repository: createExtractionRepository(pool, config.healthDataMasterKeys),
     budget: {
       defaultMonthlyCapUsd: config.AI_DEFAULT_MONTHLY_CAP_USD,
       defaultMonthlyScans: config.SCAN_QUOTA_DEFAULT_MONTHLY,
       now: () => new Date(),
     },
     extractor: createFakeExtractor(),
-    ocrImages: createDocumentImageReader(createS3ObjectReader(createS3Client(config), config.S3_BUCKET)),
+    ocrImages: createDocumentImageReader(createS3ObjectReader(s3, config.S3_BUCKET, objectKeys)),
   };
   const attempts = createExtractionAttempts(extraction, createAiRoutingReader(pool), {
     runMode: config.AI_RUN_MODE,
@@ -129,7 +132,7 @@ try {
   await registerRecoverDeadExtractionJob(boss, handleRecoverDeadExtractionJob(extraction, logger));
   await registerRequeueAwaitingBudgetJob(
     boss,
-    createBudgetRequeueRepository(pool, boss),
+    createBudgetRequeueRepository(pool, boss, config.healthDataMasterKeys),
     extraction.budget,
     logger,
   );
@@ -137,8 +140,8 @@ try {
     boss,
     handleSanitizeDocumentImageJob(
       {
-        repository: createSanitizeRepository(pool, boss),
-        storage: createSanitizeStorage(createS3Client(config), config.S3_BUCKET),
+        repository: createSanitizeRepository(pool, boss, config.healthDataMasterKeys),
+        storage: createSanitizeStorage(s3, config.S3_BUCKET, objectKeys),
         images: createJpegSanitizer(),
         newId,
       },
@@ -149,7 +152,7 @@ try {
     boss,
     {
       repository: createObjectPurgeRepository(pool),
-      storage: createOrphanStorage(createS3Client(config), config.S3_BUCKET),
+      storage: createOrphanStorage(s3, config.S3_BUCKET),
     },
     logger,
   );
@@ -157,7 +160,7 @@ try {
     boss,
     {
       repository: createOrphanRepository(pool),
-      storage: createOrphanStorage(createS3Client(config), config.S3_BUCKET),
+      storage: createOrphanStorage(s3, config.S3_BUCKET),
     },
     {
       graceHours: config.ORPHAN_OBJECT_GRACE_HOURS,
@@ -204,7 +207,7 @@ try {
     {
       repository: createDataExportRepository(pool),
       archive: createExportArchive(createS3Client(config), config.S3_BUCKET, config.healthDataMasterKeys),
-      images: createExportImageReader(createS3Client(config), config.S3_BUCKET),
+      images: createExportImageReader(createS3Client(config), config.S3_BUCKET, objectKeys),
     },
     logger,
   );

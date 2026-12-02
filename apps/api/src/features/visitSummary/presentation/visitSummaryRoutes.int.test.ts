@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { HealthProfile, VisitSummary } from '@angia/contracts';
+import { sealProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
 import { confirmConsentByAttestation } from '@src/shared/test/confirmConsentByAttestation.js';
 import { expectCrossFamilyDenied } from '@src/shared/test/expectCrossFamilyDenied.js';
 import { manualReading } from '@src/shared/test/healthDataFixtures.js';
 import { seedAsNeededCourse } from '@src/shared/test/seedAsNeededDose.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { seedPendingDocument } from '@src/shared/test/seedPendingDocument.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 import { createVisitSummaryRepository } from '../infrastructure/createVisitSummaryRepository.js';
@@ -145,7 +147,7 @@ describe('API bản tóm tắt tái khám SPEC-024 (E6-S1-T1)', () => {
           i === 0 ? '2026-09-20T08:00Z' : '2026-09-20T09:00Z',
         ],
       );
-    const repository = createVisitSummaryRepository(t.database);
+    const repository = createVisitSummaryRepository(t.database, t.masterKeys);
     const rows = await repository.withFamily(f.familyId, (store) =>
       store.listLabResults(f.profile.id, '2026-09-30'),
     );
@@ -167,8 +169,16 @@ describe('API bản tóm tắt tái khám SPEC-024 (E6-S1-T1)', () => {
         year: 'numeric',
       }).format(new Date()),
     );
+    const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
+    const childYear = sealProfileText(
+      crypto,
+      f.familyId,
+      f.profile.id,
+      'birth_year',
+      String(currentYear - 5),
+    );
     await t.owner.query('UPDATE health_profiles SET birth_year = $1, vitals_enabled = NULL WHERE id = $2', [
-      currentYear - 5,
+      childYear,
       f.profile.id,
     ]);
     for (const day of ['2026-08-01', '2026-08-02', '2026-08-03']) {

@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { listEffectiveRecipientIds } from '@src/features/reminders/infrastructure/listEffectiveRecipientIds.js';
 import { and, eq, sql } from 'drizzle-orm';
 import { listDoseConfirmations } from '@src/features/doseConfirmations/infrastructure/listDoseConfirmations.js';
@@ -5,11 +6,16 @@ import { listFamilyAccounts } from '@src/features/reminders/infrastructure/listF
 import type { Database } from '@src/shared/db/createDatabase.js';
 import { healthProfiles, reminders } from '@src/shared/db/schema/index.js';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
+import { openProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import type { MyReminderRepository, StoredReminderMedication } from '../application/ports.js';
 
 // SPEC-035: một transaction withFamilyScope (RLS) đọc lời nhắc + hồ sơ, tài khoản gia đình và người nhận
 // đã lưu. `date` ép sang text trong SQL để không lệch ngày theo múi giờ của tiến trình.
-export function createMyReminderRepository(db: Database): MyReminderRepository {
+export function createMyReminderRepository(
+  db: Database,
+  masterKeys: HealthMasterKeyRing,
+): MyReminderRepository {
   return {
     load: (familyId, reminderId) =>
       withFamilyScope(db, familyId, async (tx) => {
@@ -28,12 +34,14 @@ export function createMyReminderRepository(db: Database): MyReminderRepository {
           .innerJoin(healthProfiles, eq(healthProfiles.id, reminders.healthProfileId))
           .where(and(eq(reminders.id, reminderId), eq(reminders.familyId, familyId)));
         if (!row) return null;
-        const assigned = await listEffectiveRecipientIds(tx, familyId, row.profileId);
-        const { consentStatus, scheduledAt, medications, ...reminder } = row;
+        const crypto = await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
+        const assigned = await listEffectiveRecipientIds(tx, familyId, row.profileId, masterKeys);
+        const { consentStatus, scheduledAt, medications, profileName, ...reminder } = row;
         const confirmations = await listDoseConfirmations(tx, row.profileId, row.date);
         return {
           reminder: {
             ...reminder,
+            profileName: openProfileText(crypto, familyId, row.profileId, 'display_name', profileName),
             scheduledAt: scheduledAt.toISOString(),
             medications: (typeof medications === 'string'
               ? JSON.parse(medications)

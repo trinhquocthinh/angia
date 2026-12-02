@@ -57,6 +57,7 @@ import { createOpenIdClient } from '@src/shared/auth/infrastructure/createOpenId
 import { createSessionRepository } from '@src/shared/auth/infrastructure/createSessionRepository.js';
 import { loadApiConfig } from '@src/shared/config/loadApiConfig.js';
 import { createDatabase } from '@src/shared/db/createDatabase.js';
+import { createDbFamilyObjectKeyProvider } from '@src/shared/crypto/createDbFamilyObjectKeyProvider.js';
 import { createPool } from '@src/shared/db/createPool.js';
 import { newId } from '@src/shared/db/schema/newId.js';
 import { createPgBoss } from '@src/shared/queue/createPgBoss.js';
@@ -110,12 +111,13 @@ const sessionRepository = createSessionRepository(db);
 const hasher = createArgon2PasswordHasher();
 const identity = await createLocalIdentityProvider(createCredentialRepository(db), hasher);
 const accountDeletion = createAccountDeletionDependencies(db, boss, s3, config, hasher, logger);
+const objectKeyProvider = createDbFamilyObjectKeyProvider(db, config.healthDataMasterKeys);
 const app = createApp({
   ...createAdminAccountDependencies(db),
   accountDeletion,
   dataExport: createDataExportDependencies(db, boss, s3, config),
   householdLeave: {
-    repository: createHouseholdLeaveRepository(db, boss),
+    repository: createHouseholdLeaveRepository(db, boss, config.healthDataMasterKeys),
     storage: createProfileObjectStorage(s3, config.S3_BUCKET),
     logger: logger,
   },
@@ -178,11 +180,11 @@ const app = createApp({
     now: () => new Date(),
   },
   profiles: {
-    repository: createProfileRepository(db, boss),
+    repository: createProfileRepository(db, boss, config.healthDataMasterKeys),
     storage: createProfileObjectStorage(s3, config.S3_BUCKET),
   },
   profileLinks: {
-    repository: createProfileLinkRepository(db),
+    repository: createProfileLinkRepository(db, config.healthDataMasterKeys),
     codec: createProfileLinkTokenCodec(config.SESSION_COOKIE_SECRET),
     now: () => new Date(),
     newId: randomUUID,
@@ -190,12 +192,15 @@ const app = createApp({
   },
   documents: {
     repository: createDocumentRepository(db, createSanitizeQueue(boss)),
-    storage: createS3ObjectStorage(s3, config.S3_BUCKET),
+    storage: createS3ObjectStorage(s3, config.S3_BUCKET, 30_000, objectKeyProvider),
     newId,
     quota: quotaPolicy,
     deletion: { repository: createDeletionRepository(db), purgeQueue: createPurgeQueue(boss) },
   },
-  review: { repository: createReviewRepository(db), reader: createS3ObjectReader(s3, config.S3_BUCKET) },
+  review: {
+    repository: createReviewRepository(db, config.healthDataMasterKeys),
+    reader: createS3ObjectReader(s3, config.S3_BUCKET, objectKeyProvider),
+  },
 
   measurements: createMeasurementRepository(db),
   labResults: createLabResultRepository(db),
@@ -207,15 +212,15 @@ const app = createApp({
   doseSlots: createDoseSlotRepository(db),
   revisits: createRevisitRepository(db),
   prescriptionChain: createPrescriptionChainRepository(db),
-  timeline: createTimelineRepository(db),
-  selfProfile: createSelfProfileRepository(db),
+  timeline: createTimelineRepository(db, config.healthDataMasterKeys),
+  selfProfile: createSelfProfileRepository(db, config.healthDataMasterKeys),
   painJournal: createPainJournalDependencies(db),
-  reminderRecipients: createReminderRecipientRepository(db),
-  myReminders: createMyReminderRepository(db),
-  doseConfirmations: createDoseConfirmationRepository(db),
-  myRevisitReminders: createMyRevisitReminderRepository(db),
-  myConsent: createMyConsentRepository(db),
-  visitSummary: createVisitSummaryRepository(db),
+  reminderRecipients: createReminderRecipientRepository(db, config.healthDataMasterKeys),
+  myReminders: createMyReminderRepository(db, config.healthDataMasterKeys),
+  doseConfirmations: createDoseConfirmationRepository(db, config.healthDataMasterKeys),
+  myRevisitReminders: createMyRevisitReminderRepository(db, config.healthDataMasterKeys),
+  myConsent: createMyConsentRepository(db, config.healthDataMasterKeys),
+  visitSummary: createVisitSummaryRepository(db, config.healthDataMasterKeys),
   familyUsage: { repository: createFamilyUsageRepository(db), quota: quotaPolicy, ai: aiPolicy },
   heavyRateLimit: { perMinute: config.RATE_LIMIT_HEAVY_PER_MINUTE, now: () => Date.now() },
 });

@@ -15,6 +15,7 @@ import { createBudgetRequeueRepository } from '@src/features/extraction/infrastr
 import { createExtractionRepository } from '@src/features/extraction/infrastructure/createExtractionRepository.js';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
 import { APPROVED_OCR_BYTES, seedExtractingDocument } from '@src/shared/test/seedExtractingDocument.js';
+import { TEST_WORKER_MASTER_KEYS } from '@src/shared/test/workerTestMasterKeys.js';
 import { seedOcrGate } from '@src/shared/test/seedOcrGate.js';
 import { handleExtractDocumentJob } from './handleExtractDocumentJob.js';
 import { handleRecoverDeadExtractionJob } from './handleRecoverDeadExtractionJob.js';
@@ -50,12 +51,12 @@ describe('CP5.4: vòng đời worker, quota, billing, phục hồi và pg-boss t
   let fx: Awaited<ReturnType<typeof createSanitizePgFixture>>;
   let boss: PgBoss;
   const deps = (extractor: DocumentExtractor): ExtractionDependencies => ({
-    repository: createExtractionRepository(fx.pool, () => NOW),
+    repository: createExtractionRepository(fx.pool, TEST_WORKER_MASTER_KEYS, () => NOW),
     budget: policy,
     extractor,
     ocrImages: {
       get: async () => ({
-        bytes: APPROVED_OCR_BYTES,
+        bytes: Uint8Array.from(APPROVED_OCR_BYTES),
         mimeType: 'image/jpeg',
         sha256: createHash('sha256').update(APPROVED_OCR_BYTES).digest('hex'),
       }),
@@ -133,7 +134,7 @@ describe('CP5.4: vòng đời worker, quota, billing, phục hồi và pg-boss t
     const available = await seed(1);
     const exhausted = await seed(0);
     await fx.owner.query("UPDATE source_documents SET status='awaiting_budget'");
-    const repo = createBudgetRequeueRepository(fx.pool, boss, () => NOW);
+    const repo = createBudgetRequeueRepository(fx.pool, boss, TEST_WORKER_MASTER_KEYS, () => NOW);
     await registerRequeueAwaitingBudgetJob(boss, repo, policy, logger);
     expect(await boss.getSchedules()).toContainEqual(
       expect.objectContaining({ name: REQUEUE_AWAITING_BUDGET_QUEUE, cron: '* * * * *' }),

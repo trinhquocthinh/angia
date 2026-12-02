@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { and, eq, sql } from 'drizzle-orm';
 import { healthProfiles, reminders } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
@@ -11,6 +12,7 @@ export async function lockReminderForConfirmation(
   tx: FamilyScopedTx,
   familyId: string,
   reminderId: string,
+  masterKeys: HealthMasterKeyRing,
 ): Promise<LockedReminder | null> {
   const ofReminder = and(eq(reminders.id, reminderId), eq(reminders.familyId, familyId));
   const [target] = await tx
@@ -35,7 +37,7 @@ export async function lockReminderForConfirmation(
     profileId: target.profileId,
     ...reminder,
     consentStatus: profile.consentStatus,
-    audience: await loadDoseAudience(tx, familyId, target.profileId),
+    audience: await loadDoseAudience(tx, familyId, target.profileId, masterKeys),
     confirmation: confirmations.find((c) => c.slot === reminder.slot) ?? null,
   };
 }

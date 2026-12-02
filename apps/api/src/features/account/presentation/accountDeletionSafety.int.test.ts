@@ -104,7 +104,7 @@ describe('SPEC-073: ràng buộc và hàm dọn tài khoản an toàn', () => {
   it('TC-830: mật khẩu đổi giữa lúc xác nhận và xoá → rollback cả phần rời nhà', async () => {
     const f = await accountDeletionFixture(t);
     const before = await accountDeletionSnapshot(t, f.member.accountId);
-    const result = await createAccountDeletions(t.database, t.boss).deleteAccount({
+    const result = await createAccountDeletions(t.database, t.boss, t.masterKeys).deleteAccount({
       accountId: f.member.accountId,
       expectedCredentialVersion: 999,
       usernameHash: 'stale',

@@ -1,4 +1,6 @@
 import { confirmConsentByAttestation } from '@src/shared/test/confirmConsentByAttestation.js';
+import { sealProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { familySchema } from '@angia/contracts';
 import { randomUUID, createHash } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -165,19 +167,18 @@ describe('E27-S3-T1: API tạo nhà trên role app', () => {
     const created = await create(user);
     expect(created.status).toBe(201);
     const ownFamily = familySchema.parse(await created.json());
-    const ownProfile = randomUUID();
-    await t.owner.query(
-      `INSERT INTO health_profiles(id,family_id,display_name,birth_year) VALUES($1,$2,'Của nhà',1990)`,
-      [ownProfile, ownFamily.id],
-    );
+    const seedProfile = async (familyId: string, displayName: string, profileId = randomUUID()) => {
+      const crypto = await loadTestFamilyCrypto(t.owner, familyId, t.masterKeys);
+      const name = sealProfileText(crypto, familyId, profileId, 'display_name', displayName);
+      const year = sealProfileText(crypto, familyId, profileId, 'birth_year', '1990');
+      const sql = 'INSERT INTO health_profiles(id,family_id,display_name,birth_year) VALUES($1,$2,$3,$4)';
+      await t.owner.query(sql, [profileId, familyId, name, year]);
+      return profileId;
+    };
+    const ownProfile = await seedProfile(ownFamily.id, 'Của nhà');
     await confirmConsentByAttestation(t, user, ownProfile);
     expect((await t.call(user, 'GET', `/api/health-profiles/${ownProfile}/measurements`)).status).toBe(200);
-    const family = await t.family();
-    const id = randomUUID();
-    await t.owner.query(
-      `INSERT INTO health_profiles(id,family_id,display_name,birth_year) VALUES($1,$2,'Hồ sơ',1990)`,
-      [id, family],
-    );
+    const id = await seedProfile(await t.family(), 'Hồ sơ');
     await expectCrossFamilyDenied(
       () => t.call(user, 'GET', `/api/health-profiles/${id}/measurements`),
       () => t.call(user, 'GET', `/api/health-profiles/${randomUUID()}/measurements`),
@@ -235,15 +236,13 @@ describe('E27-S3-T1: API tạo nhà trên role app', () => {
     }
     expect(await familiesOf(user.accountId)).toEqual([]);
     expect(await auditOf(user.accountId)).toEqual([]);
-    expect(
-      (await t.owner.query('SELECT family_id,family_role FROM accounts WHERE id=$1', [user.accountId])).rows,
-    ).toEqual([{ family_id: null, family_role: null }]);
-    expect(
-      (
-        await t.owner.query('SELECT accepted_at,accepted_by FROM family_invitations WHERE id=$1', [
-          invitation.id,
-        ])
-      ).rows,
-    ).toEqual([{ accepted_at: null, accepted_by: null }]);
+    const acc = await t.owner.query('SELECT family_id,family_role FROM accounts WHERE id=$1', [
+      user.accountId,
+    ]);
+    expect(acc.rows).toEqual([{ family_id: null, family_role: null }]);
+    const inv = await t.owner.query('SELECT accepted_at,accepted_by FROM family_invitations WHERE id=$1', [
+      invitation.id,
+    ]);
+    expect(inv.rows).toEqual([{ accepted_at: null, accepted_by: null }]);
   });
 });

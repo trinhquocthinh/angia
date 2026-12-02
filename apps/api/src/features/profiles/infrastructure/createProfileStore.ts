@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { createProfileGuardianStore } from '../guardians/infrastructure/createProfileGuardianStore.js';
 import { createProfileConsentStore } from './createProfileConsentStore.js';
 import { PURGE_PROFILE_OBJECTS_DELAY_SECONDS, PURGE_PROFILE_OBJECTS_QUEUE } from '@angia/contracts';
@@ -5,6 +6,7 @@ import { and, asc, eq, isNull, or, sql } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 import { accounts, dataExports, healthProfiles, removedMemberWindows } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import { toPgBossDb } from '@src/shared/queue/toPgBossDb.js';
 import type { ProfileStore } from '../application/ports.js';
 import { insertStoredProfile, toHealthProfile, updateStoredProfile } from './profileRowMapper.js';
@@ -31,20 +33,28 @@ async function deleteProfileWithExports(tx: FamilyScopedTx, familyId: string, id
 }
 
 // Mọi thao tác dùng transaction đã có SET LOCAL app.family_id; bộ lọc bổ sung phòng thủ theo chiều sâu.
-export function createProfileStore(tx: FamilyScopedTx, familyId: string, boss: PgBoss): ProfileStore {
+export function createProfileStore(
+  tx: FamilyScopedTx,
+  familyId: string,
+  boss: PgBoss,
+  masterKeys: HealthMasterKeyRing,
+): ProfileStore {
   const sameAccount = (id: string) => and(eq(accounts.id, id), eq(accounts.familyId, familyId));
   const sameProfile = (id: string) => and(eq(healthProfiles.id, id), eq(healthProfiles.familyId, familyId));
+  const cryptoFor = () => loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
   return {
-    ...createProfileConsentStore(tx, familyId),
+    ...createProfileConsentStore(tx, familyId, masterKeys),
     ...createProfileGuardianStore(tx, familyId),
-    listProfiles: async () =>
-      (
-        await tx
-          .select()
-          .from(healthProfiles)
-          .where(eq(healthProfiles.familyId, familyId))
-          .orderBy(asc(healthProfiles.createdAt), asc(healthProfiles.id))
-      ).map(toHealthProfile),
+    listProfiles: async () => {
+      const rows = await tx
+        .select()
+        .from(healthProfiles)
+        .where(eq(healthProfiles.familyId, familyId))
+        .orderBy(asc(healthProfiles.createdAt), asc(healthProfiles.id));
+      if (rows.length === 0) return [];
+      const crypto = await cryptoFor();
+      return rows.map((row) => toHealthProfile(row, crypto));
+    },
     listLinkableAccounts: () =>
       tx
         .select({ id: accounts.id, displayName: accounts.displayName })
@@ -63,15 +73,16 @@ export function createProfileStore(tx: FamilyScopedTx, familyId: string, boss: P
           .where(sameAccount(id))
           .for('update')
       )[0] ?? null,
-    insertProfile: (input, receipt) => insertStoredProfile(tx, familyId, input, receipt),
+    insertProfile: async (input, receipt) =>
+      insertStoredProfile(tx, familyId, await cryptoFor(), input, receipt),
     linkAccount: async (id, profileId) => {
       await tx.update(accounts).set({ healthProfileId: profileId }).where(sameAccount(id));
     },
     lockProfile: async (id) => {
       const row = (await tx.select().from(healthProfiles).where(sameProfile(id)).for('update'))[0];
-      return row ? toHealthProfile(row) : null;
+      return row ? toHealthProfile(row, await cryptoFor()) : null;
     },
-    updateProfile: (id, patch) => updateStoredProfile(tx, familyId, id, patch),
+    updateProfile: async (id, patch) => updateStoredProfile(tx, familyId, await cryptoFor(), id, patch),
     // FK ON DELETE CASCADE xóa mọi dữ liệu phụ thuộc; xóa gói xuất liên quan và gỡ tham chiếu cửa sổ trước khi xóa hồ sơ.
     deleteProfile: (id) => deleteProfileWithExports(tx, familyId, id),
     // Cùng transaction: COMMIT thì job chắc chắn có, rollback thì không (SPEC-007).

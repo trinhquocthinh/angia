@@ -8,6 +8,8 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { seedFamilyDataKey, TEST_APP_MASTER_KEYS } from '@src/shared/test/seedFamilyCryptoHelpers.js';
+import { sealProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
 import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { createDatabase } from '@src/shared/db/createDatabase.js';
 import { createProfileLinkRepository } from './createProfileLinkRepository.js';
@@ -64,6 +66,11 @@ describe('Migration đồng thuận: giữ audit cũ và đóng gate cũ', () =>
       [profileId, familyId, legacyAt, accountId],
     );
     expect(await runMigrations(database.ownerUrl)).toBe(pendingAfterLegacy);
+    const crypto = await seedFamilyDataKey(owner, familyId, TEST_APP_MASTER_KEYS);
+    await owner.query('UPDATE health_profiles SET display_name=$2 WHERE id=$1', [
+      profileId,
+      sealProfileText(crypto, familyId, profileId, 'display_name', 'Mẹ'),
+    ]);
     const profile = (await owner.query('SELECT * FROM health_profiles WHERE id=$1', [profileId])).rows[0];
     expect(profile).toMatchObject({
       consent_status: 'pending',
@@ -88,7 +95,7 @@ describe('Migration đồng thuận: giữ audit cũ và đóng gate cũ', () =>
       [memberId, randomUUID(), familyId],
     );
     const deps = {
-      repository: createProfileLinkRepository(createDatabase(pool)),
+      repository: createProfileLinkRepository(createDatabase(pool), TEST_APP_MASTER_KEYS),
       codec: createProfileLinkTokenCodec('a'.repeat(48)),
       now: () => new Date(),
       newId: randomUUID,

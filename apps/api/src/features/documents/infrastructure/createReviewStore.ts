@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { findProfileInFamily } from '@src/features/profiles/infrastructure/findProfileInFamily.js';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { lockMedicationProfile } from '@src/features/medications/infrastructure/lockMedicationProfile.js';
@@ -15,27 +16,41 @@ import { findPrescriptionsOn } from '@src/features/prescriptions/infrastructure/
 import { insertPrescription } from '@src/features/prescriptions/infrastructure/insertPrescription.js';
 import { extractions, measurements, sourceDocuments } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import type { ReviewStore } from '../application/reviewPorts.js';
 import { findDocumentWithConsent } from './findDocumentWithConsent.js';
 import { listDocumentPage } from './listDocumentPage.js';
 import { lockDuplicateRecord } from './lockDuplicateRecord.js';
 
 // Chạy trong transaction đã SET LOCAL app.family_id; bộ lọc family_id bổ sung phòng thủ theo chiều sâu.
-export function createReviewStore(tx: FamilyScopedTx, familyId: string): ReviewStore {
+export function createReviewStore(
+  tx: FamilyScopedTx,
+  familyId: string,
+  masterKeys: HealthMasterKeyRing,
+): ReviewStore {
   const owned = (id: string) => and(eq(sourceDocuments.id, id), eq(sourceDocuments.familyId, familyId));
   return {
     listDocuments: (filter) => listDocumentPage(tx, familyId, filter),
     findDocument: (id, options) => findDocumentWithConsent(tx, familyId, id, options?.lock ?? false),
     findLatestExtraction: async (documentId) => {
-      const raw = (
+      const row = (
         await tx
-          .select({ payload: extractions.payload })
+          .select({
+            id: extractions.id,
+            sourceDocumentId: extractions.sourceDocumentId,
+            payload: extractions.payload,
+          })
           .from(extractions)
           .where(and(eq(extractions.sourceDocumentId, documentId), eq(extractions.familyId, familyId)))
           .orderBy(desc(extractions.createdAt), desc(extractions.id))
           .limit(1)
-      )[0]?.payload;
-      return typeof raw === 'string' ? JSON.parse(raw) : (raw ?? null);
+      )[0];
+      if (!row) return null;
+      const crypto = await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
+      return crypto.openJson(
+        { familyId, ownerId: row.sourceDocumentId, table: 'extractions', rowId: row.id, column: 'payload' },
+        row.payload,
+      );
     },
     insertMeasurement: async (input) => {
       const [row] = await tx.insert(measurements).values(toMeasurementRow(input, familyId)).returning();

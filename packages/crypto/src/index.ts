@@ -39,6 +39,8 @@ export type { UnwrapExportDekInput, WrapExportDekInput, WrappedExportDek } from 
 export { computeBlindIndex, computeSha256BlindIndex } from './blindIndex.js';
 export type { BlindIndexInput, Sha256BlindIndexInput } from './blindIndex.js';
 export { canonicalizeNumericString } from './canonicalizeNumericString.js';
+export { buildFamilyEnvelopeFromRows } from './buildFamilyEnvelopeFromRows.js';
+export type { StoredFamilyDataKeyRow } from './buildFamilyEnvelopeFromRows.js';
 export { createFamilyEnvelopeCrypto } from './createFamilyEnvelopeCrypto.js';
 export type { FamilyEnvelopeCrypto } from './createFamilyEnvelopeCrypto.js';
 export { deriveFamilySubkeys } from './deriveFamilySubkeys.js';

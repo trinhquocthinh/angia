@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { openProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 import {
   ATTESTATION,
@@ -59,9 +61,19 @@ describe('LG-02: tranh chấp cam kết của main và link liên kết (SPEC-04
       expect(row).toMatchObject({
         consent_status: 'confirmed',
         consent_source: 'self',
-        consent_respondent_name: 'Chính chủ',
         consent_confirmed_by: member.accountId,
       });
+      expect(row.consent_respondent_name).toMatch(/^enc1\.1\./);
+      const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
+      expect(
+        openProfileText(
+          crypto,
+          f.familyId,
+          profile.id,
+          'consent_respondent_name',
+          row.consent_respondent_name,
+        ),
+      ).toBe('Chính chủ');
       const linked = await t.owner.query('SELECT 1 FROM accounts WHERE id=$1 AND health_profile_id=$2', [
         member.accountId,
         profile.id,

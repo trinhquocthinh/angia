@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { and, eq } from 'drizzle-orm';
 import { listAdherencePeriodsBetween } from '@src/features/adherence/infrastructure/listAdherencePeriodsBetween.js';
 import { listLatestLabResults } from './listLatestLabResults.js';
@@ -7,11 +8,16 @@ import { findMedicationHistory } from '@src/features/medications/infrastructure/
 import type { Database } from '@src/shared/db/createDatabase.js';
 import { healthProfiles } from '@src/shared/db/schema/index.js';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
+import { openProfileBirthYear, openProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import type { VisitSummaryRepository } from '../application/ports.js';
 
 // Tái dùng truy vấn của các phân hệ nguồn trong một transaction withFamilyScope (RLS);
 // điều kiện family_id bổ sung phòng thủ theo chiều sâu.
-export function createVisitSummaryRepository(db: Database): VisitSummaryRepository {
+export function createVisitSummaryRepository(
+  db: Database,
+  masterKeys: HealthMasterKeyRing,
+): VisitSummaryRepository {
   return {
     withFamily: (familyId, work) =>
       withFamilyScope(db, familyId, (tx) =>
@@ -27,9 +33,13 @@ export function createVisitSummaryRepository(db: Database): VisitSummaryReposito
               })
               .from(healthProfiles)
               .where(and(eq(healthProfiles.id, profileId), eq(healthProfiles.familyId, familyId)));
-            return profile
-              ? { ...profile, birthYear: profile.birthYear === null ? null : Number(profile.birthYear) }
-              : null;
+            if (!profile) return null;
+            const crypto = await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
+            return {
+              ...profile,
+              displayName: openProfileText(crypto, familyId, profile.id, 'display_name', profile.displayName),
+              birthYear: openProfileBirthYear(crypto, familyId, profile.id, profile.birthYear),
+            };
           },
           findMedicationHistory: (profileId) => findMedicationHistory(tx, familyId, profileId),
           listMeasurementsBetween: (profileId, from, to) =>

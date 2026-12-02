@@ -146,7 +146,7 @@ describe('SPEC-012: kiểm trùng đồng thời (E13-S2-T1, nợ #23)', () => {
 
   it('rollback hủy bản ghi và nhả khóa để lệnh tiếp theo lưu được', async () => {
     const f = await fixture(payloads[0]!);
-    const repository = createReviewRepository(t.database);
+    const repository = createReviewRepository(t.database, t.masterKeys);
     await expect(
       createManualRecords(
         {

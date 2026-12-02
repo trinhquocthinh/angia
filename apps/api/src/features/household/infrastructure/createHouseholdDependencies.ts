@@ -17,11 +17,11 @@ export function createHouseholdDependencies(
   masterKeys: HealthMasterKeyRing,
 ) {
   return {
-    profileGuardians: createProfileGuardianRepository(db),
+    profileGuardians: createProfileGuardianRepository(db, masterKeys),
     householdDeletion: createHouseholdDeletionRepository(db),
     householdOwnership: createHouseholdOwnershipRepository(db),
     household: createHouseholdRepository(db, masterKeys),
-    householdMembership: createHouseholdMembershipRepository(db),
+    householdMembership: createHouseholdMembershipRepository(db, masterKeys),
     householdInvitations: {
       repository: createHouseholdInvitationRepository(db, invitationSecret),
       appBaseUrl,

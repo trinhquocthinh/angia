@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { listDayReminderRows } from '@src/features/doseConfirmations/infrastructure/listDayReminderRows.js';
 import { createLabResultRepository } from '@src/features/labResults/infrastructure/createLabResultRepository.js';
 import { createMeasurementRepository } from '@src/features/measurements/infrastructure/createMeasurementRepository.js';
@@ -12,7 +13,10 @@ import { withSelfScope } from '@src/shared/db/withSelfScope.js';
 import type { SelfProfileRepository } from '../application/ports.js';
 import { findSelfProfile } from './findSelfProfile.js';
 
-export function createSelfProfileRepository(db: Database): SelfProfileRepository {
+export function createSelfProfileRepository(
+  db: Database,
+  masterKeys: HealthMasterKeyRing,
+): SelfProfileRepository {
   return {
     forProfile: (profileId) => {
       const scope: FamilyScope = (scopedDb, familyId, work) =>
@@ -22,7 +26,7 @@ export function createSelfProfileRepository(db: Database): SelfProfileRepository
         withFamily: (familyId, work) =>
           scope(db, familyId, (tx) =>
             work({
-              profile: () => findSelfProfile(tx, familyId, profileId),
+              profile: () => findSelfProfile(tx, familyId, profileId, masterKeys),
               reminders: (date) => listDayReminderRows(tx, familyId, profileId, date),
             }),
           ),
@@ -30,7 +34,7 @@ export function createSelfProfileRepository(db: Database): SelfProfileRepository
         labResults: createLabResultRepository(db, scope),
         medications: createMedicationRepository(db, scope, null),
         revisits: createRevisitRepository(db, scope, null),
-        timeline: createTimelineRepository(db, scope),
+        timeline: createTimelineRepository(db, masterKeys, scope),
         asNeededDoses: createAsNeededDoseRepository(db, scope, null),
         temperatures: createTemperatureRepository(db, scope, null),
       };

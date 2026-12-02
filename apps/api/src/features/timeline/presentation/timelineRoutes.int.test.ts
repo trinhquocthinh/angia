@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { timelinePageSchema, type TimelinePage } from '@angia/contracts';
+import { sealProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 import { seedTimelineData } from '@src/shared/test/seedTimelineData.js';
 import { seedTimelineExtraData } from '@src/shared/test/seedTimelineExtraData.js';
@@ -203,7 +205,11 @@ describe('API dòng thời gian tám nguồn (SPEC-049)', () => {
     const member = await t.session(f.familyId, 'member');
     await linkAccount(t, member.accountId, f.profile.id);
     await f.measure('08:00');
-    await t.owner.query('UPDATE health_profiles SET birth_year=2020 WHERE id=$1', [f.profile.id]);
+    const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
+    await t.owner.query('UPDATE health_profiles SET birth_year=$2 WHERE id=$1', [
+      f.profile.id,
+      sealProfileText(crypto, f.familyId, f.profile.id, 'birth_year', '2020'),
+    ]);
     const hidden = await read(f);
     expect(hidden.items.map((e) => e.kind)).not.toContain('measurement');
     expect(hidden.items.map((e) => e.id)).toEqual(

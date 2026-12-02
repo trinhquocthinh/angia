@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { revokeMemberOwnershipOffers } from './revokeMemberOwnershipOffers.js';
 import { and, eq } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
@@ -16,14 +17,15 @@ export async function leaveHouseholdInTx(
   boss: PgBoss,
   actor: MembershipActor & { familyId: string },
   input: HouseholdLeaveInput,
+  masterKeys: HealthMasterKeyRing,
 ): Promise<HouseholdLeaveResult> {
-  const locked = await lockHouseholdLeave(tx, actor, input);
+  const locked = await lockHouseholdLeave(tx, actor, input, masterKeys);
   if (!locked.ok) return locked;
   const profileId = locked.caller.healthProfileId;
-  const store = createProfileStore(tx, actor.familyId, boss);
+  const store = createProfileStore(tx, actor.familyId, boss, masterKeys);
   if (profileId && !(await store.lockProfile(profileId)))
     throw new Error('Hồ sơ liên kết không thuộc nhà đã kiểm chứng');
-  const guardians = await releaseMemberGuardians(tx, actor.familyId, actor.accountId);
+  const guardians = await releaseMemberGuardians(tx, actor.familyId, actor.accountId, masterKeys);
   if (!guardians.ok) return guardians;
   await revokeMemberOwnershipOffers(tx, actor.familyId, actor.accountId, actor.accountId);
   const deletedProfileId = input.ownProfileDisposition === 'delete' ? profileId : null;

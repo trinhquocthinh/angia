@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { and, eq } from 'drizzle-orm';
 import type { Database } from '@src/shared/db/createDatabase.js';
 import { doseConfirmations, healthProfiles } from '@src/shared/db/schema/index.js';
@@ -7,12 +8,15 @@ import { listDayReminderRows } from './listDayReminderRows.js';
 import { loadDoseAudience } from './loadDoseAudience.js';
 import { lockReminderForConfirmation } from './lockReminderForConfirmation.js';
 
-export function createDoseConfirmationRepository(db: Database): DoseConfirmationRepository {
+export function createDoseConfirmationRepository(
+  db: Database,
+  masterKeys: HealthMasterKeyRing,
+): DoseConfirmationRepository {
   return {
     withFamily: (familyId, work) =>
       withFamilyScope(db, familyId, (tx) =>
         work({
-          lockReminder: (reminderId) => lockReminderForConfirmation(tx, familyId, reminderId),
+          lockReminder: (reminderId) => lockReminderForConfirmation(tx, familyId, reminderId, masterKeys),
           insert: async (reminder, accountId, displayName, confirmedAt) => {
             await tx.insert(doseConfirmations).values({
               familyId,
@@ -55,7 +59,7 @@ export function createDoseConfirmationRepository(db: Database): DoseConfirmation
               .where(and(eq(healthProfiles.id, profileId), eq(healthProfiles.familyId, familyId)));
             return profile?.consentStatus ?? null;
           },
-          audience: () => loadDoseAudience(tx, familyId, profileId),
+          audience: () => loadDoseAudience(tx, familyId, profileId, masterKeys),
           reminders: (date) => listDayReminderRows(tx, familyId, profileId, date),
         }),
       ),

@@ -1,7 +1,10 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { and, eq } from 'drizzle-orm';
 import type { Database } from '@src/shared/db/createDatabase.js';
 import { type FamilyScope, withFamilyScope } from '@src/shared/db/withFamilyScope.js';
 import { healthProfiles } from '@src/shared/db/schema/index.js';
+import { openProfileBirthYear } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import type { TimelineRepository } from '../application/ports.js';
 import { listTimelinePrescriptions } from './listTimelinePrescriptions.js';
 import { listTimelineRevisits } from './listTimelineRevisits.js';
@@ -18,6 +21,7 @@ import { listTimelineExercisesStarted } from './listTimelineExercisesStarted.js'
 
 export function createTimelineRepository(
   db: Database,
+  masterKeys: HealthMasterKeyRing,
   scope: FamilyScope = withFamilyScope,
 ): TimelineRepository {
   // Cùng ảnh chụp dữ liệu cho mười một nguồn, đồng thuận và so sánh đơn.
@@ -40,23 +44,33 @@ export function createTimelineRepository(
                 .from(healthProfiles)
                 .where(and(eq(healthProfiles.familyId, familyId), eq(healthProfiles.id, id)))
             )[0];
-            return row ? { ...row, birthYear: row.birthYear === null ? null : Number(row.birthYear) } : null;
+            if (!row) return null;
+            const birthYear =
+              row.birthYear === null
+                ? null
+                : openProfileBirthYear(
+                    await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId),
+                    familyId,
+                    id,
+                    row.birthYear,
+                  );
+            return { ...row, birthYear };
           },
           sources: async (profileId, query, includeMeasurements) => {
-            const scope = { tx, familyId, profileId };
+            const s = { tx, familyId, profileId };
             // Cùng một pg client: chạy tuần tự, không xếp nhiều query đang thực thi.
             return [
-              await listTimelinePrescriptions(scope, query),
-              await listTimelineRevisits(scope, query),
-              await listTimelineLabResults(scope, query),
-              await listTimelineStoppedCourses(scope, query),
-              await listTimelineAdherencePeriods(scope, query),
-              await listTimelineTemperatures(scope, query),
-              await listTimelineAsNeededDoses(scope, query),
-              await listTimelinePainEntries(scope, query),
-              await listTimelinePainIssueStatuses(scope, query),
-              await listTimelineExercisesStarted(scope, query),
-              includeMeasurements ? await listTimelineMeasurements(scope, query) : [],
+              await listTimelinePrescriptions(s, query),
+              await listTimelineRevisits(s, query),
+              await listTimelineLabResults(s, query),
+              await listTimelineStoppedCourses(s, query),
+              await listTimelineAdherencePeriods(s, query),
+              await listTimelineTemperatures(s, query),
+              await listTimelineAsNeededDoses(s, query),
+              await listTimelinePainEntries(s, query),
+              await listTimelinePainIssueStatuses(s, query),
+              await listTimelineExercisesStarted(s, query),
+              includeMeasurements ? await listTimelineMeasurements(s, query) : [],
             ];
           },
           prescriptionPairs: (profileId, ids) =>

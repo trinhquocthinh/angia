@@ -1,11 +1,17 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { listFamilyAccounts } from '@src/features/reminders/infrastructure/listFamilyAccounts.js';
 import type { Database } from '@src/shared/db/createDatabase.js';
 import { healthProfiles, prescriptions, revisitReminders } from '@src/shared/db/schema/index.js';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
+import { openProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import type { MyRevisitReminderRepository } from '../application/ports.js';
 
-export function createMyRevisitReminderRepository(db: Database): MyRevisitReminderRepository {
+export function createMyRevisitReminderRepository(
+  db: Database,
+  masterKeys: HealthMasterKeyRing,
+): MyRevisitReminderRepository {
   return {
     load: (familyId, reminderId) =>
       withFamilyScope(db, familyId, async (tx) => {
@@ -28,6 +34,7 @@ export function createMyRevisitReminderRepository(db: Database): MyRevisitRemind
           )
           .where(and(eq(revisitReminders.familyId, familyId), eq(revisitReminders.id, reminderId)));
         if (!row) return null;
+        const crypto = await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
         const items = await tx
           .select({
             id: prescriptions.id,
@@ -43,9 +50,13 @@ export function createMyRevisitReminderRepository(db: Database): MyRevisitRemind
             ),
           )
           .orderBy(asc(prescriptions.issuedDate), asc(prescriptions.id));
-        const { consentStatus, ...reminder } = row;
+        const { consentStatus, profileName, ...reminder } = row;
         return {
-          reminder: { ...reminder, prescriptions: items },
+          reminder: {
+            ...reminder,
+            profileName: openProfileText(crypto, familyId, row.profileId, 'display_name', profileName),
+            prescriptions: items,
+          },
           consentConfirmed: consentStatus === 'confirmed',
           familyAccounts: await listFamilyAccounts(tx, familyId),
         };

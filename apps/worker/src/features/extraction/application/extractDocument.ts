@@ -50,10 +50,10 @@ export async function extractDocument(
     return { status: 'awaiting_budget', reason: document.blocked };
   }
   let result: ExtractorResult;
+  let image: ExtractorImage | undefined;
   try {
-    result = await deps.extractor.extract(await loadImage(deps, document), () =>
-      dispatchExtraction(deps, job, call, document),
-    );
+    image = await loadImage(deps, job.familyId, document);
+    result = await deps.extractor.extract(image, () => dispatchExtraction(deps, job, call, document));
     return await finish(deps, job, call, document, result);
   } catch (error) {
     if (error instanceof OcrGuardChangedError) return guardChanged(deps, job, call, error.reason);
@@ -65,6 +65,8 @@ export async function extractDocument(
       throw error;
     }
     return toManualEntry(deps, job, call, 'extractor_failed', 0);
+  } finally {
+    image?.bytes.fill(0);
   }
 }
 
@@ -107,11 +109,21 @@ async function toManualEntry(
   return { status: 'manual_entry', reason, costUsd };
 }
 
-// Đọc một ảnh đã đồng ý, kiểm byte/hash trên mỗi lần thử.
-async function loadImage(deps: ExtractionDependencies, document: DocumentToExtract): Promise<ExtractorImage> {
+// Đọc một ảnh đã đồng ý, kiểm byte/hmac1 trên mỗi lần thử.
+async function loadImage(
+  deps: ExtractionDependencies,
+  familyId: string,
+  document: DocumentToExtract,
+): Promise<ExtractorImage> {
   if (!document.imageKey) throw new ImageConversionError();
   const image = await deps.ocrImages.get(document.imageKey);
-  if (!canUseApprovedImage(document, image.sha256)) throw new ImageConversionError();
+  const digest = await deps.repository.withFamily(familyId, (store) =>
+    store.computeImageDigest(image.sha256, document.imageSha256),
+  );
+  if (!canUseApprovedImage(document, digest)) {
+    image.bytes.fill(0);
+    throw new ImageConversionError();
+  }
   return { bytes: image.bytes, mimeType: image.mimeType };
 }
 

@@ -56,6 +56,7 @@ export function createMemoryExtractionDeps(options: Options) {
           markExtracting: () => setStatus('extracting'),
           markManualEntry: () => setStatus('manual_entry'),
           markAwaitingBudget: () => setStatus('awaiting_budget'),
+          computeImageDigest: async (sha256Hex) => `hmac1.${sha256Hex}`,
           ...ledger.store,
           savePendingReview: async (documentId, extraction) => {
             extractions.push({ documentId, ...extraction });
@@ -88,7 +89,11 @@ function createMemoryOcrImages(objects: Map<string, Uint8Array>): ExtractionDepe
     get: async (key) => {
       const bytes = objects.get(key);
       if (!bytes) throw new Error('Không có ảnh OCR');
-      return { bytes, mimeType: 'image/jpeg', sha256: createHash('sha256').update(bytes).digest('hex') };
+      return {
+        bytes: Uint8Array.from(bytes),
+        mimeType: 'image/jpeg',
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+      };
     },
   };
 }
@@ -97,7 +102,7 @@ function createFakeExtractor(result: Options['result'], calls: ExtractorImage[])
   return {
     extract: async (image, beforeDispatch) => {
       await beforeDispatch?.();
-      calls.push(image);
+      calls.push({ bytes: Uint8Array.from(image.bytes), mimeType: image.mimeType });
       if (result instanceof Error) throw result;
       return { ...result, provider: 'openrouter', model: 'google/gemini-3.1-flash-lite', costUsd: 0.001 };
     },
@@ -112,7 +117,7 @@ function createDocumentFixture(options: Options, documentId: string, ownerFamily
     status: options.status ?? 'extracting',
     declaredType: options.declaredType ?? null,
     imageKey,
-    imageSha256: createHash('sha256').update(approvedBytes).digest('hex'),
+    imageSha256: `hmac1.${createHash('sha256').update(approvedBytes).digest('hex')}`,
     privacyApprovedBy: 'account-main',
     privacyApprovedAt: new Date('2026-10-08T00:00:00Z'),
     profileConsentConfirmed: options.profileConsentConfirmed ?? true,
