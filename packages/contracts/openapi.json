@@ -8217,10 +8217,18 @@
         "properties": {
           "blockInspect": {
             "type": "boolean"
+          },
+          "gaMeasurementId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^G-[A-Z0-9]{4,20}$"
           }
         },
         "required": [
-          "blockInspect"
+          "blockInspect",
+          "gaMeasurementId"
         ]
       }
     },
@@ -23368,7 +23376,7 @@
         "tags": [
           "config"
         ],
-        "summary": "Cờ cản thao tác Inspect theo môi trường runtime",
+        "summary": "Cấu hình trình duyệt theo môi trường runtime (cờ Inspect và mã đo lường GA4)",
         "responses": {
           "200": {
             "description": "Cấu hình giao diện công khai, không chứa dữ liệu sức khỏe",

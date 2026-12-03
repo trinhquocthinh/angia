@@ -72,6 +72,8 @@ const apiEnvSchema = z.object({
   UPLOAD_ORPHAN_GRACE_MINUTES: z.coerce.number().int().positive().default(15),
   // SPEC-083 (BR-085): ocr-mask trong mạng internal ocr-<env>; để trống thì tắt gợi ý vùng che.
   OCR_MASK_URL: z.union([z.literal(''), z.string().url()]).default(''),
+  // Google Analytics 4 (Measurement ID, vd. G-XXXXXXXXXX); để trống ở dev/SIT để tắt đo lường.
+  GA_MEASUREMENT_ID: z.union([z.literal(''), z.string().regex(/^G-[A-Z0-9]{4,20}$/)]).default(''),
 });
 
 export type ApiConfig = z.infer<typeof apiEnvSchema> & {

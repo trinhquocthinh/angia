@@ -14138,7 +14138,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Cờ cản thao tác Inspect theo môi trường runtime */
+    /** Cấu hình trình duyệt theo môi trường runtime (cờ Inspect và mã đo lường GA4) */
     get: {
       parameters: {
         query?: never;
@@ -16246,6 +16246,7 @@ export interface components {
     };
     BrowserPolicy: {
       blockInspect: boolean;
+      gaMeasurementId: string | null;
     };
   };
   responses: never;

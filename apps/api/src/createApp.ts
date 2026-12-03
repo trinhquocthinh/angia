@@ -83,7 +83,7 @@ import type { HouseholdMembershipRepository } from '@src/features/household/appl
 import type { ProfileGuardianRepository } from '@src/features/profiles/guardians/application/ports.js';
 
 export type AppDependencies = {
-  browserPolicy?: { blockInspect: boolean };
+  browserPolicy?: { blockInspect: boolean; gaMeasurementId?: string | null };
   guide?: GuideDependencies;
   adminAudit?: AdminAuditDependencies;
   adminStats?: AdminStatsDependencies;
@@ -202,6 +202,9 @@ export function createApp(deps: AppDependencies): OpenAPIHono<AppEnv> {
   app.use('/api/*', except(PUBLIC_PATHS, requireLegalAcceptance(deps.legal, deps.auth.logger)));
   registerLegalRoutes(app, deps.legal);
   registerAppRoutes(app, deps);
-  registerBrowserPolicyRoute(app, deps.browserPolicy?.blockInspect ?? false);
+  registerBrowserPolicyRoute(app, {
+    blockInspect: deps.browserPolicy?.blockInspect ?? false,
+    gaMeasurementId: deps.browserPolicy?.gaMeasurementId ?? null,
+  });
   return app;
 }
