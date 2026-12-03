@@ -1,3 +1,5 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
+import { openNullableText } from '@src/shared/crypto/clinicalCryptoHelpers.js';
 import { and, asc, eq, gte } from 'drizzle-orm';
 import type { RevisitList } from '@angia/contracts';
 import { prescriptions } from '@src/shared/db/schema/index.js';
@@ -8,6 +10,7 @@ export async function listProfileRevisits(
   familyId: string,
   profileId: string,
   from: string,
+  crypto: FamilyEnvelopeCrypto,
 ): Promise<RevisitList> {
   const rows = await tx
     .select({
@@ -26,14 +29,25 @@ export async function listProfileRevisits(
     )
     .orderBy(asc(prescriptions.revisitDate), asc(prescriptions.issuedDate), asc(prescriptions.id));
   const groups = new Map<string, RevisitList[number]>();
-  for (const { revisitDate, ...prescription } of rows) {
+  for (const { revisitDate, facility, ...prescription } of rows) {
     if (!revisitDate) continue;
     let group = groups.get(revisitDate);
     if (!group) {
       group = { revisitDate, prescriptions: [] };
       groups.set(revisitDate, group);
     }
-    group.prescriptions.push(prescription);
+    group.prescriptions.push({
+      ...prescription,
+      facility: openNullableText(
+        crypto,
+        familyId,
+        profileId,
+        'prescriptions',
+        prescription.id,
+        'facility',
+        facility,
+      ),
+    });
   }
   return [...groups.values()];
 }

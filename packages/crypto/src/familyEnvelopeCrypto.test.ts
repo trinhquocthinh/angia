@@ -133,5 +133,21 @@ describe('Mã hóa phong bì gia đình FamilyEnvelopeCrypto (SPEC-086)', () => 
         sha256Hex: sha,
       }),
     );
+
+    const rotatedFacade = createFamilyEnvelopeCrypto(
+      famA,
+      [subA, deriveFamilySubkeys(generateFamilyDek(), famA, 2)],
+      2,
+    );
+    const allVersions = rotatedFacade.blindIndexAllVersions(
+      'adherence_periods',
+      'medication_name_normalized',
+      'amlodipin 5mg',
+    );
+    expect(allVersions).toHaveLength(2);
+    expect(allVersions[0]).not.toBe(allVersions[1]);
+    expect(allVersions).toContain(
+      rotatedFacade.blindIndex('adherence_periods', 'medication_name_normalized', 'amlodipin 5mg'),
+    );
   });
 });

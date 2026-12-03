@@ -37,15 +37,22 @@ export function createMyReminderRepository(
         const crypto = await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
         const assigned = await listEffectiveRecipientIds(tx, familyId, row.profileId, masterKeys);
         const { consentStatus, scheduledAt, medications, profileName, ...reminder } = row;
-        const confirmations = await listDoseConfirmations(tx, row.profileId, row.date);
+        const confirmations = await listDoseConfirmations(tx, familyId, row.profileId, row.date, crypto);
         return {
           reminder: {
             ...reminder,
             profileName: openProfileText(crypto, familyId, row.profileId, 'display_name', profileName),
             scheduledAt: scheduledAt.toISOString(),
-            medications: (typeof medications === 'string'
-              ? JSON.parse(medications)
-              : medications) as StoredReminderMedication[],
+            medications: crypto.openJson<StoredReminderMedication[]>(
+              {
+                familyId: familyId.toLowerCase(),
+                ownerId: row.profileId.toLowerCase(),
+                table: 'reminders',
+                rowId: row.id.toLowerCase(),
+                column: 'medications',
+              },
+              medications as string,
+            ),
             consentConfirmed: consentStatus === 'confirmed',
             confirmation: confirmations.find((c) => c.slot === row.slot) ?? null,
           },

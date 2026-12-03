@@ -1,10 +1,12 @@
-// SPEC-012: chữ thường, bỏ dấu tiếng Việt (kể cả đ), gộp khoảng trắng — dùng cho so khớp tên thuốc/chỉ số.
+// SPEC-012 & Tech Spec §11.1 (normalize_v1): NFKC -> NFD -> bỏ \p{Mn} -> đ/Đ -> d -> thường -> bỏ \p{Cf} -> gộp khoảng trắng.
 export function normalizeName(name: string): string {
   return name
+    .normalize('NFKC')
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/\p{Mn}/gu, '')
     .replace(/[đĐ]/g, 'd')
     .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
+    .replace(/\p{Cf}/gu, '')
+    .trim()
+    .replace(/\s+/g, ' ');
 }

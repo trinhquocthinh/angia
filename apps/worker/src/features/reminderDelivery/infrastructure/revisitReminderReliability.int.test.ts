@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
+import { TEST_WORKER_MASTER_KEYS } from '@src/shared/test/workerTestMasterKeys.js';
 import { generateReminders } from '../../reminderGeneration/application/generateReminders.js';
 import { createReminderRepository } from '../../reminderGeneration/infrastructure/createReminderRepository.js';
 import { sendReminders } from '../application/sendReminders.js';
@@ -21,7 +22,7 @@ describe('Độ tin cậy nhắc tái khám (SPEC-044)', () => {
     await f.addPrescription();
     await other.addPrescription();
     const repo = {
-      ...createReminderRepository(fx.pool, randomUUID),
+      ...createReminderRepository(fx.pool, randomUUID, TEST_WORKER_MASTER_KEYS),
       listFamilyIds: async () => [f.familyId],
     };
     const results = await Promise.all([
@@ -48,7 +49,7 @@ describe('Độ tin cậy nhắc tái khám (SPEC-044)', () => {
         `angia:medications:${f.familyId}:${f.profileId}`,
       ]);
       const repo = {
-        ...createReminderRepository(fx.pool, randomUUID),
+        ...createReminderRepository(fx.pool, randomUUID, TEST_WORKER_MASTER_KEYS),
         listFamilyIds: async () => [f.familyId],
       };
       pending = generateReminders(repo, '2026-11-18');
@@ -88,7 +89,7 @@ describe('Độ tin cậy nhắc tái khám (SPEC-044)', () => {
           : { kind: 'accepted' },
     );
     const repo = {
-      ...createDeliveryRepository(fx.pool, randomUUID),
+      ...createDeliveryRepository(fx.pool, randomUUID, TEST_WORKER_MASTER_KEYS),
       listFamilyIds: async () => [f.familyId],
     };
     const run = (now: Date) => sendReminders(repo, fake.notifier, { now: () => now });

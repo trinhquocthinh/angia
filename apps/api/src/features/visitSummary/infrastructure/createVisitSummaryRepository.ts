@@ -41,12 +41,25 @@ export function createVisitSummaryRepository(
               birthYear: openProfileBirthYear(crypto, familyId, profile.id, profile.birthYear),
             };
           },
-          findMedicationHistory: (profileId) => findMedicationHistory(tx, familyId, profileId),
+          findMedicationHistory: async (profileId) =>
+            findMedicationHistory(
+              tx,
+              familyId,
+              profileId,
+              await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId),
+            ),
           listMeasurementsBetween: (profileId, from, to) =>
             listMeasurementsBetween(tx, familyId, profileId, undefined, from, to),
           listLabResults: (profileId, to) => listLatestLabResults(tx, familyId, profileId, to),
-          listAdherencePeriodsBetween: (profileId, from, to) =>
-            listAdherencePeriodsBetween(tx, familyId, profileId, from, to),
+          listAdherencePeriodsBetween: async (profileId, from, to) =>
+            listAdherencePeriodsBetween(
+              tx,
+              familyId,
+              profileId,
+              from,
+              to,
+              await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId),
+            ),
           listPainIssues: (profileId, from, to) => listSummaryPainIssues(tx, familyId, profileId, from, to),
         }),
       ),

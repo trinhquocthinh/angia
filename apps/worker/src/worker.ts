@@ -219,14 +219,14 @@ try {
   });
   await registerGenerateRemindersJob(
     boss,
-    createReminderRepository(pool, newId),
+    createReminderRepository(pool, newId, config.healthDataMasterKeys),
     { now: () => new Date() },
     logger,
   );
   if (config.webPush)
     await registerSendRemindersJob(
       boss,
-      createDeliveryRepository(pool, newId),
+      createDeliveryRepository(pool, newId, config.healthDataMasterKeys),
       createReminderNotifier(createWebPushSender(config.webPush)),
       { now: () => new Date() },
       logger,

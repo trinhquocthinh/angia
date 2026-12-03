@@ -1,3 +1,5 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import { painIssues } from '@src/shared/db/schema/index.js';
 import type { Database } from '@src/shared/db/createDatabase.js';
 import { type FamilyScope, withFamilyScope } from '@src/shared/db/withFamilyScope.js';
@@ -19,6 +21,7 @@ import { drizzlePainContextReader } from './drizzlePainContextReader.js';
 
 export function drizzlePainIssueRepository(
   db: Database,
+  masterKeys: HealthMasterKeyRing,
   scope: FamilyScope = withFamilyScope,
 ): PainIssueRepository {
   return {
@@ -39,7 +42,15 @@ export function drizzlePainIssueRepository(
             changeStoredPainStatus(tx, familyId, profileId, issueId, value),
           countImpact: (profileId, issueId) => countPainImpact(tx, familyId, profileId, issueId),
           firstRecordedAt: (profileId, issueId) => firstPainRecordedAt(tx, familyId, profileId, issueId),
-          readContext: (profileId, from, to) => drizzlePainContextReader(tx, familyId, profileId, from, to),
+          readContext: async (profileId, from, to) =>
+            drizzlePainContextReader(
+              tx,
+              familyId,
+              profileId,
+              from,
+              to,
+              await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId),
+            ),
           deleteIssue: async (profileId, issueId) => {
             await tx.delete(painIssues).where(painIssueWhere(familyId, profileId, issueId));
           },

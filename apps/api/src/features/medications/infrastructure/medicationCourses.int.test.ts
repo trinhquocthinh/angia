@@ -4,6 +4,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase, type Database } from '@src/shared/db/createDatabase.js';
 import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
+import { seedFamilyDataKey } from '@src/shared/test/seedFamilyCryptoHelpers.js';
+import { TEST_HEALTH_MASTER_KEYS } from '@src/shared/test/createProfileTestDataExportDependencies.js';
 import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import type { NewMedicationCourse } from '../domain/MedicationCourse.js';
 import { insertMedicationCourses } from './insertMedicationCourses.js';
@@ -44,6 +47,8 @@ describe('Bảng đợt thuốc: RLS, ràng buộc và xóa dây chuyền', () =
       familyId,
       otherFamilyId,
     ]);
+    await seedFamilyDataKey(owner, familyId, TEST_HEALTH_MASTER_KEYS);
+    await seedFamilyDataKey(owner, otherFamilyId, TEST_HEALTH_MASTER_KEYS);
     await owner.query(`INSERT INTO health_profiles (id, family_id, display_name) VALUES ($1, $2, 'Mẹ')`, [
       profileId,
       familyId,
@@ -58,7 +63,14 @@ describe('Bảng đợt thuốc: RLS, ràng buộc và xóa dây chuyền', () =
       quantity_per_dose, slots, duration_days, long_term) VALUES ($1, $2, $3, 0, 'Amlodipin', 'amlodipin', 1, ARRAY['morning'], 30, false)`,
       [itemId, familyId, prescriptionId],
     );
-    await withFamilyScope(db, familyId, (tx) => insertMedicationCourses(tx, familyId, [input]));
+    await withFamilyScope(db, familyId, async (tx) =>
+      insertMedicationCourses(
+        tx,
+        familyId,
+        [input],
+        await loadFamilyEnvelopeCrypto(tx, TEST_HEALTH_MASTER_KEYS, familyId),
+      ),
+    );
   });
   afterAll(async () => {
     await pool?.end();
@@ -78,22 +90,35 @@ describe('Bảng đợt thuốc: RLS, ràng buộc và xóa dây chuyền', () =
   });
 
   it('RLS chặn INSERT mang family_id khác scope', async () => {
+    const familyCrypto = await withFamilyScope(db, familyId, (tx) =>
+      loadFamilyEnvelopeCrypto(tx, TEST_HEALTH_MASTER_KEYS, familyId),
+    );
     await expect(
       withFamilyScope(db, otherFamilyId, (tx) =>
-        insertMedicationCourses(tx, familyId, [
-          {
-            ...input,
-            source: 'self_reported',
-            prescriptionItemId: null,
-          },
-        ]),
+        insertMedicationCourses(
+          tx,
+          familyId,
+          [
+            {
+              ...input,
+              source: 'self_reported',
+              prescriptionItemId: null,
+            },
+          ],
+          familyCrypto,
+        ),
       ),
     ).rejects.toMatchObject({ cause: { code: '42501' } });
   });
 
   it('TC-278: một dòng đơn sinh được nhiều đợt (Dùng lại đơn, migration 0016)', async () => {
-    await withFamilyScope(db, familyId, (tx) =>
-      insertMedicationCourses(tx, familyId, [{ ...input, startDate: '2026-11-01', endDate: '2026-11-30' }]),
+    await withFamilyScope(db, familyId, async (tx) =>
+      insertMedicationCourses(
+        tx,
+        familyId,
+        [{ ...input, startDate: '2026-11-01', endDate: '2026-11-30' }],
+        await loadFamilyEnvelopeCrypto(tx, TEST_HEALTH_MASTER_KEYS, familyId),
+      ),
     );
     const rows = await owner.query('SELECT id FROM medication_courses WHERE prescription_item_id = $1', [
       itemId,

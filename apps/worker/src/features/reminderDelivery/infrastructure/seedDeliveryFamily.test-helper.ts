@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { seedWorkerFamilyKey } from '@src/shared/test/workerTestMasterKeys.js';
 import type pg from 'pg';
 import type { PushSubscriptionShape, SendOutcome } from '../domain/DeliveryTypes.js';
 import type { ReminderNotifier } from '../application/ports.js';
@@ -11,6 +12,7 @@ const hashOf = (endpoint: string) => createHash('sha256').update(endpoint).diges
 export async function seedDeliveryFamily(owner: pg.Client) {
   const [familyId, profileId, mainId] = [randomUUID(), randomUUID(), randomUUID()];
   await owner.query(`INSERT INTO families(id,name) VALUES ($1,'Nhà')`, [familyId]);
+  const crypto = await seedWorkerFamilyKey(owner, familyId);
   await owner.query(
     `INSERT INTO accounts(id,oidc_subject,display_name,family_id,family_role) VALUES ($1,$2,'Main',$3,'main')`,
     [mainId, `sub-${mainId}`, familyId],
@@ -36,14 +38,18 @@ export async function seedDeliveryFamily(owner: pg.Client) {
   };
   const addReminder = async (scheduledAt: Date, slot = 'morning') => {
     const id = randomUUID();
+    const sealedMedications = crypto.sealJson(
+      { familyId, ownerId: profileId, table: 'reminders', rowId: id, column: 'medications' },
+      [{ name: DRUG_NAME }],
+    );
     await owner.query(
       `INSERT INTO reminders(id,family_id,health_profile_id,date,slot,scheduled_at,medications)
        VALUES ($1,$2,$3,'2026-10-23',$4,$5,$6)`,
-      [id, familyId, profileId, slot, scheduledAt, JSON.stringify([{ name: DRUG_NAME }])],
+      [id, familyId, profileId, slot, scheduledAt, sealedMedications],
     );
     return id;
   };
-  return { familyId, profileId, mainId, addDevice, addReminder };
+  return { familyId, profileId, mainId, crypto, addDevice, addReminder };
 }
 
 export interface DeliveryRow {

@@ -26,15 +26,32 @@ describe('Ràng buộc DB và xóa theo chứng từ của nhật ký liều "Kh
   const count = async (sql: string, value: string) =>
     (await t.owner.query(`SELECT count(*)::int AS n FROM ${sql}`, [value])).rows[0].n as number;
 
-  it('TC-498: CHECK DB chặn số lượng ngoài (0, 1000], đơn vị > 20 ký tự và khoảng cách trên dòng/đợt không phải "Khi cần"', async () => {
+  it('TC-498: validation chặn số lượng ngoài (0, 1000], đơn vị > 20 ký tự và CHECK DB chặn khoảng cách trên dòng/đợt không phải "Khi cần"', async () => {
     const f = await confirmedProfile();
     const { doseId, courseId } = await seedAsNeededDose(t, f.main, f.profile.id);
+    const doses = `/api/health-profiles/${f.profile.id}/as-needed-doses`;
+    const givenAt = new Date(Date.now() - 120_000).toISOString();
+    for (const payload of [
+      { courseId, givenAt, quantity: 0 },
+      { courseId, givenAt, quantity: 1000.001 },
+      { courseId, givenAt, unit: 'x'.repeat(21) },
+      { courseId, givenAt, unit: '' },
+    ]) {
+      expect((await t.call(f.main, 'POST', doses, payload)).status).toBe(422);
+    }
+    expect(
+      (
+        await t.call(
+          f.main,
+          'PUT',
+          `/api/health-profiles/${f.profile.id}/medication-courses/${courseId}/interval`,
+          {
+            userIntervalText: 'x'.repeat(101),
+          },
+        )
+      ).status,
+    ).toBe(422);
     for (const [sql, value] of [
-      ['UPDATE as_needed_doses SET quantity = 0 WHERE id = $1', doseId],
-      ['UPDATE as_needed_doses SET quantity = 1000.001 WHERE id = $1', doseId],
-      ["UPDATE as_needed_doses SET unit = repeat('x', 21) WHERE id = $1", doseId],
-      ["UPDATE as_needed_doses SET unit = '' WHERE id = $1", doseId],
-      ["UPDATE medication_courses SET user_interval_text = repeat('x', 101) WHERE id = $1", courseId],
       [
         "UPDATE medication_courses SET user_interval_text = 'cách 6 giờ', slots = ARRAY['morning'] WHERE id = $1",
         courseId,
@@ -46,7 +63,8 @@ describe('Ràng buộc DB và xóa theo chứng từ của nhật ký liều "Kh
     ] as const) {
       await expect(t.owner.query(sql, [value]), sql).rejects.toThrow(/violates check constraint/);
     }
-    await t.owner.query('UPDATE as_needed_doses SET quantity = 1000 WHERE id = $1', [doseId]);
+    expect((await t.call(f.main, 'POST', doses, { courseId, givenAt, quantity: 1000 })).status).toBe(201);
+    expect(doseId).toEqual(expect.any(String));
   });
 
   it('TC-499: xóa chứng từ xóa nhật ký liều của đợt sinh từ đơn; deletion-impact đếm asNeededDoses', async () => {

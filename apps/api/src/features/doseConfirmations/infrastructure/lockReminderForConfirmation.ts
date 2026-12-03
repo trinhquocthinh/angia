@@ -1,4 +1,5 @@
 import type { HealthMasterKeyRing } from '@angia/crypto';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import { and, eq, sql } from 'drizzle-orm';
 import { healthProfiles, reminders } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
@@ -31,9 +32,10 @@ export async function lockReminderForConfirmation(
     .where(ofReminder)
     .for('no key update');
   if (!profile || !reminder) return null;
-  const confirmations = await listDoseConfirmations(tx, target.profileId, reminder.date);
+  const crypto = await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
+  const confirmations = await listDoseConfirmations(tx, familyId, target.profileId, reminder.date, crypto);
   return {
-    id: reminderId,
+    id: reminderId.toLowerCase(),
     profileId: target.profileId,
     ...reminder,
     consentStatus: profile.consentStatus,

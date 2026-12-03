@@ -1,3 +1,5 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
+import { loadWorkerFamilyCrypto } from '@src/shared/crypto/loadWorkerFamilyCrypto.js';
 import { listEffectiveReminderAssignments } from '@src/shared/db/listEffectiveReminderAssignments.js';
 import type pg from 'pg';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
@@ -32,7 +34,12 @@ async function insertPending(
   );
 }
 
-function createFanOutStore(client: pg.PoolClient, familyId: string, newId: () => string): FanOutStore {
+function createFanOutStore(
+  client: pg.PoolClient,
+  familyId: string,
+  newId: () => string,
+  masterKeys: HealthMasterKeyRing,
+): FanOutStore {
   return {
     listUnsentDue: async (now) => {
       const due: UnsentReminder[] = [];
@@ -55,7 +62,12 @@ function createFanOutStore(client: pg.PoolClient, familyId: string, newId: () =>
       );
     },
     listFamilyAccounts: () => queryFamilyAccounts(client, familyId),
-    listAssignments: () => listEffectiveReminderAssignments(client, familyId),
+    listAssignments: async () =>
+      listEffectiveReminderAssignments(
+        client,
+        familyId,
+        await loadWorkerFamilyCrypto(client, masterKeys, familyId),
+      ),
     listDeviceIds: async (accountIds) => {
       if (accountIds.length === 0) return [];
       const { rows } = await client.query<{ id: string }>(
@@ -78,12 +90,19 @@ function createFanOutStore(client: pg.PoolClient, familyId: string, newId: () =>
 
 // Pool role app NOBYPASSRLS: families không áp RLS nên liệt kê được; ledger/lời nhắc/thiết bị chỉ
 // đọc/ghi trong withFamilyScope (Tech Spec §3). Fan-out một transaction / gia đình; gửi một transaction / đích.
-export function createDeliveryRepository(pool: pg.Pool, newId: () => string): DeliveryRepository {
+export function createDeliveryRepository(
+  pool: pg.Pool,
+  newId: () => string,
+  masterKeys: HealthMasterKeyRing,
+): DeliveryRepository {
   return {
     listFamilyIds: async () =>
       (await pool.query<{ id: string }>('SELECT id FROM families ORDER BY id')).rows.map((row) => row.id),
     withFanOut: (familyId, work) =>
-      withFamilyScope(pool, familyId, (client) => work(createFanOutStore(client, familyId, newId))),
-    processNextDelivery: (familyId, clock, decide) => processNextDelivery(pool, familyId, clock, decide),
+      withFamilyScope(pool, familyId, (client) =>
+        work(createFanOutStore(client, familyId, newId, masterKeys)),
+      ),
+    processNextDelivery: (familyId, clock, decide) =>
+      processNextDelivery(pool, familyId, clock, decide, masterKeys),
   };
 }

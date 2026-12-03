@@ -1,3 +1,4 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { and, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
 import { toMeasurement } from '@src/features/measurements/infrastructure/measurementRows.js';
 import { toPrescription } from '@src/features/prescriptions/infrastructure/prescriptionRows.js';
@@ -22,6 +23,7 @@ async function loadPrescriptions(
   documentIds: string[],
   manualIds: string[],
   entry: Entry,
+  crypto: FamilyEnvelopeCrypto,
 ) {
   const filter = anyOf([
     documentIds.length > 0 && inArray(prescriptions.sourceDocumentId, documentIds),
@@ -38,6 +40,8 @@ async function loadPrescriptions(
     .where(and(eq(prescriptionItems.familyId, familyId), inArray(prescriptionItems.prescriptionId, ids)));
   for (const row of rows)
     entry(row.sourceDocumentId ?? row.id).prescription = toPrescription(
+      crypto,
+      familyId,
       row,
       items.filter((item) => item.prescriptionId === row.id),
     );
@@ -92,6 +96,7 @@ export async function loadEntryRecords(
   familyId: string,
   profileId: string,
   heads: readonly DocumentEntryHead[],
+  crypto: FamilyEnvelopeCrypto,
 ): Promise<Map<string, EntryRecords>> {
   const records = new Map<string, EntryRecords>();
   const entry: Entry = (id) => {
@@ -105,7 +110,7 @@ export async function loadEntryRecords(
     .map((h) => h.id);
   const manual = heads.filter((h) => h.origin === 'manual');
   const manualPrescriptionIds = manual.filter((h) => h.type === 'prescription').map((h) => h.id);
-  await loadPrescriptions(scope, documentIds, manualPrescriptionIds, entry);
+  await loadPrescriptions(scope, documentIds, manualPrescriptionIds, entry, crypto);
   await loadLabResults(
     scope,
     documentIds,

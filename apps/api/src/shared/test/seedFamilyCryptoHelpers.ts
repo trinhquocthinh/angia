@@ -14,7 +14,7 @@ export const TEST_APP_MASTER_KEYS = loadHealthMasterKeys({
 });
 
 export async function seedFamilyDataKey(
-  owner: pg.ClientBase,
+  owner: pg.ClientBase | pg.Pool,
   familyId: string,
   masterKeys: HealthMasterKeyRing = TEST_APP_MASTER_KEYS,
 ): Promise<FamilyEnvelopeCrypto> {
@@ -33,7 +33,7 @@ export async function seedFamilyDataKey(
 }
 
 export async function loadTestFamilyCrypto(
-  owner: pg.ClientBase,
+  owner: pg.ClientBase | pg.Pool,
   familyId: string,
   masterKeys: HealthMasterKeyRing = TEST_APP_MASTER_KEYS,
 ): Promise<FamilyEnvelopeCrypto> {

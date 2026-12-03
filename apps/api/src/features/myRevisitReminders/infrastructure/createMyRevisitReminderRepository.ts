@@ -1,12 +1,33 @@
-import type { HealthMasterKeyRing } from '@angia/crypto';
+import type { FamilyEnvelopeCrypto, HealthMasterKeyRing } from '@angia/crypto';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { listFamilyAccounts } from '@src/features/reminders/infrastructure/listFamilyAccounts.js';
 import type { Database } from '@src/shared/db/createDatabase.js';
 import { healthProfiles, prescriptions, revisitReminders } from '@src/shared/db/schema/index.js';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
+import { openNullableText } from '@src/shared/crypto/clinicalCryptoHelpers.js';
 import { openProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
 import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import type { MyRevisitReminderRepository } from '../application/ports.js';
+
+function openRevisitPrescriptions(
+  crypto: FamilyEnvelopeCrypto,
+  familyId: string,
+  profileId: string,
+  items: { id: string; issuedDate: string; facility: string | null }[],
+) {
+  return items.map((item) => ({
+    ...item,
+    facility: openNullableText(
+      crypto,
+      familyId,
+      profileId,
+      'prescriptions',
+      item.id,
+      'facility',
+      item.facility,
+    ),
+  }));
+}
 
 export function createMyRevisitReminderRepository(
   db: Database,
@@ -55,7 +76,7 @@ export function createMyRevisitReminderRepository(
           reminder: {
             ...reminder,
             profileName: openProfileText(crypto, familyId, row.profileId, 'display_name', profileName),
-            prescriptions: items,
+            prescriptions: openRevisitPrescriptions(crypto, familyId, row.profileId, items),
           },
           consentConfirmed: consentStatus === 'confirmed',
           familyAccounts: await listFamilyAccounts(tx, familyId),

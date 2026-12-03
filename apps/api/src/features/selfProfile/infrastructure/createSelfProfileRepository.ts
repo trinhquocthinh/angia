@@ -27,15 +27,15 @@ export function createSelfProfileRepository(
           scope(db, familyId, (tx) =>
             work({
               profile: () => findSelfProfile(tx, familyId, profileId, masterKeys),
-              reminders: (date) => listDayReminderRows(tx, familyId, profileId, date),
+              reminders: (date) => listDayReminderRows(tx, familyId, profileId, date, masterKeys),
             }),
           ),
-        measurements: createMeasurementRepository(db, scope),
+        measurements: createMeasurementRepository(db, masterKeys, scope),
         labResults: createLabResultRepository(db, scope),
-        medications: createMedicationRepository(db, scope, null),
-        revisits: createRevisitRepository(db, scope, null),
+        medications: createMedicationRepository(db, masterKeys, scope, null),
+        revisits: createRevisitRepository(db, masterKeys, scope, null),
         timeline: createTimelineRepository(db, masterKeys, scope),
-        asNeededDoses: createAsNeededDoseRepository(db, scope, null),
+        asNeededDoses: createAsNeededDoseRepository(db, masterKeys, scope, null),
         temperatures: createTemperatureRepository(db, scope, null),
       };
     },

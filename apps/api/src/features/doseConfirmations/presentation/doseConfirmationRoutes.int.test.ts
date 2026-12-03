@@ -51,7 +51,7 @@ describe('Xác nhận "Đã dùng" (SPEC-046, E14-S4-T1)', () => {
     });
     expect((await rows(f.motherProfile.id))[0]).toMatchObject({
       reminder_id: f.motherReminder,
-      confirmed_by_name: 'Bà M',
+      confirmed_by_name: expect.stringMatching(/^enc1\.1\./),
     });
     const read = (await (
       await t.call(f.linked, 'GET', `/api/me/reminders/${f.motherReminder}`)
@@ -163,7 +163,7 @@ describe('Xác nhận "Đã dùng" (SPEC-046, E14-S4-T1)', () => {
 
     await t.owner.query('DELETE FROM reminders WHERE id=$1', [reminderId]);
     expect(await rows(profile.id)).toEqual([
-      expect.objectContaining({ reminder_id: null, confirmed_by_name: 'Người chăm' }),
+      expect.objectContaining({ reminder_id: null, confirmed_by_name: expect.stringMatching(/^enc1\.1\./) }),
     ]);
     await t.owner.query('DELETE FROM health_profiles WHERE id=$1', [profile.id]);
     expect(await rows(profile.id)).toEqual([]);

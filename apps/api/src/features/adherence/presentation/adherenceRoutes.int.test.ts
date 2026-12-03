@@ -55,14 +55,14 @@ describe('API giai đoạn dùng thuốc thực tế + RLS (SPEC-022)', () => {
     });
     expect(await f.rows()).toEqual([
       {
-        medication_name: 'Amlodipin',
+        medication_name: expect.stringMatching(/^enc1\.1\./),
         status: 'taking',
         from_date: '2026-09-01',
         to_date: '2026-10-09',
         recorded_by: f.main.accountId,
       },
       {
-        medication_name: 'amlodipin',
+        medication_name: expect.stringMatching(/^enc1\.1\./),
         status: 'stopped',
         from_date: '2026-10-10',
         to_date: null,

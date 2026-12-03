@@ -127,7 +127,7 @@ function buildRegistrationApp(db: Database, account: AppDependencies['account'])
       TEST_HEALTH_MASTER_KEYS,
     ),
     legal: createLegalRepository(db),
-    medications: createMedicationRepository(db),
+    medications: createMedicationRepository(db, TEST_HEALTH_MASTER_KEYS),
     profileLinks: createStubProfileLinkDeps(),
     documents: createStubDocumentDeps(),
     profiles: createStubProfileDeps(),

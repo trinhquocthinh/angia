@@ -1,3 +1,4 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { prescriptionItems, prescriptions } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
@@ -10,6 +11,7 @@ export async function findPrescriptionsOn(
   familyId: string,
   healthProfileId: string,
   issuedDate: string,
+  crypto: FamilyEnvelopeCrypto,
 ): Promise<Prescription[]> {
   const rows = await tx
     .select()
@@ -37,6 +39,8 @@ export async function findPrescriptionsOn(
     );
   return rows.map((row) =>
     toPrescription(
+      crypto,
+      familyId,
       row,
       itemRows.filter((item) => item.prescriptionId === row.id),
     ),

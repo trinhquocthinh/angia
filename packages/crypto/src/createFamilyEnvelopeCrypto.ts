@@ -17,6 +17,7 @@ export interface FamilyEnvelopeCrypto {
   sealJson(ctx: ColumnAadContext, value: unknown): string;
   openJson<T>(ctx: ColumnAadContext, token: string): T;
   blindIndex(table: string, column: string, value: string): string;
+  blindIndexAllVersions(table: string, column: string, value: string): string[];
   sha256BlindIndex(table: string, column: string, sha256Hex: string): string;
   verifySha256BlindIndex(table: string, column: string, sha256Hex: string, storedToken: string): boolean;
 }
@@ -69,6 +70,8 @@ export function createFamilyEnvelopeCrypto(
     sealJson: (ctx, value) => sealJson(activeSubkeys, ctx, value),
     openJson: <T>(ctx: ColumnAadContext, token: string) => openJson<T>(byVersion, ctx, token),
     blindIndex: (table, column, value) => computeBlindIndex(activeSubkeys, { table, column, value }),
+    blindIndexAllVersions: (table, column, value) =>
+      [...byVersion.values()].map((sk) => computeBlindIndex(sk, { table, column, value })),
     sha256BlindIndex: (table, column, sha256Hex) =>
       computeSha256BlindIndex(activeSubkeys, { table, column, sha256Hex }),
     verifySha256BlindIndex: (table, column, sha256Hex, storedToken) =>

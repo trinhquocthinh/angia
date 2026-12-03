@@ -1,3 +1,5 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { reminders } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
@@ -10,6 +12,7 @@ export async function listDayReminderRows(
   familyId: string,
   profileId: string,
   date: string,
+  masterKeys: HealthMasterKeyRing,
 ): Promise<StoredDayReminder[]> {
   const rows = await tx
     .select({
@@ -28,13 +31,21 @@ export async function listDayReminderRows(
       ),
     )
     .orderBy(asc(reminders.scheduledAt));
-  const confirmations = await listDoseConfirmations(tx, profileId, date);
+  const crypto = await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
+  const confirmations = await listDoseConfirmations(tx, familyId, profileId, date, crypto);
   return rows.map((row) => ({
     ...row,
     scheduledAt: row.scheduledAt.toISOString(),
-    medications: (typeof row.medications === 'string'
-      ? JSON.parse(row.medications)
-      : row.medications) as StoredDayReminder['medications'],
+    medications: crypto.openJson<StoredDayReminder['medications']>(
+      {
+        familyId: familyId.toLowerCase(),
+        ownerId: profileId.toLowerCase(),
+        table: 'reminders',
+        rowId: row.id.toLowerCase(),
+        column: 'medications',
+      },
+      row.medications as string,
+    ),
     confirmation: confirmations.find((c) => c.slot === row.slot) ?? null,
   }));
 }
