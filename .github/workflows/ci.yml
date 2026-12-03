@@ -19,29 +19,41 @@ env:
   TZ: Asia/Ho_Chi_Minh
 
 jobs:
-  lint-and-types:
-    name: Lint & Types
+  # Tách 2 job song song: gộp chung thì typecheck, lint, format chạy nối đuôi ~3 phút.
+  types:
+    name: Types & Contracts
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/eslint
-          key: eslint-${{ runner.os }}-${{ hashFiles('yarn.lock', 'eslint.config.mjs') }}-${{ github.sha }}
-          restore-keys: eslint-${{ runner.os }}-${{ hashFiles('yarn.lock', 'eslint.config.mjs') }}-
-      - name: Kiểm tra advisory của dependency runtime
-        run: yarn npm audit --all --recursive --environment production
       - name: Hợp đồng OpenAPI khớp với mã đã commit
         run: yarn check:api
       - run: yarn typecheck
       - name: Thu thập đủ bộ Playwright (không đăng nhập hoặc gọi SIT)
         run: yarn test:e2e --list
+      - run: yarn knip
+
+  lint:
+    name: Lint & Format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # Cache theo nội dung tệp (--cache-strategy content) vì checkout mới đổi mtime mọi tệp.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            node_modules/.cache/eslint
+            node_modules/.cache/prettier
+          key: lint-${{ runner.os }}-${{ hashFiles('yarn.lock', 'eslint.config.mjs', '.prettierrc*', '.prettierignore') }}-${{ github.sha }}
+          restore-keys: lint-${{ runner.os }}-${{ hashFiles('yarn.lock', 'eslint.config.mjs', '.prettierrc*', '.prettierignore') }}-
+      - name: Kiểm tra advisory của dependency runtime
+        run: yarn npm audit --all --recursive --environment production
       - run: yarn lint
       - run: yarn format:check
       - run: yarn dup
-      - run: yarn knip
 
   unit-and-coverage:
     name: Unit & Coverage
@@ -88,11 +100,11 @@ jobs:
           wait "$api_pid"
           wait "$worker_pid"
 
-  # Cổng gom 4 job: validator bên homelab-deploy chỉ chấp nhận job `verify` = success.
+  # Cổng gom các job: validator bên homelab-deploy chỉ chấp nhận job `verify` = success.
   # `always()` để job thất bại/bị hủy làm `verify` đỏ thay vì skipped (skipped vẫn qua branch protection).
   verify:
     name: verify
-    needs: [lint-and-types, unit-and-coverage, rls-integration, build-artifacts]
+    needs: [types, lint, unit-and-coverage, rls-integration, build-artifacts]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
