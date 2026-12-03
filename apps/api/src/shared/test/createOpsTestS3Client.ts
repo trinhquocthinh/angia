@@ -58,12 +58,16 @@ export function createOpsTestS3Client() {
       if (cmd instanceof GetObjectCommand) {
         const entry = objects.get(cmd.input.Key!);
         if (!entry) throw new NoSuchKey({ message: 'missing', $metadata: {} });
+        const rangeMatch = /^bytes=(\d+)-(\d+)$/.exec(cmd.input.Range ?? '');
+        const slice = rangeMatch
+          ? entry.body.subarray(Number(rangeMatch[1]), Number(rangeMatch[2]) + 1)
+          : entry.body;
         return {
-          Body: Object.assign(Readable.from([entry.body]), {
-            transformToWebStream: () => Readable.toWeb(Readable.from([entry.body])),
+          Body: Object.assign(Readable.from([slice]), {
+            transformToWebStream: () => Readable.toWeb(Readable.from([slice])),
           }),
           ContentType: entry.contentType,
-          ContentLength: entry.body.byteLength,
+          ContentLength: slice.byteLength,
         };
       }
       if (cmd instanceof DeleteObjectCommand) {

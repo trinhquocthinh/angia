@@ -2,10 +2,20 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { EncryptionConfigError } from '@angia/crypto';
+import {
+  ANGIAE01_CONTENT_TYPE,
+  buildAngiae01ObjectAadPrefix,
+  deriveFamilySubkeys,
+  encryptBytesToAngiae01,
+  EncryptionConfigError,
+  generateFamilyDek,
+} from '@angia/crypto';
+import { GetObjectCommand, type S3Client } from '@aws-sdk/client-s3';
+import { createOpsTestS3Client } from '@src/shared/test/createOpsTestS3Client.js';
 import { HEALTH_SCHEMA_ENCRYPTION } from '@src/shared/test/expectedHealthSchemaEncryption.js';
 import { HEALTH_TABLE_CRYPTO_SPECS } from './healthTableCryptoSpecs.js';
 import { loadOpsDbAndCryptoConfig, parseRotateDekArgs, parseVerifyEncryptionArgs } from './loadOpsConfig.js';
+import { verifyS3BucketEncryption } from './verifyS3BucketEncryption.js';
 
 const K1 = `k1:${Buffer.alloc(32, 0x11).toString('base64')}`;
 const K2 = `k2:${Buffer.alloc(32, 0x22).toString('base64')}`;
@@ -81,5 +91,50 @@ describe('TC-950/TC-952: cấu hình CLI ops và danh mục 17 bảng mã hóa (
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it('TC-952: verifyS3BucketEncryption dùng Range bytes=0-41 và bỏ qua GetObject nếu Size < 42 byte', async () => {
+    const familyId = '11111111-1111-4111-8111-111111111111';
+    const okKey = `families/${familyId}/profiles/p1/documents/d1/images/ok.jpg`;
+    const tinyKey = `families/${familyId}/profiles/p1/documents/d2/images/tiny.jpg`;
+    const dek = generateFamilyDek();
+    const subkeys = deriveFamilySubkeys(dek, familyId, 1);
+    const s3 = createOpsTestS3Client();
+    s3.objects.set(okKey, {
+      body: encryptBytesToAngiae01(
+        { dekVersion: 1, key: subkeys.objKey, aadPrefixBytes: buildAngiae01ObjectAadPrefix(familyId, okKey) },
+        Buffer.alloc(128_000, 0xab),
+      ),
+      contentType: ANGIAE01_CONTENT_TYPE,
+    });
+    s3.objects.set(tinyKey, { body: Buffer.from([1, 2, 3]), contentType: ANGIAE01_CONTENT_TYPE });
+    dek.fill(0);
+
+    const getCalls: Array<{ key: string | undefined; range: string | undefined }> = [];
+    const wrappedS3 = {
+      send: async (cmd: unknown) => {
+        if (cmd instanceof GetObjectCommand) {
+          getCalls.push({ key: cmd.input.Key, range: cmd.input.Range });
+        }
+        return s3.client.send(cmd as never);
+      },
+    } as unknown as S3Client;
+
+    const audit = await verifyS3BucketEncryption({
+      s3: wrappedS3,
+      bucket: 'b',
+      referencedDocKeys: new Set([okKey, tinyKey]),
+      referencedExportKeys: new Set(),
+      usableDekVersionsByFamily: new Map([[familyId, new Set([1])]]),
+      purgeOrphans: false,
+    });
+
+    expect(audit).toEqual({
+      totalScanned: 2,
+      unencryptedObjects: 1,
+      orphanObjects: [],
+      abortedMultipartUploads: 0,
+    });
+    expect(getCalls).toEqual([{ key: okKey, range: 'bytes=0-41' }]);
   });
 });

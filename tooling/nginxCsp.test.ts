@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { checkGa4CspHeader } from '../scripts/ops/checkGa4Csp.js';
 
 const readNginxConf = () => readFileSync(new URL('../apps/web/nginx.conf', import.meta.url), 'utf8');
 
@@ -44,18 +45,35 @@ describe('TC-962: CSP trong apps/web/nginx.conf (SPEC-088, BR-089)', () => {
       );
     }
 
+    expect(checkGa4CspHeader(expectedCsp)).toEqual({ ok: true, missing: [] });
+
     const directives = extractCspDirectives(expectedCsp);
     expect(directives.get('default-src')).toEqual(["'none'"]);
-    expect(directives.get('script-src')).toEqual(["'self'", "'wasm-unsafe-eval'"]);
+    expect(directives.get('script-src')).toEqual([
+      "'self'",
+      "'wasm-unsafe-eval'",
+      'https://www.googletagmanager.com',
+    ]);
     expect(directives.get('script-src')).not.toContain("'unsafe-inline'");
     expect(directives.get('script-src')).not.toContain("'unsafe-eval'");
     expect(directives.get('script-src')).not.toContain('*');
     expect(directives.get('script-src')).not.toContain('http:');
     expect(directives.get('script-src')).not.toContain('https:');
     expect(directives.get('style-src')).toEqual(["'self'", "'unsafe-inline'"]);
-    expect(directives.get('img-src')).toEqual(["'self'", 'blob:', 'data:']);
+    expect(directives.get('img-src')).toEqual([
+      "'self'",
+      'blob:',
+      'data:',
+      'https://www.google-analytics.com',
+      'https://*.google-analytics.com',
+    ]);
     expect(directives.get('font-src')).toEqual(["'self'"]);
-    expect(directives.get('connect-src')).toEqual(["'self'"]);
+    expect(directives.get('connect-src')).toEqual([
+      "'self'",
+      'https://www.google-analytics.com',
+      'https://*.google-analytics.com',
+      'https://*.analytics.google.com',
+    ]);
     expect(directives.get('worker-src')).toEqual(["'self'"]);
     expect(directives.get('manifest-src')).toEqual(["'self'"]);
     expect(directives.get('base-uri')).toEqual(["'none'"]);

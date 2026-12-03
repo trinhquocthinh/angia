@@ -81,16 +81,24 @@ async function isObjectEncryptedValid(opts: {
   s3: S3Client;
   bucket: string;
   key: string;
+  objectSize: number;
   referencedExportKeys: ReadonlySet<string>;
   usableDekVersionsByFamily: ReadonlyMap<string, ReadonlySet<number>>;
 }): Promise<boolean> {
   const minBytes = ANGIAE01_HEADER_BYTES + ANGIAE01_TAG_BYTES;
-  const obj = await opts.s3.send(new GetObjectCommand({ Bucket: opts.bucket, Key: opts.key }));
-  const head = await readHeadBytes(obj.Body);
-  const validLength = (obj.ContentLength ?? head.byteLength) >= minBytes;
+  if (opts.objectSize < minBytes) return false;
+  const obj = await opts.s3.send(
+    new GetObjectCommand({ Bucket: opts.bucket, Key: opts.key, Range: `bytes=0-${minBytes - 1}` }),
+  );
+  let head: Buffer;
+  try {
+    head = await readHeadBytes(obj.Body);
+  } finally {
+    (obj.Body as { destroy?: () => void } | undefined)?.destroy?.();
+  }
   if (
     obj.ContentType !== ANGIAE01_CONTENT_TYPE ||
-    !validLength ||
+    head.byteLength < ANGIAE01_HEADER_BYTES ||
     !head.subarray(0, 8).equals(ANGIAE01_MAGIC)
   ) {
     return false;
@@ -136,7 +144,9 @@ export async function verifyS3BucketEncryption(opts: {
         else orphanObjects.push(item.Key);
         continue;
       }
-      if (!(await isObjectEncryptedValid({ ...opts, key: item.Key }))) unencryptedObjects += 1;
+      if (!(await isObjectEncryptedValid({ ...opts, key: item.Key, objectSize: item.Size ?? 0 }))) {
+        unencryptedObjects += 1;
+      }
     }
     token = page.IsTruncated ? page.NextContinuationToken : undefined;
   } while (token);
