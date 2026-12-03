@@ -50,6 +50,8 @@ export const documentReviewRoute = createRoute({
     ...guarded,
     404: error('ERR_NOT_FOUND'),
     409: error('ERR_CONSENT_REQUIRED: hồ sơ chưa đồng thuận hoặc đã rút đồng thuận'),
+    429: error('ERR_RATE_LIMITED: quá giới hạn tần suất tải ảnh chứng từ'),
+    503: error('ERR_UPLOAD_BUSY | ERR_ENCRYPTION_KEY_UNAVAILABLE'),
   },
 });
 
@@ -69,6 +71,8 @@ export const documentImageRoute = createRoute({
     ...guarded,
     404: error('ERR_NOT_FOUND'),
     409: error('ERR_CONSENT_REQUIRED: hồ sơ chưa đồng thuận hoặc đã rút đồng thuận'),
+    429: error('ERR_RATE_LIMITED: quá giới hạn tần suất tải ảnh chứng từ'),
+    503: error('ERR_UPLOAD_BUSY | ERR_ENCRYPTION_KEY_UNAVAILABLE'),
   },
 });
 

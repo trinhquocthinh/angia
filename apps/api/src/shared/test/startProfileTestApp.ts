@@ -45,7 +45,7 @@ import { seedFamilyDataKey } from './seedFamilyCryptoHelpers.js';
 import { seedAccount, seedSession, TEST_COOKIE_SECRET, type SeededSession } from './seedAuthFixtures.js';
 import { startTestDatabase } from './startTestDatabase.js';
 import { trackPoolClientClosures } from './trackPoolClientClosures.js';
-
+import type { BinaryStreamLimitsConfig } from '@src/shared/http/createBinaryStreamGuard.js';
 import type { PushDependencies } from '@src/features/pushSubscriptions/application/ports.js';
 import type { RedactionSuggestionDependencies } from '@src/features/documents/application/redactionSuggestionPorts.js';
 
@@ -55,7 +55,7 @@ export interface ProfileTestOptions {
   push?: (db: Database) => PushDependencies;
   redactionSuggestions?: RedactionSuggestionDependencies;
   quota?: Partial<QuotaLimits>;
-  heavyRateLimit?: { perMinute: number; now(): number };
+  heavyRateLimit?: { perMinute: number; now(): number } & BinaryStreamLimitsConfig;
   healthDataMasterKeys?: HealthMasterKeyRing;
   encryptObjects?: boolean;
 }

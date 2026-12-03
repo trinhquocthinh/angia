@@ -69,8 +69,22 @@ export const dataExportFileRoute = createRoute({
       },
       headers: {
         'Cache-Control': { schema: { type: 'string' as const, const: 'no-store' } },
+        'X-Content-Type-Options': { schema: { type: 'string' as const, const: 'nosniff' } },
+        'Content-Security-Policy': {
+          schema: { type: 'string' as const, const: "default-src 'none'; sandbox" },
+        },
+        'Cross-Origin-Resource-Policy': { schema: { type: 'string' as const, const: 'same-origin' } },
         'Content-Disposition': { schema: { type: 'string' as const } },
       },
+    },
+    429: {
+      description: 'ERR_RATE_LIMITED: quá giới hạn tần suất tải gói xuất',
+      content: { 'application/json': { schema: errorResponseSchema } },
+      headers: { 'Retry-After': { schema: { type: 'integer' as const, minimum: 1 } } },
+    },
+    503: {
+      description: 'ERR_UPLOAD_BUSY | ERR_ENCRYPTION_KEY_UNAVAILABLE',
+      content: { 'application/json': { schema: errorResponseSchema } },
     },
   },
 });

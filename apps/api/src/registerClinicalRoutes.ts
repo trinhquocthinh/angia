@@ -30,7 +30,7 @@ export function registerClinicalRoutes(app: OpenAPIHono<AppEnv>, deps: AppDepend
   });
   registerDocumentRoutes(app, deps.documents, heavyLimiter);
   registerRedactionSuggestionRoutes(app, deps.documents.repository, deps.redactionSuggestions, heavyLimiter);
-  registerReviewRoutes(app, deps.review);
+  registerReviewRoutes(app, deps.review, deps.heavyRateLimit);
   registerDeletionRoutes(app, deps.documents, deps.auth.logger);
   registerManualRecordRoutes(app, deps.review.repository);
   registerMeasurementRoutes(app, deps.measurements);
