@@ -3,7 +3,8 @@ import { EncryptionIntegrityError, type FamilyEnvelopeCrypto } from '@angia/cryp
 const PROFILE_TABLE = 'health_profiles';
 
 function ctx(familyId: string, profileId: string, column: string) {
-  return { familyId, ownerId: profileId, table: PROFILE_TABLE, rowId: profileId, column };
+  const pid = profileId.toLowerCase();
+  return { familyId: familyId.toLowerCase(), ownerId: pid, table: PROFILE_TABLE, rowId: pid, column };
 }
 
 export function sealProfileText(

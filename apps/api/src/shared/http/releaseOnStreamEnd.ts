@@ -2,6 +2,16 @@ const streamCleanupRegistry = new FinalizationRegistry<() => void>((release) => 
   release();
 });
 
+function scheduleHoldTimeout(
+  maxHoldMs: number,
+  onTimeout: (err: Error) => void,
+): ReturnType<typeof setTimeout> | undefined {
+  if (maxHoldMs <= 0) return undefined;
+  const timer = setTimeout(() => onTimeout(new Error('Quá thời gian giữ luồng tải nhị phân.')), maxHoldMs);
+  timer.unref?.();
+  return timer;
+}
+
 // Bọc ReadableStream để giữ slot đồng thời suốt quá trình truyền chunk và luôn nhả chỗ khi EOF/lỗi/hủy/GC.
 // highWaterMark: 1 giúp Hono đẩy chunk đầu ra socket trước khi đọc chunk kế tiếp (TC-946).
 export function releaseOnStreamEnd(
@@ -12,7 +22,7 @@ export function releaseOnStreamEnd(
   const reader = stream.getReader();
   const token = {};
   let released = false;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let streamController: ReadableStreamDefaultController<Uint8Array> | undefined;
 
   const done = () => {
     if (released) return;
@@ -22,13 +32,22 @@ export function releaseOnStreamEnd(
     release();
   };
 
-  if (maxHoldMs > 0) {
-    timer = setTimeout(done, maxHoldMs);
-    timer.unref?.();
-  }
+  const timer = scheduleHoldTimeout(maxHoldMs, (err) => {
+    if (released) return;
+    void reader.cancel(err).catch(() => {});
+    try {
+      streamController?.error(err);
+    } catch {
+      // Controller có thể đã đóng hoặc lỗi trước đó.
+    }
+    done();
+  });
 
   const wrapped = new ReadableStream<Uint8Array>(
     {
+      start(controller) {
+        streamController = controller;
+      },
       async pull(controller) {
         try {
           const chunk = await reader.read();

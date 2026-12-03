@@ -1,13 +1,17 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('TC-856 — lần đầu theo nền máy và theo dõi khi máy đổi nền', async ({ page }) => {
+test('TC-856 — lần đầu mặc định Sáng, chọn Theo máy theo dõi khi máy đổi nền', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/e2e/theme.html');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(240, 252, 251)');
+  await expect(page.getByRole('radio', { name: 'Sáng', exact: true })).toBeChecked();
+  await page.getByRole('radio', { name: 'Theo máy' }).check();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(18, 23, 22)');
-  await expect(page.getByRole('radio', { name: 'Theo máy' })).toBeChecked();
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(240, 252, 251)');
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Theo máy' })).toBeChecked();
 });
 
 test('TC-857 — chọn sáng vẫn giữ sau tải lại và quay về theo máy', async ({ page }) => {
@@ -63,6 +67,7 @@ test('TC-857 — chọn bằng bàn phím, vùng chạm ít nhất 48 px ở 360
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`TC-859 — bản xem trước và bản in trắng khi app ${colorScheme}`, async ({ page }) => {
+    await page.addInitScript((scheme) => localStorage.setItem('angia-theme', scheme), colorScheme);
     await page.emulateMedia({ colorScheme });
     await page.goto('/e2e/theme.html');
     await expect(page.locator('#root .summary-sheet')).toHaveCSS('background-color', 'rgb(255, 255, 255)');

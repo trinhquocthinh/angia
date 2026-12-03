@@ -18,8 +18,17 @@ export async function buildDataExport(
       return 'failed';
     }
     const key = `exports/${exportId}.zip`;
-    const wrapped = await deps.archive.write(exportId, key, exportEntries(deps, session, account, scope));
-    await session.markReady({ key, ...wrapped });
+    const expiryCap: { maxExpiresAt?: Date } = {};
+    const wrapped = await deps.archive.write(
+      exportId,
+      key,
+      exportEntries(deps, session, account, scope, expiryCap),
+    );
+    await session.markReady({
+      key,
+      ...wrapped,
+      ...(expiryCap.maxExpiresAt ? { maxExpiresAt: expiryCap.maxExpiresAt } : {}),
+    });
     return 'ready';
   });
 }

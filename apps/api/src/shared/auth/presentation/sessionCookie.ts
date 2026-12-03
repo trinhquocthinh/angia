@@ -47,4 +47,7 @@ export async function readSessionId(c: Context, settings: CookieSettings): Promi
 
 export function clearSessionCookie(c: Context, settings: CookieSettings): void {
   deleteCookie(c, sessionCookieName(settings.secure), { path: COOKIE_PATH, secure: settings.secure });
+  if (settings.secure) {
+    deleteCookie(c, 'angia_session', { path: COOKIE_PATH, secure: true });
+  }
 }

@@ -27,19 +27,25 @@ export function createExportSession(
     },
     enterRemovedWindowScope: () => enterDataExportRole(client, request.accountId),
     removedProfiles: async () => {
-      const { rows } = await client.query<{ family_id: string; health_profile_id: string }>(
-        `SELECT family_id, health_profile_id FROM removed_member_windows
+      const { rows } = await client.query<{ family_id: string; health_profile_id: string; expires_at: Date }>(
+        `SELECT family_id, health_profile_id, expires_at FROM removed_member_windows
          WHERE health_profile_id IS NOT NULL ORDER BY removed_at, family_id`,
       );
-      return rows.map((row) => ({ familyId: row.family_id, profileId: row.health_profile_id }));
+      return rows.map((row) => ({
+        familyId: row.family_id,
+        profileId: row.health_profile_id,
+        expiresAt: row.expires_at,
+      }));
     },
     leaveRemovedWindowScope: () => leaveDataExportRole(client),
-    markReady: async ({ key, kekId, wrappedKey }) => {
+    markReady: async ({ key, kekId, wrappedKey, maxExpiresAt }) => {
       await client.query(
         `UPDATE data_exports
-         SET status='ready',object_key=$2,expires_at=now()+interval '24 hours',kek_id=$3,wrapped_key=$4
+         SET status='ready',object_key=$2,
+             expires_at=LEAST(now()+interval '24 hours', COALESCE($5::timestamptz, now()+interval '24 hours')),
+             kek_id=$3,wrapped_key=$4
          WHERE id=$1 AND status='pending'`,
-        [exportId, key, kekId, wrappedKey],
+        [exportId, key, kekId, wrappedKey, maxExpiresAt ?? null],
       );
     },
     markFailed: async () => {

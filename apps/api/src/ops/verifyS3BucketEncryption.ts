@@ -1,42 +1,19 @@
-import {
-  ANGIAE01_CONTENT_TYPE,
-  ANGIAE01_EXPORT_DEK_VERSION,
-  ANGIAE01_HEADER_BYTES,
-  ANGIAE01_MAGIC,
-  ANGIAE01_TAG_BYTES,
-  parseAngiae01Header,
-} from '@angia/crypto';
+import type { FamilyEnvelopeCrypto, HealthMasterKeyRing } from '@angia/crypto';
 import {
   AbortMultipartUploadCommand,
   DeleteObjectCommand,
-  GetObjectCommand,
   ListMultipartUploadsCommand,
   ListObjectsV2Command,
   type S3Client,
 } from '@aws-sdk/client-s3';
+import { isReferencedS3ObjectValid, type ReadyExportVerifyMeta } from './verifyAngiae01S3Object.js';
 
 export interface S3BucketAuditResult {
   readonly totalScanned: number;
   readonly unencryptedObjects: number;
+  readonly missingReferencedObjects: readonly string[];
   readonly orphanObjects: readonly string[];
   readonly abortedMultipartUploads: number;
-}
-
-async function readHeadBytes(body: unknown): Promise<Buffer> {
-  if (!body) return Buffer.alloc(0);
-  const web = body as { transformToWebStream?: () => ReadableStream<Uint8Array> };
-  const iterable = web.transformToWebStream
-    ? web.transformToWebStream()
-    : (body as AsyncIterable<Uint8Array>);
-  const chunks: Buffer[] = [];
-  let total = 0;
-  for await (const chunk of iterable) {
-    const buf = Buffer.from(chunk);
-    chunks.push(buf);
-    total += buf.byteLength;
-    if (total >= ANGIAE01_HEADER_BYTES) break;
-  }
-  return Buffer.concat(chunks);
 }
 
 async function abortAllIncompleteMultiparts(s3: S3Client, bucket: string): Promise<number> {
@@ -64,70 +41,37 @@ async function abortAllIncompleteMultiparts(s3: S3Client, bucket: string): Promi
   return aborted;
 }
 
-function isExpectedVersion(
-  key: string,
-  dekVersion: number,
-  expectedDocs: ReadonlyMap<string, ReadonlySet<number>>,
-  expectedExports: ReadonlySet<string>,
-): boolean {
-  if (expectedExports.has(key)) return dekVersion === ANGIAE01_EXPORT_DEK_VERSION;
-  const slashIdx = key.indexOf('/', 'families/'.length);
-  if (!key.startsWith('families/') || slashIdx < 0) return false;
-  const familyId = key.slice('families/'.length, slashIdx);
-  return expectedDocs.get(familyId)?.has(dekVersion) ?? false;
-}
-
-async function isObjectEncryptedValid(opts: {
-  s3: S3Client;
-  bucket: string;
-  key: string;
-  objectSize: number;
-  referencedExportKeys: ReadonlySet<string>;
-  usableDekVersionsByFamily: ReadonlyMap<string, ReadonlySet<number>>;
-}): Promise<boolean> {
-  const minBytes = ANGIAE01_HEADER_BYTES + ANGIAE01_TAG_BYTES;
-  if (opts.objectSize < minBytes) return false;
-  const obj = await opts.s3.send(
-    new GetObjectCommand({ Bucket: opts.bucket, Key: opts.key, Range: `bytes=0-${minBytes - 1}` }),
-  );
-  let head: Buffer;
-  try {
-    head = await readHeadBytes(obj.Body);
-  } finally {
-    (obj.Body as { destroy?: () => void } | undefined)?.destroy?.();
+function collectMissingKeys(
+  referencedDocKeys: ReadonlySet<string>,
+  readyExportsByKey: ReadonlyMap<string, ReadyExportVerifyMeta>,
+  seenReferenced: ReadonlySet<string>,
+): string[] {
+  const missing: string[] = [];
+  for (const key of referencedDocKeys) {
+    if (!seenReferenced.has(key)) missing.push(key);
   }
-  if (
-    obj.ContentType !== ANGIAE01_CONTENT_TYPE ||
-    head.byteLength < ANGIAE01_HEADER_BYTES ||
-    !head.subarray(0, 8).equals(ANGIAE01_MAGIC)
-  ) {
-    return false;
+  for (const key of readyExportsByKey.keys()) {
+    if (!seenReferenced.has(key)) missing.push(key);
   }
-  try {
-    const parsed = parseAngiae01Header(head.subarray(0, ANGIAE01_HEADER_BYTES));
-    return isExpectedVersion(
-      opts.key,
-      parsed.dekVersion,
-      opts.usableDekVersionsByFamily,
-      opts.referencedExportKeys,
-    );
-  } catch {
-    return false;
-  }
+  return missing.sort();
 }
 
 export async function verifyS3BucketEncryption(opts: {
   s3: S3Client;
   bucket: string;
+  masterKeys: HealthMasterKeyRing;
+  envelopes: ReadonlyMap<string, FamilyEnvelopeCrypto>;
   referencedDocKeys: ReadonlySet<string>;
-  referencedExportKeys: ReadonlySet<string>;
-  usableDekVersionsByFamily: ReadonlyMap<string, ReadonlySet<number>>;
+  readyExportsByKey: ReadonlyMap<string, ReadyExportVerifyMeta>;
   purgeOrphans: boolean;
 }): Promise<S3BucketAuditResult> {
-  const abortedMultipartUploads = await abortAllIncompleteMultiparts(opts.s3, opts.bucket);
+  const abortedMultipartUploads = opts.purgeOrphans
+    ? await abortAllIncompleteMultiparts(opts.s3, opts.bucket)
+    : 0;
   let totalScanned = 0;
   let unencryptedObjects = 0;
   const orphanObjects: string[] = [];
+  const seenReferenced = new Set<string>();
   let token: string | undefined;
 
   do {
@@ -137,19 +81,40 @@ export async function verifyS3BucketEncryption(opts: {
     for (const item of page.Contents ?? []) {
       if (!item.Key) continue;
       totalScanned += 1;
-      const isReferenced = opts.referencedDocKeys.has(item.Key) || opts.referencedExportKeys.has(item.Key);
+      const isReferenced = opts.referencedDocKeys.has(item.Key) || opts.readyExportsByKey.has(item.Key);
       if (!isReferenced) {
         if (opts.purgeOrphans)
           await opts.s3.send(new DeleteObjectCommand({ Bucket: opts.bucket, Key: item.Key }));
         else orphanObjects.push(item.Key);
         continue;
       }
-      if (!(await isObjectEncryptedValid({ ...opts, key: item.Key, objectSize: item.Size ?? 0 }))) {
+      seenReferenced.add(item.Key);
+      if (
+        !(await isReferencedS3ObjectValid({
+          s3: opts.s3,
+          bucket: opts.bucket,
+          key: item.Key,
+          objectSize: item.Size ?? 0,
+          masterKeys: opts.masterKeys,
+          envelopes: opts.envelopes,
+          readyExportsByKey: opts.readyExportsByKey,
+        }))
+      ) {
         unencryptedObjects += 1;
       }
     }
     token = page.IsTruncated ? page.NextContinuationToken : undefined;
   } while (token);
 
-  return { totalScanned, unencryptedObjects, orphanObjects, abortedMultipartUploads };
+  return {
+    totalScanned,
+    unencryptedObjects,
+    missingReferencedObjects: collectMissingKeys(
+      opts.referencedDocKeys,
+      opts.readyExportsByKey,
+      seenReferenced,
+    ),
+    orphanObjects,
+    abortedMultipartUploads,
+  };
 }

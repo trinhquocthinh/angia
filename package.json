@@ -59,6 +59,7 @@
     "ops:verify-encryption": "yarn workspace @angia/api ops:verify-encryption",
     "ops:rotate-kek": "yarn workspace @angia/api ops:rotate-kek",
     "ops:rotate-dek": "yarn workspace @angia/api ops:rotate-dek",
+    "ops:backup-s3-bucket": "yarn workspace @angia/api ops:backup-s3-bucket",
     "ops:ga4-verify": "tsx scripts/ops/verifyGa4.ts",
     "postinstall": "husky",
     "test:e2e": "node --env-file-if-exists=.env.e2e node_modules/@playwright/test/cli.js test",

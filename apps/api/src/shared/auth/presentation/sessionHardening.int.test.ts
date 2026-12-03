@@ -121,5 +121,8 @@ describe('TC-961 (SPEC-088, BR-089): __Host-angia_session, Clear-Site-Data và t
     expect(logoutRes.headers.getSetCookie().join('\n')).toMatch(
       /__Host-angia_session=; Max-Age=0; Path=\/.*Secure/,
     );
+    expect(logoutRes.headers.getSetCookie().join('\n')).toMatch(
+      /(^|\n)angia_session=; Max-Age=0; Path=\/.*Secure/,
+    );
   });
 });

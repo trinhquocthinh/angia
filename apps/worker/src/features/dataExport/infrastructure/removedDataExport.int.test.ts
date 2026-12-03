@@ -35,11 +35,12 @@ beforeEach(async () => {
     [seed.mother.accountId],
   );
 });
-async function addWindow(days: number) {
+async function addWindow(days: number, hours = 0) {
+  const age = `${days * 24 + hours} hours`;
   await fixture.owner.query(
     `INSERT INTO removed_member_windows(account_id,family_id,health_profile_id,removed_at,expires_at)
      VALUES ($1,$2,$3,now()-$4::interval,now()-$4::interval+interval '168 hours')`,
-    [seed.mother.accountId, seed.familyId, seed.mother.id, `${days} days`],
+    [seed.mother.accountId, seed.familyId, seed.mother.id, age],
   );
 }
 async function joinNewFamily() {
@@ -182,4 +183,23 @@ it('TC-823: scope profileId không xuất cửa sổ hồ sơ cũ', async () => 
   const zip = await run(seed.foreign.id);
   expect(Object.keys(zip).sort()).toEqual(['account.json', ...profileFiles(seed.foreign)].sort());
   expect(strFromU8(zip[`profile-${seed.foreign.id}.json`]!)).not.toContain(seed.mother.id);
+});
+it('BR-080: xuất lúc 167 giờ giữ expires_at bằng hạn cửa sổ (1 giờ), không kéo dài thành 24 giờ', async () => {
+  await addWindow(0, 167);
+  await run();
+  const { rows } = await fixture.owner.query<{
+    window_exp_ms: number;
+    export_exp_ms: number;
+    remaining_hours: number;
+  }>(
+    `SELECT extract(epoch FROM w.expires_at)::float8 AS window_exp_ms,
+            extract(epoch FROM e.expires_at)::float8 AS export_exp_ms,
+            (extract(epoch FROM (e.expires_at - now())) / 3600.0)::float8 AS remaining_hours
+     FROM data_exports e
+     JOIN removed_member_windows w ON w.account_id = e.account_id
+     WHERE e.account_id = $1 ORDER BY e.created_at DESC LIMIT 1`,
+    [seed.mother.accountId],
+  );
+  expect(rows[0]!.export_exp_ms).toBeLessThanOrEqual(rows[0]!.window_exp_ms + 0.01);
+  expect(rows[0]!.remaining_hours).toBeLessThanOrEqual(1.1);
 });

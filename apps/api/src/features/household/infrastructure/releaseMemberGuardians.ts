@@ -5,6 +5,30 @@ import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import { isMinorProfile, openProfileBirthYear } from '@src/shared/crypto/healthProfileCrypto.js';
 import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 
+async function clearStaleAdultLastGuardians(
+  tx: FamilyScopedTx,
+  familyId: string,
+  accountId: string,
+  profileIds: readonly string[],
+) {
+  if (profileIds.length === 0) return;
+  for (const profileId of profileIds) {
+    await tx.execute(sql`SELECT set_config('app.allow_clear_guardians', ${profileId}, true)`);
+    await tx
+      .delete(profileGuardians)
+      .where(
+        and(
+          eq(profileGuardians.familyId, familyId),
+          eq(profileGuardians.healthProfileId, profileId),
+          eq(profileGuardians.accountId, accountId),
+        ),
+      );
+    await tx.execute(sql`SET CONSTRAINTS profile_guardians_last IMMEDIATE`);
+    await tx.execute(sql`SET CONSTRAINTS profile_guardians_last DEFERRED`);
+  }
+  await tx.execute(sql`SELECT set_config('app.allow_clear_guardians', '', true)`);
+}
+
 // Khoá hồ sơ trước khi đếm để hai lệnh hạ/gỡ không cùng bỏ người giám hộ cuối.
 export async function releaseMemberGuardians(
   tx: FamilyScopedTx,
@@ -37,20 +61,23 @@ export async function releaseMemberGuardians(
     ? await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId)
     : null;
   const blocked: string[] = [];
+  const adultLastIds: string[] = [];
   for (const profile of profiles) {
-    const birthYear =
-      profile.birthYear === null || !crypto
-        ? null
-        : openProfileBirthYear(crypto, familyId, profile.id, profile.birthYear);
-    if (!isMinorProfile(birthYear, profile.vnYear, profile.linked)) continue;
     const guardians = await tx
       .select({ id: profileGuardians.accountId })
       .from(profileGuardians)
       .where(and(eq(profileGuardians.familyId, familyId), eq(profileGuardians.healthProfileId, profile.id)));
-    if (guardians.every((row) => row.id === accountId)) blocked.push(profile.id);
+    if (!guardians.every((row) => row.id === accountId)) continue;
+    const birthYear =
+      profile.birthYear === null || !crypto
+        ? null
+        : openProfileBirthYear(crypto, familyId, profile.id, profile.birthYear);
+    if (isMinorProfile(birthYear, profile.vnYear, profile.linked)) blocked.push(profile.id);
+    else adultLastIds.push(profile.id);
   }
   if (blocked.length > 0)
     return { ok: false, code: 'ERR_LAST_GUARDIAN', details: { profileIds: blocked } } as const;
+  await clearStaleAdultLastGuardians(tx, familyId, accountId, adultLastIds);
   await tx
     .delete(profileGuardians)
     .where(and(eq(profileGuardians.familyId, familyId), eq(profileGuardians.accountId, accountId)));

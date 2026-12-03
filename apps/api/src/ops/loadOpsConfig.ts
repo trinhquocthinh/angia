@@ -107,3 +107,10 @@ export function parseVerifyEncryptionArgs(argv: readonly string[]): {
   }
   return { enforceChecks, purgeOrphans };
 }
+
+export function parseBackupS3Args(argv: readonly string[]): { mode: 'export' | 'restore' } {
+  if (argv.length !== 1 || (argv[0] !== '--export' && argv[0] !== '--restore')) {
+    throw new Error('Yêu cầu đúng một cờ: --export hoặc --restore.');
+  }
+  return { mode: argv[0] === '--export' ? 'export' : 'restore' };
+}
