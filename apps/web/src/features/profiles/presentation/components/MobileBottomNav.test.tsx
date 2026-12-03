@@ -18,22 +18,27 @@ vi.mock('@tanstack/react-router', () => ({
   }) => <a {...props} href={to + (search?.view ? '?view=' + search.view : '')} />,
 }));
 
-it('E30-S1-T1: main có đúng bốn mục và giấy tờ mở hàng chờ', () => {
+it('E30-S1-T1: main có bốn mục kèm nút dấu cộng thêm đơn thuốc ở chính giữa', () => {
   const html = renderToStaticMarkup(<MobileBottomNav pendingCount={7} />);
-  expect(html.match(/<a /g)).toHaveLength(4);
+  expect(html.match(/<a /g)).toHaveLength(5);
   for (const label of ['Hôm nay', 'Hồ sơ', 'Giấy tờ', 'Nhà']) expect(html).toContain(label);
   expect(html).toContain('href="/?view=profiles"');
+  expect(html).toContain('href="/upload"');
+  expect(html).toContain('aria-label="Thêm đơn thuốc"');
   expect(html).toContain('href="/review"');
   expect(html).toContain('href="/family/home"');
   expect(html).toContain('7 giấy tờ chờ duyệt');
   expect(renderToStaticMarkup(<MobileBottomNav pendingCount={0} />)).not.toContain('giấy tờ chờ duyệt');
+  const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((match) => match[1]);
+  expect(hrefs).toEqual(['/', '/?view=profiles', '/upload', '/review', '/family/home']);
 });
 
-it('E30-S1-T1: thành viên có đúng ba mục và không lộ hàng chờ', () => {
+it('E30-S1-T1: thành viên có đúng ba mục và không lộ hàng chờ hay nút thêm đơn', () => {
   const html = renderToStaticMarkup(<MobileBottomNav personal pendingCount={7} />);
   expect(html.match(/<a /g)).toHaveLength(3);
   expect(html).toContain('href="/my-profile"');
   expect(html).toContain('href="/family/home"');
+  expect(html).not.toContain('href="/upload"');
   expect(html).not.toContain('href="/review"');
   expect(html).not.toContain('giấy tờ chờ duyệt');
 });
@@ -42,7 +47,7 @@ it.each([
   ['/', undefined, 'Hôm nay'],
   ['/', 'profiles', 'Hồ sơ'],
   ['/profiles/person/medications', undefined, 'Hồ sơ'],
-  ['/upload', undefined, 'Giấy tờ'],
+  ['/upload', undefined, 'Thêm đơn thuốc'],
   ['/review/document', undefined, 'Giấy tờ'],
   ['/family/home', undefined, 'Nhà'],
   ['/account/change-password', undefined, 'Nhà'],
@@ -54,12 +59,13 @@ it.each([
   expect(html.match(/<a[^>]*aria-current="page"[^>]*>[\s\S]*?<\/a>/)?.[0]).toContain(label);
 });
 
-it('ẩn mục Hôm nay khi chưa có đơn thuốc và dùng icon 3D đất sét đồng bộ', () => {
+it('ẩn mục Hôm nay khi chưa có đơn thuốc, vẫn có nút thêm đơn và icon 3D đất sét đồng bộ', () => {
   location.pathname = '/';
   location.search = {};
   const html = renderToStaticMarkup(<MobileBottomNav showToday={false} />);
   expect(html).not.toContain('Hôm nay');
-  expect(html.match(/<a /g)).toHaveLength(3);
+  expect(html.match(/<a /g)).toHaveLength(4);
+  expect(html).toContain('href="/upload"');
   expect(html).toContain('/icons/mobile-nav-profiles-3d.png');
   expect(html).toContain('/icons/mobile-nav-documents-3d.png');
   expect(html).toContain('/icons/mobile-nav-household-3d.png');

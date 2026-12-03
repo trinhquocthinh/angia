@@ -3,7 +3,7 @@ import { AdminIcon } from '@src/features/family/presentation/components/AdminIco
 // Thanh "Lưu vào sổ" theo Stitch bb3e9ab1 / 6f8ab883: thẻ kính mờ dính đáy, nút chính nổi bật + phím tắt Enter.
 export function ReviewSubmitBar({ pending, disabled }: { pending: boolean; disabled: boolean }) {
   return (
-    <div className="doc-submit-dock sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2.5 p-3.5 lg:bottom-4 lg:p-4">
+    <div className="doc-submit-dock sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2.5 p-3.5 md:bottom-4 lg:p-4">
       <button
         type="submit"
         disabled={pending || disabled}

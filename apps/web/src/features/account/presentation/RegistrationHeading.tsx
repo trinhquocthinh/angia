@@ -1,7 +1,7 @@
 export function RegistrationHeading({
   titleId = 'register-title',
   title = 'Tạo tài khoản',
-  subtitle = 'Bắt đầu sổ tay chăm sóc gia đình mình.',
+  subtitle = 'Bắt đầu sổ tay sức khỏe gia đình mình.',
 }: {
   titleId?: string;
   title?: string;

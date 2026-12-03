@@ -56,7 +56,7 @@ export function ProfileFrame({
       />
       <MobileTopbar title={mobileTitle} hasFamily={Boolean(session.family)} account={account} />
       <main
-        className={`mx-auto w-full min-w-0 flex-1 px-4 pt-3 lg:px-8 lg:py-12${showNavigation ? ' pb-24 lg:pb-12' : ''}`}
+        className={`mx-auto w-full min-w-0 flex-1 px-4 pt-3 lg:max-w-[1440px] lg:px-8 lg:py-12${showNavigation ? ' pb-24 lg:pb-12' : ''}`}
       >
         {children}
       </main>

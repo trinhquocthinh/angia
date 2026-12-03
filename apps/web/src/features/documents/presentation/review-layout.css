@@ -12,7 +12,7 @@
 }
 
 .review-page-detail {
-  max-width: 1280px;
+  max-width: 1440px;
 }
 
 .review-page-heading {
@@ -206,6 +206,9 @@
 
 .review-page button[aria-pressed] {
   min-width: 0;
+}
+
+.review-page button[aria-pressed]:not([data-segment='true']) {
   flex-wrap: wrap;
   overflow-wrap: anywhere;
 }

@@ -29,14 +29,14 @@ export function DoseSlotPicker({ control, index, error, onChanged }: DoseSlotPic
           <div
             ref={field.ref}
             tabIndex={-1}
-            className="grid grid-cols-4 gap-1.5 outline-none @md:grid-cols-5"
+            className="grid grid-cols-2 gap-2 outline-none @sm:grid-cols-4 @sm:gap-1.5 @md:grid-cols-5"
           >
             {[...DOSE_SLOTS, AS_NEEDED].map((slot) => (
               <div
                 key={slot.value}
-                className={slot.value === AS_NEEDED.value ? 'col-span-4 @md:col-span-1' : ''}
+                className={slot.value === AS_NEEDED.value ? 'col-span-2 @sm:col-span-4 @md:col-span-1' : ''}
               >
-                <div className="grid">
+                <div className="grid h-full">
                   <ChoiceChip
                     segment
                     selected={field.value.includes(slot.value)}
@@ -46,7 +46,7 @@ export function DoseSlotPicker({ control, index, error, onChanged }: DoseSlotPic
                     }}
                   >
                     {field.value.includes(slot.value) && (
-                      <span className="angia-modal-pop">
+                      <span className="angia-modal-pop shrink-0">
                         <DocumentIcon name="check" size={14} />
                       </span>
                     )}

@@ -86,12 +86,12 @@ function UploadActionIcon({ sending }: { sending: boolean }) {
     return (
       <span
         aria-hidden="true"
-        className="h-4 w-4 animate-spin rounded-full border-2 border-on-accent/30 border-t-on-accent motion-reduce:animate-none"
+        className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-on-accent/30 border-t-on-accent motion-reduce:animate-none"
       />
     );
   }
   return (
-    <span className="transition-[translate] duration-200 ease-out group-enabled:group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-enabled:group-hover:translate-x-0">
+    <span className="shrink-0 transition-[translate] duration-200 ease-out group-enabled:group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-enabled:group-hover:translate-x-0">
       <DocumentIcon name="arrow" size={18} />
     </span>
   );
@@ -115,7 +115,7 @@ export function UploadActions({
     sending || unredacted > 0 || summary.ready === 0 || (needsProfilePrompt && !canPromptProfile);
   const dockClass =
     summary.total > 0
-      ? 'doc-submit-dock sticky bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-20 md:bottom-4'
+      ? 'doc-submit-dock sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] z-20 md:bottom-4'
       : 'doc-bento-card';
   return (
     <div
@@ -127,10 +127,10 @@ export function UploadActions({
         needsProfilePrompt={needsProfilePrompt}
         hint={hint}
       />
-      <div className="flex w-full flex-row items-center gap-2.5 sm:w-auto sm:shrink-0">
+      <div className="flex w-full min-w-0 flex-row items-center gap-2 sm:w-auto sm:shrink-0 sm:gap-2.5">
         <Link
           to="/"
-          className="flex min-h-btn shrink-0 items-center justify-center whitespace-nowrap rounded-2xl bg-surface-container px-4 text-button-secondary font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent motion-reduce:transition-none sm:px-5"
+          className="flex min-h-btn shrink-0 items-center justify-center whitespace-nowrap rounded-2xl bg-surface-container px-3.5 text-button-secondary font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent motion-reduce:transition-none sm:px-5"
         >
           Hủy bỏ
         </Link>
@@ -138,7 +138,7 @@ export function UploadActions({
           type="button"
           disabled={disabled}
           onClick={() => (needsProfilePrompt && onPickProfile ? onPickProfile() : onSubmit())}
-          className="group flex min-h-btn flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-accent px-5 text-button-primary font-semibold text-on-accent shadow-stitch-sm transition-[background-color,box-shadow,opacity,scale] duration-200 enabled:hover:bg-accent-hover enabled:hover:shadow-stitch-md enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 motion-reduce:transition-none motion-reduce:enabled:active:scale-100 sm:flex-initial sm:px-6"
+          className="group flex min-h-btn min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-accent px-3.5 py-2 text-center text-button-primary leading-snug font-semibold text-on-accent shadow-stitch-sm transition-[background-color,box-shadow,opacity,scale] duration-200 enabled:hover:bg-accent-hover enabled:hover:shadow-stitch-md enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 motion-reduce:transition-none motion-reduce:enabled:active:scale-100 sm:flex-initial sm:whitespace-nowrap sm:px-6"
         >
           {label} <UploadActionIcon sending={sending} />
         </button>

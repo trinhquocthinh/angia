@@ -43,10 +43,11 @@ describe('Form duyệt đơn thuốc (SPEC-010, BR-025)', () => {
     expect(html).toContain('Thêm thuốc');
   });
 
-  it('đánh dấu buổi đã chọn và khóa ô số ngày khi dài hạn', () => {
+  it('đánh dấu buổi đã chọn, giữ chip đều chiều cao và khóa ô số ngày khi dài hạn', () => {
     const html = renderToStaticMarkup(<PrescriptionForm {...props} payload={payload} />);
-    expect(html).toMatch(/aria-pressed="true"[^>]*>(<[^>]+>)*Sáng/);
-    expect(html).toMatch(/aria-pressed="false"[^>]*>Tối/);
+    expect(html).toMatch(/aria-pressed="true"[^>]*data-segment="true"[^>]*>(<[^>]+>)*Sáng/);
+    expect(html).toMatch(/aria-pressed="false"[^>]*data-segment="true"[^>]*>Tối/);
+    expect(html).toContain('grid-cols-2 gap-2 outline-none @sm:grid-cols-4');
     expect(html).toMatch(/id="items-0-durationDays"[^>]*readOnly=""/);
   });
 

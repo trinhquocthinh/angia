@@ -28,7 +28,7 @@ export function HouseholdInvitationLinkContent({ model, csrfToken, refresh }: Pr
         </span>
         <span className="household-start-trust">
           <StartIcon name="shield" />
-          Sổ tay chăm sóc gia đình
+          Sổ tay sức khỏe gia đình
         </span>
       </div>
       <div className="household-invite-link-hero">

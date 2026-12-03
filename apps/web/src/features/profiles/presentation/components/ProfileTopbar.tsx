@@ -37,7 +37,7 @@ export function ProfileTopbar({
             <span className="font-['Newsreader',Georgia,serif] text-body font-bold tracking-tight text-accent leading-5">
               AN GIA
             </span>
-            <span className="text-body text-text-secondary">Sổ tay chăm sóc gia đình</span>
+            <span className="text-body text-text-secondary">Sổ tay sức khỏe gia đình</span>
           </span>
         </a>
         <div className="flex min-w-0 flex-1 items-center justify-center">

@@ -14,7 +14,11 @@ async function expectMainNavFlow(page: Page) {
   const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
   const [today, profiles, documents, household] = mainLabels(desktop);
   const nav = visibleNav(page);
-  await expect(nav.getByRole('link')).toHaveText([today, profiles, documents, household]);
+  await expect(nav.getByRole('link')).toHaveText(
+    desktop
+      ? [today, profiles, documents, household]
+      : [today, profiles, 'Thêm đơn thuốc', documents, household],
+  );
   await expect(nav.locator('[aria-current="page"]')).toHaveText(today);
   if (!desktop) await expect(page.getByRole('link', { name: 'AN GIA', exact: true })).toBeVisible();
   await nav.getByRole('link', { name: profiles, exact: true }).click();
@@ -28,7 +32,7 @@ async function expectMainNavFlow(page: Page) {
   await page.getByRole('link', { name: 'Chụp / chọn ảnh', exact: true }).click();
   await expect(page).toHaveURL(/\/upload$/);
   await page.getByRole('button', { name: 'Tôi đã hiểu', exact: true }).click();
-  await expect(nav.locator('[aria-current="page"]')).toHaveText(documents);
+  await expect(nav.locator('[aria-current="page"]')).toHaveText(desktop ? documents : 'Thêm đơn thuốc');
   await nav.getByRole('link', { name: household, exact: true }).click();
   await expect(page).toHaveURL(/\/family\/home$/);
   await expect(nav.locator('[aria-current="page"]')).toHaveText(household);
@@ -91,7 +95,7 @@ for (const width of [360, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Điều hướng chính' }).filter({ visible: true });
-    await expect(nav.getByRole('link')).toHaveCount(4);
+    await expect(nav.getByRole('link')).toHaveCount(width >= 1024 ? 4 : 5);
     if (width === 768) expect((await nav.boundingBox())!.width).toBe(88);
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';

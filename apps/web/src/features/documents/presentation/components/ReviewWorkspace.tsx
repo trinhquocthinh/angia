@@ -40,7 +40,7 @@ export function ReviewWorkspace({ repository, session, profiles, documentId, que
         <div className="min-w-0 space-y-1.5">
           <p className="inline-flex items-center gap-2 text-caption font-semibold tracking-wider text-secondary uppercase">
             <span className="h-2 w-2 rounded-full bg-secondary" aria-hidden="true" />
-            Sổ tay chăm sóc gia đình
+            Sổ tay sức khỏe gia đình
           </p>
           <h1 className="auth-heading text-heading-1 font-semibold tracking-tight text-accent sm:text-display">
             {documentId ? 'Duyệt đơn thuốc & giấy tờ' : 'Giấy tờ chờ duyệt'}

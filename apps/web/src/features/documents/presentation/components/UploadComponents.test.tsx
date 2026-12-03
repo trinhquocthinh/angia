@@ -129,9 +129,9 @@ describe('Giao diện /upload theo Stitch a48f7111', () => {
       'Chọn hồ sơ ở mục “Của ai?” trước khi gửi.',
     );
     expect(button({ ...idle, ready: 3, total: 3 }, false)).toMatch(/<button[^>]*disabled=""/);
-    expect(button({ ...idle, ready: 3, total: 3 }, true)).toMatch(
-      /<button type="button" class="[^"]*">Xong — gửi 3 ảnh, đến Chờ duyệt/,
-    );
+    const ready = button({ ...idle, ready: 3, total: 3 }, true);
+    expect(ready).toMatch(/<button type="button" class="[^"]*min-w-0[^"]*">Xong — gửi 3 ảnh, đến Chờ duyệt/);
+    expect(ready).not.toMatch(/gap-2 whitespace-nowrap/);
     expect(button({ ...idle, total: 3, done: 1, active: 2 }, true)).toMatch(/disabled=""[^>]*>Đang gửi 1\/3/);
   });
   it('TC-429: còn ảnh chưa che thì khóa nút Xong; ô ảnh có nút "Che thông tin"', () => {
