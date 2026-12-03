@@ -94,7 +94,7 @@ const MEMBER_STEPS: TourStep[] = [
     route: 'today',
     anchor: null,
     title: 'Chào mừng đến với AN GIA',
-    body: 'Người thân đã mời bạn tham gia sổ tay chăm sóc gia đình. Bấm Tiếp để xem nhanh các màn hình dành cho bạn.',
+    body: 'Người thân đã mời bạn tham gia sổ tay sức khỏe gia đình. Bấm Tiếp để xem nhanh các màn hình dành cho bạn.',
   },
   {
     route: 'today',

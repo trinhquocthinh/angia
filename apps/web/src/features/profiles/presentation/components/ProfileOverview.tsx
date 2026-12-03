@@ -11,7 +11,7 @@ import { ProfileIdentityHero } from './ProfileIdentityHero';
 
 export function ProfileOverview({ profile, session }: { profile: ProfileListItem; session: ProfileSession }) {
   return (
-    <div className="profile-overview mx-auto flex max-w-4xl flex-col gap-5">
+    <div className="profile-overview mx-auto flex max-w-[1440px] flex-col gap-5">
       <Link
         to="/"
         search={{ view: 'profiles' }}

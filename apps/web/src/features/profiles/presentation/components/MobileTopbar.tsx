@@ -42,7 +42,7 @@ export function MobileTopbar({ title, hasFamily, account }: Props) {
                 AN GIA
               </span>
               <span className="elder-hide hidden truncate text-caption font-medium tracking-[0.02em] text-text-secondary sm:block">
-                Sổ tay chăm sóc gia đình
+                Sổ tay sức khỏe gia đình
               </span>
             </div>
           )}

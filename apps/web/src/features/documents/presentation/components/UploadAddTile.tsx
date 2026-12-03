@@ -25,7 +25,7 @@ export function UploadAddTile({ onFiles }: { onFiles: (files: File[]) => void })
         <span className="text-caption font-semibold text-accent">Thêm ảnh khác</span>
         <span className="text-caption text-text-secondary">Tối đa {MAX_FILES_PER_PICK} ảnh mỗi lần chọn</span>
       </label>
-      <label className="upload-mobile-camera-btn min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 text-caption font-semibold text-on-accent shadow-stitch-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
+      <label className="upload-mobile-camera-btn min-h-11 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-accent px-3 py-2 text-center text-caption leading-snug font-semibold text-on-accent shadow-stitch-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
         <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={handlePick} />
         <img
           src="/images/documents/doc-camera-upload.svg"
@@ -34,6 +34,7 @@ export function UploadAddTile({ onFiles }: { onFiles: (files: File[]) => void })
           height={16}
           loading="lazy"
           aria-hidden="true"
+          className="shrink-0"
         />
         Chụp thêm ảnh
       </label>

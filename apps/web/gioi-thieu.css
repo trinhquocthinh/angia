@@ -11,7 +11,7 @@
   --intro-radius-card: 26px;
   --intro-radius-pill: 999px;
   --intro-radius-btn: 16px;
-  --intro-container: 1200px;
+  --intro-container: 1440px;
 }
 
 :root[data-text-size='large'] {

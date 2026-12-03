@@ -21,16 +21,22 @@ describe('Design §11.5 — điều hướng theo quyền', () => {
     expect(html).not.toContain('/upload');
     expect(html).not.toContain('/review');
   });
-  it.each([
-    ['desktop', TopbarNav],
-    ['di động', MobileBottomNav],
-  ])('%s: khung gia đình có bốn mục theo vai trò', (_, Nav) => {
-    const html = renderToStaticMarkup(<Nav />);
+  it('desktop: khung gia đình có bốn mục theo vai trò', () => {
+    const html = renderToStaticMarkup(<TopbarNav />);
     expect(html).toContain('/family/home');
     expect(html).toContain('Hồ sơ');
     expect(html).toContain('/review');
     expect(html).not.toContain('/my-profile');
     expect(html.match(/<a /g)).toHaveLength(4);
+  });
+  it('di động: khung gia đình có bốn mục kèm nút thêm đơn thuốc ở giữa', () => {
+    const html = renderToStaticMarkup(<MobileBottomNav />);
+    expect(html).toContain('/family/home');
+    expect(html).toContain('Hồ sơ');
+    expect(html).toContain('/upload');
+    expect(html).toContain('/review');
+    expect(html).not.toContain('/my-profile');
+    expect(html.match(/<a /g)).toHaveLength(5);
   });
   it('desktop: khung gia đình hiện đầy đủ tên bốn mục rõ nghĩa', () => {
     const html = renderToStaticMarkup(<TopbarNav />);

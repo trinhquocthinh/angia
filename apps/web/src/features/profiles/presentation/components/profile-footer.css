@@ -1,6 +1,6 @@
 .profile-footer {
   margin-top: 16px;
-  padding: 24px 16px calc(6rem + env(safe-area-inset-bottom));
+  padding: 24px 16px calc(7rem + env(safe-area-inset-bottom));
   border: 0;
   background: var(--color-accent-soft);
   color: var(--color-text-secondary);
@@ -13,7 +13,7 @@
   flex-direction: column;
   flex-wrap: wrap;
   gap: 16px 32px;
-  /* max-width: 1216px; */
+  max-width: 1440px;
   margin: 0 auto;
   text-align: center;
 }

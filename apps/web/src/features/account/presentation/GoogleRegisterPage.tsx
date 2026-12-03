@@ -26,7 +26,7 @@ export function GoogleRegisterPage() {
       <RegistrationHeading
         titleId="google-register-title"
         title="Hoàn tất tạo tài khoản"
-        subtitle="Xác nhận thông tin trước khi bắt đầu sổ tay chăm sóc gia đình."
+        subtitle="Xác nhận thông tin trước khi bắt đầu sổ tay sức khỏe gia đình."
       />
       {pendingExpired ? (
         <GooglePendingExpiredNotice />

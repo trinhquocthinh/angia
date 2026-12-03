@@ -63,7 +63,7 @@ export function HomePage() {
   const profiles = workspace.profiles.data ?? [];
   const main = session.data.role === 'main';
   const subtitle =
-    main && workspace.profiles.isSuccess ? `${profiles.length} hồ sơ thành viên` : 'Sổ tay chăm sóc gia đình';
+    main && workspace.profiles.isSuccess ? `${profiles.length} hồ sơ thành viên` : 'Sổ tay sức khỏe gia đình';
   const close = () => setDialog(null);
   return (
     <ProfileFrame session={session.data} profiles={main ? profiles : []} logout={workspace.logout}>

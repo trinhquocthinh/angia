@@ -17,7 +17,7 @@ export function StartChoices() {
           <span className="household-start-mobile-step">Bước 1 trên 2</span>
           <span className="household-start-trust">
             <StartIcon name="shield" />
-            Sổ tay chăm sóc gia đình
+            Sổ tay sức khỏe gia đình
           </span>
         </div>
         <h1 id="household-start-title">Bắt đầu</h1>

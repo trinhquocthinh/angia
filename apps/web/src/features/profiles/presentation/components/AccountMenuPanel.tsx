@@ -55,7 +55,7 @@ export function AccountMenuPanel({ session, pending, error, onLogout, onClose }:
           Không thể đăng xuất. Vui lòng thử lại.
         </p>
       )}
-      <p className="account-menu-footnote">AN GIA • Sổ tay chăm sóc gia đình</p>
+      <p className="account-menu-footnote">AN GIA • Sổ tay sức khỏe gia đình</p>
     </div>
   );
 }
