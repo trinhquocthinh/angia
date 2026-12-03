@@ -45,7 +45,7 @@ describe('Transaction và khóa lịch tái khám (SPEC-043)', () => {
           async () =>
             (
               await t.owner.query(
-                "SELECT count(*)::int AS n FROM pg_locks WHERE locktype='advisory' AND NOT granted",
+                "SELECT count(*)::int AS n FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND NOT granted",
               )
             ).rows[0].n,
           { timeout: 3000 },

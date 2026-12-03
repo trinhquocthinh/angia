@@ -12,13 +12,13 @@ import {
 } from '@angia/crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { createOpsTestS3Client } from '@src/shared/test/createOpsTestS3Client.js';
 import {
   seedOpsFamilyFixtures,
   simulatePartialDekRotation,
 } from '@src/shared/test/seedOpsRotationFixtures.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { envelopeToObjectKeyProvider } from './keyAdminSession.js';
 import { rotateDek } from './rotateDek.js';
 import { rotateKek } from './rotateKek.js';
@@ -34,8 +34,7 @@ describe('TC-950 & TC-951: xoay KEK/DEK bằng role _key_admin & Crypto-Shreddin
   let owner: pg.Client;
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     owner = new pg.Client({ connectionString: db.ownerUrl });
     await owner.connect();
   });

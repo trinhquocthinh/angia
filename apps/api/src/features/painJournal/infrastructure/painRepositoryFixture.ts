@@ -1,8 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { createDatabase } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
-import { startTestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
 import { seedFamilyDataKey } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { TEST_HEALTH_MASTER_KEYS } from '@src/shared/test/createProfileTestDataExportDependencies.js';
 import { withSelfScope } from '@src/shared/db/withSelfScope.js';
@@ -19,8 +18,7 @@ export function unwrapPain<T>(result: PainIssueOutcome<T>): T {
 }
 
 export async function painRepositoryFixture() {
-  const database = await startTestDatabase();
-  await runMigrations(database.ownerUrl);
+  const database = await startMigratedTestDatabase();
   const owner = new pg.Pool({ connectionString: database.ownerUrl });
   const pool = new pg.Pool({ connectionString: database.appUrl, max: 6 });
   const db = createDatabase(pool);

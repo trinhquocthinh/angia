@@ -64,6 +64,7 @@ export default defineConfig({
         resolve: { alias: aliasFor(apiSrc) },
         test: {
           name: 'int',
+          globalSetup: ['./apps/api/src/shared/test/intGlobalSetup.ts'],
           include: ['apps/api/src/**/*.int.test.ts', 'apps/api/test/**/*.int.test.ts'],
           // Đo hiệu năng chạy riêng (`yarn test:perf`): chạy song song với cả bộ int thì số đo nhiễu theo tải máy.
           exclude: [...baseExclude, '**/*.perf.int.test.ts'],
@@ -77,6 +78,7 @@ export default defineConfig({
         resolve: { alias: aliasFor(apiSrc) },
         test: {
           name: 'perf-db',
+          globalSetup: ['./apps/api/src/shared/test/intGlobalSetup.ts'],
           include: ['apps/api/src/**/*.perf.int.test.ts'],
           exclude: baseExclude,
           environment: 'node',

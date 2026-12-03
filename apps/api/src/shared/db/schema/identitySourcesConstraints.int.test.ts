@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
-import { runMigrations } from '../runMigrations.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 
 describe('E26-S1-T2: nguồn phiên và Push', () => {
   let db: TestDatabase;
@@ -27,8 +27,7 @@ describe('E26-S1-T2: nguồn phiên và Push', () => {
     );
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     app = new pg.Client({ connectionString: db.appUrl });
     await app.connect();
   });

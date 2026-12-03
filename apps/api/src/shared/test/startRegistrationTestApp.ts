@@ -27,7 +27,6 @@ import { createLegalVersions } from '@src/features/account/infrastructure/create
 import { createRegistrationGate } from '@src/features/account/infrastructure/createRegistrationGate.js';
 import { createSessionRepository } from '@src/shared/auth/infrastructure/createSessionRepository.js';
 import { createDatabase, type Database } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { createArgon2PasswordHasher } from '@src/shared/identity/infrastructure/createArgon2PasswordHasher.js';
 import { createFakeFamilyAdminRepository } from './createFakeFamilyAdminRepository.js';
 import { createStubAiBudgetDeps } from './createStubAiBudgetDeps.js';
@@ -37,7 +36,7 @@ import { createStubProfileDeps } from './createStubProfileDeps.js';
 import { createStubProfileLinkDeps } from './createStubProfileLinkDeps.js';
 import { createStubReviewDeps } from './createStubReviewDeps.js';
 import { TEST_COOKIE_SECRET } from './seedAuthFixtures.js';
-import { startTestDatabase } from './startTestDatabase.js';
+import { startMigratedTestDatabase } from './startMigratedTestDatabase.js';
 import { createSecureRegistrationTestDeps } from './createSecureRegistrationTestDeps.js';
 import { createStubRegistrationSecurity } from './createStubRegistrationSecurity.js';
 
@@ -88,8 +87,7 @@ export async function startRegistrationTestApp(
   resetOptions: Pick<AppDependencies['account'], 'runInBackground' | 'now'> = { now: () => new Date() },
   secureRegistration = false,
 ) {
-  const testDb = await startTestDatabase();
-  await runMigrations(testDb.ownerUrl);
+  const testDb = await startMigratedTestDatabase();
   const owner = new pg.Client({ connectionString: testDb.ownerUrl });
   await owner.connect();
   const legalAcceptance = await seedLegalVersions(owner);

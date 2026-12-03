@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import pg from 'pg';
 import { createDatabase } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { createGoogleIdentityStore } from './createGoogleIdentityStore.js';
 import { hashInvitationSecret } from '../../household/infrastructure/hashInvitationSecret.js';
 
@@ -15,8 +15,7 @@ describe('createGoogleIdentityStore (PostgreSQL)', () => {
   const legal = { termsVersionId: randomUUID(), privacyVersionId: randomUUID() };
 
   beforeAll(async () => {
-    testDb = await startTestDatabase();
-    await runMigrations(testDb.ownerUrl);
+    testDb = await startMigratedTestDatabase();
     owner = new pg.Client({ connectionString: testDb.ownerUrl });
     await owner.connect();
     pool = new pg.Pool({ connectionString: testDb.appUrl });

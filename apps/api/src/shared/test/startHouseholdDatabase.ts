@@ -1,15 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
-import { runMigrations } from '../db/runMigrations.js';
-import { startTestDatabase } from './startTestDatabase.js';
+import { startMigratedTestDatabase } from './startMigratedTestDatabase.js';
+import type { TestDatabase } from './startTestDatabase.js';
 
 // Chỉ PostgreSQL Testcontainers, không kết nối DB ứng dụng.
-export async function startHouseholdDatabase() {
-  const db = await startTestDatabase();
+export async function startHouseholdDatabase(start: () => Promise<TestDatabase> = startMigratedTestDatabase) {
+  const db = await start();
   const owner = new pg.Client({ connectionString: db.ownerUrl });
   const app = new pg.Client({ connectionString: db.appUrl });
   try {
-    await runMigrations(db.ownerUrl);
     await owner.connect();
     await app.connect();
     return {

@@ -8,10 +8,10 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '@src/createApp.js';
 import { createDatabase } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { createFakeFamilyAdminRepository } from '@src/shared/test/createFakeFamilyAdminRepository.js';
 import { createSilentLogger } from '@src/shared/test/createSilentLogger.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import type { OidcClient } from '../application/ports.js';
 import { createAccountRepository } from '../infrastructure/createAccountRepository.js';
 import { createSessionRepository } from '../infrastructure/createSessionRepository.js';
@@ -56,8 +56,7 @@ describe('GET /api/auth/login + /api/auth/callback', () => {
   };
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     pool = new pg.Pool({ connectionString: db.appUrl });
     const database = createDatabase(pool);
     app = createApp({

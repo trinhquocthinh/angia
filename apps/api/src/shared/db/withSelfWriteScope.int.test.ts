@@ -5,9 +5,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SELF_READ_ONLY_TABLES } from '@src/shared/test/expectedRlsPolicies.js';
 import { seedSelfReadOnlyRows } from '@src/shared/test/seedSelfReadOnlyRows.js';
 import { seedTwoFamilies } from '@src/shared/test/seedTwoFamilies.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { createDatabase, type Database } from './createDatabase.js';
-import { runMigrations } from './runMigrations.js';
 import { type FamilyScopedTx, withFamilyScope } from './withFamilyScope.js';
 import { withSelfScope } from './withSelfScope.js';
 
@@ -42,8 +42,7 @@ describe('Quyền ghi tự xem trên mọi bảng self_read_only', () => {
       RETURNING *`);
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     const seed = await seedTwoFamilies(db.ownerUrl);
     familyId = seed.familyA;
     profileId = seed.profilesA[0]!;

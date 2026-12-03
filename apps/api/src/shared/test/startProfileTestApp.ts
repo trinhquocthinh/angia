@@ -30,7 +30,6 @@ import { newId } from '@src/shared/db/schema/newId.js';
 import { createProfileRepository } from '@src/features/profiles/infrastructure/createProfileRepository.js';
 import { createSessionRepository } from '@src/shared/auth/infrastructure/createSessionRepository.js';
 import { createDatabase, type Database } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { createPgBoss } from '@src/shared/queue/createPgBoss.js';
 import { createFamilyUsageRepository } from '@src/features/familyQuota/infrastructure/createFamilyUsageRepository.js';
 import type { QuotaLimits } from '@src/features/familyQuota/domain/FamilyQuota.js';
@@ -43,7 +42,7 @@ import { createFakeFamilyAdminRepository } from './createFakeFamilyAdminReposito
 import { createDbFamilyObjectKeyProvider } from '@src/shared/crypto/createDbFamilyObjectKeyProvider.js';
 import { seedFamilyDataKey } from './seedFamilyCryptoHelpers.js';
 import { seedAccount, seedSession, TEST_COOKIE_SECRET, type SeededSession } from './seedAuthFixtures.js';
-import { startTestDatabase } from './startTestDatabase.js';
+import { startMigratedTestDatabase } from './startMigratedTestDatabase.js';
 import { trackPoolClientClosures } from './trackPoolClientClosures.js';
 import type { BinaryStreamLimitsConfig } from '@src/shared/http/createBinaryStreamGuard.js';
 import type { PushDependencies } from '@src/features/pushSubscriptions/application/ports.js';
@@ -203,8 +202,7 @@ export async function startProfileTestApp(
   options: ProfileTestOptions = {},
 ) {
   const masterKeys = options.healthDataMasterKeys ?? TEST_HEALTH_MASTER_KEYS;
-  const db = await startTestDatabase();
-  await runMigrations(db.ownerUrl);
+  const db = await startMigratedTestDatabase();
   const owner = new pg.Client({ connectionString: db.ownerUrl });
   await owner.connect();
   const pool = new pg.Pool({ connectionString: db.appUrl });

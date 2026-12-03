@@ -1,16 +1,15 @@
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import pg from 'pg';
-import { startTestDatabase } from '@src/shared/test/startTestDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 // Tác vụ ở gốc repo; nạp qua URL để không kéo source ngoài rootDir vào bản build API.
 const seedModule = new URL('../../../../../../scripts/ops/insertLegalDocuments.ts', import.meta.url).href;
 const { insertLegalDocuments } = await import(seedModule);
 
-let database: Awaited<ReturnType<typeof startTestDatabase>>;
+let database: TestDatabase;
 let owner: pg.Client;
 beforeAll(async () => {
-  database = await startTestDatabase();
-  await runMigrations(database.ownerUrl);
+  database = await startMigratedTestDatabase();
   owner = new pg.Client({ connectionString: database.ownerUrl });
   await owner.connect();
 });

@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
-import { runMigrations } from '../runMigrations.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 
 describe('Ràng buộc sổ đau nhức (Tech Spec §3.10.1)', () => {
   let db: TestDatabase;
@@ -55,8 +55,7 @@ describe('Ràng buộc sổ đau nhức (Tech Spec §3.10.1)', () => {
   };
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     owner = new pg.Client({ connectionString: db.ownerUrl });
     await owner.connect();
     await owner.query("INSERT INTO families(id,name) VALUES($1,'Nhà A'),($2,'Nhà B')", [

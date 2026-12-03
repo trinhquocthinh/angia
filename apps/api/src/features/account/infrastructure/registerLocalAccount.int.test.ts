@@ -5,10 +5,10 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSessionRepository } from '@src/shared/auth/infrastructure/createSessionRepository.js';
 import { createDatabase, type Database } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { accountCredentials, accounts, legalAcceptances, sessions } from '@src/shared/db/schema/index.js';
 import { createArgon2PasswordHasher } from '@src/shared/identity/infrastructure/createArgon2PasswordHasher.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import type { RegistrationInput } from '../domain/RegistrationInput.js';
 import { registerLocalAccount } from '../application/registerLocalAccount.js';
 import { createAccountRegistrationUnitOfWork } from './createAccountRegistrationUnitOfWork.js';
@@ -29,8 +29,7 @@ describe('Đăng ký tài khoản local trên PostgreSQL thật bằng role app 
   });
 
   beforeAll(async () => {
-    testDb = await startTestDatabase();
-    await runMigrations(testDb.ownerUrl);
+    testDb = await startMigratedTestDatabase();
 
     const owner = new pg.Client({ connectionString: testDb.ownerUrl });
     await owner.connect();

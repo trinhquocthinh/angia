@@ -3,11 +3,11 @@ import { sql } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase, type Database } from '../db/createDatabase.js';
-import { runMigrations } from '../db/runMigrations.js';
 import { withSelfScope } from '../db/withSelfScope.js';
 import { seedTwoFamilies, type TwoFamilies } from './seedTwoFamilies.js';
 import { snapshotHealthTables } from './snapshotHealthTables.js';
-import { startTestDatabase, type TestDatabase } from './startTestDatabase.js';
+import { startMigratedTestDatabase } from './startMigratedTestDatabase.js';
+import type { TestDatabase } from './startTestDatabase.js';
 
 // TC-704/705 được chạy lại với migration phá policy trong bản sao tạm; không có công tắc phá ở runtime.
 // TC-705/706 tại E19 chỉ chứng minh tầng DB; PATCH/use case thật được nối vào E20.
@@ -25,8 +25,7 @@ describe('Phá thử quyền ghi tự quản trước khi mở route E20', () =>
     withSelfScope(database, { familyId: seed.familyA, profileId: seed.profilesA[0]! }, work);
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     seed = await seedTwoFamilies(db.ownerUrl);
     owner = new pg.Client({ connectionString: db.ownerUrl });
     await owner.connect();

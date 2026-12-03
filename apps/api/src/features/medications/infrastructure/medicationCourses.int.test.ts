@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase, type Database } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
 import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import { seedFamilyDataKey } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { TEST_HEALTH_MASTER_KEYS } from '@src/shared/test/createProfileTestDataExportDependencies.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import type { NewMedicationCourse } from '../domain/MedicationCourse.js';
 import { insertMedicationCourses } from './insertMedicationCourses.js';
 
@@ -37,8 +37,7 @@ describe('Bảng đợt thuốc: RLS, ràng buộc và xóa dây chuyền', () =
   let pool: pg.Pool;
   let db: Database;
   beforeAll(async () => {
-    testDb = await startTestDatabase();
-    await runMigrations(testDb.ownerUrl);
+    testDb = await startMigratedTestDatabase();
     owner = new pg.Client({ connectionString: testDb.ownerUrl });
     await owner.connect();
     pool = new pg.Pool({ connectionString: testDb.appUrl });

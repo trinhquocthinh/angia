@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DATA_EXPORT_ROLE, DATA_EXPORT_WINDOW_TABLES } from '@src/shared/test/expectedRlsPolicies.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
-import { runMigrations } from './runMigrations.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 
 // E27-T2-D3 / TC-870: role job tải về chỉ đọc đúng hồ sơ trong cửa sổ còn hạn của tài khoản yêu cầu.
 describe('TC-870: role tải về cho người bị gỡ (0051) trên PostgreSQL thật', () => {
@@ -42,8 +42,7 @@ describe('TC-870: role tải về cho người bị gỡ (0051) trên PostgreSQL
     );
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     owner = new pg.Client({ connectionString: db.ownerUrl });
     await owner.connect();
     app = new pg.Client({ connectionString: db.appUrl });

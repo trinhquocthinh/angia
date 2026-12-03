@@ -71,7 +71,7 @@ describe('SPEC-012: kiểm trùng đồng thời (E13-S2-T1, nợ #23)', () => {
           async () =>
             (
               await t.owner.query(
-                "SELECT count(*)::int AS waiting FROM pg_locks WHERE locktype='advisory' AND NOT granted",
+                "SELECT count(*)::int AS waiting FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND NOT granted",
               )
             ).rows[0].waiting,
           { timeout: 3000 },

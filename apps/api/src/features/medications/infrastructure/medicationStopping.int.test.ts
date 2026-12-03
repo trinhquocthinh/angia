@@ -95,8 +95,11 @@ describe('Dừng đợt thuốc: nguyên tử và khóa đồng thời', () => {
       let blocked = false;
       for (let attempt = 0; attempt < 100 && !blocked; attempt++) {
         blocked =
-          (await t.owner.query("SELECT 1 FROM pg_locks WHERE locktype='advisory' AND NOT granted"))
-            .rowCount !== 0;
+          (
+            await t.owner.query(
+              "SELECT 1 FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND NOT granted",
+            )
+          ).rowCount !== 0;
         if (!blocked) await new Promise((resolve) => setTimeout(resolve, 10));
       }
       expect(blocked).toBe(true);

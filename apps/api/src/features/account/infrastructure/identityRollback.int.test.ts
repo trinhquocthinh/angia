@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import pg from 'pg';
-import { startTestDatabase } from '@src/shared/test/startTestDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { seedIdentityMigrationFixtures } from './identityMigrationFixtures.js';
 
 // Import URL để không đưa scripts ngoài rootDir vào build API.
@@ -13,15 +13,14 @@ const { applyIdentityMapping } = await import(
   new URL(`${base}applyIdentityMapping.ts`, import.meta.url).href
 );
 const { runIdentityRollback } = await import(new URL(`${base}runIdentityRollback.ts`, import.meta.url).href);
-let database: Awaited<ReturnType<typeof startTestDatabase>>;
+let database: TestDatabase;
 let owner: pg.Client;
 let databaseName: string;
 let fixture: Awaited<ReturnType<typeof seedIdentityMigrationFixtures>>;
 const fakeHash = '$argon2id$v=19$m=65536,t=3,p=1$c2FsdHRodQ$aGFzaHRodQ';
 
 beforeAll(async () => {
-  database = await startTestDatabase();
-  await runMigrations(database.ownerUrl);
+  database = await startMigratedTestDatabase();
   owner = new pg.Client({ connectionString: database.ownerUrl });
   await owner.connect();
   databaseName = (await owner.query<{ database: string }>('SELECT current_database() AS database')).rows[0]!

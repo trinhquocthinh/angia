@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
-import { runMigrations } from '../runMigrations.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 
 // Ràng buộc cưỡng chế ở DB theo ERD §2; chạy bằng role owner (không chịu RLS) để chỉ kiểm ràng buộc.
 describe('Ràng buộc lược đồ Walking Skeleton', () => {
@@ -16,8 +16,7 @@ describe('Ràng buộc lược đồ Walking Skeleton', () => {
   const documentId = randomUUID();
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     owner = new pg.Client({ connectionString: db.ownerUrl });
     await owner.connect();
     await owner.query(`INSERT INTO families (id, name) VALUES ($1, 'Nhà A'), ($2, 'Nhà B')`, [

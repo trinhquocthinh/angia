@@ -85,7 +85,7 @@ it('TC-633: worker CP5.4 thật chờ quota cùng Admin cấp thêm đều hoàn
       .poll(
         () =>
           blocked(`SELECT count(*)::int AS n FROM pg_stat_activity
-      WHERE query LIKE 'SELECT month FROM family_scan_quotas%' AND wait_event_type='Lock'`),
+      WHERE datname=current_database() AND query LIKE 'SELECT month FROM family_scan_quotas%' AND wait_event_type='Lock'`),
         { timeout: 10000 },
       )
       .toBe(1);
@@ -95,7 +95,7 @@ it('TC-633: worker CP5.4 thật chờ quota cùng Admin cấp thêm đều hoàn
       .poll(
         () =>
           blocked(`SELECT count(*)::int AS n FROM pg_stat_activity
-      WHERE query LIKE 'SELECT id FROM scan_quota_policy WHERE id = 1 FOR UPDATE%' AND wait_event_type='Lock'`),
+      WHERE datname=current_database() AND query LIKE 'SELECT id FROM scan_quota_policy WHERE id = 1 FOR UPDATE%' AND wait_event_type='Lock'`),
         { timeout: 10000 },
       )
       .toBe(1);

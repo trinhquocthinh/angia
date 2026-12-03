@@ -8,9 +8,9 @@ import {
 } from '@angia/crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { createOpsTestS3Client } from '@src/shared/test/createOpsTestS3Client.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { encryptHealthData } from './encryptHealthData.js';
 import { HEALTH_TABLE_CRYPTO_SPECS } from './healthTableCryptoSpecs.js';
 import { envelopeToObjectKeyProvider } from './keyAdminSession.js';
@@ -136,8 +136,7 @@ describe('TC-952: Offline Cutover + Purge tàn dư tiền-v1.2 (SPEC-087, Ops §
   let owner: pg.Client;
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     owner = new pg.Client({ connectionString: db.ownerUrl });
     await owner.connect();
   });

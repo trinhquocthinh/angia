@@ -2,8 +2,8 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { FAMILY_DELETION_ROLE } from '@src/shared/test/expectedRlsPolicies.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
-import { runMigrations } from '../runMigrations.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 
 describe('E29-S1-T2: lược đồ email tùy chọn và token xác minh email', () => {
   let db: TestDatabase;
@@ -29,8 +29,7 @@ describe('E29-S1-T2: lược đồ email tùy chọn và token xác minh email',
     );
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     app = new pg.Client({ connectionString: db.appUrl });
     await app.connect();
   });

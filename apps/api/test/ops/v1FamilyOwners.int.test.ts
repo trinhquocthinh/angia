@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { startHouseholdDatabase } from '@src/shared/test/startHouseholdDatabase.js';
+import { startTestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { seedV1FamilyOwners } from '@src/shared/test/seedV1FamilyOwners.js';
 
 const execute = promisify(execFile);
@@ -50,7 +52,12 @@ describe('E27-S6-T1: chuyển đổi Chủ hộ qua CLI thật', () => {
     ).rows;
 
   beforeAll(async () => {
-    t = await startHouseholdDatabase();
+    // Script --env test đòi đúng tên DB angia_test nên không dùng DB clone tên ngẫu nhiên.
+    t = await startHouseholdDatabase(async () => {
+      const db = await startTestDatabase();
+      await runMigrations(db.ownerUrl);
+      return db;
+    });
     directory = await mkdtemp(join(tmpdir(), 'angia-family-owners-'));
   });
   beforeEach(async () => {

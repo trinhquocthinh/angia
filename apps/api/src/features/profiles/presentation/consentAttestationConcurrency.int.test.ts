@@ -15,7 +15,7 @@ async function waitForProfileWriteWaiters(t: ProfileTestApp, count: number) {
   while (Date.now() < deadline) {
     const row = (
       await t.pool.query(`SELECT count(*)::int AS n FROM pg_stat_activity
-      WHERE usename=current_user AND wait_event_type='Lock' AND (query ILIKE '%health_profiles%' OR query ILIKE '%accounts%')`)
+      WHERE datname=current_database() AND usename=current_user AND wait_event_type='Lock' AND (query ILIKE '%health_profiles%' OR query ILIKE '%accounts%')`)
     ).rows[0];
     if (row.n >= count) return;
     await new Promise((resolve) => setTimeout(resolve, 10));

@@ -7,8 +7,8 @@ import {
   testCipher as enc,
   testHmac as hmac,
 } from '@src/shared/test/seedEncryptedHealthTables.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
-import { runMigrations } from '../runMigrations.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 
 const EXPECTED_TEXT_COLUMNS: ReadonlyArray<[string, readonly string[]]> = [
   ['health_profiles', ['display_name', 'birth_year', 'consent_respondent_name']],
@@ -56,8 +56,7 @@ describe('E34-S2-T2: lược đồ 15 bảng + extractions + source_documents nh
   ];
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     owner = new pg.Client({ connectionString: db.ownerUrl });
     await owner.connect();
     await owner.query(`INSERT INTO families(id,name) VALUES($1,'Nhà mã hóa')`, [familyId]);

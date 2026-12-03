@@ -4,9 +4,9 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { seedFamilyOnlyRows, seedProfileRows } from '@src/shared/test/seedSelfScopeRows.js';
 import { seedTwoFamilies, type TwoFamilies } from '@src/shared/test/seedTwoFamilies.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { createDatabase, type Database } from './createDatabase.js';
-import { runMigrations } from './runMigrations.js';
 import { healthProfiles, measurements } from './schema/index.js';
 import { withFamilyScope } from './withFamilyScope.js';
 import { withSelfScope } from './withSelfScope.js';
@@ -49,8 +49,7 @@ describe('withSelfScope và RLS tự xem trên role app', () => {
     tx.execute<{ total: number }>(sql.raw(`SELECT count(*)::int AS total FROM ${table}`));
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     seed = await seedTwoFamilies(db.ownerUrl);
     [mother = '', father = ''] = seed.profilesA;
     owner = new pg.Client({ connectionString: db.ownerUrl });

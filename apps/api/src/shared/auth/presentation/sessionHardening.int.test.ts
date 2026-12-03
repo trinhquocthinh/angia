@@ -4,7 +4,6 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '@src/createApp.js';
 import { createDatabase } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { createLegalRepository } from '@src/features/legal/infrastructure/createLegalRepository.js';
 import { createFakeFamilyAdminRepository } from '@src/shared/test/createFakeFamilyAdminRepository.js';
 import { createSilentLogger } from '@src/shared/test/createSilentLogger.js';
@@ -14,7 +13,8 @@ import { createStubProfileDeps } from '@src/shared/test/createStubProfileDeps.js
 import { createStubProfileLinkDeps } from '@src/shared/test/createStubProfileLinkDeps.js';
 import { createStubReviewDeps } from '@src/shared/test/createStubReviewDeps.js';
 import { seedAccount, seedSession, TEST_COOKIE_SECRET } from '@src/shared/test/seedAuthFixtures.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { createAccountRepository } from '../infrastructure/createAccountRepository.js';
 import { createSessionRepository } from '../infrastructure/createSessionRepository.js';
 
@@ -25,8 +25,7 @@ describe('TC-961 (SPEC-088, BR-089): __Host-angia_session, Clear-Site-Data và t
   let app: ReturnType<typeof createApp>;
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     owner = new pg.Client({ connectionString: db.ownerUrl });
     await owner.connect();
     pool = new pg.Pool({ connectionString: db.appUrl });

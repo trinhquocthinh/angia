@@ -13,9 +13,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase, type Database } from '../createDatabase.js';
 import { withFamilyScope } from '../withFamilyScope.js';
 import { withSelfScope } from '../withSelfScope.js';
-import { runMigrations } from '../runMigrations.js';
 import { DATA_EXPORT_ROLE } from '@src/shared/test/expectedRlsPolicies.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 
 const KEY_ADMIN_ROLE = 'angia_test_key_admin';
 const K1 = `k1:${Buffer.alloc(32, 0x11).toString('base64')}`;
@@ -55,8 +55,7 @@ describe('E34-S2-T1 (TC-953, TC-954): lược đồ family_data_keys, RLS đa lu
     );
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     owner = new pg.Client({ connectionString: db.ownerUrl });
     await owner.connect();
     app = new pg.Client({ connectionString: db.appUrl });
