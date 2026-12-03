@@ -1,5 +1,6 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
+import { openNullableNumeric, openNullableText } from '@src/shared/crypto/clinicalCryptoHelpers.js';
 import { asNeededDoses } from '@src/shared/db/schema/index.js';
-import { fromNumeric } from '@src/shared/db/numericColumn.js';
 import type { AsNeededDose } from '../domain/AsNeededDose.js';
 
 export const asNeededDoseColumns = {
@@ -12,8 +13,21 @@ export const asNeededDoseColumns = {
   recordedAt: asNeededDoses.createdAt,
 };
 
-// Cột numeric trả chuỗi.
-export const toAsNeededDose = (row: Omit<AsNeededDose, 'quantity'> & { quantity: string | null }) => ({
+export const toAsNeededDose = (
+  row: Omit<AsNeededDose, 'quantity'> & { quantity: string | null },
+  crypto: FamilyEnvelopeCrypto,
+  familyId: string,
+  profileId: string,
+): AsNeededDose => ({
   ...row,
-  quantity: fromNumeric(row.quantity),
+  quantity: openNullableNumeric(
+    crypto,
+    familyId,
+    profileId,
+    'as_needed_doses',
+    row.id,
+    'quantity',
+    row.quantity,
+  ),
+  unit: openNullableText(crypto, familyId, profileId, 'as_needed_doses', row.id, 'unit', row.unit),
 });

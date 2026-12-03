@@ -924,6 +924,9 @@ export interface paths {
         200: {
           headers: {
             'Cache-Control'?: 'no-store';
+            'X-Content-Type-Options'?: 'nosniff';
+            'Content-Security-Policy'?: "default-src 'none'; sandbox";
+            'Cross-Origin-Resource-Policy'?: 'same-origin';
             'Content-Disposition'?: string;
             [name: string]: unknown;
           };
@@ -960,6 +963,25 @@ export interface paths {
         };
         /** @description ERR_VALIDATION */
         422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_RATE_LIMITED: quá giới hạn tần suất tải gói xuất */
+        429: {
+          headers: {
+            'Retry-After'?: number;
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_UPLOAD_BUSY | ERR_ENCRYPTION_KEY_UNAVAILABLE */
+        503: {
           headers: {
             [name: string]: unknown;
           };
@@ -6644,6 +6666,24 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse'];
           };
         };
+        /** @description ERR_RATE_LIMITED: quá giới hạn tần suất tải ảnh chứng từ */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_UPLOAD_BUSY | ERR_ENCRYPTION_KEY_UNAVAILABLE */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
       };
     };
     put?: never;
@@ -6711,6 +6751,24 @@ export interface paths {
         };
         /** @description ERR_CONSENT_REQUIRED: hồ sơ chưa đồng thuận hoặc đã rút đồng thuận */
         409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_RATE_LIMITED: quá giới hạn tần suất tải ảnh chứng từ */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_UPLOAD_BUSY | ERR_ENCRYPTION_KEY_UNAVAILABLE */
+        503: {
           headers: {
             [name: string]: unknown;
           };

@@ -1,5 +1,5 @@
 import { selfReadOnlyPolicies } from './selfReadOnlyPolicies.js';
-import { index, jsonb, numeric, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { index, numeric, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { createdAtColumn, familyIdColumn, familyIsolationPolicy, idColumn } from './columns.js';
 import { sourceDocuments } from './sourceDocuments.js';
 
@@ -14,7 +14,7 @@ export const extractions = pgTable(
       .references(() => sourceDocuments.id, { onDelete: 'cascade' }),
     provider: text('provider').notNull(),
     model: text('model').notNull(),
-    payload: jsonb('payload').notNull(),
+    payload: text('payload').notNull(),
     costUsd: numeric('cost_usd').notNull(),
     createdAt: createdAtColumn(),
   },

@@ -1,3 +1,4 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { and, asc, eq } from 'drizzle-orm';
 import { measurements } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
@@ -11,6 +12,7 @@ export async function findMeasurementsOn(
   healthProfileId: string,
   kind: MeasurementKind,
   measuredOn: string,
+  crypto: FamilyEnvelopeCrypto,
 ): Promise<Measurement[]> {
   const rows = await tx
     .select()
@@ -24,5 +26,5 @@ export async function findMeasurementsOn(
       ),
     )
     .orderBy(asc(measurements.createdAt), asc(measurements.id));
-  return rows.map(toMeasurement);
+  return rows.map((row) => toMeasurement(crypto, familyId, row));
 }

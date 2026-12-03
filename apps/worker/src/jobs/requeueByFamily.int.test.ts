@@ -6,6 +6,7 @@ import { createBudgetRequeueRepository } from '@src/features/extraction/infrastr
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
 import { seedOcrGate } from '@src/shared/test/seedOcrGate.js';
 import { seedExtractingDocument } from '@src/shared/test/seedExtractingDocument.js';
+import { TEST_WORKER_MASTER_KEYS } from '@src/shared/test/workerTestMasterKeys.js';
 import { handleRequeueAwaitingBudgetJob } from './handleRequeueAwaitingBudgetJob.js';
 
 const logger = pino({ level: 'silent' });
@@ -51,7 +52,7 @@ describe('Requeue awaiting_budget theo gia đình trên PostgreSQL + pg-boss th�
       defaultMonthlyScans: 0,
       now: () => NOW,
     };
-    const repo = createBudgetRequeueRepository(fx.pool, boss, () => NOW);
+    const repo = createBudgetRequeueRepository(fx.pool, boss, TEST_WORKER_MASTER_KEYS, () => NOW);
     const handle = handleRequeueAwaitingBudgetJob(repo, policy, logger);
     await handle({ id: 'r1', data: { familyId: b.familyId } });
     expect(await status(b.documentId)).toBe('awaiting_budget');
@@ -104,7 +105,7 @@ describe('Requeue awaiting_budget theo gia đình trên PostgreSQL + pg-boss th�
       );
     }
     await handleRequeueAwaitingBudgetJob(
-      createBudgetRequeueRepository(fx.pool, boss, () => NOW),
+      createBudgetRequeueRepository(fx.pool, boss, TEST_WORKER_MASTER_KEYS, () => NOW),
       policy,
       logger,
     )({

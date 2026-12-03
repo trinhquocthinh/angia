@@ -5,6 +5,8 @@ import type { DataExportDependencies, ExportEntry, ExportSession } from './ports
 async function* empty() {
   /* Không có ảnh. */
 }
+const TEST_WRAPPED = Buffer.alloc(60, 0xaa);
+
 function fixture(profileId: string | null = null) {
   const session: ExportSession = {
     request: { accountId: 'a', profileId },
@@ -30,22 +32,28 @@ function fixture(profileId: string | null = null) {
   const deps: DataExportDependencies = {
     repository: { withPending: async (_id, work) => work(session) },
     archive: {
-      write: vi.fn(async (_key: string, entries: AsyncIterable<ExportEntry>) => {
+      write: vi.fn(async (_exportId: string, _key: string, entries: AsyncIterable<ExportEntry>) => {
         for await (const entry of entries) {
           files.push(entry.name);
           for await (const chunk of entry.chunks) expect(chunk).toBeInstanceOf(Uint8Array);
         }
+        return { kekId: 'k1', wrappedKey: TEST_WRAPPED };
       }),
     },
     images: { read: empty },
   };
   return { session, deps, files };
 }
-it('TC-819: pending thành ready sau khi ghi đủ các tệp', async () => {
+it('TC-819 & TC-949: pending thành ready sau khi ghi đủ các tệp kèm kekId và wrappedKey', async () => {
   const { session, deps, files } = fixture();
   expect(await buildDataExport(deps, 'export')).toBe('ready');
   expect(files).toEqual(['account.json', 'profile-p.json']);
-  expect(session.markReady).toHaveBeenCalledWith('exports/export.zip');
+  expect(deps.archive.write).toHaveBeenCalledWith('export', 'exports/export.zip', expect.anything());
+  expect(session.markReady).toHaveBeenCalledWith({
+    key: 'exports/export.zip',
+    kekId: 'k1',
+    wrappedKey: TEST_WRAPPED,
+  });
   expect(session.markFailed).not.toHaveBeenCalled();
 });
 it('TC-819: không pending hoặc không tồn tại thì bỏ qua', async () => {

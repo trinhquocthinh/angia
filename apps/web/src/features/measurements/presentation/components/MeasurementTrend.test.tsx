@@ -133,3 +133,29 @@ describe('TC-265 markArea giai đoạn dùng thuốc (SPEC-023, BR-033, Design �
     expect(bandSeries([])).toEqual([]);
   });
 });
+
+describe('TC-961: escape HTML trong tooltip ECharts', () => {
+  it('TC-961: vô hiệu hóa thẻ HTML trong tên chuỗi, đơn vị và thời điểm trên tooltip', () => {
+    const payload = '<img src=x onerror=alert(1)>';
+    const option = trendChartOption(
+      [
+        {
+          key: 'systolic',
+          label: payload,
+          unit: '<b>mmHg</b>',
+          dashed: false,
+          data: [['2026-09-15T07:15', 140]],
+          bridges: [],
+        },
+      ],
+      range,
+      false,
+    ) as { series: { tooltip?: { formatter: (arg: { value: [string, number] }) => string } }[] };
+
+    const html = option.series[0]!.tooltip!.formatter({ value: ['2026-09-15T07:15', 140] });
+    expect(html).not.toContain('<img');
+    expect(html).not.toContain('<b>mmHg</b>');
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+    expect(html).toContain('&lt;b&gt;mmHg&lt;/b&gt;');
+  });
+});

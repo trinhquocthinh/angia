@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createStoppingFixture } from '@src/shared/test/createStoppingFixture.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
+import { TEST_HEALTH_MASTER_KEYS } from '@src/shared/test/createProfileTestDataExportDependencies.js';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
 import { lockMedicationProfile } from './lockMedicationProfile.js';
 import { createMedicationRepository } from './createMedicationRepository.js';
@@ -25,7 +26,7 @@ describe('Dừng đợt thuốc: nguyên tử và khóa đồng thời', () => {
     } finally {
       await t.owner.query('ALTER TABLE medication_courses DROP CONSTRAINT test_stop_failure');
     }
-    const repository = createMedicationRepository(t.database);
+    const repository = createMedicationRepository(t.database, TEST_HEALTH_MASTER_KEYS);
     await expect(
       stopCourse(
         {
@@ -94,8 +95,11 @@ describe('Dừng đợt thuốc: nguyên tử và khóa đồng thời', () => {
       let blocked = false;
       for (let attempt = 0; attempt < 100 && !blocked; attempt++) {
         blocked =
-          (await t.owner.query("SELECT 1 FROM pg_locks WHERE locktype='advisory' AND NOT granted"))
-            .rowCount !== 0;
+          (
+            await t.owner.query(
+              "SELECT 1 FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND NOT granted",
+            )
+          ).rowCount !== 0;
         if (!blocked) await new Promise((resolve) => setTimeout(resolve, 10));
       }
       expect(blocked).toBe(true);

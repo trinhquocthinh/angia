@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sealProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 import { expectCrossFamilyDenied } from '@src/shared/test/expectCrossFamilyDenied.js';
 import {
@@ -58,10 +60,12 @@ describe('LG-02: xác nhận hồ sơ hiện có', () => {
     async (status) => {
       const f = await profileConsentFixture(t);
       const profile = await f.create();
+      const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
+      const respondent = sealProfileText(crypto, f.familyId, profile.id, 'consent_respondent_name', 'An');
       await t.owner.query(
         `UPDATE health_profiles SET consent_status=$2,consent_source='invitation',
-      consent_confirmed_at=now(),consent_basis='self',consent_respondent_name='An',consent_withdrawn_at=now() WHERE id=$1`,
-        [profile.id, status],
+      consent_confirmed_at=now(),consent_basis='self',consent_respondent_name=$3,consent_withdrawn_at=now() WHERE id=$1`,
+        [profile.id, status, respondent],
       );
       const before = await f.snapshot(profile.id);
       expect((await t.call(f.main, 'POST', attestationPath(profile.id), ATTESTATION)).status).toBe(409);
@@ -80,12 +84,15 @@ describe('LG-02: xác nhận hồ sơ hiện có', () => {
             : {},
       );
       // Nguồn 'invitation' chỉ còn trong dữ liệu cũ (link đồng thuận ẩn danh đã ngừng ở E14).
-      if (source === 'invitation')
+      if (source === 'invitation') {
+        const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
+        const respondent = sealProfileText(crypto, f.familyId, profile.id, 'consent_respondent_name', 'An');
         await t.owner.query(
           `UPDATE health_profiles SET consent_status='confirmed',consent_source='invitation',
-           consent_confirmed_at=now(),consent_basis='self',consent_respondent_name='An' WHERE id=$1`,
-          [profile.id],
+           consent_confirmed_at=now(),consent_basis='self',consent_respondent_name=$2 WHERE id=$1`,
+          [profile.id, respondent],
         );
+      }
       const before = await f.snapshot(profile.id);
       const body = source === 'self' ? { kind: 'self' } : { ...ATTESTATION, respondentName: 'Tên khác' };
       expect((await t.call(f.main, 'POST', attestationPath(profile.id), body)).status).toBe(200);

@@ -16,6 +16,9 @@ export function setCourseInterval(
   return repository.withFamily(target.familyId, async (store) => {
     const blocked = consentGate((await store.findProfile(target.profileId))?.consentStatus ?? null);
     if (blocked) return { ok: false, code: blocked };
+    if (target.text !== null && (target.text.trim().length < 1 || target.text.length > 100)) {
+      return { ok: false, code: 'ERR_VALIDATION' };
+    }
     const course = await store.findCourse(target.profileId, target.courseId);
     if (!course?.prescriptionItemId || !isAsNeededCourse(course))
       return { ok: false, code: 'ERR_VALIDATION' };

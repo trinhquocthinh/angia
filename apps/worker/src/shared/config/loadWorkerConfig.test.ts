@@ -11,6 +11,7 @@ const base = {
   S3_SECRET_ACCESS_KEY: 'secret',
   S3_FORCE_PATH_STYLE: 'true',
   AI_PROVIDER: 'fake',
+  HEALTH_DATA_MASTER_KEYS: `k1:${Buffer.alloc(32, 7).toString('base64')}`,
 };
 
 const pushVars = {
@@ -172,11 +173,7 @@ describe('Cấu hình worker', () => {
   });
 
   it('Web Push — dev thiếu cả bộ thì null, đủ thì object, thiếu một phần thì dừng; sit/prod bắt buộc đủ', () => {
-    const push = {
-      WEB_PUSH_PUBLIC_KEY: 'pub',
-      WEB_PUSH_PRIVATE_KEY: 'priv',
-      WEB_PUSH_SUBJECT: 'mailto:a@b.vn',
-    };
+    const push = pushVars;
     expect(loadWorkerConfig(base).webPush).toBeNull();
     expect(
       loadWorkerConfig({ ...base, WEB_PUSH_PUBLIC_KEY: '', WEB_PUSH_PRIVATE_KEY: '' }).webPush,

@@ -1,8 +1,12 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import type pg from 'pg';
 import type { DataExportDependencies } from '../application/ports.js';
 import { createExportSession } from './createExportSession.js';
 
-export function createDataExportRepository(pool: pg.Pool): DataExportDependencies['repository'] {
+export function createDataExportRepository(
+  pool: pg.Pool,
+  masterKeys: HealthMasterKeyRing,
+): DataExportDependencies['repository'] {
   return {
     withPending: async (id, work) => {
       const client = await pool.connect();
@@ -18,10 +22,15 @@ export function createDataExportRepository(pool: pg.Pool): DataExportDependencie
           await client.query('COMMIT');
           return 'skipped';
         }
-        const session = createExportSession(client, id, {
-          accountId: row.account_id as string,
-          profileId: row.profile_id as string | null,
-        });
+        const session = createExportSession(
+          client,
+          id,
+          {
+            accountId: row.account_id as string,
+            profileId: row.profile_id as string | null,
+          },
+          masterKeys,
+        );
         const outcome = await work(session);
         await client.query('COMMIT');
         return outcome;

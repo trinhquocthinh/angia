@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { openQueueMailText } from '@angia/crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { TEST_HEALTH_MASTER_KEYS } from '@src/shared/test/createProfileTestDataExportDependencies.js';
 import { startRegistrationTestApp } from '@src/shared/test/startRegistrationTestApp.js';
 import { seedLegalAcceptance } from '@src/shared/test/seedLegalAcceptance.js';
 import { seedSession } from '@src/shared/test/seedAuthFixtures.js';
@@ -125,11 +127,14 @@ describe('SPEC-085: đổi và xác minh email qua HTTP/PostgreSQL', () => {
     expect(await response.json()).toEqual({ sent: true });
     const queued = await jobs();
     expect(queued).toHaveLength(1);
-    expect(queued[0].data).toMatchObject({
+    expect(queued[0].data).toEqual({
       to: `${accountId}@example.com`,
       subject: 'Xác minh email AN GIA',
+      sealedText: expect.stringMatching(/^qmail1\.k1\.[A-Za-z0-9_-]{38,}$/),
     });
-    const token = /#token=([A-Za-z0-9_-]+)/.exec(queued[0].data.text)?.[1];
+    expect(JSON.stringify(queued[0].data)).not.toContain('#token=');
+    const decryptedText = openQueueMailText(TEST_HEALTH_MASTER_KEYS, queued[0].data);
+    const token = /#token=([A-Za-z0-9_-]+)/.exec(decryptedText)?.[1];
     expect(token).toBeTruthy();
     expect((await confirm(token!)).status).toBe(204);
     expect((await state()).email_verified_at).toBeInstanceOf(Date);
@@ -176,7 +181,8 @@ describe('SPEC-085: đổi và xác minh email qua HTTP/PostgreSQL', () => {
     await setEmail();
     expect((await send()).status).toBe(202);
     const queued = await jobs();
-    const token = /#token=([A-Za-z0-9_-]+)/.exec(queued[0].data.text)?.[1];
+    const decryptedText = openQueueMailText(TEST_HEALTH_MASTER_KEYS, queued[0].data);
+    const token = /#token=([A-Za-z0-9_-]+)/.exec(decryptedText)?.[1];
     expect(token).toBeTruthy();
     const before = await state();
     await t.owner.query('UPDATE accounts SET locked_at=now() WHERE id=$1', [accountId]);

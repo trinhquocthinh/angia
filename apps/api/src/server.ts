@@ -45,7 +45,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import * as jobs from '@angia/contracts';
 import { serve } from '@hono/node-server';
-import { pino } from 'pino';
+import { createApiLogger } from '@src/shared/logging/createApiLogger.js';
 import { createApp } from '@src/createApp.js';
 import { createFamilyUsageRepository } from '@src/features/familyQuota/infrastructure/createFamilyUsageRepository.js';
 import { createFamilyAdminRepository } from '@src/features/family/infrastructure/createFamilyAdminRepository.js';
@@ -57,6 +57,7 @@ import { createOpenIdClient } from '@src/shared/auth/infrastructure/createOpenId
 import { createSessionRepository } from '@src/shared/auth/infrastructure/createSessionRepository.js';
 import { loadApiConfig } from '@src/shared/config/loadApiConfig.js';
 import { createDatabase } from '@src/shared/db/createDatabase.js';
+import { createDbFamilyObjectKeyProvider } from '@src/shared/crypto/createDbFamilyObjectKeyProvider.js';
 import { createPool } from '@src/shared/db/createPool.js';
 import { newId } from '@src/shared/db/schema/newId.js';
 import { createPgBoss } from '@src/shared/queue/createPgBoss.js';
@@ -68,7 +69,7 @@ import { createOcrMaskAnalyzer } from '@src/features/documents/infrastructure/cr
 
 // Composition root: đọc config, khởi tạo adapter hạ tầng và tiêm vào app.
 const config = loadApiConfig(process.env);
-const logger = pino({ level: config.LOG_LEVEL, base: { service: 'angia-api', stack: config.STACK } });
+const logger = createApiLogger(config);
 
 const pool = createPool(config.DATABASE_URL, logger);
 const db = createDatabase(pool);
@@ -110,16 +111,22 @@ const sessionRepository = createSessionRepository(db);
 const hasher = createArgon2PasswordHasher();
 const identity = await createLocalIdentityProvider(createCredentialRepository(db), hasher);
 const accountDeletion = createAccountDeletionDependencies(db, boss, s3, config, hasher, logger);
+const objectKeyProvider = createDbFamilyObjectKeyProvider(db, config.healthDataMasterKeys);
 const app = createApp({
   ...createAdminAccountDependencies(db),
   accountDeletion,
   dataExport: createDataExportDependencies(db, boss, s3, config),
   householdLeave: {
-    repository: createHouseholdLeaveRepository(db, boss),
+    repository: createHouseholdLeaveRepository(db, boss, config.healthDataMasterKeys),
     storage: createProfileObjectStorage(s3, config.S3_BUCKET),
     logger: logger,
   },
-  ...createHouseholdDependencies(db, config.APP_BASE_URL, config.INVITATION_ENCRYPTION_KEY),
+  ...createHouseholdDependencies(
+    db,
+    config.APP_BASE_URL,
+    config.INVITATION_ENCRYPTION_KEY,
+    config.healthDataMasterKeys,
+  ),
   legal: createLegalRepository(db),
   account: createAccountServerDependencies({
     db,
@@ -176,11 +183,11 @@ const app = createApp({
     now: () => new Date(),
   },
   profiles: {
-    repository: createProfileRepository(db, boss),
+    repository: createProfileRepository(db, boss, config.healthDataMasterKeys),
     storage: createProfileObjectStorage(s3, config.S3_BUCKET),
   },
   profileLinks: {
-    repository: createProfileLinkRepository(db),
+    repository: createProfileLinkRepository(db, config.healthDataMasterKeys),
     codec: createProfileLinkTokenCodec(config.SESSION_COOKIE_SECRET),
     now: () => new Date(),
     newId: randomUUID,
@@ -188,32 +195,35 @@ const app = createApp({
   },
   documents: {
     repository: createDocumentRepository(db, createSanitizeQueue(boss)),
-    storage: createS3ObjectStorage(s3, config.S3_BUCKET),
+    storage: createS3ObjectStorage(s3, config.S3_BUCKET, 30_000, objectKeyProvider),
     newId,
     quota: quotaPolicy,
     deletion: { repository: createDeletionRepository(db), purgeQueue: createPurgeQueue(boss) },
   },
-  review: { repository: createReviewRepository(db), reader: createS3ObjectReader(s3, config.S3_BUCKET) },
+  review: {
+    repository: createReviewRepository(db, config.healthDataMasterKeys),
+    reader: createS3ObjectReader(s3, config.S3_BUCKET, objectKeyProvider),
+  },
 
-  measurements: createMeasurementRepository(db),
-  labResults: createLabResultRepository(db),
-  documentEntries: createDocumentEntryRepository(db),
-  medications: createMedicationRepository(db),
-  adherence: createAdherenceRepository(db),
-  asNeededDoses: createAsNeededDoseRepository(db),
-  temperatures: createTemperatureRepository(db),
+  measurements: createMeasurementRepository(db, config.healthDataMasterKeys),
+  labResults: createLabResultRepository(db, config.healthDataMasterKeys),
+  documentEntries: createDocumentEntryRepository(db, config.healthDataMasterKeys),
+  medications: createMedicationRepository(db, config.healthDataMasterKeys),
+  adherence: createAdherenceRepository(db, config.healthDataMasterKeys),
+  asNeededDoses: createAsNeededDoseRepository(db, config.healthDataMasterKeys),
+  temperatures: createTemperatureRepository(db, config.healthDataMasterKeys),
   doseSlots: createDoseSlotRepository(db),
-  revisits: createRevisitRepository(db),
-  prescriptionChain: createPrescriptionChainRepository(db),
-  timeline: createTimelineRepository(db),
-  selfProfile: createSelfProfileRepository(db),
-  painJournal: createPainJournalDependencies(db),
-  reminderRecipients: createReminderRecipientRepository(db),
-  myReminders: createMyReminderRepository(db),
-  doseConfirmations: createDoseConfirmationRepository(db),
-  myRevisitReminders: createMyRevisitReminderRepository(db),
-  myConsent: createMyConsentRepository(db),
-  visitSummary: createVisitSummaryRepository(db),
+  revisits: createRevisitRepository(db, config.healthDataMasterKeys),
+  prescriptionChain: createPrescriptionChainRepository(db, config.healthDataMasterKeys),
+  timeline: createTimelineRepository(db, config.healthDataMasterKeys),
+  selfProfile: createSelfProfileRepository(db, config.healthDataMasterKeys),
+  painJournal: createPainJournalDependencies(db, config.healthDataMasterKeys),
+  reminderRecipients: createReminderRecipientRepository(db, config.healthDataMasterKeys),
+  myReminders: createMyReminderRepository(db, config.healthDataMasterKeys),
+  doseConfirmations: createDoseConfirmationRepository(db, config.healthDataMasterKeys),
+  myRevisitReminders: createMyRevisitReminderRepository(db, config.healthDataMasterKeys),
+  myConsent: createMyConsentRepository(db, config.healthDataMasterKeys),
+  visitSummary: createVisitSummaryRepository(db, config.healthDataMasterKeys),
   familyUsage: { repository: createFamilyUsageRepository(db), quota: quotaPolicy, ai: aiPolicy },
   heavyRateLimit: { perMinute: config.RATE_LIMIT_HEAVY_PER_MINUTE, now: () => Date.now() },
 });

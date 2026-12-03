@@ -56,7 +56,9 @@ describe('Khai báo thuốc bổ qua route thật + RLS (SPEC-016)', () => {
       endDate: null,
       status: 'active',
     });
-    expect(await f.rows()).toEqual([expect.objectContaining({ strength: '500mg', end_date: null })]);
+    expect(await f.rows()).toEqual([
+      expect.objectContaining({ strength: expect.stringMatching(/^enc1\.1\./), end_date: null }),
+    ]);
     expect(
       (await t.owner.query('SELECT id FROM prescriptions WHERE health_profile_id=$1', [f.profile.id])).rows,
     ).toEqual([]);
@@ -143,7 +145,7 @@ describe('Khai báo thuốc bổ qua route thật + RLS (SPEC-016)', () => {
         id,
         status: 'replaced',
         end_date: '2026-09-30',
-        strength: '500mg',
+        strength: expect.stringMatching(/^enc1\.1\./),
       })),
     );
   });
@@ -151,7 +153,7 @@ describe('Khai báo thuốc bổ qua route thật + RLS (SPEC-016)', () => {
     const f = await fixture();
     const old = (await (await f.save()).json()) as MedicationCourse;
     await t.owner.query(
-      "ALTER TABLE medication_courses ADD CONSTRAINT test_supplement_failure CHECK (strength <> 'lỗi ghi') NOT VALID",
+      "ALTER TABLE medication_courses ADD CONSTRAINT test_supplement_failure CHECK (status <> 'active') NOT VALID",
     );
     try {
       expect(
@@ -164,7 +166,9 @@ describe('Khai báo thuốc bổ qua route thật + RLS (SPEC-016)', () => {
           })
         ).status,
       ).toBe(500);
-      expect(await f.rows()).toEqual([{ id: old.id, status: 'active', end_date: null, strength: '500mg' }]);
+      expect(await f.rows()).toEqual([
+        { id: old.id, status: 'active', end_date: null, strength: expect.stringMatching(/^enc1\.1\./) },
+      ]);
     } finally {
       await t.owner.query('ALTER TABLE medication_courses DROP CONSTRAINT test_supplement_failure');
     }

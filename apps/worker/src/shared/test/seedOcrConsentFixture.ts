@@ -4,6 +4,7 @@ import { budgetMonth } from '@angia/contracts';
 import type { createSanitizePgFixture } from './createSanitizePgFixture.test-helper.js';
 import { APPROVED_OCR_BYTES, seedExtractingDocument } from './seedExtractingDocument.js';
 import { createMemoryExtractionDeps } from './createMemoryExtractionDeps.js';
+import { TEST_WORKER_MASTER_KEYS } from './workerTestMasterKeys.js';
 import { createExtractionRepository } from '@src/features/extraction/infrastructure/createExtractionRepository.js';
 
 // Chỉ AI và kho ảnh là giả; receipt, đọc lại đồng thuận, quota và operation dùng PostgreSQL thật.
@@ -31,11 +32,11 @@ export async function seedOcrConsentFixture(
   });
   const deps = {
     ...memory.deps,
-    repository: createExtractionRepository(fx.pool, () => now),
+    repository: createExtractionRepository(fx.pool, TEST_WORKER_MASTER_KEYS, () => now),
     budget: { ...memory.deps.budget, now: () => now },
     ocrImages: {
       get: async () => ({
-        bytes: APPROVED_OCR_BYTES,
+        bytes: Uint8Array.from(APPROVED_OCR_BYTES),
         mimeType: 'image/jpeg',
         sha256: createHash('sha256').update(APPROVED_OCR_BYTES).digest('hex'),
       }),

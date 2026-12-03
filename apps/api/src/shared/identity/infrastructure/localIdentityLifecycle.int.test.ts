@@ -4,8 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
 import { createSessionRepository } from '@src/shared/auth/infrastructure/createSessionRepository.js';
 import { createDatabase, type Database } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { createCredentialRepository } from './createCredentialRepository.js';
 import { createLocalIdentityLifecycle } from './createLocalIdentityLifecycle.js';
 
@@ -51,16 +51,15 @@ async function state(id: string) {
 async function waitForAccountLock() {
   const deadline = Date.now() + 5000;
   while (Date.now() < deadline) {
-    const rows = await owner.query(`SELECT 1 FROM pg_stat_activity WHERE usename='angia_test_app'
-      AND wait_event_type='Lock' AND query ILIKE '%accounts%'`);
+    const rows = await owner.query(`SELECT 1 FROM pg_stat_activity WHERE datname=current_database()
+      AND usename='angia_test_app' AND wait_event_type='Lock' AND query ILIKE '%accounts%'`);
     if (rows.rowCount) return true;
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
   return false;
 }
 beforeAll(async () => {
-  fixture = await startTestDatabase();
-  await runMigrations(fixture.ownerUrl);
+  fixture = await startMigratedTestDatabase();
   owner = new pg.Client({ connectionString: fixture.ownerUrl });
   await owner.connect();
   pool = new pg.Pool({ connectionString: fixture.appUrl });

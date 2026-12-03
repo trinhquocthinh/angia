@@ -1,6 +1,7 @@
 import { seedOcrGate } from '@src/shared/test/seedOcrGate.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { APPROVED_OCR_BYTES, seedExtractingDocument } from '@src/shared/test/seedExtractingDocument.js';
+import { loadWorkerTestCrypto, TEST_WORKER_MASTER_KEYS } from '@src/shared/test/workerTestMasterKeys.js';
 import { fileURLToPath } from 'node:url';
 import { EXTRACT_DOCUMENT_QUEUE } from '@angia/contracts';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
@@ -30,7 +31,7 @@ describe('Worker extract-document trên PostgreSQL thật (E2-S5-T2, Nợ #11)',
   let pool: pg.Pool;
   let boss: PgBoss;
   const deps = (): ExtractionDependencies => ({
-    repository: createExtractionRepository(pool),
+    repository: createExtractionRepository(pool, TEST_WORKER_MASTER_KEYS),
     budget: {
       defaultMonthlyCapUsd: 5,
       defaultMonthlyScans: 0,
@@ -39,7 +40,7 @@ describe('Worker extract-document trên PostgreSQL thật (E2-S5-T2, Nợ #11)',
     extractor: createFakeExtractor(),
     ocrImages: {
       get: async () => ({
-        bytes: APPROVED_OCR_BYTES,
+        bytes: Uint8Array.from(APPROVED_OCR_BYTES),
         mimeType: 'image/jpeg',
         sha256: createHash('sha256').update(APPROVED_OCR_BYTES).digest('hex'),
       }),
@@ -100,9 +101,23 @@ describe('Worker extract-document trên PostgreSQL thật (E2-S5-T2, Nợ #11)',
         type: 'prescription',
         extractions: 1,
       });
-    const extraction = await owner.query('SELECT family_id, provider, payload FROM extractions');
+    const extraction = await owner.query(
+      'SELECT id, family_id, source_document_id, provider, payload FROM extractions',
+    );
     expect(extraction.rows[0]).toMatchObject({ family_id: familyId, provider: 'fake' });
-    expect(extraction.rows[0].payload.items[0].name).toBe('Amlodipin');
+    expect(extraction.rows[0].payload).toMatch(/^enc1\.1\./);
+    const familyCrypto = await loadWorkerTestCrypto(owner, familyId);
+    const decryptedPayload = familyCrypto.openJson(
+      {
+        familyId,
+        ownerId: extraction.rows[0].source_document_id as string,
+        table: 'extractions',
+        rowId: extraction.rows[0].id as string,
+        column: 'payload',
+      },
+      extraction.rows[0].payload as string,
+    ) as { items: { name: string }[] };
+    expect(decryptedPayload.items[0]!.name).toBe('Amlodipin');
     // TC-095: outcome nằm ở output của job để `yarn ops:ocr-latency` tách chứng từ có bản trích xuất.
     await expect
       .poll(async () => (await boss.getJobById(EXTRACT_DOCUMENT_QUEUE, jobId ?? ''))?.output, {
@@ -162,7 +177,9 @@ describe('Worker extract-document trên PostgreSQL thật (E2-S5-T2, Nợ #11)',
         await client.query('BEGIN');
         await client.query(`SELECT set_config('app.family_id', $1, true)`, [familyId]);
         await client.query(`SET LOCAL lock_timeout = '300ms'`);
-        await expect(createExtractionStore(client, familyId).findDocument(documentId)).rejects.toMatchObject({
+        await expect(
+          createExtractionStore(client, familyId, TEST_WORKER_MASTER_KEYS).findDocument(documentId),
+        ).rejects.toMatchObject({
           code: '55P03',
         });
       } finally {

@@ -8,6 +8,8 @@ const POLICY = 'family_deletion_due_only';
 const RETAINED: Record<string, string> = {
   accounts: 'không bật RLS; role chỉ SELECT, gỡ Chủ hộ khỏi nhà do finalize_family_deletion làm',
   admin_audit_events: 'nhật ký BR-084 còn sau khi xoá nhà; role chỉ INSERT, không đọc',
+  family_data_keys:
+    'khóa DEK xóa theo ON DELETE CASCADE từ families trong finalize_family_deletion; role xóa nhà không đọc/xóa trực tiếp',
   scan_quota_audit: 'nhật ký quota append-only, không FK tới nhà (D3); role không có quyền',
 };
 

@@ -1,29 +1,49 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { and, eq, sql } from 'drizzle-orm';
 import { healthProfiles, profileGuardians } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import { writeAdminAuditEvent } from '@src/shared/audit/writeAdminAuditEvent.js';
+import { isMinorProfile, openProfileBirthYear } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import type { MembershipActor } from '@src/features/household/application/membershipPorts.js';
 import type { GuardianResult } from '../application/ports.js';
 import { lockGuardianAccounts } from './lockGuardianAccounts.js';
+
+async function isGuardianEligible(
+  tx: FamilyScopedTx,
+  familyId: string,
+  profileId: string,
+  masterKeys: HealthMasterKeyRing,
+): Promise<boolean | null> {
+  const [profile] = await tx
+    .select({
+      id: healthProfiles.id,
+      birthYear: healthProfiles.birthYear,
+      linked: sql<boolean>`EXISTS (SELECT 1 FROM accounts WHERE health_profile_id=${healthProfiles.id})`,
+      vnYear: sql<number>`extract(year FROM clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int`,
+    })
+    .from(healthProfiles)
+    .where(and(eq(healthProfiles.id, profileId), eq(healthProfiles.familyId, familyId)))
+    .for('update');
+  if (!profile) return null;
+  if (profile.birthYear === null) return false;
+  const crypto = await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
+  const birthYear = openProfileBirthYear(crypto, familyId, profile.id, profile.birthYear);
+  return isMinorProfile(birthYear, profile.vnYear, profile.linked);
+}
 
 export async function changeStoredProfileGuardian(
   tx: FamilyScopedTx,
   actor: MembershipActor & { familyId: string },
   profileId: string,
   targetId: string | null,
+  masterKeys: HealthMasterKeyRing,
 ): Promise<GuardianResult> {
   const locked = await lockGuardianAccounts(tx, actor.familyId, actor.accountId);
-  const [profile] = await tx
-    .select({
-      id: healthProfiles.id,
-      eligible: sql<boolean>`COALESCE(extract(year FROM clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int - ${healthProfiles.birthYear} < 18, false) AND NOT EXISTS (SELECT 1 FROM accounts WHERE health_profile_id=${healthProfiles.id})`,
-    })
-    .from(healthProfiles)
-    .where(and(eq(healthProfiles.id, profileId), eq(healthProfiles.familyId, actor.familyId)))
-    .for('update');
-  if (!profile) return { ok: false, code: 'ERR_NOT_FOUND' };
+  const eligible = await isGuardianEligible(tx, actor.familyId, profileId, masterKeys);
+  if (eligible === null) return { ok: false, code: 'ERR_NOT_FOUND' };
   if (!locked.allowed) return { ok: false, code: 'ERR_FORBIDDEN' };
-  if (!profile.eligible) return { ok: false, code: 'ERR_VALIDATION' };
+  if (!eligible) return { ok: false, code: 'ERR_VALIDATION' };
   const scope = and(
     eq(profileGuardians.familyId, actor.familyId),
     eq(profileGuardians.healthProfileId, profileId),

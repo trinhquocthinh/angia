@@ -3,6 +3,8 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { TEST_HEALTH_MASTER_KEYS } from '@src/shared/test/createProfileTestDataExportDependencies.js';
+import { seedFamilyDataKey } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { startAdminTestApp, type AdminTestApp } from '@src/shared/test/startAdminTestApp.js';
 
 const NOW = new Date('2026-10-15T00:00:00Z');
@@ -18,6 +20,8 @@ it('TC-633: worker CP5.4 thật chờ quota cùng Admin cấp thêm đều hoàn
     profileId = randomUUID(),
     batchId = randomUUID(),
     documentId = randomUUID();
+  const crypto = await seedFamilyDataKey(t.owner, familyId, TEST_HEALTH_MASTER_KEYS);
+  const hmac = crypto.sha256BlindIndex('source_documents', 'image_sha256', 'a'.repeat(64));
   await t.owner.query("INSERT INTO health_profiles(id,family_id,display_name) VALUES($1,$2,'Tổng hợp')", [
     profileId,
     familyId,
@@ -28,7 +32,7 @@ it('TC-633: worker CP5.4 thật chờ quota cùng Admin cấp thêm đều hoàn
   );
   await t.owner.query(
     "INSERT INTO source_documents(id,family_id,health_profile_id,batch_id,status,image_key,image_sha256,mime_type,size_bytes) VALUES($1,$2,$3,$4,'extracting','synthetic',$5,'image/jpeg',1)",
-    [documentId, familyId, profileId, batchId, 'a'.repeat(64)],
+    [documentId, familyId, profileId, batchId, hmac],
   );
   for (const provider of ['openrouter'])
     await t.owner.query(
@@ -50,9 +54,10 @@ it('TC-633: worker CP5.4 thật chờ quota cùng Admin cấp thêm đều hoàn
     'apps/worker/src/features/extraction/infrastructure/createExtractionRepository.ts',
     root,
   ).href;
-  const script = `import pg from 'pg'; import {createExtractionRepository} from ${JSON.stringify(module)};
+  const script = `import pg from 'pg'; import {loadHealthMasterKeys} from '@angia/crypto'; import {createExtractionRepository} from ${JSON.stringify(module)};
     const pool=new pg.Pool({connectionString:process.env.CP54_APP_URL});
-    try { await createExtractionRepository(pool,()=>new Date('${NOW.toISOString()}')).withFamily('${familyId}',async store=>{
+    const mk=loadHealthMasterKeys({masterKeysEnv:'k1:'+Buffer.alloc(32,0x55).toString('base64')});
+    try { await createExtractionRepository(pool,mk,()=>new Date('${NOW.toISOString()}')).withFamily('${familyId}',async store=>{
       await store.findDocument('${documentId}'); await store.reserveBudget('${documentId}',{month:'2026-10',defaultMonthlyCapUsd:5,defaultMonthlyScans:0});
     }); } finally {await pool.end();}`;
   const child = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '--eval', script], {
@@ -80,7 +85,7 @@ it('TC-633: worker CP5.4 thật chờ quota cùng Admin cấp thêm đều hoàn
       .poll(
         () =>
           blocked(`SELECT count(*)::int AS n FROM pg_stat_activity
-      WHERE query LIKE 'SELECT month FROM family_scan_quotas%' AND wait_event_type='Lock'`),
+      WHERE datname=current_database() AND query LIKE 'SELECT month FROM family_scan_quotas%' AND wait_event_type='Lock'`),
         { timeout: 10000 },
       )
       .toBe(1);
@@ -90,7 +95,7 @@ it('TC-633: worker CP5.4 thật chờ quota cùng Admin cấp thêm đều hoàn
       .poll(
         () =>
           blocked(`SELECT count(*)::int AS n FROM pg_stat_activity
-      WHERE query LIKE 'SELECT id FROM scan_quota_policy WHERE id = 1 FOR UPDATE%' AND wait_event_type='Lock'`),
+      WHERE datname=current_database() AND query LIKE 'SELECT id FROM scan_quota_policy WHERE id = 1 FOR UPDATE%' AND wait_event_type='Lock'`),
         { timeout: 10000 },
       )
       .toBe(1);

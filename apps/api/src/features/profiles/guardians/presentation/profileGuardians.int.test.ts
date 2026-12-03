@@ -210,10 +210,10 @@ describe('SPEC-070: người giám hộ hồ sơ trẻ', () => {
       ).toBe(500);
       expect(
         (
-          await t.owner.query(
-            "SELECT id FROM health_profiles WHERE family_id=$1 AND display_name='Rollback'",
-            [f.family],
-          )
+          await t.owner.query('SELECT id FROM health_profiles WHERE family_id=$1 AND id <> $2', [
+            f.family,
+            f.id,
+          ])
         ).rowCount,
       ).toBe(0);
     } finally {

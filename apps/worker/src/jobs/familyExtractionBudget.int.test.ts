@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
 import { seedExtractingDocument } from '@src/shared/test/seedExtractingDocument.js';
+import { TEST_WORKER_MASTER_KEYS } from '@src/shared/test/workerTestMasterKeys.js';
 import { seedOcrGate } from '@src/shared/test/seedOcrGate.js';
 import { createBudgetLedger } from '@src/features/extraction/infrastructure/createBudgetLedger.js';
 import { createExtractionRepository } from '@src/features/extraction/infrastructure/createExtractionRepository.js';
@@ -63,7 +64,7 @@ describe('CP5.4: quota gia đình, khóa operation và tháng Việt Nam', () =>
     expect(await counters()).toEqual({ used: 0, held: 1 });
   });
   it('TC-621: hai worker cùng operation chỉ một giữ khóa; trả connection không để sót khóa', async () => {
-    const repository = createExtractionRepository(fx.pool, () => now);
+    const repository = createExtractionRepository(fx.pool, TEST_WORKER_MASTER_KEYS, () => now);
     let release!: () => void;
     let entered!: () => void;
     const started = new Promise<void>((resolve) => {
@@ -152,7 +153,7 @@ describe('CP5.4: quota gia đình, khóa operation và tháng Việt Nam', () =>
     await reserve();
     await fx.owner.query('BEGIN');
     await fx.owner.query('SELECT id FROM health_profiles WHERE family_id=$1 FOR UPDATE', [doc.familyId]);
-    const repository = createExtractionRepository(fx.pool, () => now);
+    const repository = createExtractionRepository(fx.pool, TEST_WORKER_MASTER_KEYS, () => now);
     const dispatching = repository.withFamily(doc.familyId, async (store) => {
       const document = await store.findDocument(doc.documentId);
       if (!document) return 'gone';

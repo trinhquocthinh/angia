@@ -48,7 +48,12 @@ function fixture(enrollmentEnabled = true) {
   });
   const request = async (body = '{"password":"NewPassword123"}', csrf = 'csrf', signed = true) => {
     const { serializeSigned } = await import('hono/utils/cookie');
-    const cookie = await serializeSigned('angia_session', 'session', auth.cookieSecret);
+    const { deriveDomainSecretString } = await import('@src/shared/crypto/deriveDomainSecret.js');
+    const cookie = await serializeSigned(
+      'angia_session',
+      'session',
+      deriveDomainSecretString(auth.cookieSecret, 'angia:session-cookie:v1'),
+    );
     return app.request('/api/me/local-credential', {
       method: 'POST',
       headers: {

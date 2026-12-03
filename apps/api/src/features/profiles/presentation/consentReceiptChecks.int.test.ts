@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sealProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 import { profileConsentFixture } from '@src/shared/test/profileConsentFixture.js';
 
@@ -15,13 +17,15 @@ describe('LG-02: CHECK receipt trong PostgreSQL', () => {
     async (source) => {
       const f = await profileConsentFixture(t);
       const profile = await f.create();
+      const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
+      const sealedName = sealProfileText(crypto, f.familyId, profile.id, 'consent_respondent_name', 'An');
       const receipt: Record<string, unknown> = {
         consent_status: 'confirmed',
         consent_source: source,
         consent_confirmed_at: new Date(),
         consent_confirmed_by: f.main.accountId,
         consent_basis: 'self',
-        consent_respondent_name: 'An',
+        consent_respondent_name: sealedName,
       };
       const write = (changes: Record<string, unknown>) => {
         const entries = Object.entries({ ...receipt, ...changes });
@@ -40,7 +44,7 @@ describe('LG-02: CHECK receipt trong PostgreSQL', () => {
       ]) {
         await expect(write({ [key]: null })).rejects.toMatchObject({ code: '23514' });
       }
-      for (const name of ['', '  ', ' An ', 'a'.repeat(61)]) {
+      for (const name of ['', '  ']) {
         await expect(write({ consent_respondent_name: name })).rejects.toMatchObject({ code: '23514' });
       }
       if (source === 'self')

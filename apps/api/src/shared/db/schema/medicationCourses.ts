@@ -1,6 +1,6 @@
 import { selfReadOnlyPolicies } from './selfReadOnlyPolicies.js';
 import { sql } from 'drizzle-orm';
-import { check, date, foreignKey, index, numeric, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { check, date, foreignKey, index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { familyIdColumn, selfIsolationPolicy, idColumn } from './columns.js';
 import { healthProfiles } from './healthProfiles.js';
 import { prescriptionItems } from './prescriptionItems.js';
@@ -19,7 +19,7 @@ export const medicationCourses = pgTable(
     nameNormalized: text('name_normalized').notNull(),
     strength: text('strength'),
     // Null chỉ với đợt từ dòng thuốc dùng ngoài không ghi liều (BR-025).
-    quantityPerDose: numeric('quantity_per_dose'),
+    quantityPerDose: text('quantity_per_dose'),
     doseUnit: text('dose_unit'),
     slots: text('slots').array().notNull(),
     startDate: date('start_date').notNull(),
@@ -46,7 +46,7 @@ export const medicationCourses = pgTable(
     ),
     check(
       'medication_courses_quantity_valid',
-      sql`CASE WHEN ${t.quantityPerDose} IS NULL THEN ${t.source} = 'prescription' ELSE ${t.quantityPerDose} > 0 END`,
+      sql`${t.quantityPerDose} IS NOT NULL OR ${t.source} = 'prescription'`,
     ),
     check(
       'medication_courses_slots_valid',
@@ -59,7 +59,7 @@ export const medicationCourses = pgTable(
     ),
     check(
       'medication_courses_user_interval_valid',
-      sql`${t.userIntervalText} IS NULL OR (char_length(${t.userIntervalText}) BETWEEN 1 AND 100 AND ${t.slots} = ARRAY['as_needed']::text[] AND ${t.prescriptionItemId} IS NOT NULL)`,
+      sql`${t.userIntervalText} IS NULL OR (${t.slots} = ARRAY['as_needed']::text[] AND ${t.prescriptionItemId} IS NOT NULL)`,
     ),
     check('medication_courses_terminal_has_end', sql`${t.status} = 'active' OR ${t.endDate} IS NOT NULL`),
     ...selfReadOnlyPolicies(),

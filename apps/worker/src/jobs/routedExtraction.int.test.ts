@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_AI_ROUTING_SETTINGS, type AiRoutingSettings } from '@angia/contracts';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
 import { APPROVED_OCR_BYTES, seedExtractingDocument } from '@src/shared/test/seedExtractingDocument.js';
+import { TEST_WORKER_MASTER_KEYS } from '@src/shared/test/workerTestMasterKeys.js';
 import { createExtractionRepository } from '@src/features/extraction/infrastructure/createExtractionRepository.js';
 import { createFakeExtractor } from '@src/features/extraction/infrastructure/createFakeExtractor.js';
 import { createAiRoutingReader } from '@src/features/aiRouting/infrastructure/createAiRoutingReader.js';
@@ -22,7 +23,11 @@ describe('SPEC-041: định tuyến trên PostgreSQL bằng role app NOBYPASSRLS
   };
   const job = (data: object) => ({ id: 'synthetic-job', data, retryCount: 0, retryLimit: 2 });
   const dependencies = () => ({
-    repository: createExtractionRepository(fx.pool, () => new Date('2026-10-15T03:00:00Z')),
+    repository: createExtractionRepository(
+      fx.pool,
+      TEST_WORKER_MASTER_KEYS,
+      () => new Date('2026-10-15T03:00:00Z'),
+    ),
     budget: {
       defaultMonthlyCapUsd: 5,
       defaultMonthlyScans: 0,
@@ -31,7 +36,7 @@ describe('SPEC-041: định tuyến trên PostgreSQL bằng role app NOBYPASSRLS
     extractor: createFakeExtractor(),
     ocrImages: {
       get: async () => ({
-        bytes: APPROVED_OCR_BYTES,
+        bytes: Uint8Array.from(APPROVED_OCR_BYTES),
         mimeType: 'image/jpeg',
         sha256: createHash('sha256').update(APPROVED_OCR_BYTES).digest('hex'),
       }),

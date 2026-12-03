@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
+import { TEST_WORKER_MASTER_KEYS } from '@src/shared/test/workerTestMasterKeys.js';
 import { createDeliveryRepository } from './createDeliveryRepository.js';
 import { sendReminders } from '../application/sendReminders.js';
 import { seedDeliveryFamily, fakeNotifier, plus } from './seedDeliveryFamily.test-helper.js';
@@ -20,7 +21,19 @@ describe('SPEC-070: gửi nhắc theo giám hộ hiện hành', () => {
       "INSERT INTO accounts(id,oidc_subject,display_name,family_id,family_role) VALUES($1,$2,'Bình',$3,'main')",
       [other, `sub-${other}`, f.familyId],
     );
-    await fx.owner.query('UPDATE health_profiles SET birth_year=2020 WHERE id=$1', [f.profileId]);
+    await fx.owner.query('UPDATE health_profiles SET birth_year=$2 WHERE id=$1', [
+      f.profileId,
+      f.crypto.sealColumn(
+        {
+          familyId: f.familyId,
+          ownerId: f.profileId,
+          table: 'health_profiles',
+          rowId: f.profileId,
+          column: 'birth_year',
+        },
+        '2020',
+      ),
+    ]);
     await fx.owner.query(
       'INSERT INTO profile_guardians(health_profile_id,family_id,account_id) VALUES($1,$2,$3)',
       [f.profileId, f.familyId, other],
@@ -29,7 +42,7 @@ describe('SPEC-070: gửi nhắc theo giám hộ hiện hành', () => {
     const guardianDevice = await f.addDevice(other);
     await f.addReminder(at);
     const repository = {
-      ...createDeliveryRepository(fx.pool, randomUUID),
+      ...createDeliveryRepository(fx.pool, randomUUID, TEST_WORKER_MASTER_KEYS),
       listFamilyIds: async () => [f.familyId],
     };
     const fake = fakeNotifier(() => ({ kind: 'retry', code: 'network' }));

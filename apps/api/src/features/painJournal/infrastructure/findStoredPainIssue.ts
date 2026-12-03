@@ -1,8 +1,10 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { desc } from 'drizzle-orm';
 import { painIssues, painEntries } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import { findProfileInFamily } from '@src/features/profiles/infrastructure/findProfileInFamily.js';
 import type { StoredPainIssue } from '../application/ports.js';
+import { openPainIssueFields } from './painCrypto.js';
 import { painIssueWhere } from './painIssueWhere.js';
 import { painChildWhere } from './painChildWhere.js';
 
@@ -12,6 +14,7 @@ export async function findStoredPainIssue(
   profileId: string,
   issueId: string,
   lock: boolean,
+  crypto: FamilyEnvelopeCrypto,
 ): Promise<StoredPainIssue | null> {
   const query = tx
     .select()
@@ -30,12 +33,11 @@ export async function findStoredPainIssue(
   )[0];
   const profile = await findProfileInFamily(tx, familyId, profileId);
   if (!last || !profile) throw new Error('Vấn đề đau thiếu hồ sơ hoặc lần ghi');
+  const opened = openPainIssueFields(crypto, familyId, profileId, row.id, row);
   const base = {
     id: row.id,
     healthProfileId: row.healthProfileId,
-    region: row.region,
-    side: row.side,
-    title: row.title,
+    ...opened,
   };
   if (row.status === 'resolved' && row.resolvedOn === null) throw new Error('Vấn đề đã khỏi thiếu ngày khỏi');
   const issue =

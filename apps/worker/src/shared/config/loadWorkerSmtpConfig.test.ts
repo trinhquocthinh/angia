@@ -17,6 +17,7 @@ const base = {
   WEB_PUSH_PUBLIC_KEY: 'pub',
   WEB_PUSH_PRIVATE_KEY: 'priv',
   WEB_PUSH_SUBJECT: 'mailto:a@b.vn',
+  HEALTH_DATA_MASTER_KEYS: `k1:${Buffer.alloc(32, 7).toString('base64')}`,
 };
 const smtp = { SMTP_HOST: 'localhost', SMTP_PORT: '1025', MAIL_FROM: 'no-reply@example.test' };
 describe('Cấu hình SMTP worker', () => {

@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
+import { TEST_HEALTH_MASTER_KEYS } from './createProfileTestDataExportDependencies.js';
+import { loadTestFamilyCrypto } from './seedFamilyCryptoHelpers.js';
 
 export const SEEDED_MEDICATIONS = [
   { courseId: randomUUID(), name: 'Canxi', strength: '500 mg', quantityPerDose: '1', doseUnit: 'viên' },
@@ -16,10 +18,15 @@ export async function seedReminder(
   date = '2026-10-23',
 ): Promise<string> {
   const id = randomUUID();
+  const crypto = await loadTestFamilyCrypto(owner, familyId, TEST_HEALTH_MASTER_KEYS);
+  const sealedMedications = crypto.sealJson(
+    { familyId, ownerId: profileId, table: 'reminders', rowId: id, column: 'medications' },
+    SEEDED_MEDICATIONS,
+  );
   await owner.query(
     `INSERT INTO reminders(id,family_id,health_profile_id,date,slot,scheduled_at,medications)
-     VALUES ($1,$2,$3,$4,'morning','2026-10-23T00:00:00.000Z',$5::jsonb)`,
-    [id, familyId, profileId, date, JSON.stringify(SEEDED_MEDICATIONS)],
+     VALUES ($1,$2,$3,$4,'morning','2026-10-23T00:00:00.000Z',$5)`,
+    [id, familyId, profileId, date, sealedMedications],
   );
   if (recipientAccountId)
     await owner.query(

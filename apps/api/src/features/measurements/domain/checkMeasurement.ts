@@ -23,14 +23,29 @@ export function checkMeasurement(values: MeasurementValues, confirmOutOfRange: b
 
 function checkStructure(values: MeasurementValues): MeasurementCheck | null {
   if (values.kind === 'blood_pressure') {
-    const { systolic, diastolic } = values;
-    if (systolic === null || diastolic === null || systolic <= diastolic) {
+    const { systolic, diastolic, pulse } = values;
+    if (
+      systolic === null ||
+      diastolic === null ||
+      !Number.isFinite(systolic) ||
+      !Number.isFinite(diastolic) ||
+      systolic <= 0 ||
+      diastolic <= 0 ||
+      systolic <= diastolic
+    ) {
       return { ok: false, code: 'ERR_BP_INVALID' };
+    }
+    if (pulse !== null && (!Number.isInteger(pulse) || pulse <= 0)) {
+      return { ok: false, code: 'ERR_VALIDATION' };
     }
     return null;
   }
-  if (values.glucoseValue === null) return { ok: false, code: 'ERR_VALIDATION' };
-  if (values.glucoseUnit === null) return { ok: false, code: 'ERR_GLUCOSE_UNIT_REQUIRED' };
+  if (values.glucoseValue === null || !Number.isFinite(values.glucoseValue) || values.glucoseValue <= 0) {
+    return { ok: false, code: 'ERR_VALIDATION' };
+  }
+  if (values.glucoseUnit !== 'mmol/L' && values.glucoseUnit !== 'mg/dL') {
+    return { ok: false, code: 'ERR_GLUCOSE_UNIT_REQUIRED' };
+  }
   return null;
 }
 

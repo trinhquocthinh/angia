@@ -1,7 +1,9 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { and, asc, eq } from 'drizzle-orm';
 import { labResults } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import type { LabResult } from '../domain/LabResult.js';
+import { toLabResult } from './labResultRows.js';
 
 // Chỉ số đã lưu của hồ sơ trong một ngày trả kết quả, kể cả bản nhập trực tiếp (SPEC-012).
 export async function findLabResultsOn(
@@ -9,6 +11,7 @@ export async function findLabResultsOn(
   familyId: string,
   healthProfileId: string,
   resultDate: string,
+  crypto: FamilyEnvelopeCrypto,
 ): Promise<LabResult[]> {
   const rows = await tx
     .select()
@@ -21,5 +24,5 @@ export async function findLabResultsOn(
       ),
     )
     .orderBy(asc(labResults.createdAt), asc(labResults.id));
-  return rows.map(({ familyId: _family, testNameNormalized: _normalized, ...result }) => result);
+  return rows.map((row) => toLabResult(crypto, familyId, row));
 }

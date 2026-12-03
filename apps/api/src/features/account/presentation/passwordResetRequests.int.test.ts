@@ -36,12 +36,18 @@ describe('SPEC-063: yêu cầu đặt lại qua email HTTP/PostgreSQL', () => {
     const verified = await t.seed();
     const now = new Date();
     t.setNow(now);
-    const { job, token } = await t.link(verified.email);
+    const { job, decryptedText, token } = await t.link(verified.email);
     t.setNow();
-    expect(job.data).toMatchObject({ to: verified.email, subject: 'Đặt lại mật khẩu AN GIA' });
-    expect(job.data.text).toContain('https://angia.example/app/reset-password#token=');
-    expect(job.data.text).toContain('trong 30 phút');
-    expect(job.data.text).toContain('Nếu bạn không yêu cầu, hãy bỏ qua email này.');
+    expect(job.data).toEqual({
+      to: verified.email,
+      subject: 'Đặt lại mật khẩu AN GIA',
+      sealedText: expect.stringMatching(/^qmail1\.k1\.[A-Za-z0-9_-]{38,}$/),
+    });
+    expect(JSON.stringify(job.data)).not.toContain('#token=');
+    expect(JSON.stringify(job.data)).not.toContain(token);
+    expect(decryptedText).toContain('https://angia.example/app/reset-password#token=');
+    expect(decryptedText).toContain('trong 30 phút');
+    expect(decryptedText).toContain('Nếu bạn không yêu cầu, hãy bỏ qua email này.');
     expect(Buffer.from(token, 'base64url')).toHaveLength(32);
     expect(job.deletion_seconds).toBe(60);
     expect(job.keep_until.getTime() - job.start_after.getTime()).toBe(1_800_000);

@@ -58,6 +58,7 @@ import type { DocumentEntryRepository } from '@src/features/documents/applicatio
 import type { MeasurementRepository } from '@src/features/measurements/application/ports.js';
 import type { VisitSummaryRepository } from '@src/features/visitSummary/application/ports.js';
 import type { ProfileDependencies } from '@src/features/profiles/application/ports.js';
+import { EncryptionKeyUnavailableError } from '@angia/crypto';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { except } from 'hono/combine';
 import type { FamilyAdminRepository } from '@src/features/family/application/ports.js';
@@ -68,6 +69,7 @@ import { loadSession } from '@src/shared/auth/presentation/loadSession.js';
 import { type AuthRouteDeps } from '@src/shared/auth/presentation/registerAuthRoutes.js';
 import { requirePasswordChanged } from '@src/shared/auth/presentation/requirePasswordChanged.js';
 import { requireSession } from '@src/shared/auth/presentation/requireSession.js';
+import type { BinaryStreamLimitsConfig } from '@src/shared/http/createBinaryStreamGuard.js';
 import type { AppEnv } from '@src/shared/http/AppEnv.js';
 import { errorResponse } from '@src/shared/http/errorResponse.js';
 import { limitRequestBody } from '@src/shared/http/limitRequestBody.js';
@@ -148,7 +150,7 @@ export type AppDependencies = {
   visitSummary: VisitSummaryRepository;
   familyUsage: FamilyUsageDependencies;
   // F03b: nhịp thao tác nặng mỗi tài khoản/thao tác trong 60 s (đếm trong tiến trình).
-  heavyRateLimit: { perMinute: number; now(): number };
+  heavyRateLimit: { perMinute: number; now(): number } & BinaryStreamLimitsConfig;
 };
 
 // Ngoại lệ duy nhất của "mọi route /api cần phiên" (Tech Spec §4); logout vẫn cần phiên + CSRF.
@@ -184,22 +186,14 @@ export function createApp(deps: AppDependencies): OpenAPIHono<AppEnv> {
   app.onError((error, c) => {
     // Body JSON rỗng/hỏng do validator ném HTTPException 400: cùng nhóm 422 như dữ liệu sai định dạng.
     if (error instanceof HTTPException && error.status === 400) return errorResponse(c, 'ERR_VALIDATION');
+    if (error instanceof EncryptionKeyUnavailableError) {
+      return errorResponse(c, 'ERR_ENCRYPTION_KEY_UNAVAILABLE');
+    }
     deps.auth.logger.error({ reason: error.name }, 'Lỗi chưa xử lý');
     return errorResponse(c, 'ERR_INTERNAL');
   });
-  app.use('/api/me/local-credential', localCredentialGate(deps.account.enrollmentEnabled));
-  app.use('/api/me/account-deletion', async (c, next) => {
-    c.header('Cache-Control', 'no-store');
-    await next();
-  });
-  // Đặt trước cổng phiên để cả lỗi 401/403 của API đọc quản trị cũng không được cache.
-  for (const path of ['/api/admin/audit-events*', '/api/admin/stats*', '/api/me/onboarding-completion']) {
-    app.use(path, async (c, next) => {
-      c.header('Cache-Control', 'no-store');
-      await next();
-    });
-  }
   registerHealthDataCacheHeaders(app);
+  app.use('/api/me/local-credential', localCredentialGate(deps.account.enrollmentEnabled));
   registerScanQuotaHeaders(app);
   // Route công khai không đọc/trượt phiên: handler của chúng không dùng c.var.session.
   app.use('/api/*', except(PUBLIC_PATHS, loadSession(deps.auth.login, cookies)));

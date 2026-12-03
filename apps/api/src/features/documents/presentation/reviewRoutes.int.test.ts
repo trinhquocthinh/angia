@@ -126,7 +126,11 @@ describe('Duyệt số đo từ ảnh máy đo: route thật, transaction và RL
         [documentId],
       )
     ).rows[0];
-    expect(row).toEqual({ kind: 'blood_glucose', glucose_value: '7.2', systolic: null });
+    expect(row).toEqual({
+      kind: 'blood_glucose',
+      glucose_value: expect.stringMatching(/^enc1\.1\.[A-Za-z0-9_-]{38,}$/),
+      systolic: null,
+    });
     expect(await measurementsOf(main, profile.id)).toEqual([
       expect.objectContaining({ kind: 'glucose', glucoseValue: 7.2, glucoseUnit: 'mmol/L' }),
     ]);

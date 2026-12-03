@@ -54,15 +54,19 @@ jobs:
       - run: yarn test:coverage
 
   rls-integration:
-    name: Integration (Testcontainers)
+    name: Integration (Testcontainers) ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
-    # Bộ integration ~1.455 tests cần >10 phút trên runner chậm; không hủy DB giữa test.
-    timeout-minutes: 20
+    # Chia 4 shard song song: cả bộ ~1.455 tests chạy một máy mất ~14 phút.
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: yarn build:contracts
-      - run: yarn test:int
+      - run: yarn test:int --shard=${{ matrix.shard }}/4
 
   build-artifacts:
     name: Build & Docker

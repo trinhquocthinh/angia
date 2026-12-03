@@ -1,26 +1,60 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { createProfileGuardianStore } from '../guardians/infrastructure/createProfileGuardianStore.js';
 import { createProfileConsentStore } from './createProfileConsentStore.js';
 import { PURGE_PROFILE_OBJECTS_DELAY_SECONDS, PURGE_PROFILE_OBJECTS_QUEUE } from '@angia/contracts';
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull, or, sql } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
-import { accounts, healthProfiles } from '@src/shared/db/schema/index.js';
+import { accounts, dataExports, healthProfiles, removedMemberWindows } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import { toPgBossDb } from '@src/shared/queue/toPgBossDb.js';
 import type { ProfileStore } from '../application/ports.js';
+import { insertStoredProfile, toHealthProfile, updateStoredProfile } from './profileRowMapper.js';
+
+async function deleteProfileWithExports(tx: FamilyScopedTx, familyId: string, id: string): Promise<void> {
+  await tx
+    .delete(dataExports)
+    .where(
+      or(
+        eq(dataExports.profileId, id),
+        and(
+          isNull(dataExports.profileId),
+          sql`(EXISTS (SELECT 1 FROM accounts a WHERE a.id = ${dataExports.accountId} AND a.family_id = ${familyId} AND a.health_profile_id = ${id}) OR EXISTS (SELECT 1 FROM removed_member_windows w WHERE w.account_id = ${dataExports.accountId} AND w.family_id = ${familyId} AND w.health_profile_id = ${id}))`,
+        ),
+      ),
+    );
+  await tx
+    .update(removedMemberWindows)
+    .set({ healthProfileId: null })
+    .where(and(eq(removedMemberWindows.familyId, familyId), eq(removedMemberWindows.healthProfileId, id)));
+  await tx
+    .delete(healthProfiles)
+    .where(and(eq(healthProfiles.id, id), eq(healthProfiles.familyId, familyId)));
+}
 
 // Mọi thao tác dùng transaction đã có SET LOCAL app.family_id; bộ lọc bổ sung phòng thủ theo chiều sâu.
-export function createProfileStore(tx: FamilyScopedTx, familyId: string, boss: PgBoss): ProfileStore {
+export function createProfileStore(
+  tx: FamilyScopedTx,
+  familyId: string,
+  boss: PgBoss,
+  masterKeys: HealthMasterKeyRing,
+): ProfileStore {
   const sameAccount = (id: string) => and(eq(accounts.id, id), eq(accounts.familyId, familyId));
   const sameProfile = (id: string) => and(eq(healthProfiles.id, id), eq(healthProfiles.familyId, familyId));
+  const cryptoFor = () => loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
   return {
-    ...createProfileConsentStore(tx, familyId),
+    ...createProfileConsentStore(tx, familyId, masterKeys),
     ...createProfileGuardianStore(tx, familyId),
-    listProfiles: () =>
-      tx
+    listProfiles: async () => {
+      const rows = await tx
         .select()
         .from(healthProfiles)
         .where(eq(healthProfiles.familyId, familyId))
-        .orderBy(asc(healthProfiles.createdAt), asc(healthProfiles.id)),
+        .orderBy(asc(healthProfiles.createdAt), asc(healthProfiles.id));
+      if (rows.length === 0) return [];
+      const crypto = await cryptoFor();
+      return rows.map((row) => toHealthProfile(row, crypto));
+    },
     listLinkableAccounts: () =>
       tx
         .select({ id: accounts.id, displayName: accounts.displayName })
@@ -39,28 +73,18 @@ export function createProfileStore(tx: FamilyScopedTx, familyId: string, boss: P
           .where(sameAccount(id))
           .for('update')
       )[0] ?? null,
-    insertProfile: async ({ displayName, birthYear }, receipt) => {
-      const [profile] = await tx
-        .insert(healthProfiles)
-        .values({ familyId, displayName, birthYear, ...receipt })
-        .returning();
-      if (!profile) throw new Error('Không tạo được hồ sơ');
-      return profile;
-    },
+    insertProfile: async (input, receipt) =>
+      insertStoredProfile(tx, familyId, await cryptoFor(), input, receipt),
     linkAccount: async (id, profileId) => {
       await tx.update(accounts).set({ healthProfileId: profileId }).where(sameAccount(id));
     },
-    lockProfile: async (id) =>
-      (await tx.select().from(healthProfiles).where(sameProfile(id)).for('update'))[0] ?? null,
-    updateProfile: async (id, patch) => {
-      const [profile] = await tx.update(healthProfiles).set(patch).where(sameProfile(id)).returning();
-      if (!profile) throw new Error('Không cập nhật được hồ sơ');
-      return profile;
+    lockProfile: async (id) => {
+      const row = (await tx.select().from(healthProfiles).where(sameProfile(id)).for('update'))[0];
+      return row ? toHealthProfile(row, await cryptoFor()) : null;
     },
-    // FK ON DELETE CASCADE xóa mọi dữ liệu phụ thuộc; accounts.health_profile_id → NULL (BR-010).
-    deleteProfile: async (id) => {
-      await tx.delete(healthProfiles).where(sameProfile(id));
-    },
+    updateProfile: async (id, patch) => updateStoredProfile(tx, familyId, await cryptoFor(), id, patch),
+    // FK ON DELETE CASCADE xóa mọi dữ liệu phụ thuộc; xóa gói xuất liên quan và gỡ tham chiếu cửa sổ trước khi xóa hồ sơ.
+    deleteProfile: (id) => deleteProfileWithExports(tx, familyId, id),
     // Cùng transaction: COMMIT thì job chắc chắn có, rollback thì không (SPEC-007).
     enqueuePurge: async (job) => {
       const jobId = await boss.send(PURGE_PROFILE_OBJECTS_QUEUE, job, {

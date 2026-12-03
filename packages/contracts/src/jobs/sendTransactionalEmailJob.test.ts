@@ -26,4 +26,24 @@ describe('Hợp đồng email giao dịch', () => {
       }).success,
     ).toBe(true);
   });
+  it('TC-960: chặn #token= plaintext và chỉ nhận payload sealedText hợp lệ', () => {
+    expect(
+      sendTransactionalEmailJobSchema.safeParse({
+        ...message,
+        text: 'https://example.test/reset-password#token=plain_secret_123',
+      }).success,
+    ).toBe(false);
+    const sealed = {
+      to: message.to,
+      subject: message.subject,
+      sealedText: `qmail1.k1.${'A'.repeat(48)}`,
+    };
+    expect(sendTransactionalEmailJobSchema.parse({ ...sealed, password: 'secret' })).toEqual(sealed);
+    expect(
+      sendTransactionalEmailJobSchema.safeParse({
+        ...sealed,
+        text: message.text,
+      }).success,
+    ).toBe(false);
+  });
 });

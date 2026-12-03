@@ -21,14 +21,16 @@ afterAll(async () => {
 async function seed(status: 'ready' | 'pending' | 'failed', old: boolean) {
   const id = randomUUID();
   await fixture.owner.query(
-    `INSERT INTO data_exports(id,account_id,status,object_key,expires_at,created_at)
-     VALUES ($1,$2,$3,$4,$5,now()-$6::interval)`,
+    `INSERT INTO data_exports(id,account_id,status,object_key,expires_at,kek_id,wrapped_key,created_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,now()-$8::interval)`,
     [
       id,
       accountId,
       status,
       status === 'ready' ? `exports/${id}.zip` : null,
       status === 'ready' ? new Date(Date.now() + (old ? -1000 : 86400000)) : null,
+      status === 'ready' ? 'k1' : null,
+      status === 'ready' ? Buffer.alloc(60, 0xab) : null,
       old ? '25 hours' : '1 hour',
     ],
   );

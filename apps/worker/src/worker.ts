@@ -26,7 +26,7 @@ import { createExtractionAttempts } from '@src/features/aiRouting/infrastructure
 import { v7 as newId } from 'uuid';
 import { createDocumentImageReader } from '@src/features/extraction/infrastructure/createDocumentImageReader.js';
 import pg from 'pg';
-import { pino } from 'pino';
+import { createWorkerLogger } from '@src/shared/logging/createWorkerLogger.js';
 import { createExtractionRepository } from '@src/features/extraction/infrastructure/createExtractionRepository.js';
 import { createFakeExtractor } from '@src/features/extraction/infrastructure/createFakeExtractor.js';
 import { createS3ObjectReader } from '@src/features/extraction/infrastructure/createS3ObjectReader.js';
@@ -57,12 +57,13 @@ import {
   registerSyncIdpSessionsJob,
   unregisterSyncIdpSessionsJob,
 } from '@src/jobs/registerSyncIdpSessionsJob.js';
+import { createWorkerFamilyObjectKeyProvider } from '@src/shared/crypto/loadWorkerFamilyCrypto.js';
 import { loadWorkerConfig, type WorkerConfig } from '@src/shared/config/loadWorkerConfig.js';
 import { createPgBoss } from '@src/shared/queue/createPgBoss.js';
 import { createS3Client } from '@src/shared/storage/createS3Client.js';
 // Composition root: pg-boss role app, OCR/ngân sách, dọn dữ liệu, lời nhắc, IdP và giám sát đăng ký.
 const config = loadWorkerConfig(process.env);
-const logger = pino({ level: config.LOG_LEVEL, base: { service: 'angia-worker', stack: config.STACK } });
+const logger = createWorkerLogger(config);
 // BR-045/SPEC-033: trả về trạng thái job; dev thiếu token thì tắt/gỡ lịch cũ, sit/prod bắt buộc đủ biến.
 async function registerIdpSessionSync(workerConfig: WorkerConfig, pool: pg.Pool): Promise<boolean> {
   const {
@@ -108,15 +109,19 @@ try {
   const billingSource = config.AI_BILLING_SOURCES_JSON.find(
     (source) => source.provider === 'openrouter' && source.apiKey === config.OPENROUTER_API_KEY?.trim(),
   );
+  const s3 = createS3Client(config);
+  const keys = config.healthDataMasterKeys;
+  const orphanStorage = createOrphanStorage(s3, config.S3_BUCKET);
+  const objectKeys = createWorkerFamilyObjectKeyProvider(pool, keys);
   const extraction = {
-    repository: createExtractionRepository(pool),
+    repository: createExtractionRepository(pool, keys),
     budget: {
       defaultMonthlyCapUsd: config.AI_DEFAULT_MONTHLY_CAP_USD,
       defaultMonthlyScans: config.SCAN_QUOTA_DEFAULT_MONTHLY,
       now: () => new Date(),
     },
     extractor: createFakeExtractor(),
-    ocrImages: createDocumentImageReader(createS3ObjectReader(createS3Client(config), config.S3_BUCKET)),
+    ocrImages: createDocumentImageReader(createS3ObjectReader(s3, config.S3_BUCKET, objectKeys)),
   };
   const attempts = createExtractionAttempts(extraction, createAiRoutingReader(pool), {
     runMode: config.AI_RUN_MODE,
@@ -129,7 +134,7 @@ try {
   await registerRecoverDeadExtractionJob(boss, handleRecoverDeadExtractionJob(extraction, logger));
   await registerRequeueAwaitingBudgetJob(
     boss,
-    createBudgetRequeueRepository(pool, boss),
+    createBudgetRequeueRepository(pool, boss, keys),
     extraction.budget,
     logger,
   );
@@ -137,8 +142,8 @@ try {
     boss,
     handleSanitizeDocumentImageJob(
       {
-        repository: createSanitizeRepository(pool, boss),
-        storage: createSanitizeStorage(createS3Client(config), config.S3_BUCKET),
+        repository: createSanitizeRepository(pool, boss, keys),
+        storage: createSanitizeStorage(s3, config.S3_BUCKET, objectKeys),
         images: createJpegSanitizer(),
         newId,
       },
@@ -147,18 +152,12 @@ try {
   );
   await registerPurgePendingObjectsJob(
     boss,
-    {
-      repository: createObjectPurgeRepository(pool),
-      storage: createOrphanStorage(createS3Client(config), config.S3_BUCKET),
-    },
+    { repository: createObjectPurgeRepository(pool), storage: orphanStorage },
     logger,
   );
   await registerSweepOrphanObjectsJob(
     boss,
-    {
-      repository: createOrphanRepository(pool),
-      storage: createOrphanStorage(createS3Client(config), config.S3_BUCKET),
-    },
+    { repository: createOrphanRepository(pool), storage: orphanStorage },
     {
       graceHours: config.ORPHAN_OBJECT_GRACE_HOURS,
       maxDeletes: config.ORPHAN_OBJECT_MAX_DELETES,
@@ -170,17 +169,14 @@ try {
   // Cùng adapter list/delete của quét mồ côi; key worker đã có quyền đọc bucket (d22).
   await registerPurgeProfileObjectsJob(
     boss,
-    {
-      repository: createPurgeRepository(pool),
-      storage: createOrphanStorage(createS3Client(config), config.S3_BUCKET),
-    },
+    { repository: createPurgeRepository(pool), storage: orphanStorage },
     logger,
   );
   await registerCleanupDataExportsJob(
     boss,
     {
       repository: createCleanupDataExportsRepository(pool),
-      storage: createCleanupDataExportsStorage(createS3Client(config), config.S3_BUCKET),
+      storage: createCleanupDataExportsStorage(s3, config.S3_BUCKET),
     },
     logger,
   );
@@ -202,34 +198,34 @@ try {
   await registerBuildDataExportJob(
     boss,
     {
-      repository: createDataExportRepository(pool),
-      archive: createExportArchive(createS3Client(config), config.S3_BUCKET),
-      images: createExportImageReader(createS3Client(config), config.S3_BUCKET),
+      repository: createDataExportRepository(pool, keys),
+      archive: createExportArchive(s3, config.S3_BUCKET, keys),
+      images: createExportImageReader(s3, config.S3_BUCKET, objectKeys),
     },
     logger,
   );
   // SPEC-069: sau job vét hồ sơ để queue purge-profile-objects đã tồn tại khi job xoá nhà enqueue.
   await registerExecuteFamilyDeletionJob(boss, {
     repository: createFamilyDeletionRepository(pool, boss),
-    storage: createOrphanStorage(createS3Client(config), config.S3_BUCKET),
+    storage: orphanStorage,
     logger,
   });
   await registerGenerateRemindersJob(
     boss,
-    createReminderRepository(pool, newId),
+    createReminderRepository(pool, newId, keys),
     { now: () => new Date() },
     logger,
   );
   if (config.webPush)
     await registerSendRemindersJob(
       boss,
-      createDeliveryRepository(pool, newId),
+      createDeliveryRepository(pool, newId, keys),
       createReminderNotifier(createWebPushSender(config.webPush)),
       { now: () => new Date() },
       logger,
     );
   else logger.warn('Chưa cấu hình WEB_PUSH_*, không gửi lời nhắc');
-  if (config.smtp) await registerSendTransactionalEmailJob(boss, createSmtpMailer(config.smtp), logger);
+  if (config.smtp) await registerSendTransactionalEmailJob(boss, createSmtpMailer(config.smtp), logger, keys);
   else logger.warn('Chưa cấu hình SMTP_*, không gửi email giao dịch');
   const idpSyncEnabled = await registerIdpSessionSync(config, pool);
   logger.info(

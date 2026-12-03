@@ -17,7 +17,7 @@ export interface ExportSession {
   enterRemovedWindowScope(): Promise<void>;
   removedProfiles(): Promise<Array<{ familyId: string; profileId: string }>>;
   leaveRemovedWindowScope(): Promise<void>;
-  markReady(key: string): Promise<void>;
+  markReady(ready: { key: string; kekId: string; wrappedKey: Buffer }): Promise<void>;
   markFailed(): Promise<void>;
 }
 export type ExportOutcome = 'ready' | 'failed' | 'skipped';
@@ -25,6 +25,12 @@ export interface DataExportDependencies {
   repository: {
     withPending(id: string, work: (session: ExportSession) => Promise<ExportOutcome>): Promise<ExportOutcome>;
   };
-  archive: { write(key: string, entries: AsyncIterable<ExportEntry>): Promise<void> };
+  archive: {
+    write(
+      exportId: string,
+      key: string,
+      entries: AsyncIterable<ExportEntry>,
+    ): Promise<{ kekId: string; wrappedKey: Buffer }>;
+  };
   images: { read(key: string): AsyncIterable<Uint8Array> };
 }

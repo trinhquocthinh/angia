@@ -10,10 +10,16 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "generate:openapi": "tsx scripts/generateOpenApi.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx --env-file=../../.env src/shared/db/migrate.ts"
+    "db:migrate": "tsx --env-file=../../.env src/shared/db/migrate.ts",
+    "ops:provision-family-keys": "tsx --env-file-if-exists=../../.env src/ops/provisionFamilyKeysCli.ts",
+    "ops:encrypt-health-data": "tsx --env-file-if-exists=../../.env src/ops/encryptHealthDataCli.ts",
+    "ops:verify-encryption": "tsx --env-file-if-exists=../../.env src/ops/verifyEncryptionCli.ts",
+    "ops:rotate-kek": "tsx --env-file-if-exists=../../.env src/ops/rotateKekCli.ts",
+    "ops:rotate-dek": "tsx --env-file-if-exists=../../.env src/ops/rotateDekCli.ts"
   },
   "dependencies": {
     "@angia/contracts": "workspace:*",
+    "@angia/crypto": "workspace:*",
     "@angia/web-push": "workspace:*",
     "@aws-sdk/client-s3": "3.1139.0",
     "@hono/node-server": "2.1.6",

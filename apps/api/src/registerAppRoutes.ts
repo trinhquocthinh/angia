@@ -33,7 +33,7 @@ import { registerPushRoutes } from '@src/features/pushSubscriptions/presentation
 
 export function registerAppRoutes(app: OpenAPIHono<AppEnv>, deps: AppDependencies): void {
   registerAdminFeatureRoutes(app, deps);
-  if (deps.dataExport) registerDataExportRoutes(app, deps.dataExport);
+  if (deps.dataExport) registerDataExportRoutes(app, deps.dataExport, deps.heavyRateLimit);
   const cookies = { secret: deps.auth.cookieSecret, secure: deps.auth.secureCookies };
   if (deps.accountDeletion)
     registerAccountDeletionRoute(app, {

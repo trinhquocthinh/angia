@@ -5,7 +5,6 @@ import {
   foreignKey,
   index,
   pgTable,
-  smallint,
   text,
   timestamp,
   unique,
@@ -23,8 +22,9 @@ export const painIssues = pgTable(
     familyId: familyIdColumn(),
     healthProfileId: uuid('health_profile_id').notNull(),
     region: text('region').notNull(),
-    side: text('side', { enum: ['left', 'right', 'center'] }).notNull(),
+    side: text('side').notNull(),
     title: text('title'),
+    locationHmac: text('location_hmac').notNull(),
     status: text('status', { enum: ['tracking', 'resolved'] }).notNull(),
     resolvedOn: date('resolved_on'),
     createdByAccountId: uuid('created_by_account_id').references(() => accounts.id, { onDelete: 'set null' }),
@@ -40,13 +40,11 @@ export const painIssues = pgTable(
       foreignColumns: [healthProfiles.id, healthProfiles.familyId],
     }).onDelete('cascade'),
     uniqueIndex('pain_issues_tracking_region_unique')
-      .on(t.healthProfileId, t.region, t.side)
+      .on(t.healthProfileId, t.locationHmac)
       .where(sql`${t.status} = 'tracking'`),
     index('pain_issues_profile_status_idx').on(t.healthProfileId, t.status),
-    check('pain_issues_side_valid', sql`${t.side} IN ('left', 'right', 'center')`),
     check('pain_issues_status_valid', sql`${t.status} IN ('tracking', 'resolved')`),
     check('pain_issues_resolved_on_valid', sql`(${t.status} = 'resolved') = (${t.resolvedOn} IS NOT NULL)`),
-    check('pain_issues_title_length', sql`char_length(${t.title}) <= 60`),
     selfIsolationPolicy('health_profile_id'),
   ],
 );
@@ -59,7 +57,7 @@ export const painEntries = pgTable(
     familyId: familyIdColumn(),
     painIssueId: uuid('pain_issue_id').notNull(),
     healthProfileId: uuid('health_profile_id').notNull(),
-    level: smallint('level').notNull(),
+    level: text('level').notNull(),
     recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull(),
     note: text('note'),
     createdByAccountId: uuid('created_by_account_id').references(() => accounts.id, { onDelete: 'set null' }),
@@ -80,8 +78,6 @@ export const painEntries = pgTable(
     }).onDelete('cascade'),
     index('pain_entries_issue_recorded_idx').on(t.painIssueId, t.recordedAt),
     index('pain_entries_profile_recorded_idx').on(t.healthProfileId, t.recordedAt),
-    check('pain_entries_level_range', sql`${t.level} BETWEEN 1 AND 10`),
-    check('pain_entries_note_length', sql`char_length(${t.note}) <= 500`),
     selfIsolationPolicy('health_profile_id'),
   ],
 );
@@ -118,14 +114,7 @@ export const exerciseNotes = pgTable(
     index('exercise_notes_issue_start_idx').on(t.painIssueId, t.startDate),
     index('exercise_notes_profile_start_idx').on(t.healthProfileId, t.startDate),
     check('exercise_notes_source_valid', sql`${t.source} IN ('prescribed', 'self')`),
-    check(
-      'exercise_notes_prescriber_source_valid',
-      sql`${t.source} = 'prescribed' OR ${t.prescriber} IS NULL`,
-    ),
     check('exercise_notes_dates_valid', sql`${t.endDate} IS NULL OR ${t.endDate} >= ${t.startDate}`),
-    check('exercise_notes_name_length', sql`char_length(${t.name}) BETWEEN 1 AND 100`),
-    check('exercise_notes_prescriber_length', sql`char_length(${t.prescriber}) <= 100`),
-    check('exercise_notes_note_length', sql`char_length(${t.note}) <= 1000`),
     selfIsolationPolicy('health_profile_id'),
   ],
 );

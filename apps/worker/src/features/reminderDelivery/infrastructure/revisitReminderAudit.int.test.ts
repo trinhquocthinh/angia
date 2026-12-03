@@ -4,6 +4,7 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
+import { TEST_WORKER_MASTER_KEYS } from '@src/shared/test/workerTestMasterKeys.js';
 import { sendReminders } from '../application/sendReminders.js';
 import { createDeliveryRepository } from './createDeliveryRepository.js';
 import { fakeNotifier } from './seedDeliveryFamily.test-helper.js';
@@ -24,9 +25,13 @@ describe('Đối soát nhắc tái khám qua CLI thật', () => {
     await f.addDevice();
     await f.addRevisit();
     await f.addReminder(REVISIT_NOW);
-    await sendReminders(createDeliveryRepository(fx.pool, randomUUID), fakeNotifier().notifier, {
-      now: () => REVISIT_NOW,
-    });
+    await sendReminders(
+      createDeliveryRepository(fx.pool, randomUUID, TEST_WORKER_MASTER_KEYS),
+      fakeNotifier().notifier,
+      {
+        now: () => REVISIT_NOW,
+      },
+    );
     let stdout = '';
     try {
       ({ stdout } = await execute(

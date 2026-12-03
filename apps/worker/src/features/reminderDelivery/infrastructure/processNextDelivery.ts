@@ -1,3 +1,5 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
+import { loadWorkerFamilyCrypto } from '@src/shared/crypto/loadWorkerFamilyCrypto.js';
 import { listEffectiveReminderAssignments } from '@src/shared/db/listEffectiveReminderAssignments.js';
 import type pg from 'pg';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
@@ -47,12 +49,14 @@ async function toCandidate(
   client: pg.PoolClient,
   familyId: string,
   row: LockedRow,
+  masterKeys: HealthMasterKeyRing,
 ): Promise<DeliveryCandidate> {
   const consent = await client.query<{ confirmed: boolean }>(
     `SELECT consent_status = 'confirmed' AS confirmed FROM health_profiles WHERE id = $1 AND family_id = $2`,
     [row.profileId, familyId],
   );
-  const assigned = await listEffectiveReminderAssignments(client, familyId, row.profileId);
+  const crypto = await loadWorkerFamilyCrypto(client, masterKeys, familyId);
+  const assigned = await listEffectiveReminderAssignments(client, familyId, crypto, row.profileId);
   const { deviceId, accountId, endpoint, p256dh, auth } = row;
   const device =
     deviceId && accountId && endpoint && p256dh && auth
@@ -108,11 +112,12 @@ export function processNextDelivery(
   familyId: string,
   clock: () => Date,
   decide: (candidate: DeliveryCandidate) => Promise<DeliveryUpdate>,
+  masterKeys: HealthMasterKeyRing,
 ): Promise<DeliveryUpdate | null> {
   return withFamilyScope(pool, familyId, async (client) => {
     const row = await lockNextDue(client, familyId, clock());
     if (!row) return null;
-    const update = await decide(await toCandidate(client, familyId, row));
+    const update = await decide(await toCandidate(client, familyId, row, masterKeys));
     await applyUpdate(client, row, update, clock());
     return update;
   });

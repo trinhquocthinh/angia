@@ -36,7 +36,15 @@ async function main() {
             .where(and(eq(healthProfiles.familyId, familyId), eq(healthProfiles.consentStatus, 'confirmed')));
           const entries = [];
           for (const profile of profiles) {
-            entries.push(await seedHealthProfileData(scoped, familyId, profile, mainActor.id, today));
+            entries.push(
+              await seedHealthProfileData(
+                scoped,
+                familyId,
+                { ...profile, birthYear: profile.birthYear === null ? null : Number(profile.birthYear) },
+                mainActor.id,
+                today,
+              ),
+            );
           }
           return entries;
         });

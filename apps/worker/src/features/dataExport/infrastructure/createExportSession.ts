@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import type pg from 'pg';
 import { readExportProfile } from './readExportProfile.js';
 import type { ExportSession } from '../application/ports.js';
@@ -10,12 +11,13 @@ export function createExportSession(
   client: pg.PoolClient,
   exportId: string,
   request: ExportSession['request'],
+  masterKeys: HealthMasterKeyRing,
 ): ExportSession {
   return {
     request,
     getAccount: () => readExportAccount(client, request.accountId),
     getProfile: (familyId, profileId, accountId) => readExportProfile(client, familyId, profileId, accountId),
-    profileChunks: (familyId, profileId) => streamProfileJson(client, familyId, profileId),
+    profileChunks: (familyId, profileId) => streamProfileJson(client, familyId, profileId, masterKeys),
     images: async function* (familyId, profileId) {
       const sql = `SELECT id,image_key FROM source_documents WHERE health_profile_id = $1 AND family_id = $2
         AND image_key IS NOT NULL AND image_sha256 IS NOT NULL AND status <> 'uploaded'`;
@@ -32,11 +34,12 @@ export function createExportSession(
       return rows.map((row) => ({ familyId: row.family_id, profileId: row.health_profile_id }));
     },
     leaveRemovedWindowScope: () => leaveDataExportRole(client),
-    markReady: async (key) => {
+    markReady: async ({ key, kekId, wrappedKey }) => {
       await client.query(
-        `UPDATE data_exports SET status='ready',object_key=$2,expires_at=now()+interval '24 hours'
-        WHERE id=$1 AND status='pending'`,
-        [exportId, key],
+        `UPDATE data_exports
+         SET status='ready',object_key=$2,expires_at=now()+interval '24 hours',kek_id=$3,wrapped_key=$4
+         WHERE id=$1 AND status='pending'`,
+        [exportId, key, kekId, wrappedKey],
       );
     },
     markFailed: async () => {

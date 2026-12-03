@@ -56,6 +56,18 @@ const pointTime = ([at]: TrendPoint) => {
 const formatValue = (value: number) =>
   new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(value);
 
+const HTML_ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char] ?? char);
+}
+
 function lineSeries(line: TrendLine) {
   const color = readThemeColor(
     { systolic: 'accent', diastolic: 'series-diastolic', glucose: 'series-glucose' }[line.key],
@@ -80,7 +92,7 @@ function lineSeries(line: TrendLine) {
       },
       tooltip: {
         formatter: ({ value }: { value: TrendPoint }) =>
-          `${pointTime(value)}<br/>${line.label}: <b>${formatValue(value[1])}</b> ${line.unit}`,
+          `${escapeHtml(pointTime(value))}<br/>${escapeHtml(line.label)}: <b>${escapeHtml(formatValue(value[1]))}</b> ${escapeHtml(line.unit)}`,
       },
     },
     {

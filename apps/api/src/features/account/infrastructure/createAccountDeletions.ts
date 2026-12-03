@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 import type { Database } from '@src/shared/db/createDatabase.js';
@@ -22,7 +23,11 @@ async function finish(
   return { ok: true, familyId, deletedProfileId } as const;
 }
 
-export function createAccountDeletions(db: Database, boss: PgBoss): AccountDeletionStore {
+export function createAccountDeletions(
+  db: Database,
+  boss: PgBoss,
+  masterKeys: HealthMasterKeyRing,
+): AccountDeletionStore {
   async function run(input: DeletionInput): Promise<AccountDeletionStoreResult> {
     // Nhà lấy từ DB, không từ phiên; nhánh có nhà kiểm lại dưới khoá trong lockHouseholdLeave.
     const [account] = await db
@@ -47,6 +52,7 @@ export function createAccountDeletions(db: Database, boss: PgBoss): AccountDelet
         boss,
         { accountId: input.accountId, familyId, role: null },
         { ownProfileDisposition: input.ownProfileDisposition },
+        masterKeys,
       );
       if (!left.ok) return mapLeaveFailure(left);
       return finish(tx, input, familyId, left.deletedProfileId ?? null);

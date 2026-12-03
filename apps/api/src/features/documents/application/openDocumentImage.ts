@@ -24,5 +24,12 @@ export async function openDocumentImage(
   const object = await reader.get(document.imageKey);
   if (!object) return { ok: false, code: 'ERR_NOT_FOUND' };
   const contentType = LEGACY_OCR_PNG.test(document.imageKey) ? 'image/png' : 'image/jpeg';
-  return { ok: true, value: { body: object.body, contentType } };
+  return {
+    ok: true,
+    value: {
+      body: object.body,
+      contentType,
+      ...(object.contentLength !== undefined ? { contentLength: object.contentLength } : {}),
+    },
+  };
 }

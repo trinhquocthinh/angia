@@ -1,17 +1,6 @@
 import { selfReadOnlyPolicies } from './selfReadOnlyPolicies.js';
 import { sql } from 'drizzle-orm';
-import {
-  check,
-  date,
-  foreignKey,
-  index,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-  unique,
-  uuid,
-} from 'drizzle-orm/pg-core';
+import { check, date, foreignKey, index, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 import { createdAtColumn, familyIdColumn, selfIsolationPolicy, idColumn } from './columns.js';
 import { healthProfiles } from './healthProfiles.js';
 
@@ -28,7 +17,7 @@ export const reminders = pgTable(
     date: date('date').notNull(),
     slot: text('slot', { enum: ['morning', 'noon', 'afternoon', 'evening'] }).notNull(),
     scheduledAt: timestamp('scheduled_at', { withTimezone: true }).notNull(),
-    medications: jsonb('medications').notNull(),
+    medications: text('medications').notNull(),
     sentAt: timestamp('sent_at', { withTimezone: true }),
     createdAt: createdAtColumn(),
   },
@@ -45,10 +34,6 @@ export const reminders = pgTable(
       .on(t.scheduledAt)
       .where(sql`${t.sentAt} IS NULL`),
     check('reminders_slot_valid', sql`${t.slot} IN ('morning', 'noon', 'afternoon', 'evening')`),
-    check(
-      'reminders_medications_nonempty',
-      sql`jsonb_typeof(${t.medications}) = 'array' AND jsonb_array_length(${t.medications}) >= 1`,
-    ),
     ...selfReadOnlyPolicies(),
     selfIsolationPolicy('health_profile_id'),
   ],

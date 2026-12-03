@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { check, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { accounts } from './accounts.js';
-import { createdAtColumn, idColumn } from './columns.js';
+import { bytea, createdAtColumn, idColumn } from './columns.js';
 
 const DATA_EXPORT_STATUSES = ['pending', 'ready', 'failed'] as const;
 
@@ -18,6 +18,8 @@ export const dataExports = pgTable(
     status: text('status', { enum: DATA_EXPORT_STATUSES }).notNull().default('pending'),
     objectKey: text('object_key'),
     expiresAt: timestamp('expires_at', { withTimezone: true }),
+    kekId: text('kek_id'),
+    wrappedKey: bytea('wrapped_key'),
     createdAt: createdAtColumn(),
   },
   (table) => [
@@ -26,7 +28,7 @@ export const dataExports = pgTable(
     check('data_exports_status_valid', sql`${table.status} IN ('pending', 'ready', 'failed')`),
     check(
       'data_exports_ready_complete',
-      sql`(${table.status} = 'ready') = (${table.objectKey} IS NOT NULL AND ${table.expiresAt} IS NOT NULL)`,
+      sql`((${table.status} = 'ready' AND ${table.objectKey} IS NOT NULL AND ${table.expiresAt} IS NOT NULL AND ${table.kekId} IS NOT NULL AND btrim(${table.kekId}) <> '' AND ${table.wrappedKey} IS NOT NULL AND octet_length(${table.wrappedKey}) = 60) OR (${table.status} <> 'ready' AND ${table.objectKey} IS NULL AND ${table.expiresAt} IS NULL AND ${table.kekId} IS NULL AND ${table.wrappedKey} IS NULL))`,
     ),
   ],
 );

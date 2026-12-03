@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { budgetMonth, EXTRACT_DOCUMENT_QUEUE } from '@angia/contracts';
 import type pg from 'pg';
 import type { PgBoss } from 'pg-boss';
@@ -12,6 +13,7 @@ import { lockScanRuntime } from './scanRuntimeLocks.js';
 async function requeueDocument(
   pool: pg.Pool,
   boss: PgBoss,
+  masterKeys: HealthMasterKeyRing,
   familyId: string,
   documentId: string,
   call: BudgetCall,
@@ -23,7 +25,7 @@ async function requeueDocument(
       [`angia:ocr:${familyId}:${documentId}`],
     );
     if (!lock.rows[0]?.locked) return false;
-    const document = await createExtractionStore(client, familyId).findDocument(documentId);
+    const document = await createExtractionStore(client, familyId, masterKeys).findDocument(documentId);
     if (document?.status !== 'awaiting_budget') return false;
     const operation = await lockScanRuntime(client, familyId, documentId, call);
     const instant = now();
@@ -55,6 +57,7 @@ async function requeueDocument(
 export function createBudgetRequeueRepository(
   pool: pg.Pool,
   boss: PgBoss,
+  masterKeys: HealthMasterKeyRing,
   now: () => Date = () => new Date(),
 ): BudgetRequeueRepository {
   return {
@@ -72,7 +75,7 @@ export function createBudgetRequeueRepository(
       let requeued = 0;
       for (const id of ids) {
         try {
-          if (await requeueDocument(pool, boss, familyId, id, call, now)) requeued += 1;
+          if (await requeueDocument(pool, boss, masterKeys, familyId, id, call, now)) requeued += 1;
         } catch (error) {
           if (!(error instanceof OcrGateBlockedError)) throw error;
           return requeued;

@@ -38,7 +38,7 @@ describe('SPEC-066: tính nguyên tử và cạnh tranh', () => {
     const actor = await t.session(family);
     const target = await t.session(family, 'member');
     await t.owner.query("UPDATE accounts SET family_role='member' WHERE id=$1", [actor.accountId]);
-    const repository = createHouseholdMembershipRepository(t.database);
+    const repository = createHouseholdMembershipRepository(t.database, t.masterKeys);
     expect(
       await repository.change(
         { accountId: actor.accountId, familyId: family, role: 'main' },

@@ -8,6 +8,7 @@ import { toPgBossDb } from '@src/shared/queue/toPgBossDb.js';
 import type { RateLimitDependencies } from '@src/shared/rateLimit/application/ports.js';
 import { createRateLimitStore } from '@src/shared/rateLimit/infrastructure/createRateLimitStore.js';
 import type { DataExportRepository } from '../application/ports.js';
+import { findExportForOpen } from './findExportForOpen.js';
 
 export function createDataExportRepository(
   db: Database,
@@ -65,5 +66,6 @@ export function createDataExportRepository(
         .where(and(eq(dataExports.id, id), eq(dataExports.accountId, accountId)));
       return row ?? null;
     },
+    findForOpen: (accountId, id) => findExportForOpen(db, accountId, id),
   };
 }

@@ -1,8 +1,10 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { asc } from 'drizzle-orm';
 import type { ExerciseNote } from '@angia/contracts';
 import { exerciseNotes } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import { painChildWhere } from './painChildWhere.js';
+import { openExerciseNoteFields } from './painCrypto.js';
 import { readPainActors } from './readPainActors.js';
 
 export async function readExerciseNotes(
@@ -10,6 +12,7 @@ export async function readExerciseNotes(
   familyId: string,
   profileId: string,
   issueId: string,
+  crypto: FamilyEnvelopeCrypto,
   exerciseId?: string,
 ): Promise<ExerciseNote[]> {
   const rows = await tx
@@ -23,12 +26,10 @@ export async function readExerciseNotes(
   );
   return rows.map((r) => ({
     id: r.id,
-    name: r.name,
+    ...openExerciseNoteFields(crypto, familyId, profileId, r.id, r),
     source: r.source,
-    prescriber: r.prescriber,
     startDate: r.startDate,
     endDate: r.endDate,
-    note: r.note,
     createdBy: actor(r.createdByAccountId),
     updatedBy: actor(r.updatedByAccountId),
     updatedAt: r.updatedAt.toISOString(),

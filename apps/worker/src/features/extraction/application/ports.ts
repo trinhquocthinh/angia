@@ -18,6 +18,7 @@ export interface BudgetCall {
 }
 export interface ExtractionStore {
   findDocument(id: string): Promise<DocumentToExtract | null>;
+  computeImageDigest(sha256Hex: string, storedDigest: string | null): Promise<string>;
   hasLiveExtractionJob(id: string): Promise<boolean>;
   markExtracting(id: string): Promise<void>;
   markManualEntry(id: string): Promise<void>;

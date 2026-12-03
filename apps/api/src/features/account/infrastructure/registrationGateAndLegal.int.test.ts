@@ -3,9 +3,9 @@ import { eq } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase, type Database } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { systemSettings } from '@src/shared/db/schema/index.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { createLegalVersions } from './createLegalVersions.js';
 import { createRegistrationGate } from './createRegistrationGate.js';
 
@@ -18,8 +18,7 @@ describe('Gate đăng ký và phiên bản pháp lý (Integration role app)', ()
   const futureTermsId = randomUUID();
 
   beforeAll(async () => {
-    testDb = await startTestDatabase();
-    await runMigrations(testDb.ownerUrl);
+    testDb = await startMigratedTestDatabase();
 
     // Seed legal_document_versions bằng role owner (role app chỉ có quyền SELECT)
     const owner = new pg.Client({ connectionString: testDb.ownerUrl });
