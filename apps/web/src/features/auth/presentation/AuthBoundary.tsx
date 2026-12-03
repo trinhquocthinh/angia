@@ -5,8 +5,9 @@ import {
   readAccountStorage,
 } from '@src/features/account/application/accountSessionStorage';
 import { enrollmentStage } from '@src/features/account/application/enrollmentStage';
+import type { components } from '@src/shared/api/schema.gen';
 import { resolveEnrollmentRedirect } from '../application/resolveEnrollmentRedirect';
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
@@ -16,9 +17,24 @@ import {
   takeReminderReturnPath,
 } from '@src/features/myReminders/application/reminderReturnPath';
 import { resolveSessionRedirect } from '../application/resolveSessionRedirect';
-import { useCurrentSession } from '../application/useCurrentSession';
+import { CURRENT_SESSION_KEY, useCurrentSession } from '../application/useCurrentSession';
 import { fetchCurrentSession } from '../infrastructure/fetchCurrentSession';
 import { SessionStatus } from './components/SessionStatus';
+
+const activeAccountByClient = new WeakMap<QueryClient, string | null>();
+
+function syncSessionCacheScope(
+  cache: QueryClient,
+  sessionData: components['schemas']['MeContextResponse'] | null,
+): void {
+  const nextAccountId = sessionData?.account.id ?? null;
+  const previousAccountId = activeAccountByClient.get(cache) ?? null;
+  if (previousAccountId !== null && previousAccountId !== nextAccountId) {
+    cache.clear();
+    cache.setQueryData(CURRENT_SESSION_KEY, sessionData);
+  }
+  activeAccountByClient.set(cache, nextAccountId);
+}
 
 export function AuthBoundary({ children }: { children: ReactNode }) {
   const cache = useQueryClient();
@@ -45,6 +61,7 @@ export function AuthBoundary({ children }: { children: ReactNode }) {
   const hasFamily = Boolean(session.data?.family);
 
   useEffect(() => {
+    if (session.isSuccess) syncSessionCacheScope(cache, session.data);
     const invitation = session.isSuccess
       ? resolveEnrollmentRedirect(
           session.data,
@@ -65,7 +82,7 @@ export function AuthBoundary({ children }: { children: ReactNode }) {
     }
     const back = hasFamily && pathname === '/' ? takeReminderReturnPath() : null;
     if (back) void navigate({ to: back, replace: true });
-  }, [destination, hasFamily, pathname, navigate, session.isSuccess, session.data]);
+  }, [cache, destination, hasFamily, pathname, navigate, session.isSuccess, session.data]);
 
   if (session.isPending || (session.isError && session.isFetching) || destination) {
     return <SessionStatus state="loading" />;

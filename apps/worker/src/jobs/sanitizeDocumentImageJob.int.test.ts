@@ -11,6 +11,7 @@ import { sanitizeDocumentImage } from '@src/features/documentSanitize/applicatio
 import type { SanitizeDependencies } from '@src/features/documentSanitize/application/ports.js';
 import { createSanitizeRepository } from '@src/features/documentSanitize/infrastructure/createSanitizeRepository.js';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
+import { loadWorkerTestCrypto, TEST_WORKER_MASTER_KEYS } from '@src/shared/test/workerTestMasterKeys.js';
 import { createPgBoss } from '@src/shared/queue/createPgBoss.js';
 import { handleSanitizeDocumentImageJob } from './handleSanitizeDocumentImageJob.js';
 import { registerSanitizeDocumentImageJob } from './registerSanitizeDocumentImageJob.js';
@@ -21,7 +22,7 @@ describe('Làm sạch JPEG với PostgreSQL và pg-boss thật, role NOBYPASSRLS
   const logger = pino({ level: 'silent' });
   const objects = new Map<string, Uint8Array>();
   const deps = (): SanitizeDependencies => ({
-    repository: createSanitizeRepository(f.pool, boss),
+    repository: createSanitizeRepository(f.pool, boss, TEST_WORKER_MASTER_KEYS),
     newId: () => crypto.randomUUID(),
     images: { sanitize: async () => ({ bytes: new Uint8Array([2, 3]), sha256: 'a'.repeat(64) }) },
     storage: {
@@ -84,9 +85,11 @@ describe('Làm sạch JPEG với PostgreSQL và pg-boss thật, role NOBYPASSRLS
     ).toBeNull();
     await registerSanitizeDocumentImageJob(boss, handleSanitizeDocumentImageJob(d, logger));
     await boss.send(SANITIZE_DOCUMENT_IMAGE_QUEUE, own);
+    const familyCrypto = await loadWorkerTestCrypto(f.owner, own.familyId);
+    const expectedHmac = familyCrypto.sha256BlindIndex('source_documents', 'image_sha256', 'a'.repeat(64));
     await expect
       .poll(() => state(own.documentId), { timeout: 15_000, interval: 100 })
-      .toMatchObject({ status: 'extracting', hash: 'a'.repeat(64), size: 2 });
+      .toMatchObject({ status: 'extracting', hash: expectedHmac, size: 2 });
     expect(await jobs(own.documentId)).toHaveLength(1);
     expect(await purges(own.oldKey)).toHaveLength(1);
     expect(await sanitizeDocumentImage(d, { ...own, finalAttempt: false })).toEqual({ status: 'skipped' });

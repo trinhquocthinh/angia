@@ -19,7 +19,7 @@ it.each([true, false])(
     expect(html).toContain('role="switch"');
     expect(html).toContain('aria-label="Cho phép tự đăng ký"');
     expect(html).toContain(`aria-checked="${registrationOpen}"`);
-    expect(html).toMatch(/<img[^>]*src="\/images\/household\/stitch\/admin-how_to_reg.svg"/);
+    expect(html).toMatch(/<img[^>]*src="\/images\/admin\/registration-3d.png"/);
     expect(html).not.toContain('<dialog');
   },
 );

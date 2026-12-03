@@ -14,10 +14,12 @@ export const meContextResponseSchema = z
     role: z.enum(['main', 'member']).nullable(),
     // Web gửi lại qua header X-CSRF-Token ở mọi POST/PUT/PATCH/DELETE (Tech Spec §5.1).
     csrfToken: z.string(),
-    authMethod: z.enum(['local', 'oidc']),
+    authMethod: z.enum(['local', 'oidc', 'google']),
     hasLocalCredential: z.boolean(),
     emailStatus: accountEmailResponseSchema,
     onboardingCompletedAt: z.iso.datetime().nullable(),
+    // true khi gia đình (chủ hộ/đồng quản lý) hoặc hồ sơ cá nhân (thành viên) đã có ít nhất một đợt thuốc.
+    hasMedicationData: z.boolean().optional(),
     // SPEC-083: true khi API có cấu hình OCR_MASK_URL → web hiện nút "Gợi ý vùng che".
     features: z.object({ redactionSuggestions: z.boolean(), localEnrollmentEnabled: z.boolean() }),
   })

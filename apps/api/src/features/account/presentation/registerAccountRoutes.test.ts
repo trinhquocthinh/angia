@@ -20,7 +20,7 @@ const input = {
   legalAcceptance,
 };
 
-function fixture() {
+function fixture(withoutSecurity = false) {
   const auth = createStubAuthDeps();
   const account = {
     ...createStubAccountDeps(),
@@ -51,6 +51,7 @@ function fixture() {
     generateToken: () => 'csrf-token',
     now: () => new Date('2026-11-14T00:00:00Z'),
   };
+  if (withoutSecurity) delete account.registrationSecurity;
   const app = createApp({
     ...createStubReviewDeps(),
     account,
@@ -148,15 +149,22 @@ describe('Route đăng ký nối use case và bảo vệ request', () => {
 });
 
 describe('Lỗi tài nguyên trước phiên', () => {
+  it('thiếu dependency bảo vệ phải từ chối, không tạo account/session', async () => {
+    const { account, request } = fixture(true);
+    expect((await request()).status).toBe(503);
+    expect(account.hasher.hash).not.toHaveBeenCalled();
+    expect(account.accounts.register).not.toHaveBeenCalled();
+    expect(account.sessions.create).not.toHaveBeenCalled();
+  });
   it('TC-846: vượt ngưỡng trả 429 trước validate/use case, kèm Retry-After', async () => {
     const { account, request } = fixture();
-    account.rateLimit.store.increment.mockResolvedValue(6);
+    account.rateLimit.store.increment.mockResolvedValue(11);
     const response = await request({});
     expect(response.status).toBe(429);
     expect(await response.json()).toEqual({
       error: { code: 'ERR_RATE_LIMITED', message: 'Bạn thao tác hơi nhanh. Vui lòng thử lại sau ít giây.' },
     });
-    expect(response.headers.get('retry-after')).toBe('3600');
+    expect(response.headers.get('retry-after')).toBe('300');
     expect(response.headers.get('set-cookie')).toBeNull();
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(account.gate.isOpen).not.toHaveBeenCalled();

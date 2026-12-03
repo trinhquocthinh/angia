@@ -4,7 +4,7 @@ import type { EnrollLocalCredentialDeps, EnrollLocalCredentialOutcome } from './
 interface EnrollLocalCredentialInput {
   accountId: string;
   sessionId: string;
-  authMethod: 'local' | 'oidc';
+  authMethod: 'local' | 'oidc' | 'google';
   oidcAuthTime: Date | null;
   password: string;
 }

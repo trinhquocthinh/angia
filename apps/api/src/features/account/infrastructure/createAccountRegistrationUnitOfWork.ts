@@ -5,6 +5,9 @@ import { createCredentialRepository } from '@src/shared/identity/infrastructure/
 import { checkRegistrationInvitation } from './checkRegistrationInvitation.js';
 import { acceptRegistrationInvitation } from './acceptRegistrationInvitation.js';
 import { RegistrationRejected } from './RegistrationRejected.js';
+import { lockRegistrationIp } from '@src/shared/registration/infrastructure/lockRegistrationIp.js';
+import { assertRegistrationQuota } from '@src/shared/registration/infrastructure/assertRegistrationQuota.js';
+import { registrationEvents } from '@src/shared/db/schema/registrationEvents.js';
 import type {
   AccountRegistrationUnitOfWork,
   NewLocalAccountRecord,
@@ -82,6 +85,10 @@ export function createAccountRegistrationUnitOfWork(
     async register(record: NewLocalAccountRecord): Promise<RegisterLocalAccountRecordOutcome> {
       try {
         const account = await db.transaction(async (tx) => {
+          if (record.registrationIpHash) {
+            await lockRegistrationIp(tx, record.registrationIpHash);
+            await assertRegistrationQuota(tx, record.registrationIpHash);
+          }
           const rejectReservedUsername = async () => {
             const [reserved] = await tx
               .select({ usernameHash: deletedUsernames.usernameHash })
@@ -97,6 +104,10 @@ export function createAccountRegistrationUnitOfWork(
           };
           await rejectReservedUsername();
           const registered = await insertRegistrationEntities(tx, record);
+          if (record.registrationIpHash)
+            await tx
+              .insert(registrationEvents)
+              .values({ accountId: registered.id, ipHash: record.registrationIpHash });
           // INSERT có thể chờ giao dịch xoá giải phóng unique username; đọc lại sau khi giao dịch đó commit.
           await rejectReservedUsername();
           return registered;

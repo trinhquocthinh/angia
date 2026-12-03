@@ -3,9 +3,9 @@ import { eq } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase, type Database } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { accountCredentials, accounts } from '@src/shared/db/schema/index.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { createCredentialRepository } from './createCredentialRepository.js';
 
 const PASSWORD_HASH = '$argon2id$v=19$m=65536,t=3,p=1$c2FsdA$aGFzaA';
@@ -23,8 +23,7 @@ describe('Repository credential local bằng role app', () => {
   };
 
   beforeAll(async () => {
-    testDb = await startTestDatabase();
-    await runMigrations(testDb.ownerUrl);
+    testDb = await startMigratedTestDatabase();
     pool = new pg.Pool({ connectionString: testDb.appUrl });
     db = createDatabase(pool);
   });

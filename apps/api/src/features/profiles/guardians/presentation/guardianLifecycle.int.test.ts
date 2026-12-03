@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { openProfileBirthYear, sealProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 import { linkCall } from '@src/shared/test/profileConsentFixture.js';
 import { createProfileRepository } from '../../infrastructure/createProfileRepository.js';
@@ -45,10 +47,12 @@ describe('SPEC-070: tương thích vòng đời hồ sơ và khóa transaction',
   });
   it('TC-809/814: hồ sơ vừa đủ 18 vẫn sửa lựa chọn số đo mà không cần gửi lại năm sinh', async () => {
     const f = await setup();
+    const crypto = await loadTestFamilyCrypto(t.owner, f.family, t.masterKeys);
+    const adultYear = sealProfileText(crypto, f.family, f.id, 'birth_year', '1900');
     // Mô phỏng dữ liệu giám hộ còn lại sau đổi năm, chỉ trong Testcontainers dùng một lần.
     await t.owner.query('ALTER TABLE health_profiles DISABLE TRIGGER health_profiles_guardians_valid');
     try {
-      await t.owner.query('UPDATE health_profiles SET birth_year=1900 WHERE id=$1', [f.id]);
+      await t.owner.query('UPDATE health_profiles SET birth_year=$2 WHERE id=$1', [f.id, adultYear]);
     } finally {
       await t.owner.query('ALTER TABLE health_profiles ENABLE TRIGGER health_profiles_guardians_valid');
     }
@@ -61,9 +65,11 @@ describe('SPEC-070: tương thích vòng đời hồ sơ và khóa transaction',
   });
   it('TC-809: xác nhận đồng thuận sau khi đủ 18 dọn giám hộ cũ cùng transaction', async () => {
     const f = await setup();
+    const crypto = await loadTestFamilyCrypto(t.owner, f.family, t.masterKeys);
+    const adultYear = sealProfileText(crypto, f.family, f.id, 'birth_year', '1900');
     await t.owner.query('ALTER TABLE health_profiles DISABLE TRIGGER health_profiles_guardians_valid');
     try {
-      await t.owner.query('UPDATE health_profiles SET birth_year=1900 WHERE id=$1', [f.id]);
+      await t.owner.query('UPDATE health_profiles SET birth_year=$2 WHERE id=$1', [f.id, adultYear]);
     } finally {
       await t.owner.query('ALTER TABLE health_profiles ENABLE TRIGGER health_profiles_guardians_valid');
     }
@@ -85,9 +91,11 @@ describe('SPEC-070: tương thích vòng đời hồ sơ và khóa transaction',
     );
     const response = await t.call(f.main, 'PATCH', `/api/health-profiles/${f.id}`, { birthYear: 2020 });
     expect(response.status).toBe(422);
-    expect(
-      (await t.owner.query('SELECT birth_year FROM health_profiles WHERE id=$1', [f.id])).rows[0].birth_year,
-    ).toBe(1980);
+    const stored = (await t.owner.query('SELECT birth_year FROM health_profiles WHERE id=$1', [f.id])).rows[0]
+      .birth_year as string;
+    expect(stored).toMatch(/^enc1\.1\./);
+    const crypto = await loadTestFamilyCrypto(t.owner, f.family, t.masterKeys);
+    expect(openProfileBirthYear(crypto, f.family, f.id, stored)).toBe(1980);
   });
   it('TC-809: tự gỡ và admin gỡ liên kết hồ sơ trẻ bị chặn, không đổi liên kết', async () => {
     const f = await setup();
@@ -155,12 +163,15 @@ describe('SPEC-070: tương thích vòng đời hồ sơ và khóa transaction',
     const gate = new Promise<void>((resolve) => {
       resume = resolve;
     });
-    const updating = createProfileRepository(t.database, t.boss).withFamily(f.family, async (store) => {
-      await store.lockProfile(f.id);
-      ready();
-      await gate;
-      await store.updateProfile(f.id, { vitalsEnabled: true });
-    });
+    const updating = createProfileRepository(t.database, t.boss, t.masterKeys).withFamily(
+      f.family,
+      async (store) => {
+        await store.lockProfile(f.id);
+        ready();
+        await gate;
+        await store.updateProfile(f.id, { vitalsEnabled: true });
+      },
+    );
     await locked;
     const adding = t.call(f.main, 'POST', `/api/health-profiles/${f.id}/guardians`, {
       guardianAccountId: other.accountId,

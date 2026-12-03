@@ -32,6 +32,9 @@ export function useSelfReportedCourse(
       await client.invalidateQueries({
         queryKey: ['medications', session.account.id, session.family.id, profileId],
       });
+      if (session.hasMedicationData === false) {
+        await client.invalidateQueries({ queryKey: ['current-session'] });
+      }
       setState({ pending: false, error: null, saved, request: snapshot });
     } catch (cause) {
       const error =

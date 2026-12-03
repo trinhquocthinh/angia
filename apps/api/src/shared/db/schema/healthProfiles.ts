@@ -5,7 +5,6 @@ import {
   boolean,
   check,
   index,
-  integer,
   pgTable,
   text,
   timestamp,
@@ -23,7 +22,7 @@ export const healthProfiles = pgTable(
     id: idColumn(),
     familyId: familyIdColumn(),
     displayName: text('display_name').notNull(),
-    birthYear: integer('birth_year'),
+    birthYear: text('birth_year'),
     vitalsEnabled: boolean('vitals_enabled'),
     consentConfirmedAt: timestamp('consent_confirmed_at', { withTimezone: true }),
     consentConfirmedBy: uuid('consent_confirmed_by').references((): AnyPgColumn => accounts.id, {
@@ -63,8 +62,7 @@ export const healthProfiles = pgTable(
         ${table.consentConfirmedAt} IS NOT NULL
         AND ${table.consentBasis} IS NOT NULL
         AND ${table.consentRespondentName} IS NOT NULL
-        AND char_length(btrim(${table.consentRespondentName})) BETWEEN 1 AND 60
-        AND ${table.consentRespondentName} = btrim(${table.consentRespondentName})
+        AND btrim(${table.consentRespondentName}) <> ''
         AND (
           (${table.consentSource} = 'invitation' AND ${table.consentConfirmedBy} IS NULL)
           OR (${table.consentSource} = 'main_attested' AND ${table.consentConfirmedBy} IS NOT NULL)

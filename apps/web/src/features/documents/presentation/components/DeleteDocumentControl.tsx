@@ -3,6 +3,7 @@ import { AdminIcon } from '@src/features/family/presentation/components/AdminIco
 import type { ProfileSession } from '@src/features/profiles/application/ports';
 import type { ReviewRepository } from '../../application/reviewPorts';
 import { useDeleteDocument } from '../../application/useDeleteDocument';
+import { isDeleteDocumentConfirmation } from '../../domain/isDeleteDocumentConfirmation';
 import { DeleteDocumentDialog } from './DeleteDocumentDialog';
 
 type Props = {
@@ -52,7 +53,7 @@ export function DeleteDocumentControl({
             if (!deletion.pending) setOpen(false);
           }}
           onConfirm={() => {
-            if (value !== 'XÓA') return;
+            if (!isDeleteDocumentConfirmation(value)) return;
             void deletion.remove().then((removed) => {
               if (removed) {
                 setOpen(false);

@@ -1,9 +1,15 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { sql } from 'drizzle-orm';
+import { openText } from '@src/shared/crypto/clinicalCryptoHelpers.js';
 import type { TimelineSourceQuery } from '../application/ports.js';
 import { queryTimelineSource, type TimelineScope } from './queryTimelineSource.js';
 import { approvedTimelineRecord } from './approvedTimelineRecord.js';
 
-export function listTimelineStoppedCourses(scope: TimelineScope, query: TimelineSourceQuery) {
+export function listTimelineStoppedCourses(
+  scope: TimelineScope,
+  query: TimelineSourceQuery,
+  crypto: FamilyEnvelopeCrypto,
+) {
   return queryTimelineSource(
     scope,
     query,
@@ -19,5 +25,23 @@ export function listTimelineStoppedCourses(scope: TimelineScope, query: Timeline
           AND (${approvedTimelineRecord(scope, 'p')})
       ))
   `,
+    (row) => {
+      const data = row.data as Record<string, unknown>;
+      return {
+        ...row,
+        data: {
+          ...data,
+          name: openText(
+            crypto,
+            scope.familyId,
+            scope.profileId,
+            'medication_courses',
+            data.courseId as string,
+            'name',
+            data.name as string,
+          ),
+        },
+      };
+    },
   );
 }

@@ -21,6 +21,7 @@ it('TC-900: quay về từ xác minh ưu tiên hơn Để sau', () => {
 });
 it('TC-902: chỉ mời OIDC chưa có mật khẩu và cờ bật', () => {
   expect(resolveEnrollmentRedirect({ ...eligible, authMethod: 'local' }, '/', false, false)).toBeNull();
+  expect(resolveEnrollmentRedirect({ ...eligible, authMethod: 'google' }, '/', false, false)).toBeNull();
   expect(resolveEnrollmentRedirect({ ...eligible, hasLocalCredential: true }, '/', false, false)).toBeNull();
   expect(
     resolveEnrollmentRedirect({ ...eligible, features: { localEnrollmentEnabled: false } }, '/', false, true),

@@ -1,11 +1,17 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { and, asc, eq, exists, gte, inArray, lte, or, sql } from 'drizzle-orm';
 import { bodyRegions } from '@angia/contracts';
+import {
+  openExerciseNoteFields,
+  openPainEntryFields,
+  openPainIssueFields,
+} from '@src/features/painJournal/infrastructure/painCrypto.js';
 import { readPainActors } from '@src/features/painJournal/infrastructure/readPainActors.js';
 import { exerciseNotes, painEntries, painIssues } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import type { VisitSummaryPainIssue } from '../domain/VisitSummary.js';
 
-type Scope = { tx: FamilyScopedTx; familyId: string; from: string; to: string };
+type Scope = { tx: FamilyScopedTx; familyId: string; profileId: string; from: string; to: string };
 type IssueRow = Omit<VisitSummaryPainIssue, 'entries' | 'exercises'> & { id: string };
 
 const regionOrder: string[] = Object.keys(bodyRegions);
@@ -19,19 +25,23 @@ const entryInRange = ({ familyId, from, to }: Scope) =>
   );
 
 // BR-064: vấn đề đang tracking (trạng thái hiện tại = tại ngày tạo) cộng vấn đề có lần ghi trong [from, to].
-// Thứ tự: tracking trước, rồi vùng theo danh mục bodyRegions, rồi bên.
+// Thứ tự: tracking trước, rồi vùng theo danh mục bodyRegions sau khi giải mã, rồi bên.
 export async function listSummaryPainIssues(
   tx: FamilyScopedTx,
   familyId: string,
   profileId: string,
   from: string,
   to: string,
+  crypto: FamilyEnvelopeCrypto,
 ): Promise<VisitSummaryPainIssue[]> {
-  const scope = { tx, familyId, from, to };
-  const issues = await readIssues(scope, profileId);
+  const scope = { tx, familyId, profileId, from, to };
+  const issues = await readIssues(scope, crypto);
   if (issues.length === 0) return [];
   const ids = issues.map((issue) => issue.id);
-  const [entries, exercises] = [await readEntries(scope, ids), await readExercises(scope, ids)];
+  const [entries, exercises] = [
+    await readEntries(scope, ids, crypto),
+    await readExercises(scope, ids, crypto),
+  ];
   return issues.sort(compareIssues).map(({ id, ...issue }) => ({
     ...issue,
     entries: entries.filter((entry) => entry.issueId === id).map(({ issueId: _, ...entry }) => entry),
@@ -39,12 +49,12 @@ export async function listSummaryPainIssues(
   }));
 }
 
-function readIssues(scope: Scope, profileId: string): Promise<IssueRow[]> {
+async function readIssues(scope: Scope, crypto: FamilyEnvelopeCrypto): Promise<IssueRow[]> {
   const hasEntryInRange = scope.tx
     .select({ id: painEntries.id })
     .from(painEntries)
     .where(and(eq(painEntries.painIssueId, painIssues.id), entryInRange(scope)));
-  return scope.tx
+  const rows = await scope.tx
     .select({
       id: painIssues.id,
       region: painIssues.region,
@@ -57,13 +67,19 @@ function readIssues(scope: Scope, profileId: string): Promise<IssueRow[]> {
     .where(
       and(
         eq(painIssues.familyId, scope.familyId),
-        eq(painIssues.healthProfileId, profileId),
+        eq(painIssues.healthProfileId, scope.profileId),
         or(eq(painIssues.status, 'tracking'), exists(hasEntryInRange)),
       ),
     );
+  return rows.map((row) => ({
+    id: row.id,
+    ...openPainIssueFields(crypto, scope.familyId, scope.profileId, row.id, row),
+    status: row.status,
+    resolvedOn: row.resolvedOn,
+  }));
 }
 
-async function readEntries(scope: Scope, ids: string[]) {
+async function readEntries(scope: Scope, ids: string[], crypto: FamilyEnvelopeCrypto) {
   const rows = await scope.tx
     .select()
     .from(painEntries)
@@ -71,20 +87,24 @@ async function readEntries(scope: Scope, ids: string[]) {
     .orderBy(asc(painEntries.recordedAt), asc(painEntries.id));
   const actor = await readPainActors(
     scope.tx,
-    rows.map((row) => row.createdByAccountId),
+    rows.flatMap((row) => [row.createdByAccountId]),
   );
   return rows.map((row) => ({
     issueId: row.painIssueId,
     recordedAt: row.recordedAt.toISOString(),
-    level: row.level,
-    note: row.note,
+    ...openPainEntryFields(crypto, scope.familyId, scope.profileId, row.id, row),
     createdBy: actor(row.createdByAccountId),
   }));
 }
 
-function readExercises({ tx, familyId, from, to }: Scope, ids: string[]) {
-  return tx
+async function readExercises(
+  { tx, familyId, profileId, from, to }: Scope,
+  ids: string[],
+  crypto: FamilyEnvelopeCrypto,
+) {
+  const rows = await tx
     .select({
+      id: exerciseNotes.id,
       issueId: exerciseNotes.painIssueId,
       name: exerciseNotes.name,
       source: exerciseNotes.source,
@@ -103,6 +123,10 @@ function readExercises({ tx, familyId, from, to }: Scope, ids: string[]) {
       ),
     )
     .orderBy(asc(exerciseNotes.startDate), asc(exerciseNotes.id));
+  return rows.map(({ id, ...row }) => ({
+    ...row,
+    ...openExerciseNoteFields(crypto, familyId, profileId, id, row),
+  }));
 }
 
 function compareIssues(a: IssueRow, b: IssueRow): number {

@@ -79,8 +79,18 @@ describe('Duyệt đơn thuốc/xét nghiệm và phân trang chứng từ: rout
       [documentId],
     );
     expect(rows.rows).toEqual([
-      { position: 0, name_normalized: 'duong glucophage', quantity_per_dose: '1', total_quantity: '30' },
-      { position: 1, name_normalized: 'amlodipin', quantity_per_dose: '1', total_quantity: '30' },
+      {
+        position: 0,
+        name_normalized: expect.stringMatching(/^hmac1\.[0-9a-f]{64}$/),
+        quantity_per_dose: expect.stringMatching(/^enc1\.1\./),
+        total_quantity: expect.stringMatching(/^enc1\.1\./),
+      },
+      {
+        position: 1,
+        name_normalized: expect.stringMatching(/^hmac1\.[0-9a-f]{64}$/),
+        quantity_per_dose: expect.stringMatching(/^enc1\.1\./),
+        total_quantity: expect.stringMatching(/^enc1\.1\./),
+      },
     ]);
     expect(t.objects.get(key)!.body).toEqual(PENDING_JPEG);
   });

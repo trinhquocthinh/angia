@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { ThemeProvider } from '@src/shared/theme/ThemeProvider';
+import { TextSizeProvider } from '@src/shared/accessibility/TextSizeProvider';
 import { ProfileFrame } from './ProfileFrame';
 import { AccountMenuPanel } from './AccountMenuPanel';
 import type { ProfileSession } from '../../application/ports';
@@ -123,4 +124,27 @@ it('TC-925: menu tài khoản luôn có mục Quản lý tài khoản trước �
   expect(html).toContain('Quản lý tài khoản');
   expect(html).toContain('href="/account"');
   expect(html.indexOf('Quản lý tài khoản')).toBeLessThan(html.indexOf('Đăng xuất'));
+});
+it('menu tài khoản không lặp công tắc Chữ to (đã đưa vào Quản lý tài khoản) và chủ hộ mở thẳng /profiles/$profileId', () => {
+  const html = renderToStaticMarkup(
+    <TextSizeProvider>
+      <ThemeProvider>
+        <AccountMenuPanel
+          session={{
+            ...session,
+            role: 'main',
+            family: { id: 'family', name: 'Nhà Lan', isOwner: true },
+            account: { ...session.account, healthProfileId: 'profile-1' },
+          }}
+          pending={false}
+          error={false}
+          onLogout={vi.fn()}
+        />
+      </ThemeProvider>
+    </TextSizeProvider>,
+  );
+  expect(html).not.toContain('Chữ to · Người lớn tuổi');
+  expect(html).not.toContain('role="switch"');
+  expect(html).toContain('href="/account"');
+  expect(html).toContain('href="/profiles/$profileId"');
 });

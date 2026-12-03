@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { createAccountRepository } from './createAccountRepository.js';
 import { createSessionRepository } from './createSessionRepository.js';
 
@@ -22,8 +22,7 @@ describe('Repository accounts/sessions trên PostgreSQL thật', () => {
   };
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     pool = new pg.Pool({ connectionString: db.appUrl });
     owner = new pg.Client({ connectionString: db.ownerUrl });
     await owner.connect();

@@ -41,6 +41,7 @@ const SKELETON_TABLES = [
   'extraction_spend',
   'extractions',
   'families',
+  'family_data_keys',
   'family_deletion_requests',
   'family_extraction_spend',
   'family_invitations',
@@ -65,6 +66,8 @@ const SKELETON_TABLES = [
   'profile_link_invitations',
   'push_subscriptions',
   'rate_limit_buckets',
+  'registration_events',
+  'registration_proof_uses',
   'reminder_deliveries',
   'reminder_recipients',
   'reminders',
@@ -178,6 +181,7 @@ describe('runMigrations trên PostgreSQL rỗng', () => {
     });
     for (const { table, column } of [
       ...DATA_EXPORT_WINDOW_TABLES,
+      { table: 'family_data_keys', column: '' },
       { table: 'prescription_items', column: '' },
     ]) {
       expected.push({
@@ -221,6 +225,8 @@ describe('runMigrations trên PostgreSQL rỗng', () => {
       expect(rows[0]?.bypass).toBe(false);
       await expect(app.query('SELECT count(*) FROM health_profiles')).resolves.toBeDefined();
       await expect(app.query('SELECT count(*) FROM object_purges')).resolves.toBeDefined();
+      await expect(app.query('SELECT count(*) FROM registration_events')).resolves.toBeDefined();
+      await expect(app.query('SELECT count(*) FROM registration_proof_uses')).resolves.toBeDefined();
     } finally {
       await app.end();
     }

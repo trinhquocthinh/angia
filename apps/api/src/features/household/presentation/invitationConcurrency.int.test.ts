@@ -16,7 +16,7 @@ describe('E27-S3-T3: kiểm lại lời mời sau khi chờ khoá', () => {
     for (let attempt = 0; attempt < 200; attempt++) {
       await t.owner.query('SELECT pg_stat_clear_snapshot()');
       const { rows } = await t.owner.query(
-        "SELECT 1 FROM pg_stat_activity WHERE usename=current_user||'_app' AND wait_event_type='Lock' AND query LIKE '%families%' AND query LIKE '%for update%'",
+        "SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND usename=current_user||'_app' AND wait_event_type='Lock' AND query LIKE '%families%' AND query LIKE '%for update%'",
       );
       if (rows.length) return;
       await new Promise((resolve) => setTimeout(resolve, 10));

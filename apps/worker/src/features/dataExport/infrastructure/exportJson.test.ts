@@ -8,6 +8,7 @@ it('TC-819: giữ tên DB và dữ liệu, bỏ family, khóa ảnh, hash và to
     family_id: 'f',
     image_key: 'private',
     image_sha256: 'hash',
+    location_hmac: 'hmac1.abc',
     password_hash: 'secret',
     access_token: 'secret',
     medications: [{ name: 'Thuốc', token: 'secret', sha256: 'hash' }],

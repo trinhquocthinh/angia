@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { readHouseholdMembers } from './readHouseholdMembers.js';
 import { canUnlinkStoredProfile } from '@src/features/profiles/guardians/infrastructure/canUnlinkStoredProfile.js';
 import { revokeMemberOwnershipOffers } from './revokeMemberOwnershipOffers.js';
@@ -11,7 +12,10 @@ import type { HouseholdMembershipRepository } from '../application/membershipPor
 import { releaseMemberGuardians } from './releaseMemberGuardians.js';
 import { removeStoredHouseholdMember } from './removeStoredHouseholdMember.js';
 
-export function createHouseholdMembershipRepository(db: Database): HouseholdMembershipRepository {
+export function createHouseholdMembershipRepository(
+  db: Database,
+  masterKeys: HealthMasterKeyRing,
+): HouseholdMembershipRepository {
   return {
     list: (actor) => withFamilyScope(db, actor.familyId, (tx) => readHouseholdMembers(tx, actor)),
     change: (actor, targetId, change) =>
@@ -22,11 +26,11 @@ export function createHouseholdMembershipRepository(db: Database): HouseholdMemb
         if (
           change.action === 'remove' &&
           target.healthProfileId &&
-          !(await canUnlinkStoredProfile(tx, actor.familyId, target.healthProfileId))
+          !(await canUnlinkStoredProfile(tx, actor.familyId, target.healthProfileId, masterKeys))
         )
           return { ok: false, code: 'ERR_VALIDATION' };
         if (change.action === 'remove' || change.role === 'member') {
-          const guardians = await releaseMemberGuardians(tx, actor.familyId, targetId);
+          const guardians = await releaseMemberGuardians(tx, actor.familyId, targetId, masterKeys);
           if (!guardians.ok) return guardians;
         }
         if (change.action === 'remove' || change.role === 'member')

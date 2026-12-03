@@ -924,6 +924,9 @@ export interface paths {
         200: {
           headers: {
             'Cache-Control'?: 'no-store';
+            'X-Content-Type-Options'?: 'nosniff';
+            'Content-Security-Policy'?: "default-src 'none'; sandbox";
+            'Cross-Origin-Resource-Policy'?: 'same-origin';
             'Content-Disposition'?: string;
             [name: string]: unknown;
           };
@@ -960,6 +963,25 @@ export interface paths {
         };
         /** @description ERR_VALIDATION */
         422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_RATE_LIMITED: quá giới hạn tần suất tải gói xuất */
+        429: {
+          headers: {
+            'Retry-After'?: number;
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_UPLOAD_BUSY | ERR_ENCRYPTION_KEY_UNAVAILABLE */
+        503: {
           headers: {
             [name: string]: unknown;
           };
@@ -3095,6 +3117,285 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/auth/register-challenge': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Cấp PoW SHA-256 dùng một lần, hết hạn 120 giây */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Challenge ký HMAC, purpose register */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['RegistrationProofChallenge'];
+          };
+        };
+        /** @description ERR_RATE_LIMITED: quá 10 yêu cầu/5 phút/IP */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_AUTH_UNAVAILABLE: kho rate limit hoặc proof chưa sẵn sàng */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/auth/google/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Chuyển hướng sang Google OIDC (Code + PKCE S256) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Chuyển hướng */
+        302: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/auth/google/callback': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Nhận code từ Google OIDC, đăng nhập/liên kết hoặc chuyển bước hoàn tất đăng ký */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Chuyển hướng */
+        302: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/auth/google/pending': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Đọc thông tin email và tên từ phiên chờ hoàn tất đăng ký Google */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Thông tin Google đang chờ xác nhận tạo tài khoản */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['GooglePendingSignupResponse'];
+          };
+        };
+        /** @description ERR_UNAUTHENTICATED: thiếu hoặc hết hạn phiên chờ đăng ký Google */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/auth/google/complete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Hoàn tất tạo tài khoản mới từ Google OIDC (tuổi, pháp lý, lời mời) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CompleteGoogleSignupRequest'];
+        };
+      };
+      responses: {
+        /** @description Tài khoản đã tạo và cookie phiên angia_session đã đặt */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['CompleteGoogleSignupResponse'];
+          };
+        };
+        /** @description ERR_UNAUTHENTICATED: phiên chờ Google không hợp lệ hoặc đã hết hạn */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_FORBIDDEN: sai Origin/JSON; ERR_REGISTRATION_CLOSED; ERR_ACCOUNT_LOCKED: tài khoản bị khoá */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_NOT_FOUND: lời mời không tồn tại hoặc đã hết hạn */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_DELETION_PENDING; ERR_EMAIL_TAKEN; ERR_LEGAL_VERSION_OUTDATED */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_REQUEST_TOO_LARGE: body vượt quá 1 MiB */
+        413: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_VALIDATION: dữ liệu không hợp lệ */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_RATE_LIMITED: attempt 10/5 phút/IP; quota account mới trượt dùng chung 2/5 phút, 5/giờ, 10/24 giờ/IP */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_AUTH_UNAVAILABLE: kho giới hạn đăng ký gián đoạn */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/me/email': {
     parameters: {
       query?: never;
@@ -4030,7 +4331,7 @@ export interface paths {
             'application/json': components['schemas']['RegisterAccountResponse'];
           };
         };
-        /** @description ERR_FORBIDDEN: thiếu/sai Origin hoặc không phải JSON; ERR_REGISTRATION_CLOSED: chưa mở đăng ký và không có lời mời hợp lệ */
+        /** @description ERR_FORBIDDEN: Origin/JSON sai hoặc PoW thiếu/sai/hết hạn/đã dùng; ERR_REGISTRATION_CLOSED: chưa mở đăng ký và không có lời mời hợp lệ */
         403: {
           headers: {
             [name: string]: unknown;
@@ -4075,7 +4376,7 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse'];
           };
         };
-        /** @description ERR_RATE_LIMITED: vượt 5 request/IP/giờ; header Retry-After là số giây nguyên tới hết cửa sổ */
+        /** @description ERR_RATE_LIMITED: attempt 10/5 phút/IP; quota account mới trượt dùng chung local/Google 2/5 phút, 5/giờ, 10/24 giờ/IP; kèm Retry-After */
         429: {
           headers: {
             [name: string]: unknown;
@@ -6365,6 +6666,24 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse'];
           };
         };
+        /** @description ERR_RATE_LIMITED: quá giới hạn tần suất tải ảnh chứng từ */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_UPLOAD_BUSY | ERR_ENCRYPTION_KEY_UNAVAILABLE */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
       };
     };
     put?: never;
@@ -6432,6 +6751,24 @@ export interface paths {
         };
         /** @description ERR_CONSENT_REQUIRED: hồ sơ chưa đồng thuận hoặc đã rút đồng thuận */
         409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_RATE_LIMITED: quá giới hạn tần suất tải ảnh chứng từ */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_UPLOAD_BUSY | ERR_ENCRYPTION_KEY_UNAVAILABLE */
+        503: {
           headers: {
             [name: string]: unknown;
           };
@@ -13794,6 +14131,42 @@ export interface paths {
     };
     trace?: never;
   };
+  '/api/browser-policy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Cấu hình trình duyệt theo môi trường runtime (cờ Inspect và mã đo lường GA4) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Cấu hình giao diện công khai, không chứa dữ liệu sức khỏe */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['BrowserPolicy'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -13901,6 +14274,57 @@ export interface components {
       /** @enum {string} */
       storage: 'ok' | 'down';
     };
+    RegistrationProofChallenge: {
+      parameters: {
+        /** @enum {string} */
+        algorithm: 'SHA-256';
+        nonce: string;
+        salt: string;
+        /** @enum {number} */
+        cost: 1;
+        /** @enum {number} */
+        keyLength: 32;
+        /** @enum {string} */
+        keyPrefix: '000';
+        expiresAt: number;
+        data: {
+          /** @enum {string} */
+          purpose: 'register';
+          jti: string;
+        };
+      };
+      signature: string;
+    };
+    GooglePendingSignupResponse: {
+      /** Format: email */
+      email: string;
+      displayName: string;
+    };
+    CompleteGoogleSignupResponse: {
+      account: {
+        /** Format: uuid */
+        id: string;
+        displayName: string;
+        /** Format: uuid */
+        familyId: string | null;
+      };
+      session: {
+        csrfToken: string;
+        /** Format: date-time */
+        expiresAt: string;
+      };
+    };
+    CompleteGoogleSignupRequest: {
+      displayName: string;
+      ageConfirmed: boolean;
+      invitationToken?: string;
+      legalAcceptance: {
+        /** Format: uuid */
+        termsVersionId: string;
+        /** Format: uuid */
+        privacyVersionId: string;
+      };
+    };
     AccountEmailResponse: {
       email: string | null;
       emailVerified: boolean;
@@ -13981,6 +14405,15 @@ export interface components {
         privacyVersionId: string;
       };
       invitationToken?: string;
+      registrationProof?: components['schemas']['RegistrationProof'];
+    };
+    RegistrationProof: {
+      challenge: components['schemas']['RegistrationProofChallenge'];
+      solution: {
+        counter: number;
+        derivedKey: string;
+        time?: number;
+      };
     };
     MeContextResponse: {
       account: {
@@ -14001,11 +14434,12 @@ export interface components {
       role: 'main' | 'member' | null;
       csrfToken: string;
       /** @enum {string} */
-      authMethod: 'local' | 'oidc';
+      authMethod: 'local' | 'oidc' | 'google';
       hasLocalCredential: boolean;
       emailStatus: components['schemas']['AccountEmailResponse'];
       /** Format: date-time */
       onboardingCompletedAt: string | null;
+      hasMedicationData?: boolean;
       features: {
         redactionSuggestions: boolean;
         localEnrollmentEnabled: boolean;
@@ -14577,7 +15011,7 @@ export interface components {
     };
     DeleteDocumentRequest: {
       /** @enum {string} */
-      confirm: 'XÓA';
+      confirm: 'XOÁ' | 'XÓA';
     };
     ManualRecordsResponse: {
       measurements: components['schemas']['Measurement'][];
@@ -15809,6 +16243,10 @@ export interface components {
       /** Format: date */
       endDate?: string | null;
       note?: string;
+    };
+    BrowserPolicy: {
+      blockInspect: boolean;
+      gaMeasurementId: string | null;
     };
   };
   responses: never;

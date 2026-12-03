@@ -12,7 +12,7 @@ export function createDataExportDependencies(
   db: Database,
   boss: PgBoss,
   s3: S3Client,
-  config: Pick<ApiConfig, 'SESSION_COOKIE_SECRET' | 'S3_BUCKET'>,
+  config: Pick<ApiConfig, 'SESSION_COOKIE_SECRET' | 'S3_BUCKET' | 'healthDataMasterKeys'>,
 ): DataExportDependencies {
   return {
     repository: createDataExportRepository(db, boss, {
@@ -21,6 +21,7 @@ export function createDataExportDependencies(
       now: Date.now,
     }),
     reader: createS3ObjectReader(s3, config.S3_BUCKET),
+    masterKeys: config.healthDataMasterKeys,
     now: () => new Date(),
   };
 }

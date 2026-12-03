@@ -1,8 +1,14 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
+import { openNumeric } from '@src/shared/crypto/clinicalCryptoHelpers.js';
 import { sql } from 'drizzle-orm';
 import type { TimelineSourceQuery } from '../application/ports.js';
 import { queryTimelineSource, type TimelineScope } from './queryTimelineSource.js';
 
-export function listTimelineTemperatures(scope: TimelineScope, query: TimelineSourceQuery) {
+export function listTimelineTemperatures(
+  scope: TimelineScope,
+  query: TimelineSourceQuery,
+  crypto: FamilyEnvelopeCrypto,
+) {
   return queryTimelineSource(
     scope,
     query,
@@ -14,5 +20,22 @@ export function listTimelineTemperatures(scope: TimelineScope, query: TimelineSo
     FROM temperature_readings t
     WHERE t.family_id=${scope.familyId} AND t.health_profile_id=${scope.profileId}
   `,
+    (row) => {
+      const data = row.data as { celsius: string };
+      return {
+        ...row,
+        data: {
+          celsius: openNumeric(
+            crypto,
+            scope.familyId,
+            scope.profileId,
+            'temperature_readings',
+            String(row.id),
+            'celsius',
+            data.celsius,
+          ),
+        },
+      };
+    },
   );
 }

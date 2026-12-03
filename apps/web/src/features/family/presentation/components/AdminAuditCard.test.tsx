@@ -23,7 +23,7 @@ it('TC-841: bộ lọc đầy đủ 23 loại và trạng thái rỗng', () => {
     'Áp dụng',
     'Xoá lọc',
     'Chưa có sự kiện nào khớp bộ lọc.',
-    'admin-history.svg',
+    '/images/admin/audit-history-3d.png',
   ])
     expect(html).toContain(text);
   expect(html.match(/<option/g)).toHaveLength(24);

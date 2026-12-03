@@ -1,6 +1,6 @@
 import type { Account, Family } from '../../application/ports';
 import { AdminCardHeading } from './AdminCardHeading';
-import { AdminIcon } from './AdminIcon';
+import { AdminClayIcon } from './AdminClayIcon';
 import { FamilyCard } from './FamilyCard';
 
 export function FamilyCards({
@@ -19,7 +19,7 @@ export function FamilyCards({
     >
       <AdminCardHeading
         id="families-title"
-        icon={<AdminIcon name="family_restroom" />}
+        icon={<AdminClayIcon name="families" size={40} />}
         title="Nhóm gia đình"
         aside={
           <span className="shrink-0 rounded-full bg-secondary-container px-3 py-1 text-caption font-semibold text-on-secondary-container tabular-nums">

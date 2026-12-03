@@ -1,6 +1,7 @@
 import type { Account, Family } from '../../application/ports';
 import { AccountsTable } from './AccountsTable';
 import { AdminCardHeading } from './AdminCardHeading';
+import { AdminClayIcon } from './AdminClayIcon';
 import { AdminIcon } from './AdminIcon';
 
 export function AccountsPanel({
@@ -22,7 +23,7 @@ export function AccountsPanel({
       <div className="flex flex-col items-stretch justify-between gap-3 p-5 pb-3 sm:flex-row sm:items-center sm:p-6 sm:pb-3">
         <AdminCardHeading
           id="accounts-title"
-          icon={<AdminIcon name="manage_accounts" />}
+          icon={<AdminClayIcon name="accounts" size={40} />}
           title="Tài khoản người dùng"
           aside={
             <span className="shrink-0 rounded-full bg-secondary-container px-3 py-1 text-caption font-semibold text-on-secondary-container tabular-nums">

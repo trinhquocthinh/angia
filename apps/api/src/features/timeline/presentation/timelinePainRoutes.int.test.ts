@@ -6,6 +6,7 @@ import { seedTimelineData } from '@src/shared/test/seedTimelineData.js';
 import { seedTimelinePainData } from '@src/shared/test/seedTimelinePainData.js';
 import { linkAccount } from '@src/shared/test/seedSelfProfileData.js';
 import { confirmConsentByAttestation } from '@src/shared/test/confirmConsentByAttestation.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import type { SeededSession } from '@src/shared/test/seedAuthFixtures.js';
 
 const painKinds = new Set(['pain_entry', 'pain_issue_status', 'exercise_started']);
@@ -92,10 +93,36 @@ describe('Dòng thời gian ba loại sổ đau nhức (SPEC-049 v0.3)', () => {
     await confirmConsentByAttestation(t, f.main, child.id);
     const childPain = await seedTimelinePainData(t, { familyId: f.familyId, profileId: child.id });
     const motherPain = await seedTimelinePainData(t, { familyId: f.familyId, profileId: f.profile.id });
+    const measId = randomUUID();
+    const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
     await t.owner.query(
       `INSERT INTO measurements(id,family_id,health_profile_id,kind,measured_on,systolic,diastolic,manual_without_source)
-       VALUES ($1,$2,$3,'blood_pressure','2026-10-30',120,80,true)`,
-      [randomUUID(), f.familyId, child.id],
+       VALUES ($1,$2,$3,'blood_pressure','2026-10-30',$4,$5,true)`,
+      [
+        measId,
+        f.familyId,
+        child.id,
+        crypto.sealColumn(
+          {
+            familyId: f.familyId,
+            ownerId: child.id,
+            table: 'measurements',
+            rowId: measId,
+            column: 'systolic',
+          },
+          '120',
+        ),
+        crypto.sealColumn(
+          {
+            familyId: f.familyId,
+            ownerId: child.id,
+            table: 'measurements',
+            rowId: measId,
+            column: 'diastolic',
+          },
+          '80',
+        ),
+      ],
     );
     const childPage = await read(f.main, `/api/health-profiles/${child.id}/timeline`);
     expect(childPage.items.map((e) => e.kind)).not.toContain('measurement');

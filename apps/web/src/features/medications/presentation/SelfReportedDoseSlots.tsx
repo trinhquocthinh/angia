@@ -17,6 +17,7 @@ export function SelfReportedDoseSlots({
         <fieldset
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={error ? 'supplement-slots-error' : undefined}
+          className="w-full min-w-0 max-w-full border-0 p-0"
         >
           <legend className="mb-2 text-caption font-bold tracking-wider text-text-secondary uppercase">
             Buổi dùng *

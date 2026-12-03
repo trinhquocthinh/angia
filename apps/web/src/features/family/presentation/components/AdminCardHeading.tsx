@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-// Tiêu đề chung của các thẻ quản trị: ô icon, tên thẻ và phần phụ bên phải (số đếm, tháng, nút phụ).
+// Tiêu đề chung của các thẻ quản trị: icon 3D bên trái, tên thẻ Newsreader và phần phụ bên phải.
 export function AdminCardHeading({
   id,
   icon,
@@ -15,7 +15,7 @@ export function AdminCardHeading({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+        <span className="flex shrink-0 items-center justify-center" aria-hidden="true">
           {icon}
         </span>
         <h2 id={id} className="auth-heading m-0 text-heading-2 font-semibold text-accent">

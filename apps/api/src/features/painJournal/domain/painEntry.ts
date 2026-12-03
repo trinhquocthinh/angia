@@ -31,6 +31,7 @@ export function preparePainEntry(
     !Number.isInteger(level) ||
     level < 1 ||
     level > 10 ||
+    (note !== null && note.length > 500) ||
     !Number.isFinite(timestamp) ||
     timestamp > now ||
     (issue.status === 'resolved' &&

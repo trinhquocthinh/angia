@@ -44,7 +44,7 @@ export function TodayDoses({ session, target }: { session: ProfileSession; targe
     );
   if (!query.data.length) return <TodayNotice kind="empty" main={main} profileId={target.profile.id} />;
   return (
-    <ul className="grid items-stretch gap-4 md:grid-cols-2">
+    <ul className="elder-single-col grid items-stretch gap-4 md:grid-cols-2">
       {query.data.map((reminder) => (
         <li key={reminder.id}>
           <DoseSlotCard key={reminder.id} reminder={reminder} session={session} />

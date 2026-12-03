@@ -90,10 +90,10 @@ describe('Phê duyệt tạo đợt thuốc nguyên tử và cô lập gia đìn
     expect(await courses(f.profile.id)).toEqual([
       {
         prescription_item_id: body.prescription!.items[0]!.id,
-        name: 'Amlodipin',
-        name_normalized: 'amlodipin',
-        quantity_per_dose: '1',
-        dose_unit: 'viên',
+        name: expect.stringMatching(/^enc1\.1\./),
+        name_normalized: expect.stringMatching(/^hmac1\.[0-9a-f]{64}$/),
+        quantity_per_dose: expect.stringMatching(/^enc1\.1\./),
+        dose_unit: expect.stringMatching(/^enc1\.1\./),
         slots: ['morning'],
         start_date: '2026-10-01',
         end_date: '2026-10-30',
@@ -102,9 +102,9 @@ describe('Phê duyệt tạo đợt thuốc nguyên tử và cô lập gia đìn
       },
       {
         prescription_item_id: body.prescription!.items[1]!.id,
-        name: 'Metformin',
-        name_normalized: 'metformin',
-        quantity_per_dose: '0.5',
+        name: expect.stringMatching(/^enc1\.1\./),
+        name_normalized: expect.stringMatching(/^hmac1\.[0-9a-f]{64}$/),
+        quantity_per_dose: expect.stringMatching(/^enc1\.1\./),
         dose_unit: null,
         slots: ['morning', 'evening'],
         start_date: '2026-10-01',
@@ -144,7 +144,11 @@ describe('Phê duyệt tạo đợt thuốc nguyên tử và cô lập gia đìn
     const body = (await response.json()) as ApprovedDocumentResponse;
     expect(body.prescription!.items[0]).toMatchObject({ quantityPerDose: null, externalUse: true });
     expect(await courses(f.profile.id)).toEqual([
-      expect.objectContaining({ name: 'Betamethason', quantity_per_dose: null, end_date: '2026-10-07' }),
+      expect.objectContaining({
+        name: expect.stringMatching(/^enc1\.1\./),
+        quantity_per_dose: null,
+        end_date: '2026-10-07',
+      }),
     ]);
   });
 
@@ -158,7 +162,11 @@ describe('Phê duyệt tạo đợt thuốc nguyên tử và cô lập gia đìn
     const response = await f.approve({ ...prescription, items: [asNeeded] });
     expect(response.status).toBe(200);
     expect(await courses(f.profile.id)).toEqual([
-      expect.objectContaining({ name: 'Hydrocortison', slots: ['as_needed'], quantity_per_dose: null }),
+      expect.objectContaining({
+        name: expect.stringMatching(/^enc1\.1\./),
+        slots: ['as_needed'],
+        quantity_per_dose: null,
+      }),
     ]);
   });
 
@@ -175,7 +183,7 @@ describe('Phê duyệt tạo đợt thuốc nguyên tử và cô lập gia đìn
   it('lỗi ghi đợt rollback cả đơn + dòng thuốc, chứng từ chưa approved', async () => {
     const f = await fixture();
     await t.owner.query(
-      `ALTER TABLE medication_courses ADD CONSTRAINT test_course_write_failure CHECK (name <> 'Rollback')`,
+      `ALTER TABLE medication_courses ADD CONSTRAINT test_course_write_failure CHECK (slots <> ARRAY['morning', 'evening']) NOT VALID`,
     );
     try {
       const data = {

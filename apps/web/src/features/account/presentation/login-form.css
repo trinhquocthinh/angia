@@ -111,6 +111,9 @@
   border-radius: 16px;
   background: var(--color-login-accent);
   color: var(--color-login-on-accent);
+  font-size: var(--font-body);
+  font-weight: 600;
+  line-height: var(--line-body);
   box-shadow: 0 6px 18px color-mix(in srgb, var(--color-overlay) 18%, transparent);
 }
 .login-screen .login-submit:hover {
@@ -139,24 +142,40 @@
   font-size: var(--font-body);
   line-height: var(--line-body);
 }
-.login-authentik {
+.login-sso-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 339px) {
+  .login-sso-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.login-sso-btn {
   display: flex;
   min-height: 56px;
+  min-width: 0;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-login-border) 70%, transparent);
   border-radius: 16px;
   background: var(--color-login-input);
+  color: var(--color-login-ink);
   font-size: var(--font-body);
   font-weight: 600;
   line-height: var(--line-body);
   text-align: center;
+  transition: background-color var(--motion-fast) var(--motion-ease-out);
 }
-.login-authentik picture {
+.login-sso-btn:hover {
+  background: color-mix(in srgb, var(--color-login-input) 75%, var(--color-login-border));
+}
+.login-sso-btn picture,
+.login-sso-btn img {
   flex-shrink: 0;
-}
-.login-authentik img {
   display: block;
 }
 .login-registration {

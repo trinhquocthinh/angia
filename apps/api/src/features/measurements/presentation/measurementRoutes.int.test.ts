@@ -4,6 +4,7 @@ import type { HealthProfile, MeasurementPage, MeasurementSeries } from '@angia/c
 import { expectCrossFamilyDenied } from '@src/shared/test/expectCrossFamilyDenied.js';
 import { confirmConsentByAttestation } from '@src/shared/test/confirmConsentByAttestation.js';
 import type { SeededSession } from '@src/shared/test/seedAuthFixtures.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 
 type Seed = { measuredOn: string; measuredTime?: string | null; createdAt?: string };
@@ -29,11 +30,23 @@ describe('API số đo: phân trang F09a và chuỗi theo tuần SPEC-020 (E5-S1
   };
   const insertBloodPressure = async (familyId: string, profileId: string, seed: Seed) => {
     const id = randomUUID();
+    const crypto = await loadTestFamilyCrypto(t.owner, familyId, t.masterKeys);
+    const seal = (col: string, val: string) =>
+      crypto.sealColumn({ familyId, ownerId: profileId, table: 'measurements', rowId: id, column: col }, val);
     await t.owner.query(
       `INSERT INTO measurements (id, family_id, health_profile_id, kind, measured_on, measured_time,
          systolic, diastolic, manual_without_source, created_at)
-       VALUES ($1, $2, $3, 'blood_pressure', $4, $5, 130, 85, true, COALESCE($6::timestamptz, now()))`,
-      [id, familyId, profileId, seed.measuredOn, seed.measuredTime ?? null, seed.createdAt ?? null],
+       VALUES ($1, $2, $3, 'blood_pressure', $4, $5, $6, $7, true, COALESCE($8::timestamptz, now()))`,
+      [
+        id,
+        familyId,
+        profileId,
+        seed.measuredOn,
+        seed.measuredTime == null ? null : seal('measured_time', seed.measuredTime),
+        seal('systolic', '130'),
+        seal('diastolic', '85'),
+        seed.createdAt ?? null,
+      ],
     );
     return id;
   };
@@ -140,13 +153,20 @@ describe('API số đo: phân trang F09a và chuỗi theo tuần SPEC-020 (E5-S1
     ]);
   });
 
-  it('TC-059 — 126 mg/dL hiển thị 7.0 mmol/L; DB giữ nguyên 126 mg/dL', async () => {
+  it('TC-059 — 126 mg/dL hiển thị 7.0 mmol/L; DB lưu ciphertext enc1. của 126 mg/dL', async () => {
     const f = await fixture();
+    const glucoseId = randomUUID();
+    const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
+    const seal = (col: string, val: string) =>
+      crypto.sealColumn(
+        { familyId: f.familyId, ownerId: f.profile.id, table: 'measurements', rowId: glucoseId, column: col },
+        val,
+      );
     await t.owner.query(
       `INSERT INTO measurements (id, family_id, health_profile_id, kind, measured_on, glucose_value,
          glucose_unit, manual_without_source)
-       VALUES ($1, $2, $3, 'blood_glucose', '2026-10-05', 126, 'mg/dL', true)`,
-      [randomUUID(), f.familyId, f.profile.id],
+       VALUES ($1, $2, $3, 'blood_glucose', '2026-10-05', $4, $5, true)`,
+      [glucoseId, f.familyId, f.profile.id, seal('glucose_value', '126'), seal('glucose_unit', 'mg/dL')],
     );
     const series = await getJson<MeasurementSeries>(
       f.main,
@@ -164,7 +184,8 @@ describe('API số đo: phân trang F09a và chuỗi theo tuần SPEC-020 (E5-S1
       'SELECT glucose_value, glucose_unit FROM measurements WHERE health_profile_id = $1',
       [f.profile.id],
     );
-    expect(stored.rows).toEqual([{ glucose_value: '126', glucose_unit: 'mg/dL' }]);
+    expect(stored.rows[0].glucose_value).toMatch(/^enc1\.1\./);
+    expect(stored.rows[0].glucose_unit).toMatch(/^enc1\.1\./);
   });
 
   it('TC-250 — cửa sổ: from > to, quá 366 ngày, thiếu kind/from → 422; đúng 366 ngày hợp lệ', async () => {

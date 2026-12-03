@@ -197,6 +197,10 @@ const ERROR_CATALOG = {
     status: 503,
     message: 'Hệ thống xác thực đang bận hoặc tạm gián đoạn. Vui lòng thử lại sau.',
   },
+  ERR_ENCRYPTION_KEY_UNAVAILABLE: {
+    status: 503,
+    message: 'Khóa bảo vệ dữ liệu chưa sẵn sàng hoặc đang được xoay vòng. Vui lòng thử lại sau.',
+  },
   ERR_INTERNAL: { status: 500, message: 'Đã xảy ra lỗi nội bộ hệ thống. Vui lòng thử lại sau.' },
 } as const;
 

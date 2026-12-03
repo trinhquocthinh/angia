@@ -148,6 +148,8 @@ it('chủ hộ thấy ô chọn hồ sơ cần tải và tài khoản chỉ OIDC
   expect(waitingHtml).not.toContain('account-lock-3d.svg');
   expect(waitingHtml).not.toContain('Xoá tài khoản');
   expect(waitingHtml).not.toContain('account-shield-danger-3d.svg');
+  expect(waitingHtml).not.toContain('Thêm email');
+  expect(waitingHtml).not.toContain('Đổi email');
   expect(waitingHtml).toContain(
     'Bạn chưa xác minh email. Nếu quên mật khẩu, bạn sẽ không lấy lại được tài khoản.',
   );

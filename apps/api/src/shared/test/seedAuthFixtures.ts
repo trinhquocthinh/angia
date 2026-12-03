@@ -1,3 +1,4 @@
+import { deriveDomainSecretString } from '@src/shared/crypto/deriveDomainSecret.js';
 import { seedLegalAcceptance } from './seedLegalAcceptance.js';
 import { randomUUID } from 'node:crypto';
 import { serializeSigned } from 'hono/utils/cookie';
@@ -51,6 +52,13 @@ export async function seedSession(
     csrf,
     new Date(Date.now() + expiresInMs),
   ]);
-  const cookie = (await serializeSigned('angia_session', id, TEST_COOKIE_SECRET)).split(';')[0] ?? '';
+  const cookie =
+    (
+      await serializeSigned(
+        'angia_session',
+        id,
+        deriveDomainSecretString(TEST_COOKIE_SECRET, 'angia:session-cookie:v1'),
+      )
+    ).split(';')[0] ?? '';
   return { id, accountId, csrf, cookie };
 }

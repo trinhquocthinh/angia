@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
+import { TEST_WORKER_MASTER_KEYS } from '@src/shared/test/workerTestMasterKeys.js';
 import { sendReminders } from '../application/sendReminders.js';
 import type { DeliveryRepository } from '../application/ports.js';
 import { createDeliveryRepository } from './createDeliveryRepository.js';
@@ -22,7 +23,7 @@ describe('Gửi lời nhắc theo thiết bị trên PostgreSQL thật, role app
   let repository: DeliveryRepository;
   beforeAll(async () => {
     fx = await createSanitizePgFixture();
-    repository = createDeliveryRepository(fx.pool, randomUUID);
+    repository = createDeliveryRepository(fx.pool, randomUUID, TEST_WORKER_MASTER_KEYS);
   });
   afterAll(async () => {
     await fx?.close();

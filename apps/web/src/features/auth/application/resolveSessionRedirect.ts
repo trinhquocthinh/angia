@@ -14,7 +14,7 @@ export function resolveSessionRedirect(
   if (session && hasPendingInvitation) return '/invite';
   if (pathname === '/forgot-password' || pathname === '/reset-password') return null;
   if (session && (pathname === '/account' || pathname === '/help')) return null;
-  const isAccountRoute = pathname === '/login' || pathname === '/register';
+  const isAccountRoute = pathname === '/login' || pathname === '/register' || pathname === '/register/google';
   if (!session) return isAccountRoute ? null : '/login';
   if (pathname === '/admin') {
     if (session.account.isSystemAdmin) return null;

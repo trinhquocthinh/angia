@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test';
+import { registrationChallengeFixture } from './registrationChallengeFixture.js';
 export const currentLegal = {
   terms: {
     id: '11111111-1111-4111-8111-111111111111',
@@ -35,6 +36,8 @@ export async function accountFixture(page: Page) {
 }
 async function accountRoute(route: Route, state: Awaited<ReturnType<typeof accountFixture>>) {
   const path = new URL(route.request().url()).pathname;
+  if (path === '/api/auth/register-challenge')
+    return route.fulfill({ json: await registrationChallengeFixture() });
   if (path === '/api/me') {
     state.meReads++;
     return route.fulfill({

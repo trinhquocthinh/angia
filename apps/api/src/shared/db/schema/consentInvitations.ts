@@ -35,10 +35,6 @@ export const consentInvitations = pgTable(
       'consent_invitations_response_complete',
       sql`(${t.decision} IS NULL AND ${t.respondentName} IS NULL AND ${t.basis} IS NULL AND ${t.respondedAt} IS NULL) OR (${t.decision} IS NOT NULL AND ${t.respondentName} IS NOT NULL AND ${t.basis} IS NOT NULL AND ${t.respondedAt} IS NOT NULL)`,
     ),
-    check(
-      'consent_invitations_name_valid',
-      sql`${t.respondentName} IS NULL OR (char_length(btrim(${t.respondentName})) BETWEEN 1 AND 60 AND ${t.respondentName} = btrim(${t.respondentName}))`,
-    ),
     ...selfReadOnlyPolicies(),
     selfIsolationPolicy('profile_id'),
   ],

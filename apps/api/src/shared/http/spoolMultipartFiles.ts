@@ -1,3 +1,9 @@
+import {
+  buildAngiae01SpoolAadPrefix,
+  createAngiae01DecryptStream,
+  createAngiae01EncryptStream,
+} from '@angia/crypto';
+import { createSecretKey, randomBytes, randomUUID } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -41,8 +47,8 @@ interface ParseState {
   failure: SpoolFailure['code'] | null;
 }
 
-// Nhận multipart theo luồng, ghi từng tệp ra thư mục tạm 0700 thay vì parse cả body vào RAM
-// (lô 10 × 10 MiB = 100 MiB, nhân số người tải đồng thời, dễ vượt mem_limit 256 MB của API). Lô quá số tệp hoặc body quá trần dừng đọc ngay.
+// Nhận multipart theo luồng, mã hóa từng khối bằng khóa RAM ngẫu nhiên khi ghi xuống thư mục tạm 0700
+// (chống đọc trộm /tmp; lô 10 × 10 MiB không chiếm RAM tiến trình API). Lô quá số tệp hoặc body quá trần dừng đọc ngay.
 export async function spoolMultipartFiles(request: Request, limits: SpoolLimits): Promise<SpoolOutcome> {
   if (Number(request.headers.get('content-length') ?? 0) > limits.maxBodyBytes) {
     void request.body?.cancel().catch(() => undefined);
@@ -51,9 +57,13 @@ export async function spoolMultipartFiles(request: Request, limits: SpoolLimits)
   const parser = createParser(request.headers.get('content-type'), limits);
   if (!request.body || !parser) return { ok: false, code: 'ERR_VALIDATION' };
   const dir = await mkdtemp(join(tmpdir(), UPLOAD_DIR_PREFIX));
-  const dispose = () => rm(dir, { recursive: true, force: true });
+  let disposed = false;
+  const dispose = async () => {
+    disposed = true;
+    await rm(dir, { recursive: true, force: true });
+  };
   try {
-    const parsed = await parse(request.body, parser, dir, limits, request.signal);
+    const parsed = await parse(request.body, parser, dir, limits, request.signal, () => disposed);
     if (parsed.failure) {
       await dispose();
       return { ok: false, code: parsed.failure };
@@ -89,11 +99,12 @@ async function parse(
   dir: string,
   limits: SpoolLimits,
   signal: AbortSignal,
+  isDisposed: () => boolean,
 ): Promise<ParseState> {
   const state: ParseState = { files: [], fields: {}, failure: null };
   parser.on('file', (name, stream, info) => {
     if (name !== limits.fieldName || state.failure) return void stream.resume();
-    const file = spoolFile(stream, join(dir, String(state.files.length)), info.filename ?? '');
+    const file = spoolFile(stream, join(dir, String(state.files.length)), info.filename ?? '', isDisposed);
     void file.catch(() => undefined); // Gắn xử lý lỗi ngay, rồi thu kết quả bằng allSettled ở dưới.
     state.files.push(file);
   });
@@ -127,10 +138,19 @@ async function parse(
   return state;
 }
 
-async function spoolFile(stream: Readable, path: string, fileName: string): Promise<SpooledFile> {
+async function spoolFile(
+  stream: Readable,
+  path: string,
+  fileName: string,
+  isDisposed: () => boolean,
+): Promise<SpooledFile> {
   const head: Buffer[] = [];
   let headBytes = 0;
   let sizeBytes = 0;
+  const rawKey = randomBytes(32);
+  const spoolKey = createSecretKey(rawKey);
+  rawKey.fill(0);
+  const aadPrefixBytes = buildAngiae01SpoolAadPrefix(randomUUID());
   const measure = new Transform({
     transform(chunk: Buffer, _encoding, callback) {
       sizeBytes += chunk.length;
@@ -142,7 +162,15 @@ async function spoolFile(stream: Readable, path: string, fileName: string): Prom
       callback(null, chunk);
     },
   });
-  await pipeline(stream, measure, createWriteStream(path, { mode: 0o600 }));
-  const open = () => Readable.toWeb(createReadStream(path)) as ReadableStream<Uint8Array>;
+  const encrypt = createAngiae01EncryptStream({ dekVersion: 0, key: spoolKey, aadPrefixBytes });
+  await pipeline(stream, measure, encrypt, createWriteStream(path, { mode: 0o600 }));
+  const open = () => {
+    if (isDisposed()) throw new Error('Tệp tạm đã bị dọn khỏi đĩa.');
+    const src = createReadStream(path);
+    const decrypt = createAngiae01DecryptStream({ key: spoolKey, aadPrefixBytes });
+    src.on('error', (err) => decrypt.destroy(err));
+    decrypt.on('close', () => src.destroy());
+    return Readable.toWeb(src.pipe(decrypt)) as ReadableStream<Uint8Array>;
+  };
   return { fileName, sizeBytes, head: Buffer.concat(head), open };
 }

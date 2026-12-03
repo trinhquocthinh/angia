@@ -104,7 +104,7 @@ describe('SPEC-073: ràng buộc và hàm dọn tài khoản an toàn', () => {
   it('TC-830: mật khẩu đổi giữa lúc xác nhận và xoá → rollback cả phần rời nhà', async () => {
     const f = await accountDeletionFixture(t);
     const before = await accountDeletionSnapshot(t, f.member.accountId);
-    const result = await createAccountDeletions(t.database, t.boss).deleteAccount({
+    const result = await createAccountDeletions(t.database, t.boss, t.masterKeys).deleteAccount({
       accountId: f.member.accountId,
       expectedCredentialVersion: 999,
       usernameHash: 'stale',
@@ -170,6 +170,24 @@ describe('SPEC-073: ràng buộc và hàm dọn tài khoản an toàn', () => {
     await expectAccountTombstone(t, f.member.accountId);
     await expect(
       t.owner.query('UPDATE accounts SET onboarding_completed_at=now() WHERE id=$1', [f.member.accountId]),
+    ).rejects.toMatchObject({ code: '23514', constraint: 'accounts_deleted_anonymized' });
+  });
+
+  it('xoá tài khoản có cả local credential lẫn google_subject đặt google_subject về NULL', async () => {
+    const f = await accountDeletionFixture(t);
+    await t.owner.query("UPDATE accounts SET google_subject='google-sub-del' WHERE id=$1", [
+      f.member.accountId,
+    ]);
+    expect((await requestAccountDeletion(t, f.member)).status).toBe(204);
+    await expectAccountTombstone(t, f.member.accountId);
+    expect(
+      (await t.owner.query('SELECT google_subject FROM accounts WHERE id=$1', [f.member.accountId])).rows[0]
+        .google_subject,
+    ).toBeNull();
+    await expect(
+      t.owner.query("UPDATE accounts SET google_subject='google-sub-again' WHERE id=$1", [
+        f.member.accountId,
+      ]),
     ).rejects.toMatchObject({ code: '23514', constraint: 'accounts_deleted_anonymized' });
   });
 });

@@ -1,0 +1,68 @@
+# AN GIA — Sổ sức khỏe cho cả gia đình
+
+> AN GIA là ứng dụng web sổ sức khỏe gia đình dành cho người dùng tại Việt Nam, giúp biến tờ đơn thuốc giấy (kể cả đơn khám tư, ngoài BHYT) thành lịch nhắc dùng thuốc theo buổi và lưu trữ chỉ số sức khỏe cho nhiều thế hệ trên cùng một không gian nhà cô lập dữ liệu. Khẩu hiệu: “Chăm chút từng thói quen, chở che từng thế hệ.”
+
+## Thông tin tổng quan
+
+- Tên sản phẩm: AN GIA
+- Phiên bản hiện hành: v1.1.0 (cập nhật ngày 02/12/2026)
+- Đơn vị kiểm soát và vận hành dữ liệu: QoLgroup
+- Địa chỉ: Safira Khang Điền, 454 Võ Chí Công, Phường Long Trường, Thủ Đức, TP. Hồ Chí Minh, Việt Nam
+- Thư điện tử liên hệ: koolmaster1408@gmail.com
+- Ngôn ngữ & khu vực phục vụ: Tiếng Việt (vi-VN), Việt Nam
+- Chi phí hiện tại: Miễn phí (0 VND), không quảng cáo, không cookie theo dõi hành vi
+
+## Đối tượng sử dụng & 3 vai trò trong gia đình
+
+Mỗi tài khoản thuộc tối đa một gia đình tại một thời điểm và phân quyền rõ ràng:
+
+1. **Chủ hộ**: Người lập nhà (từ đủ 18 tuổi), mời người thân, quản lý hồ sơ, chuyển quyền Chủ hộ và yêu cầu xóa nhà khi chỉ còn một mình.
+2. **Đồng quản lý**: Người cùng chăm sóc (vợ/chồng, anh chị em), có quyền xem, sửa hồ sơ, quản lý thành viên và đặt lại mật khẩu tạm cho thành viên không dùng email (trừ chuyển quyền Chủ hộ và xóa nhà).
+3. **Thành viên**: Người được chăm sóc có tài khoản riêng (gồm người lớn tuổi), tự xem hồ sơ đã liên kết với chính mình, tự bấm “Đã dùng” cho liều hôm nay và ghi sổ đau nhức.
+4. **Hồ sơ chưa liên kết tài khoản**: Dành cho trẻ nhỏ hoặc ông bà không dùng điện thoại; hồ sơ dưới 18 tuổi ghi rõ 1–2 người giám hộ hợp pháp trong nhà.
+
+## 12 mục theo dõi trong mỗi hồ sơ
+
+1. Thuốc đang dùng (đợt thuốc hiện hành, dùng lại đơn, nhật ký liều Khi cần, xác nhận Đã dùng theo buổi Sáng/Trưa/Chiều/Tối)
+2. Nhắc thuốc (khung giờ nhắc theo buổi & người nhận thông báo đẩy trình duyệt)
+3. Diễn biến sức khỏe (biểu đồ huyết áp, đường huyết; ẩn mặc định với hồ sơ dưới 16 tuổi)
+4. Kết quả xét nghiệm (lưu nguyên văn chỉ số, đơn vị & khoảng tham chiếu in trên phiếu)
+5. Nhiệt độ (ghi và xem lịch sử đo thân nhiệt theo ngày)
+6. Sổ đau nhức (chọn vùng cơ thể 2D/3D/danh sách, ghi mức đau 1–10 & bài tập theo dõi)
+7. Dòng thời gian (tổng hợp 11 loại mốc sự kiện sức khỏe theo ngày)
+8. Lịch tái khám (ngày hẹn trên đơn, nhắc trước 2 ngày & đúng ngày hẹn)
+9. Giấy tờ khám (lưu bản ảnh đã che định danh & xóa chứng từ gốc khi cần)
+10. Chuỗi đơn thuốc (lịch sử đơn & đối chiếu thuốc thêm, bỏ, đổi liều giữa các đợt)
+11. Nhập tay trực tiếp (tự ghi đơn thuốc, xét nghiệm hoặc số đo không qua ảnh)
+12. Người giám hộ (quản lý 1–2 người giám hộ cho hồ sơ dưới 18 tuổi chưa liên kết)
+
+Ngoài ra, mỗi hồ sơ hỗ trợ kết xuất **Bản tóm tắt đi khám khổ giấy A4** (chọn 1, 3 hoặc 6 tháng) để in hoặc lưu PDF mang theo khi tái khám.
+
+## Định vị bổ sung cùng Sổ sức khỏe điện tử VNeID
+
+- **VNeID** là sổ hồ sơ chính thức của Nhà nước, lưu lượt khám và đơn thuốc liên thông qua Bảo hiểm Y tế (BHYT).
+- **AN GIA** bổ sung cho nhu cầu chăm sóc hằng ngày của gia đình Việt: đọc và lưu cả đơn thuốc giấy ở phòng khám tư / khám dịch vụ ngoài BHYT, nhắc liều theo từng buổi cho ông bà và trẻ nhỏ, cho phép nhiều người thân cùng chăm sóc trên tài khoản riêng nhưng vẫn tách bạch quyền xem.
+
+## Quyền riêng tư & Căn cứ pháp lý Việt Nam
+
+- Tuân thủ **Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15** và **Nghị định số 356/2025/NĐ-CP**.
+- **Che định danh ngay trên thiết bị (BR-041)**: Người dùng cắt nắn giấy và tô đen họ tên đầy đủ, ngày sinh đầy đủ, số điện thoại, địa chỉ, CCCD/BHYT, mã bệnh nhân, mã vạch/QR trên máy trước khi tải lên. Có lựa chọn **Tôi tự nhập** để ảnh không rời thiết bị tới dịch vụ AI.
+- **Cô lập dữ liệu đa gia đình**: Thực thi bằng PostgreSQL Row-Level Security (RLS); mật khẩu lưu dạng băm một chiều Argon2id.
+- **Quyền chủ thể dữ liệu**: Xem lịch sử đồng ý điều khoản, xuất/tải dữ liệu của mình và xóa tài khoản/hồ sơ bất cứ lúc nào.
+
+## Ranh giới y khoa trung lập (BR-033)
+
+- AN GIA là sổ ghi chép sức khỏe gia đình, **không phải** dịch vụ khám bệnh, chữa bệnh.
+- Ứng dụng chỉ lưu trữ và hiển thị trung thực các con số, đơn thuốc và chứng từ do gia đình ghi nhận; không đánh giá, không xếp loại chỉ số hay đưa ra lời khuyên y khoa và không thay thế ý kiến của bác sĩ, dược sĩ.
+- Kết quả đọc ảnh từ AI chỉ là bản nháp và bắt buộc được Chủ hộ hoặc Đồng quản lý đối chiếu với giấy gốc trước khi lưu.
+- Không dùng cho tình huống cấp cứu; khi khẩn cấp, hãy gọi **115** hoặc đến cơ sở y tế gần nhất.
+
+## Liên kết công khai
+
+- Trang giới thiệu: https://angia.toniboy.io.vn/gioi-thieu
+- Tạo tài khoản: https://angia.toniboy.io.vn/register
+- Đăng nhập: https://angia.toniboy.io.vn/login
+- Điều khoản sử dụng (Markdown): https://angia.toniboy.io.vn/legal/terms-v1-0.md
+- Chính sách quyền riêng tư (Markdown): https://angia.toniboy.io.vn/legal/privacy-v1-0.md
+- Điều khoản sử dụng (PDF): https://angia.toniboy.io.vn/legal-pdf/terms-v1-0.pdf
+- Chính sách quyền riêng tư (PDF): https://angia.toniboy.io.vn/legal-pdf/privacy-v1-0.pdf

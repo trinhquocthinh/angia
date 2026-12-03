@@ -32,12 +32,8 @@ import { registerMeRoute } from '@src/shared/auth/presentation/registerMeRoute.j
 import { registerPushRoutes } from '@src/features/pushSubscriptions/presentation/registerPushRoutes.js';
 
 export function registerAppRoutes(app: OpenAPIHono<AppEnv>, deps: AppDependencies): void {
-  if (deps.guide) registerGuideRoutes(app, deps.guide);
-  if (deps.adminAudit) registerAdminAuditRoutes(app, deps.adminAudit);
-  if (deps.adminStats) registerAdminStatsRoutes(app, deps.adminStats);
-  if (deps.accountLock) registerAccountLockRoutes(app, deps.accountLock);
-  if (deps.registrationSwitch) registerRegistrationSwitchRoutes(app, deps.registrationSwitch);
-  if (deps.dataExport) registerDataExportRoutes(app, deps.dataExport);
+  registerAdminFeatureRoutes(app, deps);
+  if (deps.dataExport) registerDataExportRoutes(app, deps.dataExport, deps.heavyRateLimit);
   const cookies = { secret: deps.auth.cookieSecret, secure: deps.auth.secureCookies };
   if (deps.accountDeletion)
     registerAccountDeletionRoute(app, {
@@ -68,7 +64,12 @@ export function registerAppRoutes(app: OpenAPIHono<AppEnv>, deps: AppDependencie
   });
   registerHealthRoute(app, deps.healthProbes);
   registerAuthRoutes(app, deps.auth, deps.legal);
-  registerAccountRoutes(app, { ...deps.account, cookies, logger: deps.auth.logger });
+  registerAccountRoutes(app, {
+    ...deps.account,
+    legal: deps.legal,
+    cookies,
+    logger: deps.auth.logger,
+  });
   registerMeRoute(app, {
     features: {
       redactionSuggestions: Boolean(deps.redactionSuggestions),
@@ -86,4 +87,12 @@ export function registerAppRoutes(app: OpenAPIHono<AppEnv>, deps: AppDependencie
   registerProfileRoutes(app, deps);
   registerProfileGuardianRoutes(app, deps.profileGuardians);
   registerClinicalRoutes(app, deps);
+}
+
+function registerAdminFeatureRoutes(app: OpenAPIHono<AppEnv>, deps: AppDependencies): void {
+  if (deps.guide) registerGuideRoutes(app, deps.guide);
+  if (deps.adminAudit) registerAdminAuditRoutes(app, deps.adminAudit);
+  if (deps.adminStats) registerAdminStatsRoutes(app, deps.adminStats);
+  if (deps.accountLock) registerAccountLockRoutes(app, deps.accountLock);
+  if (deps.registrationSwitch) registerRegistrationSwitchRoutes(app, deps.registrationSwitch);
 }

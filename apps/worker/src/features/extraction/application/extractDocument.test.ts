@@ -200,6 +200,24 @@ it('TC-152: bản OCR trỏ sang gia đình khác → chặn trước đọc ả
   expect(memory.extractorCalls).toEqual([]);
 });
 
+it('TC-959: xóa byte ảnh OCR trên RAM (zeroize) ngay sau extract cả khi thành công hoặc lỗi', async () => {
+  for (const outcome of [{ ok: true as const, content: prescription }, new Error('fetch failed')]) {
+    const memory = createMemoryExtractionDeps({ result: outcome });
+    const captured: Uint8Array[] = [];
+    const baseGet = memory.deps.ocrImages.get;
+    memory.deps.ocrImages.get = async (key) => {
+      const loaded = await baseGet(key);
+      captured.push(loaded.bytes);
+      return loaded;
+    };
+    if (outcome instanceof Error)
+      await expect(extractDocument(memory.deps, job)).rejects.toThrow('fetch failed');
+    else await extractDocument(memory.deps, job);
+    expect(captured).toHaveLength(1);
+    expect(Array.from(captured[0]!)).toEqual([0, 0]);
+  }
+});
+
 it('TC-419: ảnh NULL → chặn AI trước đọc ảnh', async () => {
   const memory = createMemoryExtractionDeps({ result: { ok: true, content: prescription } });
   const original = memory.deps.repository.withFamily;
@@ -218,4 +236,22 @@ it('TC-419: ảnh NULL → chặn AI trước đọc ảnh', async () => {
     reason: 'privacy_required',
   });
   expect(memory.extractorCalls).toEqual([]);
+});
+
+it('TC-959: xóa byte ảnh OCR trên RAM (zeroize) ngay sau extract cả khi thành công hoặc lỗi', async () => {
+  for (const outcome of [{ ok: true as const, content: prescription }, new Error('fetch failed')]) {
+    const memory = createMemoryExtractionDeps({ result: outcome });
+    const captured: Uint8Array[] = [];
+    const baseGet = memory.deps.ocrImages.get;
+    memory.deps.ocrImages.get = async (key) => {
+      const loaded = await baseGet(key);
+      captured.push(loaded.bytes);
+      return loaded;
+    };
+    if (outcome instanceof Error)
+      await expect(extractDocument(memory.deps, job)).rejects.toThrow('fetch failed');
+    else await extractDocument(memory.deps, job);
+    expect(captured).toHaveLength(1);
+    expect(Array.from(captured[0]!)).toEqual([0, 0]);
+  }
 });

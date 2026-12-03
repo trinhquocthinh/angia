@@ -88,6 +88,8 @@ describe('TC-560 — tự gỡ liên kết từ trang chủ', () => {
       expect(html.match(/>Gỡ liên kết<\/button>/g) ?? []).toHaveLength(1);
       expect(html).toContain('Hồ sơ khác');
       expect(html).toContain('Đồng thuận lưu thông tin sức khỏe');
+      expect(html).toContain('Mức sử dụng của gia đình');
+      expect(html).toContain('Xem hạn mức');
     },
   );
   it.each(['confirmed', 'withdrawn'] as const)(
@@ -96,6 +98,7 @@ describe('TC-560 — tự gỡ liên kết từ trang chủ', () => {
       const html = render('member', status);
       expect(html.match(/>Gỡ liên kết<\/button>/g) ?? []).toHaveLength(1);
       expect(html).not.toContain('Hồ sơ khác');
+      expect(html).not.toContain('Mức sử dụng của gia đình');
     },
   );
   it.each(['main', 'member'] as const)('TC-560: %s đã gỡ không hiện nút từ cache đồng thuận cũ', (role) => {

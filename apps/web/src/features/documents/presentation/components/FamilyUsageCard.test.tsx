@@ -112,4 +112,13 @@ describe('TC-302 — thẻ "Mức sử dụng của gia đình" (SPEC-030)', () 
     expect(html).toContain('Nhận diện tháng này: chưa được cấp lượt');
     expect(html).toContain('width:100%');
   });
+
+  it('chế độ thu gọn (collapsible) mặc định đóng, hiện tóm tắt lượt và nút Xem hạn mức', () => {
+    const html = renderToStaticMarkup(<FamilyUsageCard usage={usage} scanQuota={quota} collapsible />);
+    expect(html).toContain('Mức sử dụng của gia đình');
+    expect(html).toContain('Xem hạn mức');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('Còn 16 / 20 lượt nhận diện');
+    expect(html).not.toContain('role="progressbar"');
+  });
 });

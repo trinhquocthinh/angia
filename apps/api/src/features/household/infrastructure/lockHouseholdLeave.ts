@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { canUnlinkStoredProfile } from '@src/features/profiles/guardians/infrastructure/canUnlinkStoredProfile.js';
 import { asc, eq, or } from 'drizzle-orm';
 import { accounts, families } from '@src/shared/db/schema/index.js';
@@ -9,6 +10,7 @@ export async function lockHouseholdLeave(
   tx: FamilyScopedTx,
   actor: MembershipActor & { familyId: string },
   input: HouseholdLeaveInput,
+  masterKeys: HealthMasterKeyRing,
 ) {
   // Cùng thứ tự với SPEC-066: account theo UUID → family → profile.
   const members = await tx
@@ -39,7 +41,7 @@ export async function lockHouseholdLeave(
   if (
     caller.healthProfileId &&
     input.ownProfileDisposition === 'keep' &&
-    !(await canUnlinkStoredProfile(tx, actor.familyId, caller.healthProfileId))
+    !(await canUnlinkStoredProfile(tx, actor.familyId, caller.healthProfileId, masterKeys))
   )
     return { ok: false, code: 'ERR_VALIDATION' } as const;
   return { ok: true, caller } as const;

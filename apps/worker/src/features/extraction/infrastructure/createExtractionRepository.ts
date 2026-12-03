@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import type pg from 'pg';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
 import type { ExtractionRepository } from '../application/ports.js';
@@ -8,11 +9,14 @@ import { withPinnedFamilyScope } from './withPinnedFamilyScope.js';
 // Không giữ thêm connection của pool khi nhiều worker cùng hoạt động.
 export function createExtractionRepository(
   pool: pg.Pool,
+  masterKeys: HealthMasterKeyRing,
   now: () => Date = () => new Date(),
 ): ExtractionRepository {
   return {
     withFamily: (familyId, work) =>
-      withFamilyScope(pool, familyId, (client) => work(createExtractionStore(client, familyId, now))),
+      withFamilyScope(pool, familyId, (client) =>
+        work(createExtractionStore(client, familyId, masterKeys, now)),
+      ),
     runExclusive: async (familyId, documentId, work) => {
       const client = await pool.connect();
       const key = `angia:ocr:${familyId}:${documentId}`;
@@ -29,7 +33,7 @@ export function createExtractionRepository(
         return await work({
           withFamily: (scope, action) =>
             withPinnedFamilyScope(client, scope, (scoped) =>
-              action(createExtractionStore(scoped, scope, now)),
+              action(createExtractionStore(scoped, scope, masterKeys, now)),
             ),
         });
       } finally {

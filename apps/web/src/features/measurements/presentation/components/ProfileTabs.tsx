@@ -8,15 +8,14 @@ import { useScrollActiveTab } from './useScrollActiveTab';
 
 type TabDef = {
   key:
-    | 'overview'
-    | 'health'
-    | 'timeline'
-    | 'pain'
     | 'medications'
-    | 'lab-results'
-    | 'temperatures'
-    | 'revisits'
+    | 'health'
     | 'documents'
+    | 'revisits'
+    | 'lab-results'
+    | 'pain'
+    | 'temperatures'
+    | 'timeline'
     | 'guardians';
   label: string;
   to:
@@ -29,11 +28,11 @@ type TabDef = {
     | '/profiles/$profileId/revisits'
     | '/profiles/$profileId/documents'
     | '/profiles/$profileId/guardians';
-  icon?: ProfileSectionIconName;
+  icon: ProfileSectionIconName;
 };
 
+// Bỏ tab Mục lục thừa trong trang chi tiết; giữ nguyên thứ tự chuẩn của các mục sức khỏe (E21-S2-T1).
 const LINKED_TABS: readonly TabDef[] = [
-  { key: 'overview', label: 'Mục lục', to: '/profiles/$profileId' },
   { key: 'health', label: 'Diễn biến sức khỏe', to: '/profiles/$profileId', icon: 'monitor_heart' },
   { key: 'timeline', label: 'Dòng thời gian', to: '/profiles/$profileId/timeline', icon: 'history' },
   { key: 'pain', label: 'Đau nhức', to: '/profiles/$profileId/pain', icon: 'accessibility_new' },
@@ -85,24 +84,14 @@ export function ProfileTabs({
           params={{ profileId }}
           search={tab.key === 'health' ? { section: 'health' } : {}}
           activeOptions={{ exact: true, includeSearch: true }}
+          viewTransition={false}
           aria-current={tab.key === active ? 'page' : undefined}
           className="profile-tab-pill"
         >
           {tab.label}
           <TabUnderline active={tab.key === active} />
           <span className="order-first inline-flex shrink-0" aria-hidden="true">
-            {tab.icon ? (
-              <ProfileSectionIcon name={tab.icon} size={22} />
-            ) : (
-              <img
-                src="/images/profile-sections/tab-directory.svg"
-                alt=""
-                width="22"
-                height="22"
-                loading="lazy"
-                className="profile-clay-icon h-[22px] w-[22px]"
-              />
-            )}
+            <ProfileSectionIcon name={tab.icon} size={20} eager />
           </span>
         </Link>
       ))}

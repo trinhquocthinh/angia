@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
-import { runMigrations } from '../runMigrations.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 
 const PASSWORD_HASH = '$argon2id$v=19$m=65536,t=3,p=1$c2FsdA$aGFzaA';
 
@@ -36,8 +36,7 @@ describe('E26-S1-T2: ràng buộc, quyền và transaction tài khoản local', 
     ]);
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     const owner = new pg.Client({ connectionString: db.ownerUrl });
     await owner.connect();
     try {

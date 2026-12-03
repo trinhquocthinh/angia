@@ -1,6 +1,7 @@
 import { planMedicationConflicts } from '@src/features/medications/domain/planMedicationConflicts.js';
 import { createPrescriptionCourses } from '@src/features/medications/domain/createPrescriptionCourses.js';
 import { findIncompleteDoseItems } from '@src/features/prescriptions/domain/findIncompleteDoseItems.js';
+import { isValidPrescriptionItemBounds } from '@src/features/prescriptions/domain/isValidPrescriptionItemBounds.js';
 import { isValidRevisitDate } from '@src/features/prescriptions/domain/isValidRevisitDate.js';
 import type { PrescriptionDraft } from './approvalDrafts.js';
 import { DATE_REQUIRED, provenance, saved, type RecordTarget, type SaveOutcome } from './approvalOutcome.js';
@@ -21,6 +22,8 @@ export async function savePrescription(
   if (!isValidRevisitDate(data.issuedDate, revisitDate)) return { ok: false, code: 'ERR_VALIDATION' };
   const invalidItemIndexes = findIncompleteDoseItems(data.items);
   if (invalidItemIndexes.length > 0) return { ok: false, code: 'ERR_DOSE_INFO_MISSING', invalidItemIndexes };
+  if (data.items.some((item) => !isValidPrescriptionItemBounds(item)))
+    return { ok: false, code: 'ERR_VALIDATION' };
   const { issuedDate } = data;
   await store.lockMedicationProfile(target.healthProfileId);
   await store.lockDuplicateRecord(target.healthProfileId, 'prescription', issuedDate);

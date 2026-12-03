@@ -26,6 +26,7 @@ export interface InvitationVerifier {
 }
 
 export interface NewLocalAccountRecord {
+  registrationIpHash?: string;
   usernameNormalized: string;
   passwordHash: string;
   displayName: string;
@@ -63,6 +64,7 @@ export interface LocalAccountSession {
 }
 
 export interface RegisterLocalAccountDeps {
+  registrationCheck?: (ipHash: string) => Promise<void>;
   gate: RegistrationGate;
   legalVersions: LegalVersions;
   invitationVerifier: InvitationVerifier;

@@ -1,8 +1,8 @@
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
-import { startTestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { createRateLimitStore } from './createRateLimitStore.js';
 import { createRateLimitKeyHasher } from './createRateLimitKeyHasher.js';
 import { rateLimitPolicies } from '../domain/rateLimitPolicies.js';
@@ -10,13 +10,12 @@ import { recordRateLimitHit } from '../application/recordRateLimitHit.js';
 import { checkRateLimit } from '../application/checkRateLimit.js';
 
 describe('Bucket rate limit bằng role app', () => {
-  let testDb: Awaited<ReturnType<typeof startTestDatabase>>;
+  let testDb: TestDatabase;
   let pool: pg.Pool;
   let store: ReturnType<typeof createRateLimitStore>;
   const keyHasher = createRateLimitKeyHasher('test-secret');
   beforeAll(async () => {
-    testDb = await startTestDatabase();
-    await runMigrations(testDb.ownerUrl);
+    testDb = await startMigratedTestDatabase();
     pool = new pg.Pool({ connectionString: testDb.appUrl });
     store = createRateLimitStore(createDatabase(pool));
   });

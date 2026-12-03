@@ -34,7 +34,7 @@ describe('Cấp phiên local dưới khoá account PostgreSQL', () => {
     const deadline = Date.now() + 5000;
     while (Date.now() < deadline) {
       const r = await t.owner.query(
-        "SELECT 1 FROM pg_stat_activity WHERE usename='angia_test_app' AND wait_event_type='Lock'",
+        "SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND usename='angia_test_app' AND wait_event_type='Lock'",
       );
       if (r.rowCount) return true;
       await new Promise((resolve) => setTimeout(resolve, 10));

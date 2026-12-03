@@ -104,6 +104,7 @@ export function registerAuthRoutes(
     clearPushDevice(c, cookies);
     clearSessionCookie(c, cookies);
     c.header('Cache-Control', 'no-store');
+    c.header('Clear-Site-Data', '"cache", "storage"');
     return c.body(null, 204);
   });
 }

@@ -3,7 +3,7 @@ import type { useAiRouting } from '../application/useAiRouting';
 import { useAiRoutingPanel } from '../application/useAiRoutingPanel';
 import { AdminRequestError } from '@src/features/family/application/AdminRequestError';
 import { AdminCardHeading } from '@src/features/family/presentation/components/AdminCardHeading';
-import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
+import { AdminClayIcon } from '@src/features/family/presentation/components/AdminClayIcon';
 import { AiRoutingSummary } from './AiRoutingSummary';
 import { AiRoutingForm } from './AiRoutingForm';
 import { AiRoutingRuntimeNotice } from './AiRoutingRuntimeNotice';
@@ -26,7 +26,7 @@ export function AiRoutingCard({
     >
       <AdminCardHeading
         id="ai-routing-title"
-        icon={<AdminIcon name="settings" />}
+        icon={<AdminClayIcon name="ai-routing" size={40} />}
         title="Nhận diện chứng từ"
         aside={
           config.data && (

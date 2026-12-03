@@ -34,8 +34,8 @@ const ALL_FORBIDDEN_WORDS: readonly string[] = [...new Set([...forbiddenWords, .
 const BR041_EXACT_WARNING = 'Đã tải lên thì không che lại được — che sai thì xóa chứng từ và tải lại.';
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const EXPECTED_DIMENSIONS: Record<GuideViewport, { width: number; height: number }> = {
-  desktop: { width: 1280, height: 800 },
-  mobile: { width: 390, height: 844 },
+  desktop: { width: 2560, height: 1600 },
+  mobile: { width: 780, height: 1688 },
 };
 const EXPECTED_SLUGS: readonly GuideScreenshotSlug[] = [
   'today',
@@ -141,7 +141,7 @@ describe('Tuân thủ BR-033, BR-041 & NFR-9 cho trang Hướng dẫn và Tour',
       'Gợi ý vùng che',
       'Gửi tự động nhận diện',
       'Tôi tự nhập',
-      'XÓA',
+      'XOÁ',
     ];
     for (const role of ['owner', 'co_manager'] as const) {
       const docSection = guideSectionsForRole(role).find((section) => section.id === 'buoc-3-giay-to');
@@ -162,7 +162,7 @@ describe('Tuân thủ BR-033, BR-041 & NFR-9 cho trang Hướng dẫn và Tour',
     ).toBe(false);
   });
 
-  it('TC-866 / 16 PNG minh họa: tồn tại đầy đủ, >10KB, chữ ký PNG chuẩn và IHDR khớp 1280×800 / 390×844', () => {
+  it('TC-866 / 16 PNG minh họa: tồn tại đầy đủ, >10KB, chữ ký PNG chuẩn và IHDR 2x khớp 2560×1600 / 780×1688', () => {
     const guideDir = resolve(process.cwd(), 'apps/web/public/images/guide');
     const guideSlugs = new Set(
       ROLES.flatMap((role) =>

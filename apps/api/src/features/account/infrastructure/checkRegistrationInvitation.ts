@@ -5,7 +5,10 @@ import { createLegalVersions } from './createLegalVersions.js';
 import { RegistrationRejected } from './RegistrationRejected.js';
 import type { NewLocalAccountRecord } from '../application/ports.js';
 
-export async function checkRegistrationInvitation(tx: FamilyScopedTx, record: NewLocalAccountRecord) {
+export async function checkRegistrationInvitation(
+  tx: FamilyScopedTx,
+  record: Pick<NewLocalAccountRecord, 'invitationToken' | 'legalAcceptance'>,
+) {
   const open = await createRegistrationGate(tx).isOpen();
   const invitation = record.invitationToken
     ? await createInvitationVerifier(tx).verify(record.invitationToken)

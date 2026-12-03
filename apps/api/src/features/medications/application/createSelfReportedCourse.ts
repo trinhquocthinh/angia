@@ -13,8 +13,20 @@ export function createSelfReportedCourse(
     if (!profile) return { ok: false, code: 'ERR_NOT_FOUND' };
     if (profile.consentStatus !== 'confirmed') return { ok: false, code: 'ERR_CONSENT_REQUIRED' };
     const { quantityPerDose, slots } = request;
-    if (quantityPerDose == null || slots === undefined || slots.length === 0)
+    if (
+      quantityPerDose == null ||
+      !Number.isFinite(quantityPerDose) ||
+      quantityPerDose <= 0 ||
+      slots === undefined ||
+      slots.length === 0
+    )
       return { ok: false, code: 'ERR_DOSE_INFO_MISSING' };
+    if (
+      !request.name.trim() ||
+      !request.doseUnit.trim() ||
+      (slots as readonly string[]).includes('as_needed')
+    )
+      return { ok: false, code: 'ERR_VALIDATION' };
     await store.lockMedicationProfile(request.profileId);
     const plan = planMedicationConflicts(
       await store.findMedicationCourses(request.profileId),

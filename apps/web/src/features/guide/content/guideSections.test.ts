@@ -106,7 +106,7 @@ describe('guideSectionsForRole', () => {
     expect(docsText).toContain('Gửi tự động nhận diện');
     expect(docsText).toContain('Tôi tự nhập');
     expect(docsText).toContain('Giấy tờ chờ duyệt');
-    expect(docsText).toContain('XÓA');
+    expect(docsText).toContain('XOÁ');
     expect(collectOneSectionText(owner[4]!)).toContain('Cài đặt thông báo');
   });
 

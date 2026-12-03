@@ -1,3 +1,5 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
+import { openText } from '@src/shared/crypto/clinicalCryptoHelpers.js';
 import { and, asc, eq, gte, isNull, lte, or } from 'drizzle-orm';
 import type { PainContext } from '@angia/contracts';
 import { medicationCourses as courses } from '@src/shared/db/schema/index.js';
@@ -10,6 +12,7 @@ export async function drizzlePainContextReader(
   profileId: string,
   from: string,
   to: string,
+  crypto: FamilyEnvelopeCrypto,
 ): Promise<Pick<PainContext, 'asNeededDoses' | 'courses'>> {
   const overlapping = await tx
     .select({
@@ -30,7 +33,10 @@ export async function drizzlePainContextReader(
     )
     .orderBy(asc(courses.startDate), asc(courses.id));
   return {
-    asNeededDoses: await readPainContextDoses(tx, familyId, profileId, from, to),
-    courses: overlapping,
+    asNeededDoses: await readPainContextDoses(tx, familyId, profileId, from, to, crypto),
+    courses: overlapping.map((c) => ({
+      ...c,
+      name: openText(crypto, familyId, profileId, 'medication_courses', c.courseId, 'name', c.name),
+    })),
   };
 }

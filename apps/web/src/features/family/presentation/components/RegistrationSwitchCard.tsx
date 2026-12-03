@@ -2,7 +2,8 @@ import { RegistrationSwitchControl } from './RegistrationSwitchControl';
 import { useState } from 'react';
 import type { useRegistrationSwitch } from '../../application/useRegistrationSwitch';
 import { AdminRequestError } from '../../application/AdminRequestError';
-import { RegistrationCardHeading } from './RegistrationCardHeading';
+import { AdminCardHeading } from './AdminCardHeading';
+import { AdminClayIcon } from './AdminClayIcon';
 import { RegistrationSwitchDialog } from './RegistrationSwitchDialog';
 
 export function RegistrationSwitchCard({ registration, save }: ReturnType<typeof useRegistrationSwitch>) {
@@ -17,7 +18,7 @@ export function RegistrationSwitchCard({ registration, save }: ReturnType<typeof
       aria-label="Mở đăng ký công khai"
       className="profile-bento-card flex min-w-0 flex-col gap-5 p-5 sm:p-6"
     >
-      <RegistrationCardHeading title="Mở đăng ký công khai" icon="how_to_reg" />
+      <AdminCardHeading icon={<AdminClayIcon name="registration" size={40} />} title="Mở đăng ký công khai" />
       <RegistrationSwitchControl registration={registration} save={save} onToggle={setTarget} />
       {target !== null && (
         <RegistrationSwitchDialog

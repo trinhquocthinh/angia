@@ -1,7 +1,10 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { and, eq } from 'drizzle-orm';
 import type { Database } from '@src/shared/db/createDatabase.js';
-import { type FamilyScope, withFamilyScope } from '@src/shared/db/withFamilyScope.js';
+import { type FamilyScope, type FamilyScopedTx, withFamilyScope } from '@src/shared/db/withFamilyScope.js';
 import { healthProfiles } from '@src/shared/db/schema/index.js';
+import { openProfileBirthYear } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import type { TimelineRepository } from '../application/ports.js';
 import { listTimelinePrescriptions } from './listTimelinePrescriptions.js';
 import { listTimelineRevisits } from './listTimelineRevisits.js';
@@ -16,8 +19,38 @@ import { listTimelinePainEntries } from './listTimelinePainEntries.js';
 import { listTimelinePainIssueStatuses } from './listTimelinePainIssueStatuses.js';
 import { listTimelineExercisesStarted } from './listTimelineExercisesStarted.js';
 
+async function findTimelineProfile(
+  tx: FamilyScopedTx,
+  masterKeys: HealthMasterKeyRing,
+  familyId: string,
+  id: string,
+) {
+  const row = (
+    await tx
+      .select({
+        consentStatus: healthProfiles.consentStatus,
+        birthYear: healthProfiles.birthYear,
+        vitalsEnabled: healthProfiles.vitalsEnabled,
+      })
+      .from(healthProfiles)
+      .where(and(eq(healthProfiles.familyId, familyId), eq(healthProfiles.id, id)))
+  )[0];
+  if (!row) return null;
+  const birthYear =
+    row.birthYear === null
+      ? null
+      : openProfileBirthYear(
+          await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId),
+          familyId,
+          id,
+          row.birthYear,
+        );
+  return { ...row, birthYear };
+}
+
 export function createTimelineRepository(
   db: Database,
+  masterKeys: HealthMasterKeyRing,
   scope: FamilyScope = withFamilyScope,
 ): TimelineRepository {
   // Cùng ảnh chụp dữ liệu cho mười một nguồn, đồng thuận và so sánh đơn.
@@ -29,36 +62,31 @@ export function createTimelineRepository(
     withFamily: (familyId, work) =>
       scope(reader, familyId, (tx) =>
         work({
-          profile: async (id) =>
-            (
-              await tx
-                .select({
-                  consentStatus: healthProfiles.consentStatus,
-                  birthYear: healthProfiles.birthYear,
-                  vitalsEnabled: healthProfiles.vitalsEnabled,
-                })
-                .from(healthProfiles)
-                .where(and(eq(healthProfiles.familyId, familyId), eq(healthProfiles.id, id)))
-            )[0] ?? null,
+          profile: (id) => findTimelineProfile(tx, masterKeys, familyId, id),
           sources: async (profileId, query, includeMeasurements) => {
-            const scope = { tx, familyId, profileId };
+            const s = { tx, familyId, profileId };
+            const crypto = await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
             // Cùng một pg client: chạy tuần tự, không xếp nhiều query đang thực thi.
             return [
-              await listTimelinePrescriptions(scope, query),
-              await listTimelineRevisits(scope, query),
-              await listTimelineLabResults(scope, query),
-              await listTimelineStoppedCourses(scope, query),
-              await listTimelineAdherencePeriods(scope, query),
-              await listTimelineTemperatures(scope, query),
-              await listTimelineAsNeededDoses(scope, query),
-              await listTimelinePainEntries(scope, query),
-              await listTimelinePainIssueStatuses(scope, query),
-              await listTimelineExercisesStarted(scope, query),
-              includeMeasurements ? await listTimelineMeasurements(scope, query) : [],
+              await listTimelinePrescriptions(s, query, crypto),
+              await listTimelineRevisits(s, query),
+              await listTimelineLabResults(s, query, crypto),
+              await listTimelineStoppedCourses(s, query, crypto),
+              await listTimelineAdherencePeriods(s, query, crypto),
+              await listTimelineTemperatures(s, query, crypto),
+              await listTimelineAsNeededDoses(s, query, crypto),
+              await listTimelinePainEntries(s, query, crypto),
+              await listTimelinePainIssueStatuses(s, query, crypto),
+              await listTimelineExercisesStarted(s, query, crypto),
+              includeMeasurements ? await listTimelineMeasurements(s, query, crypto) : [],
             ];
           },
-          prescriptionPairs: (profileId, ids) =>
-            loadTimelinePrescriptionPairs({ tx, familyId, profileId }, ids),
+          prescriptionPairs: async (profileId, ids) =>
+            loadTimelinePrescriptionPairs(
+              { tx, familyId, profileId },
+              await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId),
+              ids,
+            ),
         }),
       ),
   };

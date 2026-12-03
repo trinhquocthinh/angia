@@ -1,3 +1,4 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { prescriptions, prescriptionItems } from '@src/shared/db/schema/index.js';
 import { toPrescription } from '@src/features/prescriptions/infrastructure/prescriptionRows.js';
@@ -8,6 +9,7 @@ import { approvedTimelineRecord } from './approvedTimelineRecord.js';
 // Lọc nguồn trước lag, chọn trang sau lag: đơn liền trước có thể nằm ngoài trang.
 export async function loadTimelinePrescriptionPairs(
   scope: TimelineScope,
+  crypto: FamilyEnvelopeCrypto,
   ids: string[],
 ): Promise<TimelinePrescriptionPair[]> {
   if (!ids.length) return [];
@@ -44,6 +46,8 @@ export async function loadTimelinePrescriptionPairs(
     rows.map((row) => [
       row.id,
       toPrescription(
+        crypto,
+        familyId,
         row,
         items.filter((item) => item.prescriptionId === row.id),
       ),

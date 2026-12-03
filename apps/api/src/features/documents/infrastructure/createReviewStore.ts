@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { findProfileInFamily } from '@src/features/profiles/infrastructure/findProfileInFamily.js';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { lockMedicationProfile } from '@src/features/medications/infrastructure/lockMedicationProfile.js';
@@ -15,42 +16,75 @@ import { findPrescriptionsOn } from '@src/features/prescriptions/infrastructure/
 import { insertPrescription } from '@src/features/prescriptions/infrastructure/insertPrescription.js';
 import { extractions, measurements, sourceDocuments } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import type { ReviewStore } from '../application/reviewPorts.js';
 import { findDocumentWithConsent } from './findDocumentWithConsent.js';
 import { listDocumentPage } from './listDocumentPage.js';
 import { lockDuplicateRecord } from './lockDuplicateRecord.js';
 
+async function findLatestDocumentExtraction(
+  tx: FamilyScopedTx,
+  familyId: string,
+  documentId: string,
+  getCrypto: () => ReturnType<typeof loadFamilyEnvelopeCrypto>,
+) {
+  const row = (
+    await tx
+      .select({
+        id: extractions.id,
+        sourceDocumentId: extractions.sourceDocumentId,
+        payload: extractions.payload,
+      })
+      .from(extractions)
+      .where(and(eq(extractions.sourceDocumentId, documentId), eq(extractions.familyId, familyId)))
+      .orderBy(desc(extractions.createdAt), desc(extractions.id))
+      .limit(1)
+  )[0];
+  if (!row) return null;
+  const crypto = await getCrypto();
+  return crypto.openJson(
+    { familyId, ownerId: row.sourceDocumentId, table: 'extractions', rowId: row.id, column: 'payload' },
+    row.payload,
+  );
+}
+
 // Chạy trong transaction đã SET LOCAL app.family_id; bộ lọc family_id bổ sung phòng thủ theo chiều sâu.
-export function createReviewStore(tx: FamilyScopedTx, familyId: string): ReviewStore {
+export function createReviewStore(
+  tx: FamilyScopedTx,
+  familyId: string,
+  masterKeys: HealthMasterKeyRing,
+): ReviewStore {
   const owned = (id: string) => and(eq(sourceDocuments.id, id), eq(sourceDocuments.familyId, familyId));
+  const getCrypto = () => loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
   return {
     listDocuments: (filter) => listDocumentPage(tx, familyId, filter),
     findDocument: (id, options) => findDocumentWithConsent(tx, familyId, id, options?.lock ?? false),
-    findLatestExtraction: async (documentId) =>
-      (
-        await tx
-          .select({ payload: extractions.payload })
-          .from(extractions)
-          .where(and(eq(extractions.sourceDocumentId, documentId), eq(extractions.familyId, familyId)))
-          .orderBy(desc(extractions.createdAt), desc(extractions.id))
-          .limit(1)
-      )[0]?.payload ?? null,
+    findLatestExtraction: (documentId) => findLatestDocumentExtraction(tx, familyId, documentId, getCrypto),
     insertMeasurement: async (input) => {
-      const [row] = await tx.insert(measurements).values(toMeasurementRow(input, familyId)).returning();
+      const crypto = await getCrypto();
+      const [row] = await tx
+        .insert(measurements)
+        .values(toMeasurementRow(input, familyId, crypto))
+        .returning();
       if (!row) throw new Error('Không tạo được số đo');
-      return toMeasurement(row);
+      return toMeasurement(crypto, familyId, row);
     },
-    insertPrescription: (input) => insertPrescription(tx, familyId, input),
-    insertMedicationCourses: (inputs) => insertMedicationCourses(tx, familyId, inputs),
+    insertPrescription: async (input) => insertPrescription(tx, familyId, input, await getCrypto()),
+    insertMedicationCourses: async (inputs) =>
+      insertMedicationCourses(tx, familyId, inputs, await getCrypto()),
     lockMedicationProfile: (profileId) => lockMedicationProfile(tx, familyId, profileId),
     lockDuplicateRecord: (profileId, type, date) => lockDuplicateRecord(tx, familyId, profileId, type, date),
-    findMedicationCourses: (profileId) => findMedicationCourses(tx, familyId, profileId),
+    findMedicationCourses: async (profileId) =>
+      findMedicationCourses(tx, familyId, profileId, await getCrypto()),
     replaceMedicationCourses: (profileId, ids, endDate) =>
       replaceMedicationCourses(tx, familyId, profileId, ids, endDate),
-    insertLabResults: (inputs) => insertLabResults(tx, familyId, inputs),
-    findPrescriptionsOn: (profileId, date) => findPrescriptionsOn(tx, familyId, profileId, date),
-    findLabResultsOn: (profileId, date) => findLabResultsOn(tx, familyId, profileId, date),
-    findMeasurementsOn: (profileId, kind, date) => findMeasurementsOn(tx, familyId, profileId, kind, date),
+    insertLabResults: async (inputs) => insertLabResults(tx, familyId, inputs, await getCrypto()),
+    findPrescriptionsOn: async (profileId, date) =>
+      findPrescriptionsOn(tx, familyId, profileId, date, await getCrypto()),
+    findLabResultsOn: async (profileId, date) =>
+      findLabResultsOn(tx, familyId, profileId, date, await getCrypto()),
+    findMeasurementsOn: async (profileId, kind, date) =>
+      findMeasurementsOn(tx, familyId, profileId, kind, date, await getCrypto()),
     findProfile: (id) => findProfileInFamily(tx, familyId, id, 'share'),
     markApproved: async (id, changes, from) => {
       const [row] = await tx

@@ -1,17 +1,23 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { and, eq } from 'drizzle-orm';
-import { fromNumeric } from '@src/shared/db/numericColumn.js';
 import { medicationCourses, prescriptionItems } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
-import type { DoseSlot } from '@src/features/prescriptions/domain/Prescription.js';
 import type { ConflictCourse } from '../domain/MedicationConflict.js';
+import { openStoredMedicationCourse } from './openStoredMedicationCourse.js';
 
 export async function findMedicationCourses(
   tx: FamilyScopedTx,
   familyId: string,
   profileId: string,
+  crypto: FamilyEnvelopeCrypto,
 ): Promise<ConflictCourse[]> {
   const rows = await tx
-    .select({ course: medicationCourses, strength: prescriptionItems.strength })
+    .select({
+      course: medicationCourses,
+      itemId: prescriptionItems.id,
+      prescriptionId: prescriptionItems.prescriptionId,
+      itemStrength: prescriptionItems.strength,
+    })
     .from(medicationCourses)
     .leftJoin(
       prescriptionItems,
@@ -28,11 +34,8 @@ export async function findMedicationCourses(
       ),
     )
     .orderBy(medicationCourses.startDate, medicationCourses.id);
-  return rows.map(({ course, strength }) => ({
-    ...course,
-    strength: course.strength ?? strength,
+  return rows.map((row) => ({
+    ...openStoredMedicationCourse(crypto, familyId, row.course, row),
     status: 'active' as const,
-    quantityPerDose: fromNumeric(course.quantityPerDose),
-    slots: course.slots as DoseSlot[],
   }));
 }

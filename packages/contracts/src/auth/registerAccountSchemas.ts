@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { registrationProofSchema } from './registrationProofSchemas.js';
 
 // Chỉ kiểm hình dạng; domain chịu trách nhiệm quy tắc đăng ký và details.field.
 export const registerAccountRequestSchema = z
@@ -10,6 +11,7 @@ export const registerAccountRequestSchema = z
     ageConfirmed: z.boolean(),
     legalAcceptance: z.object({ termsVersionId: z.uuid(), privacyVersionId: z.uuid() }),
     invitationToken: z.string().optional(),
+    registrationProof: registrationProofSchema.optional(),
   })
   .meta({ id: 'RegisterAccountRequest' });
 

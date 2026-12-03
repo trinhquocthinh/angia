@@ -1,3 +1,4 @@
+import { TEST_HEALTH_MASTER_KEYS } from './createProfileTestDataExportDependencies.js';
 import { createAdminAccountDependencies } from '@src/createAdminAccountDependencies.js';
 import { createUsernameHasher } from '@src/features/account/infrastructure/createUsernameHasher.js';
 import { createEmailPasswordResets } from '@src/features/account/infrastructure/createEmailPasswordResets.js';
@@ -26,7 +27,6 @@ import { createLegalVersions } from '@src/features/account/infrastructure/create
 import { createRegistrationGate } from '@src/features/account/infrastructure/createRegistrationGate.js';
 import { createSessionRepository } from '@src/shared/auth/infrastructure/createSessionRepository.js';
 import { createDatabase, type Database } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { createArgon2PasswordHasher } from '@src/shared/identity/infrastructure/createArgon2PasswordHasher.js';
 import { createFakeFamilyAdminRepository } from './createFakeFamilyAdminRepository.js';
 import { createStubAiBudgetDeps } from './createStubAiBudgetDeps.js';
@@ -36,25 +36,20 @@ import { createStubProfileDeps } from './createStubProfileDeps.js';
 import { createStubProfileLinkDeps } from './createStubProfileLinkDeps.js';
 import { createStubReviewDeps } from './createStubReviewDeps.js';
 import { TEST_COOKIE_SECRET } from './seedAuthFixtures.js';
-import { startTestDatabase } from './startTestDatabase.js';
+import { startMigratedTestDatabase } from './startMigratedTestDatabase.js';
+import { createSecureRegistrationTestDeps } from './createSecureRegistrationTestDeps.js';
+import { createStubRegistrationSecurity } from './createStubRegistrationSecurity.js';
 
-export async function startRegistrationTestApp(
-  enrollmentEnabled = false,
-  resetOptions: Pick<AppDependencies['account'], 'runInBackground' | 'now'> = { now: () => new Date() },
-) {
-  const testDb = await startTestDatabase();
-  await runMigrations(testDb.ownerUrl);
-  const owner = new pg.Client({ connectionString: testDb.ownerUrl });
-  await owner.connect();
-  const legalAcceptance = await seedLegalVersions(owner);
-  const pool = new pg.Pool({ connectionString: testDb.appUrl });
-  const db = createDatabase(pool);
-  const boss = createPgBoss(testDb.appUrl, createSilentLogger());
-  await boss.start();
-  await boss.createQueue(SEND_TRANSACTIONAL_EMAIL_QUEUE);
-  const hasher = createArgon2PasswordHasher();
-  const identity = await createLocalIdentityProvider(createCredentialRepository(db), hasher);
-  const account: AppDependencies['account'] = {
+function buildRegistrationAccountDeps(
+  db: Database,
+  boss: ReturnType<typeof createPgBoss>,
+  enrollmentEnabled: boolean,
+  resetOptions: Pick<AppDependencies['account'], 'runInBackground' | 'now'>,
+  secureRegistration: boolean,
+): AppDependencies['account'] {
+  return {
+    registrationSecurity: createStubRegistrationSecurity(),
+    ...(secureRegistration ? createSecureRegistrationTestDeps(db) : {}),
     clientIp: (c) => c.req.header('x-test-ip') ?? 'test',
     rateLimit: {
       store: createRateLimitStore(db),
@@ -65,21 +60,51 @@ export async function startRegistrationTestApp(
     gate: createRegistrationGate(db),
     legalVersions: createLegalVersions(db, () => new Date()),
     invitationVerifier: createInvitationVerifier(db),
-    hasher,
-    identity,
+    hasher: createArgon2PasswordHasher(),
+    identity: undefined as unknown as AppDependencies['account']['identity'],
     localLoginSessions: createLocalLoginSessions(db),
     passwords: createLocalPasswordChanges(db),
-    emailPasswordResets: createEmailPasswordResets(db, boss, 'https://angia.example/app'),
-    emails: createAccountEmails(db, boss, 'https://angia.example/app'),
+    emailPasswordResets: createEmailPasswordResets(
+      db,
+      boss,
+      'https://angia.example/app',
+      TEST_HEALTH_MASTER_KEYS,
+    ),
+    emails: createAccountEmails(db, boss, 'https://angia.example/app', TEST_HEALTH_MASTER_KEYS),
     ...createPasswordResetDependencies(db),
     lookupLocalCredential: createLocalCredentialLookup(db),
     enrollments: createLocalCredentialEnrollments(db),
-    enrollmentEnabled: enrollmentEnabled,
+    enrollmentEnabled,
     accounts: createAccountRegistrationUnitOfWork(db, createUsernameHasher('test-username-secret'.repeat(3))),
     sessions: createSessionRepository(db),
     generateToken: () => randomBytes(32).toString('base64url'),
     ...resetOptions,
   };
+}
+
+export async function startRegistrationTestApp(
+  enrollmentEnabled = false,
+  resetOptions: Pick<AppDependencies['account'], 'runInBackground' | 'now'> = { now: () => new Date() },
+  secureRegistration = false,
+) {
+  const testDb = await startMigratedTestDatabase();
+  const owner = new pg.Client({ connectionString: testDb.ownerUrl });
+  await owner.connect();
+  const legalAcceptance = await seedLegalVersions(owner);
+  const pool = new pg.Pool({ connectionString: testDb.appUrl });
+  const db = createDatabase(pool);
+  const boss = createPgBoss(testDb.appUrl, createSilentLogger());
+  await boss.start();
+  await boss.createQueue(SEND_TRANSACTIONAL_EMAIL_QUEUE);
+  const baseDeps = buildRegistrationAccountDeps(
+    db,
+    boss,
+    enrollmentEnabled,
+    resetOptions,
+    secureRegistration,
+  );
+  const identity = await createLocalIdentityProvider(createCredentialRepository(db), baseDeps.hasher);
+  const account: AppDependencies['account'] = { ...baseDeps, identity };
   const app = buildRegistrationApp(db, account);
   return {
     app,
@@ -114,9 +139,14 @@ function buildRegistrationApp(db: Database, account: AppDependencies['account'])
   return createApp({
     ...createAdminAccountDependencies(db),
     ...createStubReviewDeps(),
-    ...createHouseholdDependencies(db, account.appBaseUrl, 'test-invitation-key'.repeat(3)),
+    ...createHouseholdDependencies(
+      db,
+      account.appBaseUrl,
+      'test-invitation-key'.repeat(3),
+      TEST_HEALTH_MASTER_KEYS,
+    ),
     legal: createLegalRepository(db),
-    medications: createMedicationRepository(db),
+    medications: createMedicationRepository(db, TEST_HEALTH_MASTER_KEYS),
     profileLinks: createStubProfileLinkDeps(),
     documents: createStubDocumentDeps(),
     profiles: createStubProfileDeps(),

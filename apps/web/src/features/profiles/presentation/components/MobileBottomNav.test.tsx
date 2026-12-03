@@ -53,3 +53,15 @@ it.each([
   expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   expect(html.match(/<a[^>]*aria-current="page"[^>]*>[\s\S]*?<\/a>/)?.[0]).toContain(label);
 });
+
+it('ẩn mục Hôm nay khi chưa có đơn thuốc và dùng icon 3D đất sét đồng bộ', () => {
+  location.pathname = '/';
+  location.search = {};
+  const html = renderToStaticMarkup(<MobileBottomNav showToday={false} />);
+  expect(html).not.toContain('Hôm nay');
+  expect(html.match(/<a /g)).toHaveLength(3);
+  expect(html).toContain('/icons/mobile-nav-profiles-3d.png');
+  expect(html).toContain('/icons/mobile-nav-documents-3d.png');
+  expect(html).toContain('/icons/mobile-nav-household-3d.png');
+  expect(html.match(/<a[^>]*aria-current="page"[^>]*>[\s\S]*?<\/a>/)?.[0]).toContain('Hồ sơ');
+});

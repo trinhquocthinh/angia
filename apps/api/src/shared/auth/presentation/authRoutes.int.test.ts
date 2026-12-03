@@ -8,10 +8,10 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '@src/createApp.js';
 import { createDatabase } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { createFakeFamilyAdminRepository } from '@src/shared/test/createFakeFamilyAdminRepository.js';
 import { createSilentLogger } from '@src/shared/test/createSilentLogger.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import type { OidcClient } from '../application/ports.js';
 import { createAccountRepository } from '../infrastructure/createAccountRepository.js';
 import { createSessionRepository } from '../infrastructure/createSessionRepository.js';
@@ -56,8 +56,7 @@ describe('GET /api/auth/login + /api/auth/callback', () => {
   };
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     pool = new pg.Pool({ connectionString: db.appUrl });
     const database = createDatabase(pool);
     app = createApp({
@@ -99,7 +98,7 @@ describe('GET /api/auth/login + /api/auth/callback', () => {
     expect(cookie).not.toBe('');
   });
 
-  it('callback thành công: upsert admin, tạo phiên, đặt cookie angia_session, không lộ token', async () => {
+  it('callback thành công: upsert admin, tạo phiên, đặt cookie __Host-angia_session, không lộ token', async () => {
     const { cookie } = await login();
     const response = await app.request('/api/auth/callback?code=good-code&state=st-1', {
       headers: { cookie },
@@ -108,14 +107,16 @@ describe('GET /api/auth/login + /api/auth/callback', () => {
     expect(response.status).toBe(302);
     expect(response.headers.get('location')).toBe('/account/legal-update');
     const setCookie = cookiesOf(response).join('\n');
-    expect(setCookie).toMatch(/angia_session=.+; Path=\/; Expires=[^;]+; HttpOnly; Secure; SameSite=Lax/);
+    expect(setCookie).toMatch(
+      /__Host-angia_session=.+; Path=\/; Expires=[^;]+; HttpOnly; Secure; SameSite=Lax/,
+    );
     expect(setCookie).toMatch(/angia_oidc=; Max-Age=0; Path=\/api\/auth/);
     // Trình duyệt chỉ nhận cookie phiên (+ lệnh xóa cookie PKCE), không có body chứa token.
     expect(
       cookiesOf(response)
         .map((cookie) => cookie.split('=')[0])
         .sort(),
-    ).toEqual(['angia_oidc', 'angia_session']);
+    ).toEqual(['__Host-angia_session', 'angia_oidc']);
     expect(await response.text()).toBe('');
     const { rows } = await pool.query(
       `SELECT a.display_name, a.is_system_admin, s.csrf_token FROM sessions s JOIN accounts a ON a.id = s.account_id`,

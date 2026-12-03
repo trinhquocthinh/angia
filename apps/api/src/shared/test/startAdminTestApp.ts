@@ -1,3 +1,4 @@
+import { TEST_HEALTH_MASTER_KEYS } from './createProfileTestDataExportDependencies.js';
 import { createHouseholdRepository } from '@src/features/household/infrastructure/createHouseholdRepository.js';
 import { createLegalRepository } from '@src/features/legal/infrastructure/createLegalRepository.js';
 import { createScanQuotaRepository } from '@src/features/scanQuota/infrastructure/createScanQuotaRepository.js';
@@ -16,12 +17,11 @@ import { createFamilyAdminRepository } from '@src/features/family/infrastructure
 import { createSessionRepository } from '@src/shared/auth/infrastructure/createSessionRepository.js';
 import { createDatabase, type Database } from '@src/shared/db/createDatabase.js';
 import type { PgBoss } from 'pg-boss';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { createPgBoss } from '@src/shared/queue/createPgBoss.js';
 import { createSilentLogger } from './createSilentLogger.js';
 import { createStubAuthDeps } from './createStubAuthDeps.js';
 import { type SeededSession, seedAccount, seedSession, TEST_COOKIE_SECRET } from './seedAuthFixtures.js';
-import { startTestDatabase } from './startTestDatabase.js';
+import { startMigratedTestDatabase } from './startMigratedTestDatabase.js';
 
 interface MembershipRow {
   family_id: string | null;
@@ -62,8 +62,7 @@ interface AdminTestOptions {
   scanQuotaDefaults?: typeof TEST_SCAN_QUOTA_DEFAULTS;
 }
 export async function startAdminTestApp(options: AdminTestOptions = {}) {
-  const db = await startTestDatabase();
-  await runMigrations(db.ownerUrl);
+  const db = await startMigratedTestDatabase();
   const owner = new pg.Client({ connectionString: db.ownerUrl });
   await owner.connect();
   const pool = new pg.Pool({ connectionString: db.appUrl });
@@ -76,7 +75,7 @@ export async function startAdminTestApp(options: AdminTestOptions = {}) {
     profileLinks: createStubProfileLinkDeps(),
     documents: createStubDocumentDeps(),
     ...createStubReviewDeps(),
-    household: createHouseholdRepository(database),
+    household: createHouseholdRepository(database, TEST_HEALTH_MASTER_KEYS),
     legal: createLegalRepository(database),
     healthProbes: { db: () => Promise.resolve(), storage: () => Promise.resolve() },
     auth: {

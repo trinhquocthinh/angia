@@ -1,5 +1,10 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadApiConfig } from './loadApiConfig.js';
+
+const validMasterKey = `k1:${Buffer.alloc(32, 7).toString('base64')}`;
 
 const env = {
   STACK: 'dev',
@@ -17,8 +22,10 @@ const env = {
   SESSION_COOKIE_SECRET: 'a'.repeat(48),
   USERNAME_HASH_SECRET: 'u'.repeat(48),
   INVITATION_ENCRYPTION_KEY: 'i'.repeat(48),
+  HEALTH_DATA_MASTER_KEYS: validMasterKey,
   ADMIN_GROUP_NAME: 'admin',
   APP_BASE_URL: 'http://localhost:5173',
+  REGISTRATION_POW_SECRET: 'p'.repeat(48),
 };
 describe('Origin ứng dụng trong cấu hình API', () => {
   it('yêu cầu URL cấu hình rõ ràng, không suy ra từ header người gọi', () => {
@@ -121,4 +128,101 @@ it('TC-773: yêu cầu khóa mã hóa lời mời độc lập, không nhận kh
 it('TC-827: yêu cầu khóa băm tên đăng nhập độc lập tối thiểu 32 ký tự', () => {
   expect(() => loadApiConfig({ ...env, USERNAME_HASH_SECRET: undefined })).toThrow();
   expect(() => loadApiConfig({ ...env, USERNAME_HASH_SECRET: 'short' })).toThrow();
+});
+
+describe('Cấu hình Google OIDC', () => {
+  it('mặc định trống (tắt Google OIDC); khai báo đủ cả bộ thì nhận; khai báo thiếu bộ thì lỗi', () => {
+    expect(loadApiConfig(env)).toMatchObject({
+      GOOGLE_ISSUER_URL: 'https://accounts.google.com',
+      GOOGLE_CLIENT_ID: '',
+      GOOGLE_CLIENT_SECRET: '',
+      GOOGLE_REDIRECT_URI: '',
+    });
+    expect(
+      loadApiConfig({
+        ...env,
+        GOOGLE_CLIENT_ID: 'google-client',
+        GOOGLE_CLIENT_SECRET: 'google-secret',
+        GOOGLE_REDIRECT_URI: 'http://localhost:5173/api/auth/google/callback',
+      }),
+    ).toMatchObject({
+      GOOGLE_CLIENT_ID: 'google-client',
+      GOOGLE_CLIENT_SECRET: 'google-secret',
+      GOOGLE_REDIRECT_URI: 'http://localhost:5173/api/auth/google/callback',
+    });
+    expect(() => loadApiConfig({ ...env, GOOGLE_CLIENT_ID: 'only-id' })).toThrow();
+    expect(() => loadApiConfig({ ...env, GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'sec' })).toThrow();
+    expect(() =>
+      loadApiConfig({
+        ...env,
+        GOOGLE_CLIENT_ID: 'id',
+        GOOGLE_CLIENT_SECRET: 'sec',
+        GOOGLE_REDIRECT_URI: 'not-a-url',
+      }),
+    ).toThrow();
+  });
+});
+
+describe('Khóa chủ mã hóa dữ liệu sức khỏe trong cấu hình API (SPEC-087, BR-088)', () => {
+  it('TC-943: ưu tiên HEALTH_DATA_MASTER_KEYS_FILE và từ chối thiếu, sai độ dài, trùng kek_id hoặc trùng secret', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'angia-api-kek-'));
+    try {
+      const filePath = join(dir, 'master-keys');
+      const fileKey = `file-k2:${Buffer.alloc(32, 9).toString('base64')}`;
+      writeFileSync(filePath, `${fileKey}\n`);
+
+      const config = loadApiConfig({
+        ...env,
+        HEALTH_DATA_MASTER_KEYS_FILE: filePath,
+        HEALTH_DATA_MASTER_KEYS: validMasterKey,
+      });
+      expect(config.healthDataMasterKeys.active.kekId).toBe('file-k2');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+
+    expect(() => loadApiConfig({ ...env, HEALTH_DATA_MASTER_KEYS: undefined })).toThrow();
+    expect(() =>
+      loadApiConfig({ ...env, HEALTH_DATA_MASTER_KEYS: `k1:${Buffer.alloc(16, 1).toString('base64')}` }),
+    ).toThrow();
+    expect(() =>
+      loadApiConfig({ ...env, HEALTH_DATA_MASTER_KEYS: `${validMasterKey},${validMasterKey}` }),
+    ).toThrow();
+
+    const collidingSecret = 'collision-secret-32-bytes-exact!';
+    const collidingB64 = Buffer.from(collidingSecret, 'utf8').toString('base64');
+    expect(() =>
+      loadApiConfig({
+        ...env,
+        SESSION_COOKIE_SECRET: collidingSecret,
+        HEALTH_DATA_MASTER_KEYS: `k1:${collidingB64}`,
+      }),
+    ).toThrow();
+    expect(() =>
+      loadApiConfig({
+        ...env,
+        INVITATION_ENCRYPTION_KEY: collidingSecret,
+        HEALTH_DATA_MASTER_KEYS: `k1:${collidingB64}`,
+      }),
+    ).toThrow();
+    expect(() =>
+      loadApiConfig({
+        ...env,
+        USERNAME_HASH_SECRET: collidingSecret,
+        HEALTH_DATA_MASTER_KEYS: `k1:${collidingB64}`,
+      }),
+    ).toThrow();
+  });
+});
+
+describe('Mã đo lường Google Analytics 4 trong cấu hình API', () => {
+  it('mặc định rỗng (tắt); nhận mã G-* hợp lệ; từ chối định dạng sai', () => {
+    expect(loadApiConfig(env).GA_MEASUREMENT_ID).toBe('');
+    expect(loadApiConfig({ ...env, GA_MEASUREMENT_ID: 'G-ABCD1234EF' }).GA_MEASUREMENT_ID).toBe(
+      'G-ABCD1234EF',
+    );
+    for (const bad of ['UA-12345-1', 'G-abc', 'G-123', 'G-AB<script>', 'GTM-ABC123']) {
+      expect(() => loadApiConfig({ ...env, GA_MEASUREMENT_ID: bad })).toThrow();
+    }
+  });
 });

@@ -2,6 +2,7 @@ import { registrationAdminRoute } from './registrationAdminRoute.js';
 import type { Page, Route } from '@playwright/test';
 import { currentLegal } from './accountFixture.js';
 import { enrollmentAdminResponse } from './enrollmentAdminResponse.js';
+import { registrationChallengeFixture } from './registrationChallengeFixture.js';
 
 export async function householdStartFixture(page: Page) {
   const state = {
@@ -31,6 +32,8 @@ export async function householdStartFixture(page: Page) {
 type State = Awaited<ReturnType<typeof householdStartFixture>>;
 async function householdRoute(route: Route, state: State) {
   const path = new URL(route.request().url()).pathname;
+  if (path === '/api/auth/register-challenge')
+    return route.fulfill({ json: await registrationChallengeFixture() });
   if (
     path === '/api/registration-switch' ||
     path === '/api/admin/registration-switch' ||

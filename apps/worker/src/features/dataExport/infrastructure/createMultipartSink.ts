@@ -1,3 +1,4 @@
+import { ANGIAE01_CONTENT_TYPE } from '@angia/crypto';
 import {
   AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
@@ -12,7 +13,7 @@ const PART_SIZE = 8 * 1024 * 1024;
 // Chờ từng UploadPart trước khi nhận thêm dữ liệu: không tích lũy promise/chunk theo kích thước ZIP.
 export async function createMultipartSink(client: S3Client, bucket: string, key: string) {
   const { UploadId } = await client.send(
-    new CreateMultipartUploadCommand({ Bucket: bucket, Key: key, ContentType: 'application/zip' }),
+    new CreateMultipartUploadCommand({ Bucket: bucket, Key: key, ContentType: ANGIAE01_CONTENT_TYPE }),
   );
   if (!UploadId) throw new Error('export_upload_id_missing');
   const input = { Bucket: bucket, Key: key, UploadId };

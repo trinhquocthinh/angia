@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const deleteDocumentRequestSchema = z
-  .object({ confirm: z.literal('XÓA') })
+  .object({ confirm: z.enum(['XOÁ', 'XÓA']) })
   .meta({ id: 'DeleteDocumentRequest' });
 
 export const documentDeletionImpactSchema = z

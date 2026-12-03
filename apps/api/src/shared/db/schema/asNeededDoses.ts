@@ -1,6 +1,5 @@
 import { selfReadOnlyPolicies } from './selfReadOnlyPolicies.js';
-import { sql } from 'drizzle-orm';
-import { check, foreignKey, index, numeric, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { foreignKey, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { accounts } from './accounts.js';
 import { createdAtColumn, familyIdColumn, idColumn, selfIsolationPolicy } from './columns.js';
 import { healthProfiles } from './healthProfiles.js';
@@ -17,7 +16,7 @@ export const asNeededDoses = pgTable(
       .notNull()
       .references(() => medicationCourses.id, { onDelete: 'cascade' }),
     givenAt: timestamp('given_at', { withTimezone: true }).notNull(),
-    quantity: numeric('quantity', { precision: 10, scale: 3 }),
+    quantity: text('quantity'),
     unit: text('unit'),
     recordedByAccountId: uuid('recorded_by_account_id').references(() => accounts.id, {
       onDelete: 'set null',
@@ -32,11 +31,6 @@ export const asNeededDoses = pgTable(
     }).onDelete('cascade'),
     index('as_needed_doses_course_given_idx').on(t.medicationCourseId, t.givenAt.desc()),
     index('as_needed_doses_profile_given_idx').on(t.healthProfileId, t.givenAt),
-    check(
-      'as_needed_doses_quantity_valid',
-      sql`${t.quantity} IS NULL OR (${t.quantity} > 0 AND ${t.quantity} <= 1000)`,
-    ),
-    check('as_needed_doses_unit_length', sql`${t.unit} IS NULL OR char_length(${t.unit}) BETWEEN 1 AND 20`),
     ...selfReadOnlyPolicies(),
     selfIsolationPolicy('health_profile_id'),
   ],

@@ -35,7 +35,7 @@ interface NewSession {
   accountId: string;
   csrfToken: string;
   expiresAt: Date;
-  authMethod?: 'local' | 'oidc';
+  authMethod?: 'local' | 'oidc' | 'google';
   oidcAuthTime?: Date | null;
 }
 
@@ -66,4 +66,5 @@ export type LocalCredentialLookup = (accountId: string) => Promise<{
   email: string | null;
   emailVerified: boolean;
   pendingEmail: string | null;
+  hasMedicationData?: boolean;
 }>;

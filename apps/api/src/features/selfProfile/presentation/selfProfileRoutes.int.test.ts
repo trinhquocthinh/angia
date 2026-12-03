@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sealProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { createSelfProfileRepository } from '@src/features/selfProfile/infrastructure/createSelfProfileRepository.js';
 import { getLabSeries } from '@src/features/labResults/application/getLabSeries.js';
 import { expectCrossFamilyDenied } from '@src/shared/test/expectCrossFamilyDenied.js';
@@ -181,7 +183,12 @@ describe('Hồ sơ của tôi: route tự xem (SPEC-042, E14-S3-T1)', () => {
 
   it('TC-502/566: tự xem liều và nhiệt độ không bị ẩn theo số đo, giữ bộ lọc và validation', async () => {
     const f = await setup();
-    await t.owner.query('UPDATE health_profiles SET birth_year=2021 WHERE id=$1', [f.mother.profile.id]);
+    const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
+    const childYear = sealProfileText(crypto, f.familyId, f.mother.profile.id, 'birth_year', '2021');
+    await t.owner.query('UPDATE health_profiles SET birth_year=$2 WHERE id=$1', [
+      f.mother.profile.id,
+      childYear,
+    ]);
     for (const suffix of ['temperatures', 'as-needed-doses']) {
       const path = `${BASE}/${suffix}`;
       const valid = await t.call(f.member, 'GET', `${path}?${SELF_EXTRA_QUERY}`);
@@ -228,10 +235,13 @@ describe('Hồ sơ của tôi: route tự xem (SPEC-042, E14-S3-T1)', () => {
       }
     };
     const readFather = (f: Fixture) =>
-      getLabSeries(createSelfProfileRepository(t.database).forProfile(f.mother.profile.id).labResults, {
-        familyId: f.familyId,
-        profileId: f.father.profile.id,
-      });
+      getLabSeries(
+        createSelfProfileRepository(t.database, t.masterKeys).forProfile(f.mother.profile.id).labResults,
+        {
+          familyId: f.familyId,
+          profileId: f.father.profile.id,
+        },
+      );
 
     it('tắt điều kiện tự xem trong policy: lọc ở application vẫn chỉ trả hồ sơ Mẹ', async () => {
       const f = await setup();

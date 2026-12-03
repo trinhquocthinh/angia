@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { HealthProfile } from '@angia/contracts';
+import { openProfileBirthYear } from '@src/shared/crypto/healthProfileCrypto.js';
 import type { SeededSession } from '@src/shared/test/seedAuthFixtures.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { expectCrossFamilyDenied } from '@src/shared/test/expectCrossFamilyDenied.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 
@@ -25,7 +27,8 @@ describe('Sửa hồ sơ: route thật, phân quyền và phạm vi gia đình',
     (await t.owner.query('SELECT * FROM health_profiles WHERE id = $1', [id])).rows[0];
 
   it('TC-444: main sửa, bỏ qua trường ngoài hợp đồng, giữ metadata và lưu false thành NULL', async () => {
-    const main = await t.session(await t.family());
+    const familyId = await t.family();
+    const main = await t.session(familyId);
     const profile = await create(main);
     const before = await row(profile.id);
     const path = `${base}/${profile.id}`;
@@ -46,7 +49,11 @@ describe('Sửa hồ sơ: route thật, phân quyền và phạm vi gia đình',
     const disabled = await t.call(main, 'PATCH', path, { vitalsEnabled: false });
     expect(disabled.status).toBe(200);
     expect(await disabled.json()).toEqual({ ...profile, birthYear: 1980, vitalsEnabled: null });
-    expect(await row(profile.id)).toEqual({ ...before, birth_year: 1980, vitals_enabled: null });
+    const after = await row(profile.id);
+    expect(after.birth_year).toMatch(/^enc1\.1\./);
+    const crypto = await loadTestFamilyCrypto(t.owner, familyId, t.masterKeys);
+    expect(openProfileBirthYear(crypto, familyId, profile.id, after.birth_year)).toBe(1980);
+    expect(after).toEqual({ ...before, birth_year: after.birth_year, vitals_enabled: null });
     expect(
       (await t.owner.query('SELECT health_profile_id FROM accounts WHERE id=$1', [main.accountId])).rows[0]
         .health_profile_id,
@@ -54,7 +61,8 @@ describe('Sửa hồ sơ: route thật, phân quyền và phạm vi gia đình',
   });
 
   it('TC-444: bổ sung năm sinh hồ sơ cũ giữ nguyên receipt và liên kết tài khoản', async () => {
-    const main = await t.session(await t.family());
+    const familyId = await t.family();
+    const main = await t.session(familyId);
     const profile = await create(main, { linkedAccountId: main.accountId, consent: { kind: 'self' } });
     await t.owner.query('UPDATE health_profiles SET birth_year = NULL WHERE id = $1', [profile.id]);
     const before = await row(profile.id);
@@ -64,7 +72,11 @@ describe('Sửa hồ sơ: route thật, phân quyền và phạm vi gia đình',
     });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ...profile, vitalsEnabled: true });
-    expect(await row(profile.id)).toEqual({ ...before, birth_year: 2020, vitals_enabled: true });
+    const after = await row(profile.id);
+    expect(after.birth_year).toMatch(/^enc1\.1\./);
+    const crypto = await loadTestFamilyCrypto(t.owner, familyId, t.masterKeys);
+    expect(openProfileBirthYear(crypto, familyId, profile.id, after.birth_year)).toBe(2020);
+    expect(after).toEqual({ ...before, birth_year: after.birth_year, vitals_enabled: true });
     expect(
       (await t.owner.query('SELECT health_profile_id FROM accounts WHERE id=$1', [main.accountId])).rows[0]
         .health_profile_id,

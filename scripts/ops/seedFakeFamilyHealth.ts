@@ -151,9 +151,9 @@ async function seedSlotsAndReminders(
   await tx
     .insert(reminderRecipients)
     .values(ctx.mainAccountIds.map((accountId) => ({ ...scope, accountId })));
-  const medications = [
+  const medications = JSON.stringify([
     { courseId: fixedCourseId, name: FAKE_VITALS_PAIN_SAMPLES.fixedMedName, ...STANDARD_DOSE },
-  ];
+  ]);
   // Đặt sentAt = now để worker không gửi Push giả tới thiết bị thật.
   const rows = await tx
     .insert(reminders)

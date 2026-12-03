@@ -14,7 +14,7 @@ describe('SPEC-042: RLS của hai nguồn tự xem E15', () => {
     const familyId = await t.family();
     const main = await t.session(familyId);
     const mother = await seedSelfProfileData(t, main, familyId, 'Mẹ');
-    const scope = createSelfProfileRepository(t.database).forProfile(mother.profile.id);
+    const scope = createSelfProfileRepository(t.database, t.masterKeys).forProfile(mother.profile.id);
     for (const repository of [scope.medications, scope.revisits, scope.asNeededDoses, scope.temperatures]) {
       expect(
         await repository.withFamily(familyId, (store) => store.findProfile(mother.profile.id)),
@@ -27,7 +27,7 @@ describe('SPEC-042: RLS của hai nguồn tự xem E15', () => {
     const main = await t.session(familyId);
     const mother = await seedSelfProfileData(t, main, familyId, 'Mẹ');
     const father = await seedSelfProfileData(t, main, familyId, 'Ba');
-    const scope = createSelfProfileRepository(t.database).forProfile(mother.profile.id);
+    const scope = createSelfProfileRepository(t.database, t.masterKeys).forProfile(mother.profile.id);
     const range = { from: new Date('2000-01-01'), to: new Date('2100-01-01') };
     // Truy vấn trực tiếp store để cả findProfile/consentGate không thể che mất lỗi RLS.
     const temperatures = (id: string) =>

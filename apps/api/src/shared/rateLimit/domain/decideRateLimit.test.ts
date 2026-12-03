@@ -4,14 +4,14 @@ import { rateLimitPolicies } from './rateLimitPolicies.js';
 
 describe('Quyết định cửa sổ cố định SPEC-078', () => {
   it.each([
-    [4, false],
-    [5, false],
-    [6, true],
+    [9, false],
+    [10, false],
+    [11, true],
   ])('TC-846: consume số đếm %s chặn %s', (count, blocked) => {
     expect(decideRateLimit(rateLimitPolicies.register, 3_600_001, count, 'consume')).toEqual({
       windowStart: 3_600_000,
       blocked,
-      retryAfterSeconds: 3600,
+      retryAfterSeconds: 300,
     });
   });
   it('TC-845: check chặn đúng ngưỡng và Retry-After ít nhất một giây', () => {

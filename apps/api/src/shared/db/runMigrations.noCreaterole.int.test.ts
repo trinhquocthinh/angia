@@ -23,6 +23,9 @@ describe('runMigrations với owner không có CREATEROLE', () => {
         CREATE ROLE angia_nocr_data_export NOLOGIN NOBYPASSRLS;
         GRANT angia_nocr_data_export TO angia_nocr
           WITH ADMIN TRUE, INHERIT FALSE, SET FALSE;
+        CREATE ROLE angia_nocr_key_admin NOLOGIN NOBYPASSRLS;
+        GRANT angia_nocr_key_admin TO angia_nocr
+          WITH ADMIN TRUE, INHERIT FALSE, SET TRUE;
       `);
       await admin.query('CREATE DATABASE angia_nocr OWNER angia_nocr');
       await admin.query('GRANT CONNECT ON DATABASE angia_nocr TO angia_nocr_app');
@@ -60,12 +63,13 @@ describe('runMigrations với owner không có CREATEROLE', () => {
       SELECT m.admin_option, m.inherit_option, m.set_option FROM pg_auth_members m
       JOIN pg_roles job ON job.oid = m.roleid
       JOIN pg_roles owner ON owner.oid = m.member
-      WHERE job.rolname IN ('angia_nocr_family_deletion', 'angia_nocr_data_export')
+      WHERE job.rolname IN ('angia_nocr_family_deletion', 'angia_nocr_data_export', 'angia_nocr_key_admin')
         AND owner.rolname = current_user
     `);
     expect(membership.rows).toEqual([
       { admin_option: true, inherit_option: false, set_option: false },
       { admin_option: true, inherit_option: false, set_option: false },
+      { admin_option: true, inherit_option: false, set_option: true },
     ]);
 
     expect(await runMigrations(ownerUrl)).toBeGreaterThan(0);
@@ -73,9 +77,10 @@ describe('runMigrations với owner không có CREATEROLE', () => {
 
     const jobRole = await owner.query(`
       SELECT rolcanlogin, rolsuper, rolbypassrls FROM pg_roles
-      WHERE rolname IN ('angia_nocr_family_deletion', 'angia_nocr_data_export')
+      WHERE rolname IN ('angia_nocr_family_deletion', 'angia_nocr_data_export', 'angia_nocr_key_admin')
     `);
     expect(jobRole.rows).toEqual([
+      { rolcanlogin: false, rolsuper: false, rolbypassrls: false },
       { rolcanlogin: false, rolsuper: false, rolbypassrls: false },
       { rolcanlogin: false, rolsuper: false, rolbypassrls: false },
     ]);

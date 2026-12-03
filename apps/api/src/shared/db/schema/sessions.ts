@@ -12,7 +12,7 @@ export const sessions = pgTable(
       .notNull()
       .references(() => accounts.id, { onDelete: 'cascade' }),
     // Mặc định OIDC giữ tương thích repository cũ trong giai đoạn chuyển đổi.
-    authMethod: text('auth_method', { enum: ['local', 'oidc'] })
+    authMethod: text('auth_method', { enum: ['local', 'oidc', 'google'] })
       .notNull()
       .default('oidc'),
     oidcAuthTime: timestamp('oidc_auth_time', { withTimezone: true }),
@@ -22,7 +22,7 @@ export const sessions = pgTable(
     createdAt: createdAtColumn(),
   },
   (table) => [
-    check('sessions_auth_method_valid', sql`${table.authMethod} IN ('local', 'oidc')`),
+    check('sessions_auth_method_valid', sql`${table.authMethod} IN ('local', 'oidc', 'google')`),
     unique('sessions_id_account_unique').on(table.id, table.accountId),
     index('sessions_account_id_idx').on(table.accountId),
     index('sessions_expires_at_idx').on(table.expiresAt),
