@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { CURRENT_SESSION_KEY } from '@src/features/auth/application/useCurrentSession';
 import { logoutSession } from '@src/features/auth/infrastructure/logoutSession';
 import {
   PASSWORD_RESET_BY_KEY,
@@ -30,7 +29,8 @@ export function AccountLogout({
       await logoutSession(token);
       writeAccountStorage(RESTRICTED_CSRF_KEY, null);
       writeAccountStorage(PASSWORD_RESET_BY_KEY, null);
-      await client.invalidateQueries({ queryKey: CURRENT_SESSION_KEY });
+      await client.cancelQueries();
+      client.clear();
       await navigate({ to: '/login' });
     } catch {
       setError('Không thể đăng xuất. Vui lòng thử lại.');

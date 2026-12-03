@@ -184,6 +184,7 @@ describe('Phiên, CSRF, requireMain/requireAdmin và GET /api/me', () => {
     const session = await seedSession(await seedAccount());
     const response = await logout(session, session.csrf);
     expect(response.status).toBe(204);
+    expect(response.headers.get('clear-site-data')).toBe('"cache", "storage"');
     expect(response.headers.getSetCookie().join('\n')).toMatch(/angia_session=; Max-Age=0; Path=\//);
     expect(await sessionExists(session.id)).toBe(false);
     expect((await app.request('/api/me', { headers: { cookie: session.cookie } })).status).toBe(401);

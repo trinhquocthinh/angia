@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { serializeSigned } from 'hono/utils/cookie';
+import { deriveDomainSecretString } from '@src/shared/crypto/deriveDomainSecret.js';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '@src/createApp.js';
 import type { SessionContext } from '@src/shared/auth/domain/SessionContext.js';
@@ -66,7 +67,11 @@ function fixture() {
   };
   const app = createApp(deps);
   const request = async (path: string, method = 'GET', body?: unknown, csrf = 'csrf', signed = true) => {
-    const cookie = await serializeSigned('angia_session', 'session', auth.cookieSecret);
+    const cookie = await serializeSigned(
+      'angia_session',
+      'session',
+      deriveDomainSecretString(auth.cookieSecret, 'angia:session-cookie:v1'),
+    );
     return app.request(path, {
       method,
       headers: {

@@ -3,11 +3,13 @@ import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie';
 import { z } from 'zod';
 import type { PendingLogin } from '@src/shared/auth/application/ports.js';
 import type { CookieSettings } from '@src/shared/auth/presentation/pendingLoginCookie.js';
+import { deriveDomainSecretString } from '@src/shared/crypto/deriveDomainSecret.js';
 import type { PendingGoogleSignup } from '../application/googleAuthPorts.js';
 
 const OIDC_COOKIE = 'angia_google_oidc';
 const SIGNUP_COOKIE = 'angia_google_signup';
 const COOKIE_PATH = '/api/auth/google';
+const GOOGLE_COOKIE_INFO = 'angia:google-cookie:v1';
 
 const oidcSchema = z.object({
   state: z.string().min(1),
@@ -28,7 +30,8 @@ async function writeSignedJson(
   settings: CookieSettings,
   maxAge: number,
 ) {
-  await setSignedCookie(c, name, JSON.stringify(value), settings.secret, {
+  const key = deriveDomainSecretString(settings.secret, GOOGLE_COOKIE_INFO);
+  await setSignedCookie(c, name, JSON.stringify(value), key, {
     path: COOKIE_PATH,
     httpOnly: true,
     secure: settings.secure,
@@ -43,7 +46,8 @@ async function readSignedJson<T>(
   schema: z.ZodType<T>,
   settings: CookieSettings,
 ): Promise<T | null> {
-  const raw = await getSignedCookie(c, settings.secret, name);
+  const key = deriveDomainSecretString(settings.secret, GOOGLE_COOKIE_INFO);
+  const raw = await getSignedCookie(c, key, name);
   if (!raw) return null;
   try {
     const parsed = schema.safeParse(JSON.parse(raw));

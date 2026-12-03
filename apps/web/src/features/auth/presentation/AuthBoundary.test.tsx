@@ -38,9 +38,9 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.unstubAllGlobals();
 });
-function renderBoundary(data?: unknown) {
-  const client = new QueryClient();
-  clients.push(client);
+function renderBoundary(data?: unknown, existingClient?: QueryClient) {
+  const client = existingClient ?? new QueryClient();
+  if (!existingClient) clients.push(client);
   if (data !== undefined) client.setQueryData(['current-session'], data);
   return renderToStaticMarkup(
     <QueryClientProvider client={client}>
@@ -80,12 +80,12 @@ function stubSessionStorage(seed: Record<string, string> = {}) {
   });
   return data;
 }
-function renderWithEffects(data: unknown) {
+function renderWithEffects(data: unknown, existingClient?: QueryClient) {
   const effects: Array<() => void | (() => void)> = [];
   vi.mocked(useEffect).mockImplementation((effect) => {
     effects.push(effect);
   });
-  const html = renderBoundary(data);
+  const html = renderBoundary(data, existingClient);
   for (const effect of effects) effect();
   return html;
 }
@@ -133,5 +133,22 @@ describe('Luồng tài khoản bắt buộc', () => {
       features: { localEnrollmentEnabled: true, redactionSuggestions: false },
     });
     expect(router.navigate).toHaveBeenCalledWith({ to: '/account/local-password', replace: true });
+  });
+
+  it('TC-961: đổi tài khoản trên cùng QueryClient xóa sạch cache dữ liệu sức khỏe cũ', () => {
+    stubSessionStorage();
+    const shared = new QueryClient();
+    clients.push(shared);
+    const sessionA = { ...member, account: { ...member.account, id: 'acc-a' } };
+    const sessionB = { ...member, account: { ...member.account, id: 'acc-b' } };
+
+    renderWithEffects(sessionA, shared);
+    shared.setQueryData(['profiles', 'fam-a', 'list'], [{ id: 'p1', displayName: 'Bà Ngoại' }]);
+    shared.setQueryData(['prescriptions', 'p1'], [{ id: 'rx1' }]);
+
+    renderWithEffects(sessionB, shared);
+    expect(shared.getQueryData(['profiles', 'fam-a', 'list'])).toBeUndefined();
+    expect(shared.getQueryData(['prescriptions', 'p1'])).toBeUndefined();
+    expect(shared.getQueryData(['current-session'])).toEqual(sessionB);
   });
 });

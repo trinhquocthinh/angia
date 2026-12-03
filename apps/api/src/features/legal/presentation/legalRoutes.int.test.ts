@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startRegistrationTestApp } from '@src/shared/test/startRegistrationTestApp.js';
 import { seedAccount, seedSession } from '@src/shared/test/seedAuthFixtures.js';
+import { seedFamilyDataKey } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { expectCrossFamilyDenied } from '@src/shared/test/expectCrossFamilyDenied.js';
 
 describe('SPEC-061: gate legal qua HTTP và PostgreSQL role app', () => {
@@ -23,6 +24,7 @@ describe('SPEC-061: gate legal qua HTTP và PostgreSQL role app', () => {
     const familyId = randomUUID();
     profileId = randomUUID();
     await t.owner.query('INSERT INTO families(id,name) VALUES($1,$2)', [familyId, 'Nhà thử']);
+    await seedFamilyDataKey(t.owner, familyId);
     user = await seedSession(t.owner, await seedAccount(t.owner, { familyId, familyRole: 'main' }));
     otherAccount = await seedAccount(t.owner);
     await t.owner.query(
@@ -134,6 +136,7 @@ describe('SPEC-061: gate legal qua HTTP và PostgreSQL role app', () => {
     const family = randomUUID();
     const otherProfile = randomUUID();
     await t.owner.query('INSERT INTO families(id,name) VALUES($1,$2)', [family, 'Nhà khác']);
+    await seedFamilyDataKey(t.owner, family);
     await t.owner.query('INSERT INTO health_profiles(id,family_id,display_name) VALUES($1,$2,$3)', [
       otherProfile,
       family,

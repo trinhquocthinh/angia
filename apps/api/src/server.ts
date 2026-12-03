@@ -45,7 +45,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import * as jobs from '@angia/contracts';
 import { serve } from '@hono/node-server';
-import { pino } from 'pino';
+import { createApiLogger } from '@src/shared/logging/createApiLogger.js';
 import { createApp } from '@src/createApp.js';
 import { createFamilyUsageRepository } from '@src/features/familyQuota/infrastructure/createFamilyUsageRepository.js';
 import { createFamilyAdminRepository } from '@src/features/family/infrastructure/createFamilyAdminRepository.js';
@@ -69,7 +69,7 @@ import { createOcrMaskAnalyzer } from '@src/features/documents/infrastructure/cr
 
 // Composition root: đọc config, khởi tạo adapter hạ tầng và tiêm vào app.
 const config = loadApiConfig(process.env);
-const logger = pino({ level: config.LOG_LEVEL, base: { service: 'angia-api', stack: config.STACK } });
+const logger = createApiLogger(config);
 
 const pool = createPool(config.DATABASE_URL, logger);
 const db = createDatabase(pool);
