@@ -15,9 +15,9 @@ export interface ExportSession {
   profileChunks(familyId: string, profileId: string): AsyncIterable<Uint8Array>;
   images(familyId: string, profileId: string): AsyncIterable<{ id: string; key: string }>;
   enterRemovedWindowScope(): Promise<void>;
-  removedProfiles(): Promise<Array<{ familyId: string; profileId: string }>>;
+  removedProfiles(): Promise<Array<{ familyId: string; profileId: string; expiresAt?: Date }>>;
   leaveRemovedWindowScope(): Promise<void>;
-  markReady(ready: { key: string; kekId: string; wrappedKey: Buffer }): Promise<void>;
+  markReady(ready: { key: string; kekId: string; wrappedKey: Buffer; maxExpiresAt?: Date }): Promise<void>;
   markFailed(): Promise<void>;
 }
 export type ExportOutcome = 'ready' | 'failed' | 'skipped';

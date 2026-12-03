@@ -1,6 +1,7 @@
-import type { HealthMasterKeyRing } from '@angia/crypto';
+import type { FamilyEnvelopeCrypto, HealthMasterKeyRing } from '@angia/crypto';
 import type { S3Client } from '@aws-sdk/client-s3';
 import type pg from 'pg';
+import { assertNoAdherenceUpgradeCollisions } from './assertNoAdherenceUpgradeCollisions.js';
 import { loadFamilyEnvelope } from './keyAdminSession.js';
 import { reencryptFamilyS3Objects } from './reencryptFamilyS3Objects.js';
 import { transformFamilyTableRows } from './transformFamilyTableRows.js';
@@ -21,11 +22,17 @@ export async function encryptHealthData(opts: {
   const { rows: families } = await opts.client.query<{ id: string }>(
     'SELECT id FROM public.families ORDER BY id',
   );
+  const envelopes = new Map<string, FamilyEnvelopeCrypto>();
+  for (const family of families) {
+    envelopes.set(family.id, await loadFamilyEnvelope(opts.client, opts.masterKeys, family.id));
+  }
+  await assertNoAdherenceUpgradeCollisions(opts.client, envelopes);
+
   let rowsEncrypted = 0;
   let objectsEncrypted = 0;
 
   for (const family of families) {
-    const envelope = await loadFamilyEnvelope(opts.client, opts.masterKeys, family.id);
+    const envelope = envelopes.get(family.id)!;
     rowsEncrypted += await transformFamilyTableRows({
       client: opts.client,
       envelope,

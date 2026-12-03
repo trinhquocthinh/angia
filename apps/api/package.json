@@ -15,7 +15,8 @@
     "ops:encrypt-health-data": "tsx --env-file-if-exists=../../.env src/ops/encryptHealthDataCli.ts",
     "ops:verify-encryption": "tsx --env-file-if-exists=../../.env src/ops/verifyEncryptionCli.ts",
     "ops:rotate-kek": "tsx --env-file-if-exists=../../.env src/ops/rotateKekCli.ts",
-    "ops:rotate-dek": "tsx --env-file-if-exists=../../.env src/ops/rotateDekCli.ts"
+    "ops:rotate-dek": "tsx --env-file-if-exists=../../.env src/ops/rotateDekCli.ts",
+    "ops:backup-s3-bucket": "tsx --env-file-if-exists=../../.env src/ops/backupS3BucketCli.ts"
   },
   "dependencies": {
     "@angia/contracts": "workspace:*",

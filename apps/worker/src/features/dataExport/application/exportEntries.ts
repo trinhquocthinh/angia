@@ -6,6 +6,7 @@ export async function* exportEntries(
   session: ExportSession,
   account: ExportAccount,
   profileId: string | null,
+  expiryCap?: { maxExpiresAt?: Date },
 ): AsyncIterable<ExportEntry> {
   yield { name: 'account.json', compress: true, chunks: accountChunks(account) };
   const exported = new Set<string>();
@@ -18,6 +19,13 @@ export async function* exportEntries(
   try {
     for (const profile of await session.removedProfiles()) {
       if (exported.has(profile.profileId)) continue;
+      if (
+        expiryCap &&
+        profile.expiresAt &&
+        (!expiryCap.maxExpiresAt || profile.expiresAt < expiryCap.maxExpiresAt)
+      ) {
+        expiryCap.maxExpiresAt = profile.expiresAt;
+      }
       yield* profileExportEntries(deps, session, profile.familyId, profile.profileId);
       exported.add(profile.profileId);
     }

@@ -175,36 +175,37 @@ describe('TC-952: Offline Cutover + Purge tàn dư tiền-v1.2 (SPEC-087, Ops §
     });
 
     const preVerify = await verifyEncryption({ client: owner, s3: s3.client, bucket: 'b', masterKeys });
-    expect(preVerify.ok).toBe(false);
-    expect(preVerify.s3.abortedMultipartUploads).toBe(2);
-    expect(s3.multiparts).toEqual([]);
-    expect(preVerify.s3.unencryptedObjects).toBe(3);
+    expect(preVerify).toMatchObject({
+      ok: false,
+      invalidQueueEmailJobs: 0,
+      s3: { abortedMultipartUploads: 0, unencryptedObjects: 3, missingReferencedObjects: [] },
+    });
+    expect(s3.multiparts).toHaveLength(2);
 
-    const enc1 = await encryptHealthData({ client: owner, s3: s3.client, bucket: 'b', masterKeys });
-    expect(enc1.familiesProcessed).toBe(3);
-    expect(enc1.rowsEncrypted).toBe(51);
-    expect(enc1.objectsEncrypted).toBe(3);
-    expect(await encryptHealthData({ client: owner, s3: s3.client, bucket: 'b', masterKeys })).toEqual({
+    const encArgs = { client: owner, s3: s3.client, bucket: 'b', masterKeys };
+    expect(await encryptHealthData(encArgs)).toEqual({
+      familiesProcessed: 3,
+      rowsEncrypted: 51,
+      objectsEncrypted: 3,
+    });
+    expect(await encryptHealthData(encArgs)).toEqual({
       familiesProcessed: 3,
       rowsEncrypted: 0,
       objectsEncrypted: 0,
     });
 
-    const orphanOnly = await verifyEncryption({ client: owner, s3: s3.client, bucket: 'b', masterKeys });
+    const orphanOnly = await verifyEncryption(encArgs);
     expect(orphanOnly.ok).toBe(false);
     expect(orphanOnly.s3.orphanObjects).toEqual(['families/orphan-key/images/dangling.jpg']);
 
-    const verified = await verifyEncryption({
-      client: owner,
-      s3: s3.client,
-      bucket: 'b',
-      masterKeys,
-      purgeOrphans: true,
-      enforceChecks: true,
+    const verified = await verifyEncryption({ ...encArgs, purgeOrphans: true, enforceChecks: true });
+    expect(verified).toMatchObject({
+      ok: true,
+      checksEnforced: true,
+      invalidQueueEmailJobs: 0,
+      s3: { abortedMultipartUploads: 2, orphanObjects: [], missingReferencedObjects: [] },
     });
-    expect(verified.ok).toBe(true);
-    expect(verified.checksEnforced).toBe(true);
-    expect(verified.s3.orphanObjects).toEqual([]);
+    expect(s3.multiparts).toEqual([]);
     expect(s3.objects.has('families/orphan-key/images/dangling.jpg')).toBe(false);
 
     await expect(
