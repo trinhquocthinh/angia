@@ -1,25 +1,34 @@
-import type { UseFormReturn } from 'react-hook-form';
-import type { CurrentLegal, RegistrationValues } from '../application/ports';
+import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
+import type { CurrentLegal } from '../application/ports';
 import { buildLegalReaderHref } from '../domain/legalReaderPath';
 import { AccountCheckbox } from './AccountCheckbox';
-export function RegistrationAgreement({
+
+type AgreementValues = FieldValues & {
+  ageConfirmed: boolean;
+  legalAgreed: boolean;
+};
+
+export function RegistrationAgreement<TValues extends AgreementValues>({
   form,
   legal,
 }: {
-  form: UseFormReturn<RegistrationValues>;
+  form: UseFormReturn<TValues>;
   legal: CurrentLegal | null;
 }) {
+  const errors = form.formState.errors;
+  const ageError = typeof errors.ageConfirmed?.message === 'string' ? errors.ageConfirmed.message : undefined;
+  const legalError = typeof errors.legalAgreed?.message === 'string' ? errors.legalAgreed.message : undefined;
   return (
     <>
       <AccountCheckbox
         label="Tôi trên 18 tuổi"
-        error={form.formState.errors.ageConfirmed?.message}
-        {...form.register('ageConfirmed')}
+        error={ageError}
+        {...form.register('ageConfirmed' as Path<TValues>)}
       />
       <AccountCheckbox
         required
-        error={form.formState.errors.legalAgreed?.message}
-        {...form.register('legalAgreed', { required: true })}
+        error={legalError}
+        {...form.register('legalAgreed' as Path<TValues>, { required: true })}
         label={
           <>
             Tôi đồng ý với{' '}

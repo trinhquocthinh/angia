@@ -16,7 +16,10 @@ export function createAccountDeletionDependencies(
   db: Database,
   boss: PgBoss,
   s3: S3Client,
-  config: Pick<ApiConfig, 'SESSION_COOKIE_SECRET' | 'S3_BUCKET' | 'USERNAME_HASH_SECRET'>,
+  config: Pick<
+    ApiConfig,
+    'SESSION_COOKIE_SECRET' | 'S3_BUCKET' | 'USERNAME_HASH_SECRET' | 'healthDataMasterKeys'
+  >,
   hasher: PasswordHasher,
   logger: Pick<Logger, 'warn'>,
 ): AccountDeletionDeps {
@@ -28,7 +31,7 @@ export function createAccountDeletionDependencies(
       keyHasher: createRateLimitKeyHasher(config.SESSION_COOKIE_SECRET),
       now: Date.now,
     },
-    store: createAccountDeletions(db, boss),
+    store: createAccountDeletions(db, boss, config.healthDataMasterKeys),
     hashUsername: createUsernameHasher(config.USERNAME_HASH_SECRET),
     storage: createProfileObjectStorage(s3, config.S3_BUCKET),
     logger,

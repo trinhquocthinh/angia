@@ -5,6 +5,8 @@ import type { DataExportDependencies, ExportEntry, ExportSession } from './ports
 async function* empty() {
   /* Không có ảnh. */
 }
+const TEST_WRAPPED = Buffer.alloc(60, 0xaa);
+
 function fixture(profileId: string | null = null) {
   const session: ExportSession = {
     request: { accountId: 'a', profileId },
@@ -30,22 +32,28 @@ function fixture(profileId: string | null = null) {
   const deps: DataExportDependencies = {
     repository: { withPending: async (_id, work) => work(session) },
     archive: {
-      write: vi.fn(async (_key: string, entries: AsyncIterable<ExportEntry>) => {
+      write: vi.fn(async (_exportId: string, _key: string, entries: AsyncIterable<ExportEntry>) => {
         for await (const entry of entries) {
           files.push(entry.name);
           for await (const chunk of entry.chunks) expect(chunk).toBeInstanceOf(Uint8Array);
         }
+        return { kekId: 'k1', wrappedKey: TEST_WRAPPED };
       }),
     },
     images: { read: empty },
   };
   return { session, deps, files };
 }
-it('TC-819: pending thành ready sau khi ghi đủ các tệp', async () => {
+it('TC-819 & TC-949: pending thành ready sau khi ghi đủ các tệp kèm kekId và wrappedKey', async () => {
   const { session, deps, files } = fixture();
   expect(await buildDataExport(deps, 'export')).toBe('ready');
   expect(files).toEqual(['account.json', 'profile-p.json']);
-  expect(session.markReady).toHaveBeenCalledWith('exports/export.zip');
+  expect(deps.archive.write).toHaveBeenCalledWith('export', 'exports/export.zip', expect.anything());
+  expect(session.markReady).toHaveBeenCalledWith({
+    key: 'exports/export.zip',
+    kekId: 'k1',
+    wrappedKey: TEST_WRAPPED,
+  });
   expect(session.markFailed).not.toHaveBeenCalled();
 });
 it('TC-819: không pending hoặc không tồn tại thì bỏ qua', async () => {
@@ -170,4 +178,22 @@ it('TC-823: lỗi ảnh nhà cũ vẫn rời role và không đánh dấu ready'
   await expect(buildDataExport(deps, 'export')).rejects.toThrow('export_image_key_invalid');
   expect(leave).toHaveBeenCalledOnce();
   expect(session.markReady).not.toHaveBeenCalled();
+});
+
+it('BR-080: gói xuất chứa cửa sổ 7 ngày giới hạn maxExpiresAt theo hạn sớm nhất của cửa sổ đã xuất', async () => {
+  const { session, deps } = fixture();
+  const winExp = new Date('2026-12-04T01:00:00.000Z');
+  Object.assign(session, {
+    removedProfiles: async () => [
+      { familyId: 'f', profileId: 'p', expiresAt: new Date('2026-12-03T18:00:00.000Z') },
+      { familyId: 'old', profileId: 'old-p', expiresAt: winExp },
+    ],
+  });
+  expect(await buildDataExport(deps, 'export')).toBe('ready');
+  expect(session.markReady).toHaveBeenCalledWith({
+    key: 'exports/export.zip',
+    kekId: 'k1',
+    wrappedKey: TEST_WRAPPED,
+    maxExpiresAt: winExp,
+  });
 });

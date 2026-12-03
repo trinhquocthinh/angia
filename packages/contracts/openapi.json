@@ -348,6 +348,206 @@
           "storage"
         ]
       },
+      "RegistrationProofChallenge": {
+        "type": "object",
+        "properties": {
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "algorithm": {
+                "type": "string",
+                "enum": [
+                  "SHA-256"
+                ]
+              },
+              "nonce": {
+                "type": "string",
+                "minLength": 32,
+                "maxLength": 32,
+                "pattern": "^[0-9a-f]+$"
+              },
+              "salt": {
+                "type": "string",
+                "minLength": 32,
+                "maxLength": 32,
+                "pattern": "^[0-9a-f]+$"
+              },
+              "cost": {
+                "type": "number",
+                "enum": [
+                  1
+                ]
+              },
+              "keyLength": {
+                "type": "number",
+                "enum": [
+                  32
+                ]
+              },
+              "keyPrefix": {
+                "type": "string",
+                "enum": [
+                  "000"
+                ]
+              },
+              "expiresAt": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740.99
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "register"
+                    ]
+                  },
+                  "jti": {
+                    "type": "string",
+                    "minLength": 32,
+                    "maxLength": 32,
+                    "pattern": "^[0-9a-f]+$"
+                  }
+                },
+                "required": [
+                  "purpose",
+                  "jti"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "algorithm",
+              "nonce",
+              "salt",
+              "cost",
+              "keyLength",
+              "keyPrefix",
+              "expiresAt",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]+$"
+          }
+        },
+        "required": [
+          "parameters",
+          "signature"
+        ],
+        "additionalProperties": false
+      },
+      "GooglePendingSignupResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "displayName"
+        ]
+      },
+      "CompleteGoogleSignupResponse": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "familyId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "id",
+              "displayName",
+              "familyId"
+            ]
+          },
+          "session": {
+            "type": "object",
+            "properties": {
+              "csrfToken": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "csrfToken",
+              "expiresAt"
+            ]
+          }
+        },
+        "required": [
+          "account",
+          "session"
+        ]
+      },
+      "CompleteGoogleSignupRequest": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "ageConfirmed": {
+            "type": "boolean"
+          },
+          "invitationToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "legalAcceptance": {
+            "type": "object",
+            "properties": {
+              "termsVersionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "privacyVersionId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "termsVersionId",
+              "privacyVersionId"
+            ]
+          }
+        },
+        "required": [
+          "displayName",
+          "ageConfirmed",
+          "legalAcceptance"
+        ]
+      },
       "AccountEmailResponse": {
         "type": "object",
         "properties": {
@@ -660,6 +860,9 @@
           },
           "invitationToken": {
             "type": "string"
+          },
+          "registrationProof": {
+            "$ref": "#/components/schemas/RegistrationProof"
           }
         },
         "required": [
@@ -669,6 +872,45 @@
           "ageConfirmed",
           "legalAcceptance"
         ]
+      },
+      "RegistrationProof": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "$ref": "#/components/schemas/RegistrationProofChallenge"
+          },
+          "solution": {
+            "type": "object",
+            "properties": {
+              "counter": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              },
+              "derivedKey": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64,
+                "pattern": "^[0-9a-f]+$"
+              },
+              "time": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 120000
+              }
+            },
+            "required": [
+              "counter",
+              "derivedKey"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "challenge",
+          "solution"
+        ],
+        "additionalProperties": false
       },
       "MeContextResponse": {
         "type": "object",
@@ -742,7 +984,8 @@
             "type": "string",
             "enum": [
               "local",
-              "oidc"
+              "oidc",
+              "google"
             ]
           },
           "hasLocalCredential": {
@@ -757,6 +1000,9 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "hasMedicationData": {
+            "type": "boolean"
           },
           "features": {
             "type": "object",
@@ -3347,6 +3593,7 @@
           "confirm": {
             "type": "string",
             "enum": [
+              "XOÁ",
               "XÓA"
             ]
           }
@@ -7964,6 +8211,25 @@
           }
         },
         "additionalProperties": false
+      },
+      "BrowserPolicy": {
+        "type": "object",
+        "properties": {
+          "blockInspect": {
+            "type": "boolean"
+          },
+          "gaMeasurementId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^G-[A-Z0-9]{4,20}$"
+          }
+        },
+        "required": [
+          "blockInspect",
+          "gaMeasurementId"
+        ]
       }
     },
     "parameters": {}
@@ -8987,6 +9253,24 @@
                   "const": "no-store"
                 }
               },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "Content-Security-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "default-src 'none'; sandbox"
+                }
+              },
+              "Cross-Origin-Resource-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "same-origin"
+                }
+              },
               "Content-Disposition": {
                 "schema": {
                   "type": "string"
@@ -9034,6 +9318,34 @@
           },
           "422": {
             "description": "ERR_VALIDATION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "ERR_RATE_LIMITED: quá giới hạn tần suất tải gói xuất",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ERR_UPLOAD_BUSY | ERR_ENCRYPTION_KEY_UNAVAILABLE",
             "content": {
               "application/json": {
                 "schema": {
@@ -11424,6 +11736,212 @@
         }
       }
     },
+    "/api/auth/register-challenge": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Cấp PoW SHA-256 dùng một lần, hết hạn 120 giây",
+        "responses": {
+          "200": {
+            "description": "Challenge ký HMAC, purpose register",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationProofChallenge"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "ERR_RATE_LIMITED: quá 10 yêu cầu/5 phút/IP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ERR_AUTH_UNAVAILABLE: kho rate limit hoặc proof chưa sẵn sàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google/login": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Chuyển hướng sang Google OIDC (Code + PKCE S256)",
+        "responses": {
+          "302": {
+            "description": "Chuyển hướng"
+          }
+        }
+      }
+    },
+    "/api/auth/google/callback": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Nhận code từ Google OIDC, đăng nhập/liên kết hoặc chuyển bước hoàn tất đăng ký",
+        "responses": {
+          "302": {
+            "description": "Chuyển hướng"
+          }
+        }
+      }
+    },
+    "/api/auth/google/pending": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Đọc thông tin email và tên từ phiên chờ hoàn tất đăng ký Google",
+        "responses": {
+          "200": {
+            "description": "Thông tin Google đang chờ xác nhận tạo tài khoản",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GooglePendingSignupResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ERR_UNAUTHENTICATED: thiếu hoặc hết hạn phiên chờ đăng ký Google",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google/complete": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Hoàn tất tạo tài khoản mới từ Google OIDC (tuổi, pháp lý, lời mời)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteGoogleSignupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tài khoản đã tạo và cookie phiên angia_session đã đặt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompleteGoogleSignupResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ERR_UNAUTHENTICATED: phiên chờ Google không hợp lệ hoặc đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ERR_FORBIDDEN: sai Origin/JSON; ERR_REGISTRATION_CLOSED; ERR_ACCOUNT_LOCKED: tài khoản bị khoá",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ERR_NOT_FOUND: lời mời không tồn tại hoặc đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ERR_DELETION_PENDING; ERR_EMAIL_TAKEN; ERR_LEGAL_VERSION_OUTDATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "ERR_REQUEST_TOO_LARGE: body vượt quá 1 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ERR_VALIDATION: dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "ERR_RATE_LIMITED: attempt 10/5 phút/IP; quota account mới trượt dùng chung 2/5 phút, 5/giờ, 10/24 giờ/IP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ERR_AUTH_UNAVAILABLE: kho giới hạn đăng ký gián đoạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me/email": {
       "patch": {
         "tags": [
@@ -12317,7 +12835,7 @@
             }
           },
           "403": {
-            "description": "ERR_FORBIDDEN: thiếu/sai Origin hoặc không phải JSON; ERR_REGISTRATION_CLOSED: chưa mở đăng ký và không có lời mời hợp lệ",
+            "description": "ERR_FORBIDDEN: Origin/JSON sai hoặc PoW thiếu/sai/hết hạn/đã dùng; ERR_REGISTRATION_CLOSED: chưa mở đăng ký và không có lời mời hợp lệ",
             "content": {
               "application/json": {
                 "schema": {
@@ -12367,7 +12885,7 @@
             }
           },
           "429": {
-            "description": "ERR_RATE_LIMITED: vượt 5 request/IP/giờ; header Retry-After là số giây nguyên tới hết cửa sổ",
+            "description": "ERR_RATE_LIMITED: attempt 10/5 phút/IP; quota account mới trượt dùng chung local/Google 2/5 phút, 5/giờ, 10/24 giờ/IP; kèm Retry-After",
             "content": {
               "application/json": {
                 "schema": {
@@ -14640,6 +15158,26 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "ERR_RATE_LIMITED: quá giới hạn tần suất tải ảnh chứng từ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ERR_UPLOAD_BUSY | ERR_ENCRYPTION_KEY_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -14705,6 +15243,26 @@
           },
           "409": {
             "description": "ERR_CONSENT_REQUIRED: hồ sơ chưa đồng thuận hoặc đã rút đồng thuận",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "ERR_RATE_LIMITED: quá giới hạn tần suất tải ảnh chứng từ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ERR_UPLOAD_BUSY | ERR_ENCRYPTION_KEY_UNAVAILABLE",
             "content": {
               "application/json": {
                 "schema": {
@@ -22806,6 +23364,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/browser-policy": {
+      "get": {
+        "tags": [
+          "config"
+        ],
+        "summary": "Cấu hình trình duyệt theo môi trường runtime (cờ Inspect và mã đo lường GA4)",
+        "responses": {
+          "200": {
+            "description": "Cấu hình giao diện công khai, không chứa dữ liệu sức khỏe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserPolicy"
                 }
               }
             }

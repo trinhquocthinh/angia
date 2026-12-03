@@ -1,3 +1,4 @@
+import { loadHealthMasterKeys, type HealthMasterKeyRing } from '@angia/crypto';
 import { z } from 'zod';
 
 // Nguồn duy nhất đọc biến môi trường của API (10-setup-and-ops-guide §3).
@@ -24,11 +25,20 @@ const apiEnvSchema = z.object({
   OIDC_CLIENT_ID: z.string().min(1),
   OIDC_CLIENT_SECRET: z.string().min(1),
   OIDC_REDIRECT_URI: z.string().url(),
+  // Google OIDC trực tiếp tại API AN GIA; để trống cả 3 biến CLIENT_ID/SECRET/REDIRECT_URI = chưa bật.
+  GOOGLE_ISSUER_URL: z.string().url().default('https://accounts.google.com'),
+  GOOGLE_CLIENT_ID: z.string().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().default(''),
+  GOOGLE_REDIRECT_URI: z.union([z.literal(''), z.string().url()]).default(''),
   // Khóa ký cookie phiên, tối thiểu 32 byte (`openssl rand -base64 48`).
   SESSION_COOKIE_SECRET: z.string().min(32),
   USERNAME_HASH_SECRET: z.string().min(32),
   INVITATION_ENCRYPTION_KEY: z.string().min(32),
+  // SPEC-087 (ADR-CRYPTO-001): ưu tiên HEALTH_DATA_MASTER_KEYS_FILE, fallback HEALTH_DATA_MASTER_KEYS.
+  HEALTH_DATA_MASTER_KEYS_FILE: z.string().default(''),
+  HEALTH_DATA_MASTER_KEYS: z.string().default(''),
   APP_BASE_URL: z.string().url(),
+  REGISTRATION_POW_SECRET: z.string().min(32),
   ADMIN_GROUP_NAME: z.string().min(1),
   // BR-018: trần hiển thị/khởi tạo khi extraction_spend chưa có tháng nào; phải trùng giá trị của worker.
   AI_DEFAULT_MONTHLY_CAP_USD: z.coerce.number().nonnegative().default(10),
@@ -62,9 +72,13 @@ const apiEnvSchema = z.object({
   UPLOAD_ORPHAN_GRACE_MINUTES: z.coerce.number().int().positive().default(15),
   // SPEC-083 (BR-085): ocr-mask trong mạng internal ocr-<env>; để trống thì tắt gợi ý vùng che.
   OCR_MASK_URL: z.union([z.literal(''), z.string().url()]).default(''),
+  // Google Analytics 4 (Measurement ID, vd. G-XXXXXXXXXX); để trống ở dev/SIT để tắt đo lường.
+  GA_MEASUREMENT_ID: z.union([z.literal(''), z.string().regex(/^G-[A-Z0-9]{4,20}$/)]).default(''),
 });
 
-export type ApiConfig = z.infer<typeof apiEnvSchema>;
+export type ApiConfig = z.infer<typeof apiEnvSchema> & {
+  readonly healthDataMasterKeys: HealthMasterKeyRing;
+};
 
 export function loadApiConfig(env: NodeJS.ProcessEnv): ApiConfig {
   const config = apiEnvSchema.parse(env);
@@ -78,5 +92,21 @@ export function loadApiConfig(env: NodeJS.ProcessEnv): ApiConfig {
       throw new Error('Cần khai báo đầy đủ bộ WEB_PUSH_PUBLIC_KEY/PRIVATE_KEY/SUBJECT hợp lệ.');
     }
   }
-  return config;
+  const { GOOGLE_CLIENT_ID: gid, GOOGLE_CLIENT_SECRET: gsec, GOOGLE_REDIRECT_URI: gredir } = config;
+  if (gid || gsec || gredir) {
+    if (!gid || !gsec || !gredir) {
+      throw new Error('Cần khai báo đầy đủ bộ GOOGLE_CLIENT_ID/CLIENT_SECRET/REDIRECT_URI hợp lệ.');
+    }
+  }
+  const healthDataMasterKeys = loadHealthMasterKeys({
+    masterKeysFile: config.HEALTH_DATA_MASTER_KEYS_FILE,
+    masterKeysEnv: config.HEALTH_DATA_MASTER_KEYS,
+    forbiddenSecrets: [
+      { name: 'SESSION_COOKIE_SECRET', value: config.SESSION_COOKIE_SECRET },
+      { name: 'USERNAME_HASH_SECRET', value: config.USERNAME_HASH_SECRET },
+      { name: 'INVITATION_ENCRYPTION_KEY', value: config.INVITATION_ENCRYPTION_KEY },
+      { name: 'REGISTRATION_POW_SECRET', value: config.REGISTRATION_POW_SECRET },
+    ],
+  });
+  return { ...config, healthDataMasterKeys };
 }

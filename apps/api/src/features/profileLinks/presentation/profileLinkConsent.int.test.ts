@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { CreatedHealthProfile } from '@angia/contracts';
+import { openProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 import {
   ATTESTATION,
@@ -44,9 +46,19 @@ describe('SPEC-040: đồng thuận qua link liên kết và tạo hồ sơ kèm
         consent_status: 'confirmed',
         consent_source: 'self',
         consent_basis: 'self',
-        consent_respondent_name: 'Bà M',
         consent_confirmed_by: member.accountId,
       });
+      expect(row.consent_respondent_name).toMatch(/^enc1\.1\./);
+      const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
+      expect(
+        openProfileText(
+          crypto,
+          f.familyId,
+          profile.id,
+          'consent_respondent_name',
+          row.consent_respondent_name,
+        ),
+      ).toBe('Bà M');
       expect(row.consent_withdrawn_at === null).toBe(state !== 'withdrawn');
       const write = await t.call(f.main, 'PUT', `${PROFILE_BASE}/${profile.id}/dose-slots`, {
         slots: { morning: '07:00' },

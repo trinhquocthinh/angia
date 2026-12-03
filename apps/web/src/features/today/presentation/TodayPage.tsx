@@ -16,13 +16,21 @@ import './today.css';
 
 const repository = createProfilesRepository();
 
+function shouldRedirectToHome(session: NonNullable<ReturnType<typeof useCurrentSession>['data']>): boolean {
+  return (
+    !session.family ||
+    session.hasMedicationData === false ||
+    (session.role !== 'main' && !session.account.healthProfileId)
+  );
+}
+
 export function TodayPage() {
   const current = useCurrentSession(fetchCurrentSession);
   const workspace = useProfilesWorkspace(repository, current.data);
   useProfileSessionRecovery(workspace.profiles.error);
   const session = current.data;
   if (!session) return null;
-  if (!session.family || (session.role !== 'main' && !session.account.healthProfileId)) {
+  if (shouldRedirectToHome(session)) {
     return (
       <>
         <HomePage />
@@ -32,10 +40,11 @@ export function TodayPage() {
   }
   const main = session.role === 'main';
   const profiles = main && workspace.profiles.isSuccess ? workspace.profiles.data : [];
+  const scopeKey = `${session.account.id}:${session.family?.id ?? ''}:${session.account.healthProfileId}`;
   return (
     <ProfileFrame session={session} profiles={profiles} logout={workspace.logout}>
       <div className="today-shell flex flex-col gap-5 font-sans text-body">
-        <TodayHeader familyName={session.family.name} main={main} />
+        <TodayHeader familyName={session.family?.name} main={main} />
         {main ? (
           workspace.profiles.isError ? (
             <div role="alert" className="today-status-card flex flex-col items-start gap-4">
@@ -57,17 +66,10 @@ export function TodayPage() {
               <div className="reminder-skeleton-bar w-1/2" aria-hidden="true" />
             </div>
           ) : (
-            <TodayProfiles
-              key={`${session.account.id}:${session.family.id}:${session.account.healthProfileId}`}
-              session={session}
-              profiles={profiles}
-            />
+            <TodayProfiles key={scopeKey} session={session} profiles={profiles} />
           )
         ) : (
-          <TodaySelf
-            key={`${session.account.id}:${session.family.id}:${session.account.healthProfileId}`}
-            session={session}
-          />
+          <TodaySelf key={scopeKey} session={session} />
         )}
       </div>
       {(!main || !workspace.profiles.isPending) && (

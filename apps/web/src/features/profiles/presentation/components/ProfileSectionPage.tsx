@@ -6,7 +6,7 @@ import { useProfileSessionRecovery } from '../../application/useProfileSessionRe
 import { useProfilesWorkspace } from '../../application/useProfilesWorkspace';
 import { createProfilesRepository } from '../../infrastructure/createProfilesRepository';
 import { ProfileFrame } from './ProfileFrame';
-import { ProfilesSkeleton } from './ProfilesSkeleton';
+import { ProfileTabSkeleton } from './ProfileTabSkeleton';
 import { RecipientNotice } from './RecipientNotice';
 import '../profiles.css';
 
@@ -31,7 +31,7 @@ export function ProfileSectionPage({ profileId, children }: Props) {
       {!main ? (
         <RecipientNotice />
       ) : workspace.profiles.isPending ? (
-        <ProfilesSkeleton />
+        <ProfileTabSkeleton label="hồ sơ" withHeader />
       ) : workspace.profiles.isError ? (
         <div role="alert" className="profile-directory-surface p-6">
           <p>Không thể tải hồ sơ gia đình.</p>
@@ -48,7 +48,7 @@ export function ProfileSectionPage({ profileId, children }: Props) {
           Không tìm thấy hồ sơ này trong gia đình.
         </p>
       ) : (
-        profile && children(profile, session.data)
+        profile && <div className="min-h-[420px]">{children(profile, session.data)}</div>
       )}
     </ProfileFrame>
   );

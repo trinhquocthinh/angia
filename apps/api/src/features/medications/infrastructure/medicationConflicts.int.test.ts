@@ -3,6 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { HealthProfile } from '@angia/contracts';
 import { expectCrossFamilyDenied } from '@src/shared/test/expectCrossFamilyDenied.js';
 import { confirmConsentByAttestation } from '@src/shared/test/confirmConsentByAttestation.js';
+import { TEST_HEALTH_MASTER_KEYS } from '@src/shared/test/createProfileTestDataExportDependencies.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { seedPendingDocument } from '@src/shared/test/seedPendingDocument.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 
@@ -42,15 +44,26 @@ describe('API xử lý xung đột đợt thuốc (SPEC-015)', () => {
     });
     const profile = (await response.json()) as HealthProfile;
     await confirmConsentByAttestation(t, main, profile.id);
+    const crypto = await loadTestFamilyCrypto(t.owner, familyId, TEST_HEALTH_MASTER_KEYS);
     const oldIds: string[] = [];
     for (let n = 0; n < count; n++) {
       const id = randomUUID();
       oldIds.push(id);
+      const aad = { familyId, ownerId: profile.id, table: 'medication_courses', rowId: id };
       await t.owner.query(
         `INSERT INTO medication_courses
         (id, family_id, health_profile_id, source, name, name_normalized, quantity_per_dose, dose_unit, slots, start_date, status)
-        VALUES ($1, $2, $3, 'self_reported', 'Amlodipin', 'amlodipin', 1, 'viên', ARRAY['morning'], $4, 'active')`,
-        [id, familyId, profile.id, startDate],
+        VALUES ($1, $2, $3, 'self_reported', $4, $5, $6, $7, ARRAY['morning'], $8, 'active')`,
+        [
+          id,
+          familyId,
+          profile.id,
+          crypto.sealColumn({ ...aad, column: 'name' }, 'Amlodipin'),
+          crypto.blindIndex('medication_courses', 'name_normalized', 'Amlodipin'),
+          crypto.sealColumn({ ...aad, column: 'quantity_per_dose' }, '1'),
+          crypto.sealColumn({ ...aad, column: 'dose_unit' }, 'viên'),
+          startDate,
+        ],
       );
     }
     const { documentId } = await seedPendingDocument(
@@ -159,7 +172,7 @@ describe('API xử lý xung đột đợt thuốc (SPEC-015)', () => {
   it('lỗi ghi đợt mới rollback cả đợt cũ đã thay thế', async () => {
     const f = await fixture();
     await t.owner.query(
-      `ALTER TABLE medication_courses ADD CONSTRAINT test_conflict_failure CHECK (name <> 'AMLODIPIN') NOT VALID`,
+      `ALTER TABLE medication_courses ADD CONSTRAINT test_conflict_failure CHECK (source <> 'prescription') NOT VALID`,
     );
     try {
       expect((await f.approve(f.payload('replace'))).status).toBe(500);

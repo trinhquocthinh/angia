@@ -1,7 +1,8 @@
 import { CreateFoundingInvitationButton } from './CreateFoundingInvitationButton';
 import { useState } from 'react';
 import type { useFoundingInvitations } from '../../application/useFoundingInvitations';
-import { RegistrationCardHeading } from './RegistrationCardHeading';
+import { AdminCardHeading } from './AdminCardHeading';
+import { AdminClayIcon } from './AdminClayIcon';
 import { FoundingInvitationItem } from './FoundingInvitationItem';
 import { FoundingInvitationRevokeDialog } from './FoundingInvitationRevokeDialog';
 
@@ -17,7 +18,7 @@ export function FoundingInvitationsCard({
       aria-label="Lời mời lập nhà"
       className="profile-bento-card flex min-w-0 flex-col gap-5 p-5 sm:p-6"
     >
-      <RegistrationCardHeading title="Lời mời lập nhà" icon="vpn_key" />
+      <AdminCardHeading icon={<AdminClayIcon name="founding-invite" size={40} />} title="Lời mời lập nhà" />
       <CreateFoundingInvitationButton pending={create.isPending} onCreate={() => create.mutate()} />
       <p className="m-0 text-caption text-text-secondary">
         Link và mã chỉ hiện một lần; tải lại trang sẽ không xem lại được.

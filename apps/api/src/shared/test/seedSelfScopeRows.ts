@@ -55,9 +55,12 @@ export async function seedFamilyOnlyRows(owner: pg.Client, familyId: string, pro
     [reminderId, familyId, profileId],
   );
   await owner.query(
-    `INSERT INTO reminder_deliveries(id,family_id,reminder_id,push_subscription_id,status)
-     VALUES($1,$2,$3,$4,'pending')`,
+    `INSERT INTO reminder_deliveries(id,family_id,reminder_id,push_subscription_id,status) VALUES($1,$2,$3,$4,'pending')`,
     [randomUUID(), familyId, reminderId, deviceId],
+  );
+  await owner.query(
+    `INSERT INTO family_data_keys(family_id,dek_version,state,wrapping_mode,kek_id,wrapped_dek) VALUES($1,1,'active','server_kek_v1','k1',decode(repeat('ab',60),'hex')) ON CONFLICT DO NOTHING`,
+    [familyId],
   );
 }
 

@@ -17,22 +17,24 @@ export function ScanQuotaOverview({ view }: { view: AdminScanQuotaView }) {
   const available = view.availableAdditionalScans;
   return (
     <div className="grid gap-2 text-caption text-text-secondary">
-      <dl className="m-0 grid grid-cols-2 gap-2">
-        <div className={TILE}>
-          <dt className={LABEL}>Lượt cam kết còn lại</dt>
-          <dd className={VALUE}>{view.committedRemainingScans}</dd>
-        </div>
-        <div className={TILE}>
-          <dt className={LABEL}>Có thể cấp thêm</dt>
-          <dd className={available === null ? 'm-0 mt-0.5 text-caption font-semibold' : VALUE}>
-            {available ?? 'Chưa xác định'}
-          </dd>
-        </div>
-      </dl>
-      <p className="m-0 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-accent-soft px-3 py-2">
-        <span>Đối soát phí</span>
-        <span className="font-semibold text-accent">{BILLING[view.billingStatus]}</span>
-      </p>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <dl className="m-0 contents">
+          <div className={TILE}>
+            <dt className={LABEL}>Lượt cam kết còn lại</dt>
+            <dd className={VALUE}>{view.committedRemainingScans}</dd>
+          </div>
+          <div className={TILE}>
+            <dt className={LABEL}>Có thể cấp thêm</dt>
+            <dd className={available === null ? 'm-0 mt-0.5 text-caption font-semibold' : VALUE}>
+              {available ?? 'Chưa xác định'}
+            </dd>
+          </div>
+        </dl>
+        <p className="m-0 flex flex-col justify-center gap-1 rounded-xl bg-accent-soft px-3.5 py-3">
+          <span className={LABEL}>Đối soát phí</span>
+          <span className="text-body font-semibold text-accent">{BILLING[view.billingStatus]}</span>
+        </p>
+      </div>
       {view.policy && (
         <p className="m-0 text-text-secondary">
           Mặc định {view.policy.trialScans} lượt/gia đình/tháng · dự phòng{' '}

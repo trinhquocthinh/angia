@@ -17,7 +17,7 @@ export function DoseHistoryRange({ initial, pending, onChange }: Props) {
       }}
       className="flex flex-col gap-3"
     >
-      <fieldset disabled={pending} className="grid min-w-0 grid-cols-2 gap-3 border-0 p-0">
+      <fieldset disabled={pending} className="grid min-w-0 grid-cols-1 gap-3 border-0 p-0 sm:grid-cols-2">
         {(['from', 'to'] as const).map((field) => (
           <label key={field} htmlFor={`${id}-${field}`} className="flex min-w-0 flex-col gap-1 text-caption">
             {field === 'from' ? 'Từ ngày' : 'Đến ngày'}
@@ -27,7 +27,7 @@ export function DoseHistoryRange({ initial, pending, onChange }: Props) {
               required
               value={range[field]}
               onChange={(event) => setRange({ ...range, [field]: event.target.value })}
-              className="min-h-btn min-w-0 rounded-2xl border border-border/55 bg-bg px-3 text-caption text-text-primary focus:border-accent focus:bg-surface focus-visible:outline-2 focus-visible:outline-focus"
+              className="min-h-btn w-full min-w-0 rounded-2xl border border-border/55 bg-bg px-3 text-caption text-text-primary focus:border-accent focus:bg-surface focus-visible:outline-2 focus-visible:outline-focus"
             />
           </label>
         ))}

@@ -81,13 +81,12 @@ describe('API nhiệt độ cơ thể (SPEC-048, BR-055)', () => {
       measuredAt: new Date(Date.now() + 3_600_000).toISOString(),
     });
     expect(future.status).toBe(422);
-    // Lưới an toàn DB chặn kể cả khi đi vòng application.
-    await expect(
-      t.owner.query('UPDATE temperature_readings SET celsius = 51 WHERE health_profile_id = $1', [
-        f.profile.id,
-      ]),
-    ).rejects.toThrow(/violates check constraint/);
-    expect(await count(f.profile.id)).toBe(4);
+    const stored = await t.owner.query(
+      'SELECT celsius FROM temperature_readings WHERE health_profile_id = $1',
+      [f.profile.id],
+    );
+    expect(stored.rows).toHaveLength(4);
+    for (const row of stored.rows) expect(row.celsius).toMatch(/^enc1\.1\./);
   });
 
   it('TC-502: hồ sơ bé 5 tuổi chưa bật số đo vẫn ghi/đọc; phản hồi không có trường phân loại/nhận định', async () => {

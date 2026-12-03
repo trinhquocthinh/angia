@@ -15,6 +15,9 @@ import { hideSplash } from './hideSplash';
 import { ignoreSkippedViewTransitions } from './ignoreSkippedViewTransitions';
 import { routeTree } from './routeTree.gen';
 import './styles.css';
+import { fetchBrowserPolicy } from '@src/shared/security/fetchBrowserPolicy';
+import { initGoogleAnalytics } from '@src/shared/analytics/googleAnalytics';
+import { blockInspectShortcuts } from './blockInspectShortcuts';
 
 capturePendingInvitation(window.location, window.history);
 const queryClient = new QueryClient();
@@ -22,6 +25,23 @@ const queryClient = new QueryClient();
 ignoreSkippedViewTransitions();
 const router = createRouter({ routeTree, defaultViewTransition: true });
 registerAccountNavigator((to) => router.navigate({ to, replace: true }));
+
+let trackPageView: ((location: Location) => void) | null = null;
+router.subscribe('onResolved', () => {
+  trackPageView?.(window.location);
+});
+
+// Runtime cấu hình do API cung cấp: cùng một image vẫn tách môi trường SIT/Prod cho Inspect và GA4.
+void fetchBrowserPolicy()
+  .then((config) => {
+    blockInspectShortcuts(config.blockInspect);
+    if (config.gaMeasurementId) {
+      const analytics = initGoogleAnalytics(config.gaMeasurementId);
+      trackPageView = analytics.trackPageView;
+      analytics.trackPageView(window.location);
+    }
+  })
+  .catch(() => {});
 // Trang mời đồng thuận không cần phiên (SessionBoundary bỏ qua AuthBoundary) nên không gọi /api/me.
 if (!isConsentInvitationRoute(window.location.pathname)) {
   void prefetchCurrentSession(queryClient, fetchCurrentSession);

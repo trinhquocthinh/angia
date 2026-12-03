@@ -17,7 +17,7 @@ type Props = {
 export function SidePanel({ titleId, title, subtitle, closeLabel, pending, onClose, children }: Props) {
   return (
     <Sheet labelledBy={titleId} pending={pending} onCancel={onClose} placement="side">
-      <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-6 py-5">
+      <div className="flex min-w-0 max-w-full shrink-0 items-start justify-between gap-3 border-b border-border px-6 py-5">
         <div className="min-w-0 break-words">
           <h2 id={titleId} className="text-heading-2 font-semibold text-text-primary">
             {title}
@@ -38,7 +38,9 @@ export function SidePanel({ titleId, title, subtitle, closeLabel, pending, onClo
           </svg>
         </Button>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
+        {children}
+      </div>
     </Sheet>
   );
 }

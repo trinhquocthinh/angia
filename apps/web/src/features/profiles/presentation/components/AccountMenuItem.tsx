@@ -2,18 +2,34 @@ import { useId } from 'react';
 import { Link } from '@tanstack/react-router';
 import { AccountMenuIcon } from './AccountMenuIcon';
 
-type Props = {
-  to: '/family/home' | '/my-profile' | '/account' | '/admin';
-  icon: 'home' | 'profile' | 'settings' | 'account-settings';
-  label: string;
-  description: string;
-  onClose?: (() => void) | undefined;
-};
+type Props =
+  | {
+      to: '/family/home' | '/my-profile' | '/account' | '/admin';
+      params?: undefined;
+      icon: 'home' | 'profile' | 'settings' | 'account-settings';
+      label: string;
+      description: string;
+      onClose?: (() => void) | undefined;
+    }
+  | {
+      to: '/profiles/$profileId';
+      params: { profileId: string };
+      icon: 'home' | 'profile' | 'settings' | 'account-settings';
+      label: string;
+      description: string;
+      onClose?: (() => void) | undefined;
+    };
 
-export function AccountMenuItem({ to, icon, label, description, onClose }: Props) {
+export function AccountMenuItem({ to, params, icon, label, description, onClose }: Props) {
   const descriptionId = useId();
   return (
-    <Link to={to} onClick={onClose} aria-label={label} aria-describedby={descriptionId}>
+    <Link
+      to={to}
+      {...(params ? { params } : {})}
+      onClick={onClose}
+      aria-label={label}
+      aria-describedby={descriptionId}
+    >
       <AccountMenuIcon name={icon} />
       <span className="account-menu-item-copy">
         <strong>{label}</strong>

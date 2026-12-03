@@ -11,7 +11,7 @@ export function DeleteDocumentConfirmation(props: Props) {
   return (
     <>
       <label htmlFor={props.inputId} className="text-body">
-        Nhập XÓA để xác nhận
+        Nhập XOÁ để xác nhận
       </label>
       <input
         id={props.inputId}

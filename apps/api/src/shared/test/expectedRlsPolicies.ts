@@ -10,6 +10,7 @@ export const RLS_TABLES = [
   'exercise_notes',
   'extraction_reservations',
   'extractions',
+  'family_data_keys',
   'family_deletion_requests',
   'family_extraction_spend',
   'family_invitations',
@@ -60,6 +61,7 @@ export const SELF_READ_ONLY_TABLES = [
   'dose_slots',
   'extraction_reservations',
   'extractions',
+  'family_data_keys',
   'family_extraction_spend',
   'family_scan_quotas',
   'health_profiles',
@@ -103,6 +105,7 @@ export const EXPECTED_POLICIES: Record<string, string> = {
   exercise_notes: selfPolicy('health_profile_id'),
   extraction_reservations: FAMILY_ONLY_POLICY,
   extractions: FAMILY_ONLY_POLICY,
+  family_data_keys: SAME_FAMILY,
   family_extraction_spend: FAMILY_ONLY_POLICY,
   family_scan_quotas: FAMILY_ONLY_POLICY,
   health_profiles: selfPolicy('id'),
@@ -135,8 +138,10 @@ export const EXPECTED_POLICIES: Record<string, string> = {
 export const FAMILY_DELETION_ROLE = 'angia_test_family_deletion';
 const PENDING_DUE = `((status = 'pending'::text) AND (execute_at <= now()))`;
 const REVOKED_NOW = `((status = 'revoked'::text) AND (revoked_at = now()))`;
-// scan_quota_audit giữ lại làm nhật ký (D3); các bảng RLS còn lại đều có policy đến hạn.
-export const FAMILY_DELETION_DUE_TABLES = RLS_TABLES.filter((table) => table !== 'scan_quota_audit');
+// scan_quota_audit giữ lại làm nhật ký (D3); family_data_keys xoá theo ON DELETE CASCADE từ families.
+export const FAMILY_DELETION_DUE_TABLES = RLS_TABLES.filter(
+  (table) => table !== 'scan_quota_audit' && table !== 'family_data_keys',
+);
 export const familyDeletionDueOnly = (table: string) =>
   table === 'family_deletion_requests'
     ? { qual: `(${PENDING_DUE} OR ${REVOKED_NOW})`, withCheck: REVOKED_NOW }
@@ -184,6 +189,10 @@ export const dataExportWindowOnly = (table: string, column: string) =>
    FROM (prescriptions p
      JOIN removed_member_windows w ON ((w.health_profile_id = p.health_profile_id)))
   WHERE (p.id = prescription_items.prescription_id)))`
-    : `(EXISTS ( SELECT 1
+    : table === 'family_data_keys'
+      ? `(EXISTS ( SELECT 1
+   FROM removed_member_windows w
+  WHERE ((w.family_id = family_data_keys.family_id) AND (w.health_profile_id IS NOT NULL))))`
+      : `(EXISTS ( SELECT 1
    FROM removed_member_windows w
   WHERE (w.health_profile_id = ${table}.${column})))`;

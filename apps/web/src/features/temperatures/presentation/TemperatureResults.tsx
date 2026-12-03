@@ -27,11 +27,15 @@ export function TemperatureResults({ readings, error, retry, pending, onRemove }
     );
   if (!readings)
     return (
-      <div
-        role="status"
-        className="animate-pulse rounded-2xl border border-border/35 bg-bg p-5 text-caption text-text-secondary motion-reduce:animate-none"
-      >
-        Đang tải nhiệt độ…
+      <div role="status" className="flex min-h-[240px] flex-col gap-3">
+        <p className="sr-only">Đang tải nhiệt độ…</p>
+        {[0, 1, 2].map((key) => (
+          <div
+            key={key}
+            aria-hidden="true"
+            className="h-16 animate-pulse rounded-2xl border border-border/35 bg-surface-container motion-reduce:animate-none"
+          />
+        ))}
       </div>
     );
   return <TemperatureList readings={readings} pending={pending} onRemove={onRemove} />;

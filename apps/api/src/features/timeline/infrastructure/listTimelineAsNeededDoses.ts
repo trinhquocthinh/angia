@@ -1,9 +1,57 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { sql } from 'drizzle-orm';
+import { openNullableNumeric, openNullableText, openText } from '@src/shared/crypto/clinicalCryptoHelpers.js';
 import type { TimelineSourceQuery } from '../application/ports.js';
 import { queryTimelineSource, type TimelineScope } from './queryTimelineSource.js';
 import { approvedTimelineRecord } from './approvedTimelineRecord.js';
 
-export function listTimelineAsNeededDoses(scope: TimelineScope, query: TimelineSourceQuery) {
+function mapTimelineDoseRow(
+  scope: TimelineScope,
+  crypto: FamilyEnvelopeCrypto,
+  row: Record<string, unknown>,
+): Record<string, unknown> {
+  const data = row.data as Record<string, unknown>;
+  const doseId = row.id as string;
+  return {
+    ...row,
+    data: {
+      ...data,
+      name: openText(
+        crypto,
+        scope.familyId,
+        scope.profileId,
+        'medication_courses',
+        data.courseId as string,
+        'name',
+        data.name as string,
+      ),
+      quantity: openNullableNumeric(
+        crypto,
+        scope.familyId,
+        scope.profileId,
+        'as_needed_doses',
+        doseId,
+        'quantity',
+        data.quantity as string | null,
+      ),
+      unit: openNullableText(
+        crypto,
+        scope.familyId,
+        scope.profileId,
+        'as_needed_doses',
+        doseId,
+        'unit',
+        data.unit as string | null,
+      ),
+    },
+  };
+}
+
+export function listTimelineAsNeededDoses(
+  scope: TimelineScope,
+  query: TimelineSourceQuery,
+  crypto: FamilyEnvelopeCrypto,
+) {
   return queryTimelineSource(
     scope,
     query,
@@ -21,5 +69,6 @@ export function listTimelineAsNeededDoses(scope: TimelineScope, query: TimelineS
     WHERE d.family_id=${scope.familyId} AND d.health_profile_id=${scope.profileId}
       AND (${approvedTimelineRecord(scope, 'p')})
   `,
+    (row) => mapTimelineDoseRow(scope, crypto, row),
   );
 }

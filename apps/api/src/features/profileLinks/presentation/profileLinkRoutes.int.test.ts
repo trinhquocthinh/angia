@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { openProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 import { ATTESTATION, linkCall, profileConsentFixture } from '@src/shared/test/profileConsentFixture.js';
 
@@ -48,9 +50,19 @@ describe('SPEC-040: link liên kết kiêm đồng thuận — PostgreSQL thật
     expect(saved.profile).toMatchObject({
       consent_source: 'self',
       consent_basis: 'self',
-      consent_respondent_name: 'Bà M',
       consent_confirmed_by: member.accountId,
     });
+    expect(saved.profile.consent_respondent_name).toMatch(/^enc1\.1\./);
+    const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
+    expect(
+      openProfileText(
+        crypto,
+        f.familyId,
+        profile.id,
+        'consent_respondent_name',
+        saved.profile.consent_respondent_name,
+      ),
+    ).toBe('Bà M');
     expect(saved.invitations[0]).toMatchObject({
       decision: 'accepted',
       accepted_by_account_id: member.accountId,

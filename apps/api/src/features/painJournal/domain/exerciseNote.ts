@@ -22,7 +22,10 @@ export function prepareExerciseNote(value: ExerciseNote, kind: 'create' | 'updat
     );
   });
   if (
-    name.length === 0 ||
+    name.trim().length === 0 ||
+    name.length > 100 ||
+    (value.prescriber !== null && value.prescriber.length > 100) ||
+    (value.note !== null && value.note.length > 1000) ||
     invalidDate ||
     (endDate !== null && endDate < startDate) ||
     (kind === 'create' && source === 'self' && value.prescriber !== null)

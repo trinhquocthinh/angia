@@ -24,8 +24,8 @@ it('SPEC-065: chưa tạo lời mời chỉ hiện nút tạo, cảnh báo một
   expect(html).toContain('aria-label="Lời mời lập nhà"');
   expect(html).toContain('Tạo lời mời lập nhà');
   expect(html).toContain('Link và mã chỉ hiện một lần; tải lại trang sẽ không xem lại được.');
-  for (const name of ['vpn_key', 'add'])
-    expect(html).toMatch(new RegExp(`<img[^>]*src="/images/household/stitch/admin-${name}.svg"`));
+  expect(html).toMatch(/<img[^>]*src="\/images\/admin\/founding-invite-3d.png"/);
+  expect(html).toMatch(/<img[^>]*src="\/images\/household\/stitch\/admin-add.svg"/);
   expect(html).not.toContain(issued.code);
   expect(html).not.toContain(issued.link);
   expect(html).not.toContain('<input');

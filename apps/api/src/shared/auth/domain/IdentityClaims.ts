@@ -5,5 +5,6 @@ export interface IdentityClaims {
   name?: string;
   preferredUsername?: string;
   email?: string;
+  emailVerified?: boolean;
   groups: string[];
 }

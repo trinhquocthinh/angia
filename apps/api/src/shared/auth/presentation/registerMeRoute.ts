@@ -44,6 +44,9 @@ function toMeContextResponse(
     onboardingCompletedAt: accountContext.onboardingCompletedAt
       ? accountContext.onboardingCompletedAt.toISOString()
       : null,
+    ...(accountContext.hasMedicationData !== undefined
+      ? { hasMedicationData: accountContext.hasMedicationData }
+      : {}),
     features,
   };
 }

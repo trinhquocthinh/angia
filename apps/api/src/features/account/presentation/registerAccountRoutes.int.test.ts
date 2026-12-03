@@ -38,10 +38,10 @@ describe('POST /api/auth/register (SPEC-059)', () => {
   const countAccounts = async () =>
     (await t.pool.query('SELECT count(*)::int AS total FROM accounts')).rows[0].total;
 
-  it('TC-846/851: năm request đầu đi tiếp, request sáu chặn trước validate/hash, IP khác được đăng ký', async () => {
+  it('TC-846/851: mười request đầu đi tiếp, request thứ mười một chặn trước validate/hash, IP khác được đăng ký', async () => {
     expect((await request({ ...input(), username: 'rate.exists' })).status).toBe(201);
     const before = await countAccounts();
-    for (let i = 0; i < 4; i++) expect((await request({})).status).toBe(422);
+    for (let i = 0; i < 9; i++) expect((await request({})).status).toBe(422);
     const existing = await request({ ...input(), username: 'RATE.EXISTS' });
     const fresh = await request({ ...input(), username: 'limited.new' });
     expect(existing.status).toBe(429);
@@ -58,7 +58,7 @@ describe('POST /api/auth/register (SPEC-059)', () => {
       expect(
         (await request({}, { origin: 'https://evil.example', 'content-type': 'application/json' })).status,
       ).toBe(403);
-    for (let i = 0; i < 5; i++) expect((await request({})).status).toBe(422);
+    for (let i = 0; i < 10; i++) expect((await request({})).status).toBe(422);
   });
 
   it('TC-905: hash busy trả HTTP 503, không có account/session/cookie', async () => {

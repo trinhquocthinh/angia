@@ -48,6 +48,17 @@ describe('measureInitialBundles', () => {
     ]);
   });
 
+  it('TC-094 ưu tiên index.html làm entry ứng dụng khi manifest có thêm trang tĩnh isEntry', () => {
+    const multiPageManifest: ViteManifest = {
+      'gioi-thieu.html': { file: 'assets/gioi-thieu.css', isEntry: true },
+      ...manifest,
+    };
+    expect(measureInitialBundles(multiPageManifest, (file) => sizes[file] ?? 0).entry).toEqual({
+      files: ['assets/index.js', 'assets/react.js'],
+      bytes: 110,
+    });
+  });
+
   it('báo lỗi khi manifest không có entry', () => {
     expect(() => measureInitialBundles({}, () => 0)).toThrow('Không tìm thấy entry');
   });

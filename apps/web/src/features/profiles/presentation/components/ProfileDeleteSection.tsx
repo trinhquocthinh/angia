@@ -18,26 +18,18 @@ export function ProfileDeleteSection({
     <>
       <section
         className="flex flex-col justify-between gap-3 rounded-[22px] border border-danger/25 bg-surface p-4 sm:flex-row sm:items-center md:px-6"
-        aria-labelledby="profile-delete-title"
+        aria-label="Xóa hồ sơ"
       >
-        <div className="flex min-w-0 items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-danger-soft text-danger"
-          >
-            <AdminIcon name="delete_outline" size={22} />
-          </span>
-          <h2 id="profile-delete-title" className="text-body font-semibold text-text-primary">
-            Xóa hồ sơ
-          </h2>
-        </div>
+        <p className="min-w-0 text-caption text-text-secondary">
+          Xóa vĩnh viễn hồ sơ này cùng toàn bộ dữ liệu sức khỏe liên quan.
+        </p>
         <button
           type="button"
           onClick={() => setDeleting(true)}
           className="inline-flex min-h-btn shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-danger/60 px-5 text-button-secondary font-semibold text-danger transition-colors hover:bg-danger-soft"
         >
           <AdminIcon name="delete_outline" size={18} />
-          Xóa hồ sơ…
+          Xóa hồ sơ
         </button>
       </section>
       {deleting && (

@@ -1,4 +1,4 @@
-/* Cỡ chuẩn mặc định (nút 14px / 46px), Chữ lớn là lựa chọn trên thiết bị (nút 16px / 56px). */
+/* Cỡ chuẩn mặc định (nút 14px / 46px); Chữ lớn & Dễ đọc cho người lớn tuổi (chữ 20px, nút 18px / 60px). */
 :root {
   --font-caption: 0.875rem;
   --line-caption: 1.25rem;
@@ -17,21 +17,28 @@
   --line-display: 2.5rem;
 }
 :root[data-text-size='large'] {
-  --font-caption: 1rem;
+  --font-caption: 1.0625rem;
   --line-caption: 1.5rem;
-  --font-body: 1.125rem;
-  --line-body: 1.75rem;
-  --font-button-primary: 1rem;
-  --line-button-primary: 1.5rem;
-  --font-button-secondary: 1rem;
-  --line-button-secondary: 1.5rem;
-  --size-button-height: 3.5rem;
-  --font-heading-1: 1.625rem;
-  --line-heading-1: 2.125rem;
-  --font-heading-2: 1.375rem;
-  --line-heading-2: 1.875rem;
-  --font-display: 2.25rem;
-  --line-display: 2.75rem;
+  --font-body: 1.25rem;
+  --line-body: 1.875rem;
+  --font-button-primary: 1.125rem;
+  --line-button-primary: 1.625rem;
+  --font-button-secondary: 1.125rem;
+  --line-button-secondary: 1.625rem;
+  --size-button-height: 3.75rem;
+  --font-heading-1: 1.875rem;
+  --line-heading-1: 2.375rem;
+  --font-heading-2: 1.5rem;
+  --line-heading-2: 2rem;
+  --font-display: 2.375rem;
+  --line-display: 2.875rem;
+}
+/* Chế độ Dễ đọc (Người lớn tuổi): ẩn phụ đề, mô tả dài và chi tiết thứ cấp để ít chữ, ít nhiễu. */
+:root[data-text-size='large'] .elder-hide {
+  display: none !important;
+}
+:root[data-text-size='large'] .elder-single-col {
+  grid-template-columns: minmax(0, 1fr) !important;
 }
 @theme inline {
   --spacing-btn: var(--size-button-height);

@@ -53,7 +53,7 @@ export const sourceDocuments = pgTable(
           AND char_length(btrim(${table.imageKey})) > 0
           AND ${table.imageKey} = btrim(${table.imageKey})
           AND ((${table.status} = 'uploaded' AND ${table.imageSha256} IS NULL)
-            OR COALESCE(${table.imageSha256} ~ '^[0-9a-f]{64}$', false)))`,
+            OR COALESCE(${table.imageSha256} ~ '^(hmac1\\.)?[0-9a-f]{64}$', false)))`,
     ),
     check(
       'source_documents_privacy_approval_complete',

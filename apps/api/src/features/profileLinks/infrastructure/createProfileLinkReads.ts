@@ -1,6 +1,9 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { and, eq } from 'drizzle-orm';
 import { accounts, healthProfiles, profileLinkInvitations } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
+import { openProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import type { ProfileLinkStore } from '../application/ports.js';
 import type { ProfileLinkClaims } from '../domain/ProfileLink.js';
 import { listProfileLinks } from './listProfileLinks.js';
@@ -9,6 +12,7 @@ import { listProfileLinks } from './listProfileLinks.js';
 export function createProfileLinkReads(
   tx: FamilyScopedTx,
   familyId: string,
+  masterKeys: HealthMasterKeyRing,
 ): Pick<
   ProfileLinkStore,
   'lockProfile' | 'findLinkedAccount' | 'lockInvitation' | 'lockAccount' | 'accountName' | 'listProfileLinks'
@@ -16,8 +20,8 @@ export function createProfileLinkReads(
   const profileWhere = (id: string) => and(eq(healthProfiles.id, id), eq(healthProfiles.familyId, familyId));
   const accountWhere = (id: string) => and(eq(accounts.id, id), eq(accounts.familyId, familyId));
   return {
-    lockProfile: async (id) =>
-      (
+    lockProfile: async (id) => {
+      const row = (
         await tx
           .select({
             id: healthProfiles.id,
@@ -28,7 +32,14 @@ export function createProfileLinkReads(
           .from(healthProfiles)
           .where(profileWhere(id))
           .for('update')
-      )[0] ?? null,
+      )[0];
+      if (!row) return null;
+      const crypto = await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
+      return {
+        ...row,
+        displayName: openProfileText(crypto, familyId, row.id, 'display_name', row.displayName),
+      };
+    },
     findLinkedAccount: async (profileId) =>
       (
         await tx
@@ -54,7 +65,7 @@ export function createProfileLinkReads(
         ? ((await tx.select({ name: accounts.displayName }).from(accounts).where(accountWhere(id)))[0]
             ?.name ?? null)
         : null,
-    listProfileLinks: () => listProfileLinks(tx, familyId),
+    listProfileLinks: () => listProfileLinks(tx, familyId, masterKeys),
   };
 }
 

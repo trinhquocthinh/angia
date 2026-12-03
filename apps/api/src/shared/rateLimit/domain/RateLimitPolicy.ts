@@ -2,6 +2,8 @@ export type RateLimitPolicy = {
   kind:
     | 'data_export_request'
     | 'register'
+    | 'register_attempt'
+    | 'register_challenge'
     | 'invitation_inspect'
     | 'login_failed'
     | 'login_failed_ip'

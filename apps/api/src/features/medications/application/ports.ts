@@ -26,5 +26,5 @@ export interface SelfReportedCourseRequest {
 }
 export type SelfReportedCourseOutcome =
   | { ok: true; value: MedicationCourse }
-  | { ok: false; code: 'ERR_NOT_FOUND' | 'ERR_CONSENT_REQUIRED' | 'ERR_DOSE_INFO_MISSING' }
+  | { ok: false; code: 'ERR_NOT_FOUND' | 'ERR_CONSENT_REQUIRED' | 'ERR_DOSE_INFO_MISSING' | 'ERR_VALIDATION' }
   | { ok: false; code: 'ERR_COURSE_CONFLICT_UNRESOLVED'; conflicts: MedicationConflict[] };

@@ -15,15 +15,16 @@ export async function seedReminderProfiles(
     .insert(healthProfiles)
     .values(
       [
-        { id: full, displayName: 'Mẫu UI · Có lời nhắc', birthYear: 1965 },
-        { id: empty, displayName: 'Mẫu UI · Chưa thiết lập', birthYear: 1985 },
+        { id: full, displayName: 'Mẫu UI · Có lời nhắc', birthYear: '1965' },
+        { id: empty, displayName: 'Mẫu UI · Chưa thiết lập', birthYear: '1985' },
         {
           id: minor,
           displayName: 'Mẫu UI · Bé An',
-          birthYear:
+          birthYear: String(
             Number(
               new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }).format(now),
             ) - 6,
+          ),
         },
       ].map((profile) => ({
         ...profile,

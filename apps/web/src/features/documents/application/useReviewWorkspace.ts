@@ -54,6 +54,9 @@ export function useApproveDocument(
         client.invalidateQueries({ queryKey: ['measurements'] }),
         invalidateRevisitData(client, session),
         invalidatePrescriptionData(client, session),
+        ...(session?.hasMedicationData === false
+          ? [client.invalidateQueries({ queryKey: ['current-session'] })]
+          : []),
       ]);
     },
   });
@@ -74,6 +77,9 @@ export function useCreateManualRecords(
         client.invalidateQueries({ queryKey: ['measurements'] }),
         invalidateRevisitData(client, session, profileId),
         invalidatePrescriptionData(client, session, profileId),
+        ...(session?.hasMedicationData === false
+          ? [client.invalidateQueries({ queryKey: ['current-session'] })]
+          : []),
       ]);
     },
   });

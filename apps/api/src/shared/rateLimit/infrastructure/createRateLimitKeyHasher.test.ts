@@ -1,11 +1,16 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { deriveDomainSecretKey } from '@src/shared/crypto/deriveDomainSecret.js';
 import { createRateLimitKeyHasher } from './createRateLimitKeyHasher.js';
 
 describe('Khoá HMAC bảo vệ IP và username', () => {
-  it('dùng HMAC-SHA256 hex với secret tiêm vào và kind', () => {
+  it('dùng HMAC-SHA256 hex với khóa dẫn xuất HKDF-SHA256 theo miền và kind', () => {
     const hash = createRateLimitKeyHasher('secret');
+    const derivedKey = deriveDomainSecretKey('secret', 'angia:rate-limit-key:v1');
     expect(hash('register', '192.0.2.1')).toBe(
+      createHmac('sha256', derivedKey).update('register:192.0.2.1').digest('hex'),
+    );
+    expect(hash('register', '192.0.2.1')).not.toBe(
       createHmac('sha256', 'secret').update('register:192.0.2.1').digest('hex'),
     );
     expect(hash('register', '192.0.2.1')).not.toBe(

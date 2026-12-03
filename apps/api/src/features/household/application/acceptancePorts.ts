@@ -12,7 +12,7 @@ export interface InvitationAcceptanceRepository {
 export interface FoundingInvitationActor {
   accountId: string;
   isSystemAdmin: boolean;
-  authMethod: 'local' | 'oidc';
+  authMethod: 'local' | 'oidc' | 'google';
 }
 
 export interface FoundingInvitationRepository {

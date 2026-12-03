@@ -1,3 +1,5 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
+import { openNullableText } from '@src/shared/crypto/clinicalCryptoHelpers.js';
 import { and, eq } from 'drizzle-orm';
 import { medicationCourses, prescriptionItems } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
@@ -9,11 +11,13 @@ export async function findAsNeededCourse(
   familyId: string,
   profileId: string,
   courseId: string,
+  crypto: FamilyEnvelopeCrypto,
 ): Promise<AsNeededCourse | null> {
   const [row] = await tx
     .select({
       id: medicationCourses.id,
       prescriptionItemId: medicationCourses.prescriptionItemId,
+      prescriptionId: prescriptionItems.prescriptionId,
       slots: medicationCourses.slots,
       startDate: medicationCourses.startDate,
       endDate: medicationCourses.endDate,
@@ -36,5 +40,48 @@ export async function findAsNeededCourse(
       ),
     )
     .for('share', { of: medicationCourses });
-  return row ?? null;
+  if (!row) return null;
+  return toAsNeededCourse(crypto, familyId, profileId, row);
+}
+
+function toAsNeededCourse(
+  crypto: FamilyEnvelopeCrypto,
+  familyId: string,
+  profileId: string,
+  row: {
+    id: string;
+    prescriptionItemId: string | null;
+    prescriptionId: string | null;
+    slots: string[];
+    startDate: string;
+    endDate: string | null;
+    minIntervalText: string | null;
+    userIntervalText: string | null;
+  },
+): AsNeededCourse {
+  const { prescriptionId, ...rest } = row;
+  return {
+    ...rest,
+    minIntervalText:
+      row.prescriptionItemId && prescriptionId
+        ? openNullableText(
+            crypto,
+            familyId,
+            prescriptionId,
+            'prescription_items',
+            row.prescriptionItemId,
+            'min_interval_text',
+            row.minIntervalText,
+          )
+        : null,
+    userIntervalText: openNullableText(
+      crypto,
+      familyId,
+      profileId,
+      'medication_courses',
+      row.id,
+      'user_interval_text',
+      row.userIntervalText,
+    ),
+  };
 }

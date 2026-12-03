@@ -67,18 +67,18 @@ export async function seedFakeVitalsAndAdherence(
       kind: 'blood_pressure',
       measuredOn: shiftIsoDay(ctx.today, -7),
       measuredTime: '07:45',
-      systolic: 124,
-      diastolic: 80,
-      pulse: 74,
+      systolic: '124',
+      diastolic: '80',
+      pulse: '74',
     },
     {
       ...base,
       kind: 'blood_pressure',
       measuredOn: shiftIsoDay(ctx.today, -1),
       measuredTime: '07:40',
-      systolic: 122,
-      diastolic: 78,
-      pulse: 72,
+      systolic: '122',
+      diastolic: '78',
+      pulse: '72',
     },
     {
       ...base,
@@ -172,6 +172,7 @@ export async function seedFakePainJournal(
       region: 'knee',
       side: 'left',
       title: FAKE_VITALS_PAIN_SAMPLES.painTitle,
+      locationHmac: 'knee:left',
       status: 'tracking',
       ...actor,
     })
@@ -180,13 +181,13 @@ export async function seedFakePainJournal(
   await tx.insert(painEntries).values([
     {
       ...link,
-      level: 5,
+      level: '5',
       recordedAt: vnTimestamp(shiftIsoDay(ctx.today, -5), '19:00'),
       note: FAKE_VITALS_PAIN_SAMPLES.painNoteFirst,
     },
     {
       ...link,
-      level: 4,
+      level: '4',
       recordedAt: vnTimestamp(shiftIsoDay(ctx.today, -1), '08:30'),
       note: FAKE_VITALS_PAIN_SAMPLES.painNoteSecond,
     },

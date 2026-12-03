@@ -11,6 +11,7 @@ export async function queryTimelineSource(
   { take, after }: TimelineSourceQuery,
   kind: TimelineEvent['kind'],
   source: SQL,
+  mapRow?: (row: Record<string, unknown>) => Record<string, unknown>,
 ): Promise<TimelineEvent[]> {
   const condition = after
     ? sql`
@@ -28,5 +29,5 @@ export async function queryTimelineSource(
     ORDER BY date DESC, time COLLATE "C" DESC NULLS LAST, id COLLATE "C" ASC
     LIMIT ${take}
   `);
-  return result.rows.map((row) => timelineEventSchema.parse(row));
+  return result.rows.map((row) => timelineEventSchema.parse(mapRow ? mapRow(row) : row));
 }

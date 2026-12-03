@@ -13,7 +13,7 @@ async function prepare(t: ProfileTestApp) {
   const familyId = await t.family();
   const owner = await seedAccount(t.owner, { familyId, familyRole: 'main' });
   const actor = { accountId: owner, familyId, role: 'main' as const };
-  const household = createHouseholdRepository(t.database);
+  const household = createHouseholdRepository(t.database, t.masterKeys);
   const invitations = createHouseholdInvitationRepository(t.database, 'test-invitation-key'.repeat(3));
   const acceptance = createInvitationAcceptanceRepository(t.database);
   const founding = createFoundingInvitationRepository(t.database);

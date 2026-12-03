@@ -10,7 +10,7 @@ function registrationSwitchCase() {
   test('TC-832/833: bật tắt qua xác nhận, Huỷ, Escape, trả focus và khoá cuộn', async ({ page }) => {
     const state = await householdStartFixture(page);
     state.admin = true;
-    await page.goto('/admin');
+    await page.goto('/admin?tab=families');
     const toggle = page.getByRole('switch', { name: 'Cho phép tự đăng ký' });
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
     await toggle.focus();
@@ -51,7 +51,7 @@ function registrationForbiddenCase() {
     page.on('request', (request) => {
       if (new URL(request.url()).pathname === '/api/me') reads += 1;
     });
-    await page.goto('/admin');
+    await page.goto('/admin?tab=families');
     const toggle = page.getByRole('switch');
     await expect(toggle).toBeVisible();
     const before = reads;

@@ -3,6 +3,7 @@ import { setRevisitDate } from '../application/setRevisitDate.js';
 import { createRevisitRepository } from '../infrastructure/createRevisitRepository.js';
 import { createDeletionRepository } from '@src/features/documents/infrastructure/createDeletionRepository.js';
 import { createRevisitFixture } from '@src/shared/test/createRevisitFixture.js';
+import { TEST_HEALTH_MASTER_KEYS } from '@src/shared/test/createProfileTestDataExportDependencies.js';
 import { holdDuplicateRecordLock } from '@src/shared/test/holdDuplicateRecordLock.js';
 import { seedPendingDocument } from '@src/shared/test/seedPendingDocument.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
@@ -44,7 +45,7 @@ describe('Transaction và khóa lịch tái khám (SPEC-043)', () => {
           async () =>
             (
               await t.owner.query(
-                "SELECT count(*)::int AS n FROM pg_locks WHERE locktype='advisory' AND NOT granted",
+                "SELECT count(*)::int AS n FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND NOT granted",
               )
             ).rows[0].n,
           { timeout: 3000 },
@@ -62,7 +63,7 @@ describe('Transaction và khóa lịch tái khám (SPEC-043)', () => {
     const f = await createRevisitFixture(t);
     const id = await f.add('2026-11-20');
     const reminderId = await f.reminder('2026-11-20');
-    const repository = createRevisitRepository(t.database);
+    const repository = createRevisitRepository(t.database, TEST_HEALTH_MASTER_KEYS);
     await expect(
       setRevisitDate(
         {

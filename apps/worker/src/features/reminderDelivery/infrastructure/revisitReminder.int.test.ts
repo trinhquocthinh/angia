@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
+import { TEST_WORKER_MASTER_KEYS } from '@src/shared/test/workerTestMasterKeys.js';
 import { generateReminders } from '../../reminderGeneration/application/generateReminders.js';
 import { createReminderRepository } from '../../reminderGeneration/infrastructure/createReminderRepository.js';
 import { sendReminders } from '../application/sendReminders.js';
@@ -24,7 +25,7 @@ describe('Sinh và gửi nhắc tái khám (SPEC-044)', () => {
       },
     });
     const repository = {
-      ...createDeliveryRepository(fx.pool, randomUUID),
+      ...createDeliveryRepository(fx.pool, randomUUID, TEST_WORKER_MASTER_KEYS),
       listFamilyIds: async () => [familyId],
     };
     const result = await sendReminders(repository, notifier, { now: () => now, maxDeliveries });
@@ -39,7 +40,7 @@ describe('Sinh và gửi nhắc tái khám (SPEC-044)', () => {
     await f.addPrescription('2026-11-19');
     await fx.owner.query('DELETE FROM reminder_recipients WHERE family_id=$1', [f.familyId]);
     const repository = {
-      ...createReminderRepository(fx.pool, randomUUID),
+      ...createReminderRepository(fx.pool, randomUUID, TEST_WORKER_MASTER_KEYS),
       listFamilyIds: async () => [f.familyId],
     };
     for (const date of ['2026-11-18', REVISIT_DATE]) {
@@ -92,7 +93,7 @@ describe('Sinh và gửi nhắc tái khám (SPEC-044)', () => {
     ]);
     await fx.owner.query('DELETE FROM revisit_reminders WHERE family_id=$1', [f.familyId]);
     const repository = {
-      ...createReminderRepository(fx.pool, randomUUID),
+      ...createReminderRepository(fx.pool, randomUUID, TEST_WORKER_MASTER_KEYS),
       listFamilyIds: async () => [f.familyId],
     };
     expect((await generateReminders(repository, '2026-11-18')).totals.created).toBe(0);

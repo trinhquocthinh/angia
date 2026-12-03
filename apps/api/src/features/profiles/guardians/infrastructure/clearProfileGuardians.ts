@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { profileGuardians } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import { writeAdminAuditEvent } from '@src/shared/audit/writeAdminAuditEvent.js';
@@ -10,6 +10,7 @@ export async function clearProfileGuardians(
   profileId: string,
   actorId: string,
 ) {
+  await tx.execute(sql`SELECT set_config('app.allow_clear_guardians', ${profileId}, true)`);
   const removed = await tx
     .delete(profileGuardians)
     .where(and(eq(profileGuardians.familyId, familyId), eq(profileGuardians.healthProfileId, profileId)))

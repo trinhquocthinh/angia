@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { painContextSchema } from '@angia/contracts';
+import { TEST_HEALTH_MASTER_KEYS } from '@src/shared/test/createProfileTestDataExportDependencies.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { painJournalHttpFixture, type PainHttpFixture } from './painJournalHttpFixture.js';
 import { painJournalScenario } from './painJournalScenario.js';
 
@@ -18,24 +20,55 @@ describe.each([false, true])('Bối cảnh thuốc qua HTTP, self=%s', (self) =>
     const issue = await s.open({ firstEntry: { level: 5, recordedAt: '2026-10-10T00:00:00Z' } });
     const courseIds: string[] = [];
     for (const person of [s, sibling, foreign]) {
+      const crypto = await loadTestFamilyCrypto(t.owner, person.familyId, TEST_HEALTH_MASTER_KEYS);
       for (const startDate of ['2026-10-01', '2026-11-07']) {
         const courseId = randomUUID();
+        const courseAad = {
+          familyId: person.familyId,
+          ownerId: person.profileId,
+          table: 'medication_courses',
+          rowId: courseId,
+        };
         await t.owner.query(
           `INSERT INTO medication_courses
           (id,family_id,health_profile_id,source,name,name_normalized,quantity_per_dose,slots,start_date,status)
-          VALUES($1,$2,$3,'self_reported','Thuốc','thuoc',1,ARRAY['morning'],$4,'active')`,
-          [courseId, person.familyId, person.profileId, startDate],
+          VALUES($1,$2,$3,'self_reported',$4,$5,$6,ARRAY['morning'],$7,'active')`,
+          [
+            courseId,
+            person.familyId,
+            person.profileId,
+            crypto.sealColumn({ ...courseAad, column: 'name' }, 'Thuốc'),
+            crypto.blindIndex('medication_courses', 'name_normalized', 'Thuốc'),
+            crypto.sealColumn({ ...courseAad, column: 'quantity_per_dose' }, '1'),
+            startDate,
+          ],
         );
         if (person === s) courseIds.push(courseId);
         if (startDate === '2026-11-07') continue;
         const days = person === s ? ['11', '12', '13'] : ['11', '12'];
-        for (const day of days)
+        for (const day of days) {
+          const doseId = randomUUID();
+          const doseAad = {
+            familyId: person.familyId,
+            ownerId: person.profileId,
+            table: 'as_needed_doses',
+            rowId: doseId,
+          };
           await t.owner.query(
             `INSERT INTO as_needed_doses
             (id,family_id,health_profile_id,medication_course_id,given_at,quantity,unit)
-            VALUES($1,$2,$3,$4,$5,0.5,'viên')`,
-            [randomUUID(), person.familyId, person.profileId, courseId, `2026-10-${day}T00:00:00Z`],
+            VALUES($1,$2,$3,$4,$5,$6,$7)`,
+            [
+              doseId,
+              person.familyId,
+              person.profileId,
+              courseId,
+              `2026-10-${day}T00:00:00Z`,
+              crypto.sealColumn({ ...doseAad, column: 'quantity' }, '0.5'),
+              crypto.sealColumn({ ...doseAad, column: 'unit' }, 'viên'),
+            ],
           );
+        }
       }
     }
     const raw = await (await s.send('GET', `/${issue.id}/context`, undefined, 200)).json();

@@ -141,6 +141,10 @@ for (const theme of ['light', 'dark']) {
         password: 'matkhau123',
         displayName: 'Lan',
         ageConfirmed: true,
+        registrationProof: expect.objectContaining({
+          challenge: expect.any(Object),
+          solution: expect.any(Object),
+        }),
         legalAcceptance: {
           termsVersionId: currentLegal.terms.id,
           privacyVersionId: currentLegal.privacy.id,

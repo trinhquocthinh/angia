@@ -3,9 +3,9 @@ import { eq, sql } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { seedTwoFamilies, type TwoFamilies } from '@src/shared/test/seedTwoFamilies.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { createDatabase, type Database } from './createDatabase.js';
-import { runMigrations } from './runMigrations.js';
 import { healthProfiles } from './schema/index.js';
 import { withFamilyScope } from './withFamilyScope.js';
 
@@ -24,8 +24,7 @@ describe('withFamilyScope và RLS trên role app', () => {
   };
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     seed = await seedTwoFamilies(db.ownerUrl);
     // 1 kết nối để chứng minh SET LOCAL không rò sang truy vấn kế tiếp trên cùng kết nối.
     pool = new pg.Pool({ connectionString: db.appUrl, max: 1 });

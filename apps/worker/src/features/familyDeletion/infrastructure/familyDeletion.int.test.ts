@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
 import { useDeletionHarness } from './useDeletionHarness.test-helper.js';
@@ -19,7 +19,48 @@ describe('SPEC-069: execute-family-deletion trên PostgreSQL thật, role app NO
     send.mockClear();
     const a = await seed();
     const b = await seed(false);
+    const removedMemberId = randomUUID();
+    await fx.owner.query(
+      `INSERT INTO accounts(id,oidc_subject,display_name) VALUES ($1,$2,'Cựu thành viên')`,
+      [removedMemberId, `removed-${removedMemberId}`],
+    );
+    await fx.owner.query(
+      `INSERT INTO removed_member_windows(account_id,family_id,health_profile_id,removed_at,expires_at)
+       VALUES ($1,$2,$3,now()-interval '1 day',now()+interval '6 days')`,
+      [removedMemberId, a.familyId, a.profileId],
+    );
+    const seedReadyExport = async (accountId: string, profileId: string | null) => {
+      const id = randomUUID();
+      await fx.owner.query(
+        `INSERT INTO data_exports(id,account_id,profile_id,status,object_key,expires_at,kek_id,wrapped_key)
+         VALUES ($1,$2,$3,'ready',$4,now()+interval '24 hours','k1',$5)`,
+        [id, accountId, profileId, `exports/${id}.zip`, randomBytes(60)],
+      );
+      return id;
+    };
+    const aSelfExport = await seedReadyExport(a.accountId, null);
+    const aProfileExport = await seedReadyExport(a.accountId, a.profileId);
+    const removedExport = await seedReadyExport(removedMemberId, null);
+    const bExport = await seedReadyExport(b.accountId, null);
+    for (const familyId of [a.familyId, b.familyId]) {
+      await fx.owner.query(
+        `INSERT INTO family_data_keys(family_id,dek_version,state,kek_id,wrapped_dek)
+         VALUES($1,1,'active','k1',$2)
+         ON CONFLICT (family_id, dek_version) DO NOTHING`,
+        [familyId, randomBytes(60)],
+      );
+    }
     expect(await run()).toEqual({ executed: 1, cancelled: 0, failed: 0 });
+    expect(await count('SELECT count(*) n FROM family_data_keys WHERE family_id=$1', [a.familyId])).toBe(0);
+    expect(await count('SELECT count(*) n FROM family_data_keys WHERE family_id=$1', [b.familyId])).toBe(1);
+    expect(
+      await count('SELECT count(*) n FROM data_exports WHERE id IN ($1,$2,$3)', [
+        aSelfExport,
+        aProfileExport,
+        removedExport,
+      ]),
+    ).toBe(0);
+    expect(await count('SELECT count(*) n FROM data_exports WHERE id=$1', [bExport])).toBe(1);
     for (const table of [
       'families',
       'health_profiles',
@@ -131,6 +172,7 @@ describe('SPEC-069: execute-family-deletion trên PostgreSQL thật, role app NO
     expect(rows).toEqual([
       'accounts',
       'admin_audit_events',
+      'family_data_keys',
       'family_deletion_requests',
       'family_extraction_spend',
       'family_invitations',

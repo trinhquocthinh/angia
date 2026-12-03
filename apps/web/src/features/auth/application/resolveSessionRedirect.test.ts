@@ -65,8 +65,14 @@ describe('Điều hướng quản trị hệ thống', () => {
   });
 });
 
-it('chưa có phiên tại /register được ở lại màn tạo tài khoản', () => {
+it('chưa có phiên tại /register và /register/google được ở lại màn tạo tài khoản', () => {
   expect(resolveSessionRedirect(null, '/register')).toBeNull();
+  expect(resolveSessionRedirect(null, '/register/google')).toBeNull();
+});
+
+it('đã có nhóm tại /register/google chuyển về trang chủ, chưa có nhóm về /waiting', () => {
+  expect(resolveSessionRedirect(assigned, '/register/google')).toBe('/');
+  expect(resolveSessionRedirect(waiting, '/register/google')).toBe('/waiting');
 });
 
 it('TC-748: màn đổi mật khẩu hiển thị được khi /api/me bị hạn chế', () => {

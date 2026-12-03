@@ -2,14 +2,15 @@ import {
   clearPendingInvitation,
   readPendingInvitation,
 } from '@src/features/household/application/pendingHouseholdInvitation';
-import { registrationInvitationErrorMessage } from './registrationInvitationErrorMessage';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { accountErrorMessage } from './accountErrorMessage';
+import { handleRegistrationFailure } from './handleRegistrationFailure';
 import { prepareRegistration } from './prepareRegistration';
-import { registrationErrorField } from './registrationErrorField';
 import { useLegalDocuments } from './useLegalDocuments';
 import type { FetchCurrentLegal, RegistrationValues, SubmitRegistration } from './ports';
+
+const LOCAL_FIELDS = ['username', 'password', 'displayName', 'email', 'ageConfirmed', 'legalAgreed'] as const;
+
 export function useRegistrationForm(
   submitRegistration: SubmitRegistration,
   fetchLegal: FetchCurrentLegal,
@@ -40,27 +41,22 @@ export function useRegistrationForm(
       await onSuccess();
       return;
     }
-    if (
-      invitationToken &&
-      ['ERR_NOT_FOUND', 'ERR_REGISTRATION_CLOSED', 'ERR_DELETION_PENDING'].includes(result.code)
-    )
-      clearPendingInvitation();
-    const message =
-      (invitationToken && registrationInvitationErrorMessage(result.code)) ||
-      accountErrorMessage(result.code);
-    const field = registrationErrorField(result);
-    if (field) {
-      form.setError(field, { type: 'server', message });
-      // Chờ fieldset được bật lại trước khi chuyển focus đến ô lỗi.
-      requestAnimationFrame(() => form.setFocus(field));
-    } else if (result.code === 'ERR_REGISTRATION_CLOSED') setClosed(true);
-    else {
-      setError(message);
-      if (result.code === 'ERR_LEGAL_VERSION_OUTDATED') {
+    await handleRegistrationFailure({
+      result,
+      invitationToken,
+      allowedFields: LOCAL_FIELDS,
+      onFieldError: (field, message) => {
+        form.setError(field, { type: 'server', message });
+        // Chờ fieldset được bật lại trước khi chuyển focus đến ô lỗi.
+        requestAnimationFrame(() => form.setFocus(field));
+      },
+      onClosed: () => setClosed(true),
+      onError: setError,
+      onOutdatedLegal: async (current) => {
         form.setValue('legalAgreed', false);
-        await documents.refresh(result.current);
-      }
-    }
+        await documents.refresh(current);
+      },
+    });
   });
   return {
     form,

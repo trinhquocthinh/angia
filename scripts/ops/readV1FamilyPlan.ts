@@ -29,7 +29,8 @@ async function readGuardians(
         ARRAY(SELECT g.account_id::text FROM public.profile_guardians g
           WHERE g.health_profile_id = p.id AND g.family_id = ${familyId}::uuid ORDER BY g.account_id) AS guardians
       FROM public.health_profiles p WHERE p.family_id = ${familyId}::uuid
-        AND extract(year FROM now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int - p.birth_year < 18
+        AND p.birth_year ~ '^[0-9]{4}$'
+        AND extract(year FROM now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::int - p.birth_year::int < 18
         AND NOT EXISTS(SELECT 1 FROM public.accounts a WHERE a.health_profile_id = p.id) ORDER BY p.id`);
     return rows.map((p): GuardianPlan => {
       if (!creators[p.id]) throw new V1FamilyOwnersError('Thiếu căn cứ người tạo hồ sơ cần giám hộ.');

@@ -1,11 +1,11 @@
 import { AdminCardHeading } from '@src/features/family/presentation/components/AdminCardHeading';
-import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
+import { AdminClayIcon } from '@src/features/family/presentation/components/AdminClayIcon';
 
 export function ScanQuotaHeading({ month }: { month: string | null }) {
   return (
     <AdminCardHeading
       id="scan-quota-title"
-      icon={<AdminIcon name="upload_file" />}
+      icon={<AdminClayIcon name="scan-quota" size={40} />}
       title="Hạn mức lượt nhận diện"
       aside={
         month && (

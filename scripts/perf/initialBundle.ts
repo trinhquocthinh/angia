@@ -57,7 +57,10 @@ export const measureInitialBundles = (
   manifest: ViteManifest,
   sizeOf: (file: string) => number,
 ): InitialBundleReport => {
-  const entryKey = Object.keys(manifest).find((key) => manifest[key]?.isEntry);
+  const entryKey =
+    (manifest['index.html']?.isEntry ? 'index.html' : undefined) ??
+    Object.keys(manifest).find((key) => manifest[key]?.isEntry && manifest[key]?.file.endsWith('.js')) ??
+    Object.keys(manifest).find((key) => manifest[key]?.isEntry);
   if (!entryKey) throw new Error('Không tìm thấy entry trong manifest Vite.');
   const entryKeys = staticClosure(manifest, [entryKey]);
   const routes = Object.keys(manifest)

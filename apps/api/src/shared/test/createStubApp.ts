@@ -1,3 +1,4 @@
+import { TEST_HEALTH_MASTER_KEYS } from './createProfileTestDataExportDependencies.js';
 import { createStubAccountDeps } from './createStubAccountDeps.js';
 import { createStubAiBudgetDeps } from '@src/shared/test/createStubAiBudgetDeps.js';
 import { createApp } from '@src/createApp.js';
@@ -33,8 +34,13 @@ export function createStubApp() {
       logger: { warn: () => undefined },
     },
     dataExport: {
-      repository: { withRequest: async () => ({ ok: false, code: 'ERR_NOT_FOUND' }), find: async () => null },
+      repository: {
+        withRequest: async () => ({ ok: false, code: 'ERR_NOT_FOUND' }),
+        find: async () => null,
+        findForOpen: async () => null,
+      },
       reader: { get: async () => null },
+      masterKeys: TEST_HEALTH_MASTER_KEYS,
       now: () => new Date(),
     },
     push: createStubPushDeps(),

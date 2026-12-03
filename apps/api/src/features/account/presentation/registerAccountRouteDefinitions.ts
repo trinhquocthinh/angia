@@ -28,14 +28,14 @@ export const registerAccountRoute = createRoute({
       content: { 'application/json': { schema: registerAccountResponseSchema } },
     },
     403: error(
-      'ERR_FORBIDDEN: thiếu/sai Origin hoặc không phải JSON; ERR_REGISTRATION_CLOSED: chưa mở đăng ký và không có lời mời hợp lệ',
+      'ERR_FORBIDDEN: Origin/JSON sai hoặc PoW thiếu/sai/hết hạn/đã dùng; ERR_REGISTRATION_CLOSED: chưa mở đăng ký và không có lời mời hợp lệ',
     ),
     404: error('ERR_NOT_FOUND: lời mời đã hết hiệu lực trước khi ghi đăng ký'),
     409: error(
       'ERR_DELETION_PENDING; ERR_USERNAME_TAKEN; ERR_LEGAL_VERSION_OUTDATED kèm details.current = { termsVersionId, privacyVersionId }',
     ),
     429: error(
-      'ERR_RATE_LIMITED: vượt 5 request/IP/giờ; header Retry-After là số giây nguyên tới hết cửa sổ',
+      'ERR_RATE_LIMITED: attempt 10/5 phút/IP; quota account mới trượt dùng chung local/Google 2/5 phút, 5/giờ, 10/24 giờ/IP; kèm Retry-After',
     ),
     503: error('ERR_AUTH_UNAVAILABLE: rate limiter gián đoạn hoặc hàng đợi hash đã đầy; không tạo phiên'),
     422: error('ERR_VALIDATION: body thiếu/sai kiểu hoặc quy tắc domain không hợp lệ (details.field)'),

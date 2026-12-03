@@ -1,9 +1,11 @@
 import { SEND_TRANSACTIONAL_EMAIL_QUEUE } from '@angia/contracts';
+import { loadHealthMasterKeys, sealQueueMailText } from '@angia/crypto';
 import type { PgBoss } from 'pg-boss';
 import { pino } from 'pino';
 import { GenericContainer, Wait, type StartedTestContainer } from 'testcontainers';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
+import { TEST_WORKER_MASTER_KEYS } from '@src/shared/test/workerTestMasterKeys.js';
 import { createPgBoss } from '@src/shared/queue/createPgBoss.js';
 import { createSmtpMailer } from '@src/shared/mailer/createSmtpMailer.js';
 import { registerSendTransactionalEmailJob } from './registerSendTransactionalEmailJob.js';
@@ -17,6 +19,10 @@ type ReceivedMessage = {
   HTML: string;
   Attachments: unknown[];
 };
+const rotatedWorkerKeys = loadHealthMasterKeys({
+  masterKeysEnv: `k2:${Buffer.alloc(32, 0x88).toString('base64')},k1:${Buffer.alloc(32, 0x66).toString('base64')}`,
+});
+
 describe('Email giao dịch qua PostgreSQL, pg-boss và Mailpit thật', () => {
   let fixture: Awaited<ReturnType<typeof createSanitizePgFixture>>;
   let container: StartedTestContainer;
@@ -42,6 +48,7 @@ describe('Email giao dịch qua PostgreSQL, pg-boss và Mailpit thật', () => {
         from,
       }),
       logger,
+      rotatedWorkerKeys,
     );
   });
   afterAll(async () => {
@@ -80,5 +87,57 @@ describe('Email giao dịch qua PostgreSQL, pg-boss và Mailpit thật', () => {
       (await fixture.pool.query('SELECT rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows[0]
         .rolbypassrls,
     ).toBe(false);
+  });
+
+  it('TC-960: job mã hóa KEK_queue giải mã đúng khi gửi SMTP qua Mailpit và chặn job tráo người nhận', async () => {
+    const secretMessage = {
+      to: 'reset960@example.test',
+      subject: 'Đặt lại mật khẩu AN GIA',
+      text: 'Mở https://angia.example/reset-password#token=secret_mailpit_960',
+    };
+    const sealedText = sealQueueMailText(TEST_WORKER_MASTER_KEYS, secretMessage);
+    const jobId = await boss.send(
+      SEND_TRANSACTIONAL_EMAIL_QUEUE,
+      { to: secretMessage.to, subject: secretMessage.subject, sealedText },
+      { deleteAfterSeconds: 60 },
+    );
+    expect(jobId).toBeTypeOf('string');
+    const stored = (
+      await fixture.owner.query('SELECT data, deletion_seconds FROM pgboss.job WHERE id=$1', [jobId])
+    ).rows[0];
+    expect(stored.deletion_seconds).toBe(60);
+    expect(JSON.stringify(stored.data)).not.toContain('#token=');
+    expect(JSON.stringify(stored.data)).not.toContain('secret_mailpit_960');
+
+    await expect
+      .poll(
+        async () =>
+          (await receive()).messages.find((item) => item.To[0]?.Address === secretMessage.to)?.ID ?? null,
+        { timeout: 15000, interval: 100 },
+      )
+      .not.toBeNull();
+    const msgId = (await receive()).messages.find((item) => item.To[0]?.Address === secretMessage.to)!.ID;
+    const mail = (await (await fetch(`${apiUrl}/api/v1/message/${msgId}`)).json()) as ReceivedMessage;
+    expect({ to: mail.To[0]?.Address, subject: mail.Subject, text: mail.Text.trimEnd() }).toEqual(
+      secretMessage,
+    );
+
+    const tamperedJobId = await boss.send(
+      SEND_TRANSACTIONAL_EMAIL_QUEUE,
+      { to: 'tampered960@example.test', subject: secretMessage.subject, sealedText },
+      { deleteAfterSeconds: 60 },
+    );
+    await expect
+      .poll(
+        async () =>
+          (await fixture.owner.query('SELECT state FROM pgboss.job WHERE id=$1', [tamperedJobId])).rows[0]
+            ?.state,
+        { timeout: 15000, interval: 100 },
+      )
+      .toBe('completed');
+    const afterTamper = (await receive()).messages.filter(
+      (item) => item.To[0]?.Address === 'tampered960@example.test',
+    );
+    expect(afterTamper).toHaveLength(0);
   });
 });

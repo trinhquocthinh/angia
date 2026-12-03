@@ -21,7 +21,7 @@ export function ProfileCardActions({
         params={{ profileId }}
         className="flex min-h-btn items-center justify-center gap-2 rounded-2xl bg-accent-soft px-4 text-button-primary font-semibold text-accent transition-all duration-200 hover:bg-accent hover:text-on-accent group-hover:bg-accent group-hover:text-on-accent active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
       >
-        Xem hồ sơ chi tiết
+        Xem hồ sơ
         <AdminIcon name="arrow_outward" size={18} />
       </Link>
       <div className={`flex flex-wrap items-center gap-2 ${onWithdraw ? 'justify-between' : 'justify-end'}`}>

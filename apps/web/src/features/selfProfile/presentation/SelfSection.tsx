@@ -1,15 +1,19 @@
 import { lazy, Suspense } from 'react';
 import type { SelfProfile } from '@angia/contracts';
 import type { ProfileSession } from '@src/features/profiles/application/ports';
+import { ProfileTabSkeleton } from '@src/features/profiles/presentation/components/ProfileTabSkeleton';
 import type { SelfSectionKey } from '../application/selfSections';
 import { useSelfQuery } from '../application/useSelfQuery';
 import { selfProfileRepository as repository } from './selfProfileRepository';
 import { SelfRevisits } from './SelfRevisits';
-import { SelfTimeline } from './SelfTimeline';
 import { SelfToday } from './SelfToday';
 
-// Chỉ tải biểu đồ khi mở tab Chỉ số, giống các tab xét nghiệm và đau nhức.
+// Chỉ tải biểu đồ và dòng thời gian khi mở tab tương ứng.
 const SelfHealth = lazy(() => import('./SelfHealth').then((module) => ({ default: module.SelfHealth })));
+
+const SelfTimeline = lazy(() =>
+  import('./SelfTimeline').then((module) => ({ default: module.SelfTimeline })),
+);
 
 const LabSeriesList = lazy(() =>
   import('@src/features/labResults/presentation/LabSeriesList').then((module) => ({
@@ -43,10 +47,14 @@ export function SelfSection({ session, section, profile, issueId }: Props) {
     case 'revisits':
       return <SelfRevisits session={session} />;
     case 'timeline':
-      return <SelfTimeline session={session} />;
+      return (
+        <Suspense fallback={<ProfileTabSkeleton label="dòng thời gian" />}>
+          <SelfTimeline session={session} />
+        </Suspense>
+      );
     case 'health':
       return (
-        <Suspense fallback={<p role="status">Đang tải chỉ số sức khỏe…</p>}>
+        <Suspense fallback={<ProfileTabSkeleton label="chỉ số sức khỏe" />}>
           <SelfHealth session={session} />
         </Suspense>
       );
@@ -54,13 +62,13 @@ export function SelfSection({ session, section, profile, issueId }: Props) {
       return <SelfLabResults session={session} />;
     case 'pain':
       return (
-        <Suspense fallback={<p role="status">Đang tải sổ đau nhức…</p>}>
+        <Suspense fallback={<ProfileTabSkeleton label="sổ đau nhức" />}>
           <SelfPainJournal session={session} profile={profile} issueId={issueId} />
         </Suspense>
       );
     case 'temperatures':
       return (
-        <Suspense fallback={<p role="status">Đang tải nhiệt độ…</p>}>
+        <Suspense fallback={<ProfileTabSkeleton label="nhiệt độ" />}>
           <TemperatureWorkspace
             key={session.account.healthProfileId}
             session={session}
@@ -75,7 +83,7 @@ export function SelfSection({ session, section, profile, issueId }: Props) {
 function SelfLabResults({ session }: { session: ProfileSession }) {
   const series = useSelfQuery(session, 'lab-results', (signal) => repository.labSeries(signal));
   return (
-    <Suspense fallback={<p role="status">Đang tải kết quả xét nghiệm…</p>}>
+    <Suspense fallback={<ProfileTabSkeleton label="kết quả xét nghiệm" />}>
       <LabSeriesList
         data={series.data}
         loading={series.isPending}

@@ -76,6 +76,20 @@ describe('Form duyệt đơn thuốc (SPEC-010, BR-025)', () => {
   it('không có ô bác sĩ điều trị', () => {
     expect(renderToStaticMarkup(<PrescriptionForm {...props} payload={payload} />)).not.toContain('Bác sĩ');
   });
+
+  it('thống nhất font sans-serif và cỡ chữ body trên mọi ô nhập thuốc', () => {
+    const html = renderToStaticMarkup(<PrescriptionForm {...props} payload={payload} />);
+    const nameInput = html.match(/<input[^>]*id="items-0-name"[^>]*>/)?.[0] ?? '';
+    const strengthInput = html.match(/<input[^>]*id="items-0-strength"[^>]*>/)?.[0] ?? '';
+    const doseInput = html.match(/<input[^>]*id="items-0-quantityPerDose"[^>]*>/)?.[0] ?? '';
+    expect(nameInput).toContain('font-sans');
+    expect(nameInput).toContain('text-body');
+    expect(nameInput).not.toContain('Newsreader');
+    expect(strengthInput).toContain('font-sans');
+    expect(strengthInput).toContain('text-body');
+    expect(doseInput).toContain('font-sans');
+    expect(doseInput).toContain('text-body');
+  });
 });
 
 describe('Tóm tắt dòng lỗi', () => {

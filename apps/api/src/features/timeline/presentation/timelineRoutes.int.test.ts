@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { timelinePageSchema, type TimelinePage } from '@angia/contracts';
+import { sealProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 import { seedTimelineData } from '@src/shared/test/seedTimelineData.js';
 import { seedTimelineExtraData } from '@src/shared/test/seedTimelineExtraData.js';
@@ -103,13 +105,22 @@ describe('API dòng thời gian tám nguồn (SPEC-049)', () => {
 
   it('TC-503: giữ giá trị đường huyết thập phân, đơn vị gốc và kiểu response hiện có', async () => {
     const f = await setup();
-    const id = randomUUID();
-    await t.owner.query(
-      `INSERT INTO measurements
-      (id,family_id,health_profile_id,kind,measured_on,measured_time,glucose_value,glucose_unit,manual_without_source)
-      VALUES ($1,$2,$3,'blood_glucose','2026-10-30','07:30',5.7,'mmol/L',true)`,
-      [id, f.familyId, f.profile.id],
-    );
+    const res = await t.call(f.main, 'POST', `/api/health-profiles/${f.profile.id}/manual-records`, {
+      type: 'device_reading',
+      data: {
+        type: 'device_reading',
+        measuredAt: '2026-10-30',
+        measuredTime: '07:30',
+        kind: 'glucose',
+        systolic: null,
+        diastolic: null,
+        pulse: null,
+        glucoseValue: 5.7,
+        glucoseUnit: 'mmol/L',
+      },
+    });
+    expect(res.status).toBe(200);
+    const { id } = ((await res.json()) as { measurements: { id: string }[] }).measurements[0]!;
     expect((await read(f)).items.find((e) => e.id === id)).toMatchObject({
       kind: 'measurement',
       date: '2026-10-30',
@@ -203,7 +214,11 @@ describe('API dòng thời gian tám nguồn (SPEC-049)', () => {
     const member = await t.session(f.familyId, 'member');
     await linkAccount(t, member.accountId, f.profile.id);
     await f.measure('08:00');
-    await t.owner.query('UPDATE health_profiles SET birth_year=2020 WHERE id=$1', [f.profile.id]);
+    const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
+    await t.owner.query('UPDATE health_profiles SET birth_year=$2 WHERE id=$1', [
+      f.profile.id,
+      sealProfileText(crypto, f.familyId, f.profile.id, 'birth_year', '2020'),
+    ]);
     const hidden = await read(f);
     expect(hidden.items.map((e) => e.kind)).not.toContain('measurement');
     expect(hidden.items.map((e) => e.id)).toEqual(

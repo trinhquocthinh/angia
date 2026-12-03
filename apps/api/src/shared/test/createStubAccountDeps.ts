@@ -1,11 +1,13 @@
 import type { AppDependencies } from '@src/createApp.js';
 import { createStubAuthDeps } from './createStubAuthDeps.js';
+import { createStubRegistrationSecurity } from './createStubRegistrationSecurity.js';
 
 const notConfigured = () => Promise.reject(new Error('Đăng ký chưa cấu hình trong ngữ cảnh này'));
 
 export function createStubAccountDeps(): AppDependencies['account'] {
   const { login } = createStubAuthDeps();
   return {
+    registrationSecurity: createStubRegistrationSecurity(),
     rateLimit: {
       store: { increment: async () => 1, read: async () => 0 },
       keyHasher: () => 'stub',
@@ -20,6 +22,8 @@ export function createStubAccountDeps(): AppDependencies['account'] {
     accounts: { isUsernameTaken: notConfigured, register: notConfigured },
     identity: { verifyPassword: notConfigured },
     enrollmentEnabled: false,
+    googleOidc: null,
+    googleAccounts: { findOrLink: notConfigured, register: notConfigured },
     lookupLocalCredential: async () => ({
       hasLocalCredential: false,
       onboardingCompletedAt: null,

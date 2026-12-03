@@ -1,3 +1,5 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
+import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import { and, eq } from 'drizzle-orm';
 import { lockMedicationProfile } from '@src/features/medications/infrastructure/lockMedicationProfile.js';
 import { findProfileInFamily } from '@src/features/profiles/infrastructure/findProfileInFamily.js';
@@ -11,6 +13,7 @@ import { listProfileRevisits } from './listProfileRevisits.js';
 
 export function createRevisitRepository(
   db: Database,
+  masterKeys: HealthMasterKeyRing,
   scope: FamilyScope = withFamilyScope,
   profileReadLock: 'share' | null = 'share',
 ): RevisitRepository {
@@ -20,7 +23,14 @@ export function createRevisitRepository(
         work({
           findProfile: (id) => findProfileInFamily(tx, familyId, id, profileReadLock ?? undefined),
           lockProfile: (id) => lockMedicationProfile(tx, familyId, id),
-          listRevisits: (id, from) => listProfileRevisits(tx, familyId, id, from),
+          listRevisits: async (id, from) =>
+            listProfileRevisits(
+              tx,
+              familyId,
+              id,
+              from,
+              await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId),
+            ),
           findPrescription: async (profileId, id) =>
             (
               await tx

@@ -9,11 +9,11 @@ const fields = [
 ] as const;
 export function SelfReportedCourseFields({ form }: { form: UseFormReturn<SelfReportedCourseFormValues> }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid w-full min-w-0 max-w-full grid-cols-1 gap-4 sm:grid-cols-2">
       {fields.map(({ name, label, placeholder, type }) => {
         const message = form.formState.errors[name]?.message;
         return (
-          <div key={name} className={name === 'name' ? 'sm:col-span-2' : ''}>
+          <div key={name} className={`min-w-0 max-w-full ${name === 'name' ? 'sm:col-span-2' : ''}`.trim()}>
             <label
               htmlFor={`supplement-${name}`}
               className="mb-2 block text-caption font-bold tracking-wider text-text-secondary uppercase"
@@ -28,7 +28,7 @@ export function SelfReportedCourseFields({ form }: { form: UseFormReturn<SelfRep
               inputMode={name === 'quantityPerDose' ? 'decimal' : undefined}
               aria-invalid={Boolean(message) || undefined}
               aria-describedby={message ? `supplement-${name}-error` : undefined}
-              className="h-12 w-full rounded-2xl border border-border/55 bg-bg px-3.5 text-body text-text-primary placeholder:text-text-secondary focus:border-accent focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/20 aria-invalid:border-danger"
+              className="box-border h-12 w-full min-w-0 max-w-full rounded-2xl border border-border/55 bg-bg px-3.5 text-body text-text-primary placeholder:text-text-secondary focus:border-accent focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/20 aria-invalid:border-danger"
             />
             {message && (
               <p id={`supplement-${name}-error`} className="mt-1 text-body text-danger">

@@ -1,23 +1,45 @@
-import { sql } from 'drizzle-orm';
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
+import { timelineEventSchema, type TimelineEvent } from '@angia/contracts';
+import { and, desc, eq, lte, sql } from 'drizzle-orm';
+import { toMeasurement } from '@src/features/measurements/infrastructure/measurementRows.js';
+import { measurements } from '@src/shared/db/schema/index.js';
 import type { TimelineSourceQuery } from '../application/ports.js';
-import { queryTimelineSource, type TimelineScope } from './queryTimelineSource.js';
+import { compareTimelineEvents } from '../application/compareTimelineEvents.js';
+import type { TimelineScope } from './queryTimelineSource.js';
 import { approvedTimelineRecord } from './approvedTimelineRecord.js';
 
-export function listTimelineMeasurements(scope: TimelineScope, query: TimelineSourceQuery) {
-  return queryTimelineSource(
-    scope,
-    query,
-    'measurement',
-    sql`
-    SELECT m.id::text, m.measured_on AS date, m.measured_time AS time,
-      jsonb_build_object('id',m.id,'healthProfileId',m.health_profile_id,'sourceDocumentId',m.source_document_id,
-        'kind',CASE WHEN m.kind='blood_glucose' THEN 'glucose' ELSE m.kind END,
-        'measuredOn',m.measured_on,'measuredTime',m.measured_time,
-        'systolic',m.systolic,'diastolic',m.diastolic,'pulse',m.pulse,
-        'glucoseValue',m.glucose_value,'glucoseUnit',m.glucose_unit,'manualWithoutSource',m.manual_without_source,
-        'createdAt',to_char(m.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')) AS data
-    FROM measurements m WHERE m.family_id=${scope.familyId} AND m.health_profile_id=${scope.profileId}
-      AND (${approvedTimelineRecord(scope, 'm')})
-  `,
-  );
+export async function listTimelineMeasurements(
+  scope: TimelineScope,
+  query: TimelineSourceQuery,
+  crypto: FamilyEnvelopeCrypto,
+): Promise<TimelineEvent[]> {
+  const { tx, familyId, profileId } = scope;
+  const rows = await tx
+    .select()
+    .from(measurements)
+    .where(
+      and(
+        eq(measurements.familyId, familyId),
+        eq(measurements.healthProfileId, profileId),
+        query.after ? lte(measurements.measuredOn, query.after.date) : undefined,
+        sql`(${approvedTimelineRecord(scope, 'measurements')})`,
+      ),
+    )
+    .orderBy(desc(measurements.measuredOn), desc(measurements.createdAt), desc(measurements.id));
+
+  const events = rows.map((row) => {
+    const item = toMeasurement(crypto, familyId, row);
+    return timelineEventSchema.parse({
+      id: item.id,
+      date: item.measuredOn,
+      time: item.measuredTime,
+      kind: 'measurement',
+      data: { ...item, createdAt: item.createdAt.toISOString() },
+    });
+  });
+
+  return events
+    .filter((event) => (query.after ? compareTimelineEvents(query.after, event) < 0 : true))
+    .sort(compareTimelineEvents)
+    .slice(0, query.take);
 }

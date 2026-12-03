@@ -6,6 +6,8 @@ import { join } from 'node:path';
 export default defineConfig({
   testDir: './apps/web/e2e',
   testMatch: [
+    '**/browserPolicy.spec.ts',
+    '**/registrationProof.spec.ts',
     '**/loginClayIcons.spec.ts',
     '**/mobileBottomNav.spec.ts',
     '**/textSize.spec.ts',
@@ -26,6 +28,7 @@ export default defineConfig({
     '**/accountDataDeletion.spec.ts',
     '**/onboardingTour.spec.ts',
     '**/helpPage.spec.ts',
+    '**/gioiThieu.spec.ts',
   ],
   testIgnore: '**/._*',
   forbidOnly: Boolean(process.env.CI),

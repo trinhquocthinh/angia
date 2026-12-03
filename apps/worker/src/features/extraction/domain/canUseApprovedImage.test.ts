@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canUseApprovedImage, type ImageApproval } from './canUseApprovedImage.js';
 
-const sha256 = 'a'.repeat(64);
+const sha256 = `hmac1.${'a'.repeat(64)}`;
 const approved = {
   imageKey: 'families/f/profiles/p/documents/d/images/image.jpg',
   imageSha256: sha256,
@@ -12,8 +12,8 @@ const approved = {
 const check = (image: unknown, hash = sha256): boolean =>
   canUseApprovedImage(image as ImageApproval | null, hash);
 
-describe('BR-041: chỉ dùng một ảnh đã đồng ý với hash byte thực tế', () => {
-  it('TC-419: đủ ảnh, người/thời điểm đồng ý và hash khớp thì cho phép', () => {
+describe('BR-041: chỉ dùng một ảnh đã đồng ý với hash hmac1 khớp byte thực tế', () => {
+  it('TC-419: đủ ảnh, người/thời điểm đồng ý và hmac1 khớp thì cho phép', () => {
     expect(check(approved)).toBe(true);
   });
 
@@ -24,9 +24,15 @@ describe('BR-041: chỉ dùng một ảnh đã đồng ý với hash byte thực
     }
   });
 
-  it('TC-419: hash sai định dạng hoặc lệch byte thì chặn', () => {
-    expect(check(approved, 'b'.repeat(64))).toBe(false);
-    for (const imageSha256 of ['', 'a', 'A'.repeat(64), 'g'.repeat(64)]) {
+  it('TC-419: hash sai định dạng hmac1 hoặc lệch byte thì chặn', () => {
+    expect(check(approved, `hmac1.${'b'.repeat(64)}`)).toBe(false);
+    for (const imageSha256 of [
+      '',
+      'a',
+      'a'.repeat(64),
+      `hmac1.${'A'.repeat(64)}`,
+      `hmac1.${'g'.repeat(64)}`,
+    ]) {
       expect(check({ ...approved, imageSha256 }, imageSha256)).toBe(false);
     }
   });

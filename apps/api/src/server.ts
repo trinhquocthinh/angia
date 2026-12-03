@@ -1,23 +1,12 @@
+import { createAccountServerDependencies } from './createAccountServerDependencies.js';
 import { createAdminAccountDependencies } from './createAdminAccountDependencies.js';
 import { createAccountDeletionDependencies } from '@src/features/account/infrastructure/createAccountDeletionDependencies.js';
 import { createDataExportDependencies } from '@src/features/dataExport/infrastructure/createDataExportDependencies.js';
-import { createEmailPasswordResets } from '@src/features/account/infrastructure/createEmailPasswordResets.js';
-import { createAccountEmails } from '@src/features/account/infrastructure/createAccountEmails.js';
-import { createPasswordResetDependencies } from '@src/features/account/infrastructure/createPasswordResetDependencies.js';
 import { createHouseholdLeaveRepository } from '@src/features/household/infrastructure/createHouseholdLeaveRepository.js';
 import { createHouseholdDependencies } from '@src/features/household/infrastructure/createHouseholdDependencies.js';
-import { createLocalCredentialLookup } from '@src/features/account/infrastructure/createLocalCredentialLookup.js';
 import { createLegalRepository } from '@src/features/legal/infrastructure/createLegalRepository.js';
-import { createLocalCredentialEnrollments } from '@src/features/account/infrastructure/createLocalCredentialEnrollments.js';
-import { createLocalPasswordChanges } from '@src/features/account/infrastructure/createLocalPasswordChanges.js';
-import { createLocalLoginSessions } from '@src/features/account/infrastructure/createLocalLoginSessions.js';
 import { createLocalIdentityProvider } from '@src/shared/identity/infrastructure/createLocalIdentityProvider.js';
 import { createCredentialRepository } from '@src/shared/identity/infrastructure/createCredentialRepository.js';
-import { createTrustedProxyClientIp } from '@src/shared/rateLimit/infrastructure/createTrustedProxyClientIp.js';
-import { createAccountRegistrationUnitOfWork } from '@src/features/account/infrastructure/createAccountRegistrationUnitOfWork.js';
-import { createRegistrationGate } from '@src/features/account/infrastructure/createRegistrationGate.js';
-import { createLegalVersions } from '@src/features/account/infrastructure/createLegalVersions.js';
-import { createInvitationVerifier } from '@src/features/account/infrastructure/createInvitationVerifier.js';
 import { createArgon2PasswordHasher } from '@src/shared/identity/infrastructure/createArgon2PasswordHasher.js';
 import { createPainJournalDependencies } from '@src/features/painJournal/infrastructure/createPainJournalDependencies.js';
 import { createSelfProfileRepository } from '@src/features/selfProfile/infrastructure/createSelfProfileRepository.js';
@@ -56,7 +45,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import * as jobs from '@angia/contracts';
 import { serve } from '@hono/node-server';
-import { pino } from 'pino';
+import { createApiLogger } from '@src/shared/logging/createApiLogger.js';
 import { createApp } from '@src/createApp.js';
 import { createFamilyUsageRepository } from '@src/features/familyQuota/infrastructure/createFamilyUsageRepository.js';
 import { createFamilyAdminRepository } from '@src/features/family/infrastructure/createFamilyAdminRepository.js';
@@ -68,6 +57,7 @@ import { createOpenIdClient } from '@src/shared/auth/infrastructure/createOpenId
 import { createSessionRepository } from '@src/shared/auth/infrastructure/createSessionRepository.js';
 import { loadApiConfig } from '@src/shared/config/loadApiConfig.js';
 import { createDatabase } from '@src/shared/db/createDatabase.js';
+import { createDbFamilyObjectKeyProvider } from '@src/shared/crypto/createDbFamilyObjectKeyProvider.js';
 import { createPool } from '@src/shared/db/createPool.js';
 import { newId } from '@src/shared/db/schema/newId.js';
 import { createPgBoss } from '@src/shared/queue/createPgBoss.js';
@@ -79,7 +69,7 @@ import { createOcrMaskAnalyzer } from '@src/features/documents/infrastructure/cr
 
 // Composition root: đọc config, khởi tạo adapter hạ tầng và tiêm vào app.
 const config = loadApiConfig(process.env);
-const logger = pino({ level: config.LOG_LEVEL, base: { service: 'angia-api', stack: config.STACK } });
+const logger = createApiLogger(config);
 
 const pool = createPool(config.DATABASE_URL, logger);
 const db = createDatabase(pool);
@@ -121,39 +111,33 @@ const sessionRepository = createSessionRepository(db);
 const hasher = createArgon2PasswordHasher();
 const identity = await createLocalIdentityProvider(createCredentialRepository(db), hasher);
 const accountDeletion = createAccountDeletionDependencies(db, boss, s3, config, hasher, logger);
+const objectKeyProvider = createDbFamilyObjectKeyProvider(db, config.healthDataMasterKeys);
 const app = createApp({
   ...createAdminAccountDependencies(db),
   accountDeletion,
   dataExport: createDataExportDependencies(db, boss, s3, config),
   householdLeave: {
-    repository: createHouseholdLeaveRepository(db, boss),
+    repository: createHouseholdLeaveRepository(db, boss, config.healthDataMasterKeys),
     storage: createProfileObjectStorage(s3, config.S3_BUCKET),
     logger: logger,
   },
-  ...createHouseholdDependencies(db, config.APP_BASE_URL, config.INVITATION_ENCRYPTION_KEY),
+  ...createHouseholdDependencies(
+    db,
+    config.APP_BASE_URL,
+    config.INVITATION_ENCRYPTION_KEY,
+    config.healthDataMasterKeys,
+  ),
   legal: createLegalRepository(db),
-  account: {
-    clientIp: createTrustedProxyClientIp(config.TRUSTED_PROXY_CIDRS),
-    rateLimit: accountDeletion.rateLimit,
-    accounts: createAccountRegistrationUnitOfWork(db, accountDeletion.hashUsername),
-    gate: createRegistrationGate(db),
-    legalVersions: createLegalVersions(db, () => new Date()),
-    invitationVerifier: createInvitationVerifier(db),
+  account: createAccountServerDependencies({
+    db,
+    boss,
+    config,
     hasher,
     identity,
-    localLoginSessions: createLocalLoginSessions(db),
-    passwords: createLocalPasswordChanges(db),
-    emailPasswordResets: createEmailPasswordResets(db, boss, config.APP_BASE_URL),
-    emails: createAccountEmails(db, boss, config.APP_BASE_URL),
-    ...createPasswordResetDependencies(db),
-    lookupLocalCredential: createLocalCredentialLookup(db),
-    enrollments: createLocalCredentialEnrollments(db),
-    enrollmentEnabled: config.LOCAL_ENROLLMENT_ENABLED,
     sessions: sessionRepository,
-    generateToken: () => randomBytes(32).toString('base64url'),
-    now: () => new Date(),
-    appBaseUrl: config.APP_BASE_URL,
-  },
+    rateLimit: accountDeletion.rateLimit,
+    hashUsername: accountDeletion.hashUsername,
+  }),
   push: createPushDependencies(db, config),
   ...(config.OCR_MASK_URL
     ? { redactionSuggestions: { analyzer: createOcrMaskAnalyzer(config.OCR_MASK_URL), logger } }
@@ -161,6 +145,10 @@ const app = createApp({
   healthProbes: {
     db: createPostgresProbe(pool),
     storage: createS3BucketProbe(s3, config.S3_BUCKET),
+  },
+  browserPolicy: {
+    blockInspect: config.STACK === 'prod',
+    gaMeasurementId: config.GA_MEASUREMENT_ID || null,
   },
   auth: {
     login: {
@@ -195,11 +183,11 @@ const app = createApp({
     now: () => new Date(),
   },
   profiles: {
-    repository: createProfileRepository(db, boss),
+    repository: createProfileRepository(db, boss, config.healthDataMasterKeys),
     storage: createProfileObjectStorage(s3, config.S3_BUCKET),
   },
   profileLinks: {
-    repository: createProfileLinkRepository(db),
+    repository: createProfileLinkRepository(db, config.healthDataMasterKeys),
     codec: createProfileLinkTokenCodec(config.SESSION_COOKIE_SECRET),
     now: () => new Date(),
     newId: randomUUID,
@@ -207,32 +195,35 @@ const app = createApp({
   },
   documents: {
     repository: createDocumentRepository(db, createSanitizeQueue(boss)),
-    storage: createS3ObjectStorage(s3, config.S3_BUCKET),
+    storage: createS3ObjectStorage(s3, config.S3_BUCKET, 30_000, objectKeyProvider),
     newId,
     quota: quotaPolicy,
     deletion: { repository: createDeletionRepository(db), purgeQueue: createPurgeQueue(boss) },
   },
-  review: { repository: createReviewRepository(db), reader: createS3ObjectReader(s3, config.S3_BUCKET) },
+  review: {
+    repository: createReviewRepository(db, config.healthDataMasterKeys),
+    reader: createS3ObjectReader(s3, config.S3_BUCKET, objectKeyProvider),
+  },
 
-  measurements: createMeasurementRepository(db),
-  labResults: createLabResultRepository(db),
-  documentEntries: createDocumentEntryRepository(db),
-  medications: createMedicationRepository(db),
-  adherence: createAdherenceRepository(db),
-  asNeededDoses: createAsNeededDoseRepository(db),
-  temperatures: createTemperatureRepository(db),
+  measurements: createMeasurementRepository(db, config.healthDataMasterKeys),
+  labResults: createLabResultRepository(db, config.healthDataMasterKeys),
+  documentEntries: createDocumentEntryRepository(db, config.healthDataMasterKeys),
+  medications: createMedicationRepository(db, config.healthDataMasterKeys),
+  adherence: createAdherenceRepository(db, config.healthDataMasterKeys),
+  asNeededDoses: createAsNeededDoseRepository(db, config.healthDataMasterKeys),
+  temperatures: createTemperatureRepository(db, config.healthDataMasterKeys),
   doseSlots: createDoseSlotRepository(db),
-  revisits: createRevisitRepository(db),
-  prescriptionChain: createPrescriptionChainRepository(db),
-  timeline: createTimelineRepository(db),
-  selfProfile: createSelfProfileRepository(db),
-  painJournal: createPainJournalDependencies(db),
-  reminderRecipients: createReminderRecipientRepository(db),
-  myReminders: createMyReminderRepository(db),
-  doseConfirmations: createDoseConfirmationRepository(db),
-  myRevisitReminders: createMyRevisitReminderRepository(db),
-  myConsent: createMyConsentRepository(db),
-  visitSummary: createVisitSummaryRepository(db),
+  revisits: createRevisitRepository(db, config.healthDataMasterKeys),
+  prescriptionChain: createPrescriptionChainRepository(db, config.healthDataMasterKeys),
+  timeline: createTimelineRepository(db, config.healthDataMasterKeys),
+  selfProfile: createSelfProfileRepository(db, config.healthDataMasterKeys),
+  painJournal: createPainJournalDependencies(db, config.healthDataMasterKeys),
+  reminderRecipients: createReminderRecipientRepository(db, config.healthDataMasterKeys),
+  myReminders: createMyReminderRepository(db, config.healthDataMasterKeys),
+  doseConfirmations: createDoseConfirmationRepository(db, config.healthDataMasterKeys),
+  myRevisitReminders: createMyRevisitReminderRepository(db, config.healthDataMasterKeys),
+  myConsent: createMyConsentRepository(db, config.healthDataMasterKeys),
+  visitSummary: createVisitSummaryRepository(db, config.healthDataMasterKeys),
   familyUsage: { repository: createFamilyUsageRepository(db), quota: quotaPolicy, ai: aiPolicy },
   heavyRateLimit: { perMinute: config.RATE_LIMIT_HEAVY_PER_MINUTE, now: () => Date.now() },
 });

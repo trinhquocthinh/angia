@@ -12,7 +12,8 @@ export async function deleteAccount(
     const credential = await deps.passwords.findCredential(input.accountId);
     if (!credential) return { ok: false, code: 'ERR_INVALID_CREDENTIALS' };
     const policy = rateLimitPolicies.login_failed;
-    const key = { ip: input.ip, username: credential.usernameNormalized };
+    const username: string | null = credential.usernameNormalized;
+    const key = { ip: input.ip, username: username ?? input.accountId };
     const limit = await checkRateLimit(deps.rateLimit, policy, key);
     if (limit.blocked) {
       return { ok: false, code: 'ERR_RATE_LIMITED', retryAfterSeconds: limit.retryAfterSeconds };
@@ -24,7 +25,7 @@ export async function deleteAccount(
     const result = await deps.store.deleteAccount({
       accountId: input.accountId,
       expectedCredentialVersion: credential.credentialVersion,
-      usernameHash: deps.hashUsername(credential.usernameNormalized),
+      usernameHash: username ? deps.hashUsername(username) : null,
       ownProfileDisposition: input.ownProfileDisposition,
     });
     if (!result.ok) return result;

@@ -11,9 +11,16 @@ const impact = {
   asNeededDoses: 0,
 };
 
-it('TC-413: chỉ nhận từ khóa xác nhận chính xác XÓA', () => {
+it('TC-413: chỉ nhận từ khóa xác nhận XOÁ hoặc XÓA', () => {
+  expect(deleteDocumentRequestSchema.parse({ confirm: 'XOÁ' })).toEqual({ confirm: 'XOÁ' });
   expect(deleteDocumentRequestSchema.parse({ confirm: 'XÓA' })).toEqual({ confirm: 'XÓA' });
-  for (const input of [{}, { confirm: 'xoa' }, { confirm: 'xóa' }, { confirm: ' XÓA ' }]) {
+  for (const input of [
+    {},
+    { confirm: 'xoa' },
+    { confirm: 'xoá' },
+    { confirm: 'xóa' },
+    { confirm: ' XOÁ ' },
+  ]) {
     expect(deleteDocumentRequestSchema.safeParse(input).success).toBe(false);
   }
 });

@@ -45,6 +45,7 @@ describe('SPEC-073: xoá tài khoản qua HTTP và PostgreSQL', () => {
       ownProfileDisposition: 'delete',
     });
     expect(response.status).toBe(204);
+    expect(response.headers.get('clear-site-data')).toBe('"cache", "storage"');
     expect(response.headers.get('set-cookie')).toContain('angia_session=;');
     await expectAccountTombstone(t, f.member.accountId);
     expect((await t.owner.query('SELECT id FROM health_profiles WHERE id=$1', [f.profile])).rowCount).toBe(0);

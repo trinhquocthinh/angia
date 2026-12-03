@@ -1,7 +1,11 @@
 import { type SQL, sql } from 'drizzle-orm';
-import { pgPolicy, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { customType, pgPolicy, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { families } from './families.js';
 import { newId } from './newId.js';
+
+export const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => 'bytea',
+});
 
 export const idColumn = () => uuid('id').primaryKey().$defaultFn(newId);
 
@@ -22,6 +26,9 @@ const isolationPolicy = (using: SQL) =>
 // Hết SET LOCAL, biến trở về '' (không phải NULL) trên kết nối của pool: NULLIF để vẫn trả 0 dòng thay vì lỗi ép kiểu.
 // Bảng không gắn với hồ sơ: chặn hẳn khi đang ở phạm vi tự xem (fail closed, Tech Spec §3.9.3).
 export const familyIsolationPolicy = () => isolationPolicy(sql`${SAME_FAMILY} AND ${NOT_SELF_SCOPE}`);
+
+// Dành riêng cho family_data_keys: không gắn NOT_SELF_SCOPE để withSelfScope giải mã được dữ liệu hồ sơ.
+export const familySharedReadIsolationPolicy = () => isolationPolicy(SAME_FAMILY);
 
 // Bảng có quan hệ với hồ sơ: phạm vi tự xem chỉ thấy dòng thỏa điều kiện; ngoài phạm vi này hành vi như cũ.
 export const selfIsolationPolicyWhen = (belongsToSelf: SQL) =>

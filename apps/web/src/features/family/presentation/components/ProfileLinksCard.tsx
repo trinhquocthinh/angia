@@ -4,7 +4,7 @@ import type { Account, Family } from '../../application/ports';
 import { useProfileLinks } from '../../application/useProfileLinks';
 import { createProfileLinkAdminRepository } from '../../infrastructure/createProfileLinkAdminRepository';
 import { AdminCardHeading } from './AdminCardHeading';
-import { AdminIcon } from './AdminIcon';
+import { AdminClayIcon } from './AdminClayIcon';
 import { AdminSelect } from './AdminSelect';
 import { ProfileLinkList } from './ProfileLinkList';
 
@@ -30,7 +30,7 @@ export function ProfileLinksCard({
     >
       <AdminCardHeading
         id="profile-links-title"
-        icon={<AdminIcon name="group" />}
+        icon={<AdminClayIcon name="profile-links" size={40} />}
         title="Liên kết tài khoản với hồ sơ"
       />
       <label className="grid gap-2 text-caption font-medium">

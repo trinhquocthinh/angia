@@ -5,9 +5,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SELF_READ_ONLY_TABLES } from '@src/shared/test/expectedRlsPolicies.js';
 import { seedSelfReadOnlyRows } from '@src/shared/test/seedSelfReadOnlyRows.js';
 import { seedTwoFamilies } from '@src/shared/test/seedTwoFamilies.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { createDatabase, type Database } from './createDatabase.js';
-import { runMigrations } from './runMigrations.js';
 import { type FamilyScopedTx, withFamilyScope } from './withFamilyScope.js';
 import { withSelfScope } from './withSelfScope.js';
 
@@ -42,8 +42,7 @@ describe('Quyền ghi tự xem trên mọi bảng self_read_only', () => {
       RETURNING *`);
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     const seed = await seedTwoFamilies(db.ownerUrl);
     familyId = seed.familyA;
     profileId = seed.profilesA[0]!;
@@ -63,14 +62,15 @@ describe('Quyền ghi tự xem trên mọi bảng self_read_only', () => {
                 ].includes(table)
               ? 'profile_id'
               : 'health_profile_id';
-        const filter = FAMILY_ONLY_TABLES.has(table)
+        const noProfileScope = FAMILY_ONLY_TABLES.has(table) || table === 'family_data_keys';
+        const filter = noProfileScope
           ? ''
           : table === 'prescription_items'
             ? 'AND prescription_id IN (SELECT id FROM prescriptions WHERE health_profile_id=$2)'
             : `AND ${column}=$2`;
         const { rows } = await owner.query<{ row: string }>(
           `SELECT row_to_json(t)::text AS row FROM public.${table} t WHERE family_id=$1 ${filter} LIMIT 1`,
-          FAMILY_ONLY_TABLES.has(table) ? [familyId] : [familyId, profileId],
+          noProfileScope ? [familyId] : [familyId, profileId],
         );
         expect(rows, `Fixture ${table} phải có dòng hợp lệ`).toHaveLength(1);
         fixtures.set(table, rows[0]!.row);
@@ -104,20 +104,19 @@ describe('Quyền ghi tự xem trên mọi bảng self_read_only', () => {
         const read = await snapshot(tx, table);
         if (FAMILY_ONLY_TABLES.has(table)) expect(read.rows).toEqual([]);
         else expect(read.rows).toContainEqual({ row: JSON.parse(fixtures.get(table)!) });
-        expect(
-          (
-            await tx.execute(
-              sql`UPDATE ${sql.raw(`public.${table}`)} t SET family_id=family_id WHERE ${matching(table)} RETURNING *`,
-            )
-          ).rows,
-        ).toEqual([]);
-        expect(
-          (
-            await tx.execute(
-              sql`DELETE FROM ${sql.raw(`public.${table}`)} t WHERE ${matching(table)} RETURNING *`,
-            )
-          ).rows,
-        ).toEqual([]);
+        const updateQuery = sql`UPDATE ${sql.raw(`public.${table}`)} t SET family_id=family_id WHERE ${matching(table)} RETURNING *`;
+        const deleteQuery = sql`DELETE FROM ${sql.raw(`public.${table}`)} t WHERE ${matching(table)} RETURNING *`;
+        if (table === 'family_data_keys') {
+          await expect(tx.transaction((sp) => sp.execute(updateQuery))).rejects.toMatchObject({
+            cause: { code: '42501' },
+          });
+          await expect(tx.transaction((sp) => sp.execute(deleteQuery))).rejects.toMatchObject({
+            cause: { code: '42501' },
+          });
+        } else {
+          expect((await tx.execute(updateQuery)).rows).toEqual([]);
+          expect((await tx.execute(deleteQuery)).rows).toEqual([]);
+        }
         expect((await snapshot(tx, table)).rows).toEqual(read.rows);
       });
       expect((await withFamilyScope(database, familyId, (tx) => snapshot(tx, table))).rows).toEqual(
@@ -126,33 +125,32 @@ describe('Quyền ghi tự xem trên mọi bảng self_read_only', () => {
     },
   );
 
-  it.each(SELF_READ_ONLY_TABLES.filter((table) => table !== 'scan_quota_audit'))(
-    'TC-710: %s vẫn UPDATE/DELETE/INSERT được trong phạm vi gia đình',
-    async (table) => {
-      // Cùng pool max=1 sau selfScope: biến phiên phải trở về rỗng; luôn rollback cả cascade.
-      await self((tx) => snapshot(tx, table));
-      await expect(
-        withFamilyScope(database, familyId, async (tx) => {
-          expect(
-            (
-              await tx.execute(
-                sql`UPDATE ${sql.raw(`public.${table}`)} t SET family_id=family_id WHERE ${matching(table)} RETURNING *`,
-              )
-            ).rows,
-          ).toHaveLength(1);
-          expect(
-            (
-              await tx.execute(
-                sql`DELETE FROM ${sql.raw(`public.${table}`)} t WHERE ${matching(table)} RETURNING *`,
-              )
-            ).rows,
-          ).toHaveLength(1);
-          expect((await insert(tx, table)).rows).toHaveLength(1);
-          throw ROLLBACK;
-        }),
-      ).rejects.toBe(ROLLBACK);
-    },
-  );
+  it.each(
+    SELF_READ_ONLY_TABLES.filter((table) => table !== 'scan_quota_audit' && table !== 'family_data_keys'),
+  )('TC-710: %s vẫn UPDATE/DELETE/INSERT được trong phạm vi gia đình', async (table) => {
+    // Cùng pool max=1 sau selfScope: biến phiên phải trở về rỗng; luôn rollback cả cascade.
+    await self((tx) => snapshot(tx, table));
+    await expect(
+      withFamilyScope(database, familyId, async (tx) => {
+        expect(
+          (
+            await tx.execute(
+              sql`UPDATE ${sql.raw(`public.${table}`)} t SET family_id=family_id WHERE ${matching(table)} RETURNING *`,
+            )
+          ).rows,
+        ).toHaveLength(1);
+        expect(
+          (
+            await tx.execute(
+              sql`DELETE FROM ${sql.raw(`public.${table}`)} t WHERE ${matching(table)} RETURNING *`,
+            )
+          ).rows,
+        ).toHaveLength(1);
+        expect((await insert(tx, table)).rows).toHaveLength(1);
+        throw ROLLBACK;
+      }),
+    ).rejects.toBe(ROLLBACK);
+  });
   it('TC-710: scan_quota_audit giữ quyền INSERT và trigger chỉ ghi thêm của v0.2', async () => {
     await expect(
       withFamilyScope(database, familyId, async (tx) => {
@@ -165,6 +163,24 @@ describe('Quyền ghi tự xem trên mọi bảng self_read_only', () => {
       await expect(
         withFamilyScope(database, familyId, (tx) => tx.execute(sql.raw(query))),
       ).rejects.toMatchObject({ cause: { code: '55000', message: 'Scan quota audit is append only' } });
+    }
+  });
+  it('TC-710: family_data_keys giữ quyền INSERT trong phạm vi gia đình và chặn UPDATE/DELETE', async () => {
+    await expect(
+      withFamilyScope(database, familyId, async (tx) => {
+        const nextRow = JSON.stringify({
+          ...JSON.parse(fixtures.get('family_data_keys')!),
+          dek_version: 2,
+          state: 'decrypt_only',
+        });
+        expect((await insert(tx, 'family_data_keys', nextRow)).rows).toHaveLength(1);
+        throw ROLLBACK;
+      }),
+    ).rejects.toBe(ROLLBACK);
+    for (const query of ['UPDATE family_data_keys SET family_id=family_id', 'DELETE FROM family_data_keys']) {
+      await expect(
+        withFamilyScope(database, familyId, (tx) => tx.execute(sql.raw(query))),
+      ).rejects.toMatchObject({ cause: { code: '42501' } });
     }
   });
 });

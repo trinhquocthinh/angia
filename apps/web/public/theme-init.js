@@ -6,13 +6,10 @@ try {
   var darkSystem =
     typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
   document.documentElement.dataset.theme =
-    savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : darkSystem ? 'dark' : 'light';
+    savedTheme === 'dark' ? 'dark' : savedTheme === 'system' ? (darkSystem ? 'dark' : 'light') : 'light';
   document.documentElement.dataset.textSize =
     localStorage.getItem('angia-large-text') === 'true' ? 'large' : 'standard';
 } catch {
-  document.documentElement.dataset.theme =
-    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light';
+  document.documentElement.dataset.theme = 'light';
   document.documentElement.dataset.textSize = 'standard';
 }

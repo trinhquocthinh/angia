@@ -1,4 +1,4 @@
-import type { useFamilyScanQuota } from '@src/features/scanQuota/application/useFamilyScanQuota';
+import { Link } from '@tanstack/react-router';
 import '@src/shared/ui/modal-motion.css';
 import { useState } from 'react';
 import type { FamilyUsage } from '@angia/contracts';
@@ -11,8 +11,8 @@ import { aiQueueBlockReason, usageBlockReason } from '../../application/familyUs
 import { shouldWarnOnLeave, type UploadItem } from '../../application/uploadQueue';
 import { useOpenUploadedDocument } from '../../application/useOpenUploadedDocument';
 import { useUploadProfileChoice } from '../../application/useUploadProfileChoice';
-import { UploadUsageCards } from './UploadUsageCards';
 import { ProfileChoices } from './ProfileChoices';
+import { QuickProfilePickDialog } from './QuickProfilePickDialog';
 import { UploadIntro } from './UploadIntro';
 import { UploadQueuePanel } from './UploadQueuePanel';
 import { UploadRedactionStudio } from './UploadRedactionStudio';
@@ -25,7 +25,6 @@ type UploadWorkspaceProps = {
   csrfToken: string;
   profiles: HealthProfile[];
   usage: FamilyUsage | null;
-  scanQuota: ReturnType<typeof useFamilyScanQuota>;
   loading: boolean;
   error: boolean;
   retry: () => void;
@@ -61,18 +60,112 @@ const scanProps = (queue: ReturnType<typeof useUploadQueue>, item: UploadItem) =
   onUnscan: () => queue.unscan(item.id),
 });
 
+function UploadLimitNotice({
+  usage,
+  manualProfileId,
+}: {
+  usage: FamilyUsage | null;
+  manualProfileId: string | null;
+}) {
+  const reason = usage && (usageBlockReason(usage) ?? aiQueueBlockReason(usage, 0));
+  if (!reason) return null;
+  return (
+    <div
+      role="status"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-danger-soft/75 px-4 py-3 text-caption font-medium text-danger"
+    >
+      <span>{reason}</span>
+      {usage?.aiOcr?.exhausted && manualProfileId && (
+        <Link
+          to="/profiles/$profileId/manual"
+          params={{ profileId: manualProfileId }}
+          className="font-semibold text-accent underline"
+        >
+          Nhập tay
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function UploadWorkspaceStage({
+  editing,
+  queue,
+  suggester,
+  ready,
+  csrfToken,
+  profiles,
+  usage,
+  chooseProfile,
+  onPickProfile,
+  onSubmit,
+  onEdit,
+}: {
+  editing: UploadItem | undefined;
+  queue: ReturnType<typeof useUploadQueue>;
+  suggester: RedactionSuggester | null;
+  ready: HealthProfile | undefined;
+  csrfToken: string;
+  profiles: HealthProfile[];
+  usage: FamilyUsage | null;
+  chooseProfile: (id: string) => void;
+  onPickProfile: () => void;
+  onSubmit: () => void;
+  onEdit: (id: string | null) => void;
+}) {
+  if (editing?.previewUrl) {
+    return (
+      <UploadRedactionStudio
+        key={`${editing.id}:${editing.scan?.url ?? ''}`}
+        item={{ ...editing, previewUrl: editing.previewUrl }}
+        {...suggestProps(suggester, ready, csrfToken, profiles, chooseProfile)}
+        scan={scanProps(queue, editing)}
+        aiExhausted={usage?.aiOcr?.exhausted ?? false}
+        aiReason={usage?.aiOcr?.reason}
+        aiBlockedReason={usage ? aiQueueBlockReason(usage, queue.summary.aiReady) : null}
+        onDone={(blob, edits, sendToAi) => {
+          queue.redact(editing.id, blob, edits, sendToAi);
+          onEdit(nextToRedact(queue.items, editing.id));
+        }}
+        onClose={() => onEdit(null)}
+      />
+    );
+  }
+  return (
+    <UploadQueuePanel
+      queue={queue}
+      usage={usage}
+      blocked={usage ? usageBlockReason(usage) : null}
+      profileChosen={Boolean(ready)}
+      selectedProfileName={ready?.displayName ?? null}
+      onPickProfile={onPickProfile}
+      onSubmit={onSubmit}
+      onRedact={(id) => {
+        queue.dispatch({ type: 'reopen', id });
+        onEdit(id);
+      }}
+    />
+  );
+}
+
 export function UploadWorkspace(props: UploadWorkspaceProps) {
-  const { uploader, suggester, csrfToken, profiles, usage, scanQuota, ...status } = props;
+  const { uploader, suggester, csrfToken, profiles, usage, ...status } = props;
   const queue = useUploadQueue(uploader, csrfToken);
   const { ready, chooseProfile, selectedType, setDeclaredType } = useUploadProfileChoice(profiles);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [pickingProfile, setPickingProfile] = useState(false);
   useLeaveWarning(shouldWarnOnLeave(queue.summary));
   useOpenUploadedDocument(queue.summary);
   const editing = queue.items.find((item) => item.id === editingId);
+  const submitForProfile = (profileId: string) => {
+    chooseProfile(profileId);
+    setPickingProfile(false);
+    queue.submit(profileId, selectedType);
+  };
   return (
     <>
       <UploadIntro />
-      <UploadUsageCards usage={usage} scanQuota={scanQuota} manualProfileId={ready?.id ?? null} />
+      <UploadLimitNotice usage={usage} manualProfileId={ready?.id ?? null} />
       <ProfileChoices
         profiles={profiles}
         {...status}
@@ -82,34 +175,25 @@ export function UploadWorkspace(props: UploadWorkspaceProps) {
         declaredType={selectedType}
         onType={setDeclaredType}
       />
-      {editing?.previewUrl ? (
-        <UploadRedactionStudio
-          // SPEC-084: đổi ảnh nắn thì dựng lại trình che với nguồn mới (vùng che đã được đặt lại).
-          key={`${editing.id}:${editing.scan?.url ?? ''}`}
-          item={{ ...editing, previewUrl: editing.previewUrl }}
-          {...suggestProps(suggester, ready, csrfToken, profiles, chooseProfile)}
-          scan={scanProps(queue, editing)}
-          aiExhausted={usage?.aiOcr?.exhausted ?? false}
-          aiReason={usage?.aiOcr?.reason}
-          aiBlockedReason={usage ? aiQueueBlockReason(usage, queue.summary.aiReady) : null}
-          onDone={(blob, edits, sendToAi) => {
-            queue.redact(editing.id, blob, edits, sendToAi);
-            setEditingId(nextToRedact(queue.items, editing.id));
-          }}
-          onClose={() => setEditingId(null)}
-        />
-      ) : (
-        <UploadQueuePanel
-          queue={queue}
-          usage={usage}
-          // SPEC-030: chạm trần nào thì khóa chọn ảnh kèm lý do; máy chủ vẫn là nơi quyết định.
-          blocked={usage ? usageBlockReason(usage) : null}
-          profileChosen={Boolean(ready)}
-          onSubmit={() => ready && queue.submit(ready.id, selectedType)}
-          onRedact={(id) => {
-            queue.dispatch({ type: 'reopen', id });
-            setEditingId(id);
-          }}
+      <UploadWorkspaceStage
+        editing={editing}
+        queue={queue}
+        suggester={suggester}
+        ready={ready}
+        csrfToken={csrfToken}
+        profiles={profiles}
+        usage={usage}
+        chooseProfile={chooseProfile}
+        onPickProfile={() => setPickingProfile(true)}
+        onSubmit={() => ready && queue.submit(ready.id, selectedType)}
+        onEdit={setEditingId}
+      />
+      {pickingProfile && (
+        <QuickProfilePickDialog
+          profiles={profiles}
+          readyCount={queue.summary.ready}
+          onChooseAndSubmit={submitForProfile}
+          onClose={() => setPickingProfile(false)}
         />
       )}
     </>

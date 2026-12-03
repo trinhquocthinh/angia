@@ -1,3 +1,4 @@
+import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { and, asc, eq, gte, lt } from 'drizzle-orm';
 import { asNeededDoses } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
@@ -10,6 +11,7 @@ export async function listStoredAsNeededDoses(
   familyId: string,
   profileId: string,
   range: DoseRange,
+  crypto: FamilyEnvelopeCrypto,
 ): Promise<AsNeededDose[]> {
   const rows = await tx
     .select(asNeededDoseColumns)
@@ -24,5 +26,5 @@ export async function listStoredAsNeededDoses(
       ),
     )
     .orderBy(asc(asNeededDoses.givenAt), asc(asNeededDoses.id));
-  return rows.map(toAsNeededDose);
+  return rows.map((row) => toAsNeededDose(row, crypto, familyId, profileId));
 }

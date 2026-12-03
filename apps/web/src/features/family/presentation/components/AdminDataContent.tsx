@@ -1,28 +1,22 @@
-import { AdminStatsCard } from './AdminStatsCard';
-import { AdminAuditCard } from './AdminAuditCard';
+import type { AdminTabKey } from '../../application/parseAdminTab';
 import type { useAdminStats } from '../../application/useAdminStats';
 import type { useAdminAuditEvents } from '../../application/useAdminAuditEvents';
-import { RegistrationSwitchCard } from './RegistrationSwitchCard';
-import { FoundingInvitationsCard } from './FoundingInvitationsCard';
 import type { useRegistrationSwitch } from '../../application/useRegistrationSwitch';
 import type { useFoundingInvitations } from '../../application/useFoundingInvitations';
 import type { useAdminScanQuota } from '@src/features/scanQuota/application/useAdminScanQuota';
-import { ScanQuotaCard } from '@src/features/scanQuota/presentation/ScanQuotaCard';
 import type { useAiBilling } from '@src/features/aiBilling/application/useAiBilling';
-import { AiBillingCard } from '@src/features/aiBilling/presentation/AiBillingCard';
 import type { useAiRouting } from '@src/features/aiRouting/application/useAiRouting';
-import { AiRoutingCard } from '@src/features/aiRouting/presentation/AiRoutingCard';
 import type { useAdminWorkspace } from '../../application/useAdminWorkspace';
 import type { useAiBudget } from '../../application/useAiBudget';
+import { AdminAuditCard } from './AdminAuditCard';
+import { AdminFamiliesTab } from './AdminFamiliesTab';
 import { AdminLoadError } from './AdminLoadError';
 import { AdminLoading } from './AdminLoading';
-import { AccountsPanel } from './AccountsPanel';
-import { AiBudgetCard } from './AiBudgetCard';
-import { FamilyCards } from './FamilyCards';
-import { ProfileLinksCard } from './ProfileLinksCard';
-import { FamilyAccessCard } from './FamilyAccessCard';
+import { AdminOverviewTab } from './AdminOverviewTab';
+import { AdminStatsCard } from './AdminStatsCard';
 
 type AdminDataContentProps = {
+  activeTab: AdminTabKey;
   reporting: { stats: ReturnType<typeof useAdminStats>; audit: ReturnType<typeof useAdminAuditEvents> };
   registrationSwitch: ReturnType<typeof useRegistrationSwitch>;
   foundingInvitations: ReturnType<typeof useFoundingInvitations>;
@@ -39,44 +33,38 @@ type AdminDataContentProps = {
 };
 
 export function AdminDataContent(props: AdminDataContentProps) {
-  const { workspace, aiBudget, aiRouting, aiBilling, scanQuota, currentAccountId, csrfToken } = props;
+  const { activeTab, workspace, aiBudget, aiRouting, aiBilling, scanQuota, currentAccountId, csrfToken } =
+    props;
   const { families, accounts } = workspace;
   const error = families.error ?? accounts.error;
   if (error) return <AdminLoadError error={error} families={families} accounts={accounts} />;
   if (!families.isSuccess || !accounts.isSuccess) return <AdminLoading />;
   const updatedByName =
     accounts.data.find((account) => account.id === aiRouting.config.data?.updatedBy)?.displayName ?? null;
+  if (activeTab === 'families') {
+    return (
+      <AdminFamiliesTab
+        registrationSwitch={props.registrationSwitch}
+        foundingInvitations={props.foundingInvitations}
+        accounts={accounts.data}
+        families={families.data}
+        accountQuery={props.accountQuery}
+        onAccountQuery={props.onAccountQuery}
+        currentFamilyId={props.currentFamilyId}
+        csrfToken={csrfToken}
+      />
+    );
+  }
+  if (activeTab === 'stats') return <AdminStatsCard state={props.reporting.stats} />;
+  if (activeTab === 'audit') return <AdminAuditCard key={currentAccountId} state={props.reporting.audit} />;
   return (
-    <div className="flex min-w-0 flex-col gap-6">
-      <section aria-label="Tài nguyên hệ thống" className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <AiBudgetCard {...aiBudget} billing={aiBilling} />
-        <AiBillingCard state={aiBilling} />
-      </section>
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <div className="flex min-w-0 flex-col gap-6 lg:col-span-8">
-          <RegistrationSwitchCard {...props.registrationSwitch} />
-          <FoundingInvitationsCard {...props.foundingInvitations} />
-          <AccountsPanel
-            accounts={accounts.data}
-            families={families.data}
-            search={props.accountQuery}
-            onSearch={props.onAccountQuery}
-          />
-          <FamilyCards
-            families={families.data}
-            accounts={accounts.data}
-            currentFamilyId={props.currentFamilyId}
-          />
-          <ScanQuotaCard key={currentAccountId} state={scanQuota} />
-          <AdminStatsCard state={props.reporting.stats} />
-          <AdminAuditCard key={currentAccountId} state={props.reporting.audit} />
-        </div>
-        <aside className="flex min-w-0 flex-col gap-6 lg:col-span-4">
-          <AiRoutingCard key={currentAccountId} state={aiRouting} updatedByName={updatedByName} />
-          <ProfileLinksCard families={families.data} accounts={accounts.data} csrfToken={csrfToken} />
-          <FamilyAccessCard />
-        </aside>
-      </div>
-    </div>
+    <AdminOverviewTab
+      aiBudget={aiBudget}
+      aiBilling={aiBilling}
+      aiRouting={aiRouting}
+      scanQuota={scanQuota}
+      updatedByName={updatedByName}
+      currentAccountId={currentAccountId}
+    />
   );
 }

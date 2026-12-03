@@ -9,7 +9,6 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '@src/createApp.js';
 import { createDatabase } from '@src/shared/db/createDatabase.js';
-import { runMigrations } from '@src/shared/db/runMigrations.js';
 import { createFakeFamilyAdminRepository } from '@src/shared/test/createFakeFamilyAdminRepository.js';
 import { createStubAuthDeps } from '@src/shared/test/createStubAuthDeps.js';
 import {
@@ -18,7 +17,8 @@ import {
   seedSession as seedSessionRow,
   TEST_COOKIE_SECRET,
 } from '@src/shared/test/seedAuthFixtures.js';
-import { startTestDatabase, type TestDatabase } from '@src/shared/test/startTestDatabase.js';
+import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDatabase.js';
+import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 import { createSessionRepository } from '../infrastructure/createSessionRepository.js';
 import { requireAdmin } from './requireAdmin.js';
 import { requireMain } from './requireMain.js';
@@ -48,8 +48,7 @@ describe('Phiên, CSRF, requireMain/requireAdmin và GET /api/me', () => {
     });
 
   beforeAll(async () => {
-    db = await startTestDatabase();
-    await runMigrations(db.ownerUrl);
+    db = await startMigratedTestDatabase();
     owner = new pg.Client({ connectionString: db.ownerUrl });
     await owner.connect();
     familyId = randomUUID();
@@ -184,6 +183,7 @@ describe('Phiên, CSRF, requireMain/requireAdmin và GET /api/me', () => {
     const session = await seedSession(await seedAccount());
     const response = await logout(session, session.csrf);
     expect(response.status).toBe(204);
+    expect(response.headers.get('clear-site-data')).toBe('"cache", "storage"');
     expect(response.headers.getSetCookie().join('\n')).toMatch(/angia_session=; Max-Age=0; Path=\//);
     expect(await sessionExists(session.id)).toBe(false);
     expect((await app.request('/api/me', { headers: { cookie: session.cookie } })).status).toBe(401);

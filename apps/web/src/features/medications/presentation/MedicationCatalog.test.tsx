@@ -119,4 +119,24 @@ describe('Danh mục thuốc theo buổi (Design §6, E4-S4-T1)', () => {
   it('TC-239: không có lời nhận định tốt/xấu/bất thường (BR-033)', () => {
     expect(render()).not.toMatch(/tốt|xấu|bất thường|nên /i);
   });
+  it('thẻ Khi cần hiển thị nhãn liều dài mà không ép hẹp tên thuốc trên di động', () => {
+    const html = render({
+      data: {
+        today: '2026-12-01',
+        courses: [
+          {
+            ...course,
+            name: 'Ventolin',
+            quantityPerDose: null,
+            doseUnit: null,
+            slots: ['as_needed'],
+            endDate: null,
+          },
+        ],
+      },
+    });
+    expect(html).toContain('Ventolin');
+    expect(html).toContain('Dùng theo cách ghi trên đơn');
+    expect(html).not.toMatch(/shrink-0[^>]*>Dùng theo cách ghi trên đơn/);
+  });
 });

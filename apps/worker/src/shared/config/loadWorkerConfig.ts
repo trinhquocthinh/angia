@@ -1,3 +1,4 @@
+import { loadHealthMasterKeys, type HealthMasterKeyRing } from '@angia/crypto';
 import { z } from 'zod';
 import { parseBillingSources } from '@src/features/aiBilling/infrastructure/parseBillingSources.js';
 
@@ -17,6 +18,23 @@ const workerEnvSchema = z
   .object({
     STACK: z.enum(['dev', 'sit', 'prod']),
     DATABASE_URL: z.string().url(),
+    REGISTRATION_KUMA_PUSH_URL: unsetWhenEmpty(
+      z.string().refine((value) => {
+        try {
+          const url = new URL(value);
+          return (
+            ['http:', 'https:'].includes(url.protocol) &&
+            !url.username &&
+            !url.password &&
+            !value.includes('?') &&
+            !value.includes('#') &&
+            /^\/api\/push\/[a-zA-Z0-9_-]+$/.test(url.pathname)
+          );
+        } catch {
+          return false;
+        }
+      }, 'REGISTRATION_KUMA_PUSH_URL không hợp lệ'),
+    ),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
     S3_ENDPOINT: z.string().url(),
     S3_REGION: z.string().min(1),
@@ -67,6 +85,9 @@ const workerEnvSchema = z
       .enum(['true', 'false'])
       .default('false')
       .transform((value) => value === 'true'),
+    // SPEC-087 (ADR-CRYPTO-001): ưu tiên HEALTH_DATA_MASTER_KEYS_FILE, fallback HEALTH_DATA_MASTER_KEYS.
+    HEALTH_DATA_MASTER_KEYS_FILE: unsetWhenEmpty(trimmedText),
+    HEALTH_DATA_MASTER_KEYS: unsetWhenEmpty(trimmedText),
   })
   .refine((env) => Boolean(env.AI_RUN_MODE || env.AI_PROVIDER), {
     message: 'Cần đặt AI_RUN_MODE=fake|live (hoặc AI_PROVIDER cũ trong thời gian chuyển đổi)',
@@ -154,8 +175,21 @@ const workerEnvSchema = z
     }),
   );
 
-export type WorkerConfig = z.infer<typeof workerEnvSchema>;
+export type WorkerConfig = z.infer<typeof workerEnvSchema> & {
+  readonly healthDataMasterKeys: HealthMasterKeyRing;
+};
 
 export function loadWorkerConfig(env: NodeJS.ProcessEnv): WorkerConfig {
-  return workerEnvSchema.parse(env);
+  const parsed = workerEnvSchema.parse(env);
+  const healthDataMasterKeys = loadHealthMasterKeys({
+    masterKeysFile: parsed.HEALTH_DATA_MASTER_KEYS_FILE,
+    masterKeysEnv: parsed.HEALTH_DATA_MASTER_KEYS,
+    forbiddenSecrets: [
+      { name: 'SESSION_COOKIE_SECRET', value: env.SESSION_COOKIE_SECRET },
+      { name: 'USERNAME_HASH_SECRET', value: env.USERNAME_HASH_SECRET },
+      { name: 'INVITATION_ENCRYPTION_KEY', value: env.INVITATION_ENCRYPTION_KEY },
+      { name: 'REGISTRATION_POW_SECRET', value: env.REGISTRATION_POW_SECRET },
+    ],
+  });
+  return { ...parsed, healthDataMasterKeys };
 }

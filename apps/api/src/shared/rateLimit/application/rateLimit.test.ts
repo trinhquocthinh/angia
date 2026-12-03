@@ -25,7 +25,7 @@ function fixture() {
 describe('Thao tác giới hạn trước hash', () => {
   it('TC-846: consume tăng mọi lần, chỉ chặn khi vượt ngưỡng', async () => {
     const deps = fixture();
-    for (let i = 0; i < 5; i++)
+    for (let i = 0; i < 10; i++)
       expect((await consumeRateLimit(deps, rateLimitPolicies.register, 'ip')).blocked).toBe(false);
     expect((await consumeRateLimit(deps, rateLimitPolicies.register, 'ip')).blocked).toBe(true);
   });

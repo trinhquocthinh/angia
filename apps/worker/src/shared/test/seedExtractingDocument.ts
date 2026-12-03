@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type pg from 'pg';
+import { seedWorkerFamilyKey } from './workerTestMasterKeys.js';
 
 /** Byte JPEG tối thiểu của ảnh OCR đã duyệt trong integration test; hash được ghi vào chứng từ. */
 export const APPROVED_OCR_BYTES = new Uint8Array([0xff, 0xd8, 0xff]);
@@ -19,6 +20,9 @@ export async function seedExtractingDocument(
     randomUUID(),
   ];
   await owner.query(`INSERT INTO families(id, name) VALUES ($1, 'Nhà')`, [familyId]);
+  const crypto = await seedWorkerFamilyKey(owner, familyId);
+  const shaHex = createHash('sha256').update(APPROVED_OCR_BYTES).digest('hex');
+  const imageDigest = crypto.sha256BlindIndex('source_documents', 'image_sha256', shaHex);
   await owner.query(
     `INSERT INTO accounts(id, oidc_subject, display_name, family_id, family_role) VALUES ($1, $3, 'Main', $2, 'main')`,
     [accountId, familyId, `sub-${accountId}`],
@@ -43,7 +47,7 @@ export async function seedExtractingDocument(
       batchId,
       declaredType,
       `${folder}/images/image.jpg`,
-      createHash('sha256').update(APPROVED_OCR_BYTES).digest('hex'),
+      imageDigest,
       approved ? accountId : null,
     ],
   );

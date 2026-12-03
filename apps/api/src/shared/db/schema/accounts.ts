@@ -22,6 +22,7 @@ export const accounts = pgTable(
   {
     id: idColumn(),
     oidcSubject: text('oidc_subject').unique(),
+    googleSubject: text('google_subject').unique(),
     usernameNormalized: text('username_normalized').unique(),
     legalRef: text('legal_ref')
       .notNull()
@@ -58,7 +59,7 @@ export const accounts = pgTable(
     check('accounts_family_role_valid', sql`${table.familyRole} IN ('main', 'member')`),
     check(
       'accounts_deleted_anonymized',
-      sql`${table.deletedAt} IS NULL OR (${table.usernameNormalized} IS NULL AND ${table.email} IS NULL AND ${table.pendingEmail} IS NULL AND ${table.oidcSubject} IS NULL AND ${table.familyId} IS NULL AND ${table.healthProfileId} IS NULL AND ${table.onboardingCompletedAt} IS NULL AND ${table.displayName} = '' AND NOT ${table.isSystemAdmin})`,
+      sql`${table.deletedAt} IS NULL OR (${table.usernameNormalized} IS NULL AND ${table.email} IS NULL AND ${table.pendingEmail} IS NULL AND ${table.oidcSubject} IS NULL AND ${table.googleSubject} IS NULL AND ${table.familyId} IS NULL AND ${table.healthProfileId} IS NULL AND ${table.onboardingCompletedAt} IS NULL AND ${table.displayName} = '' AND NOT ${table.isSystemAdmin})`,
     ),
   ],
 );

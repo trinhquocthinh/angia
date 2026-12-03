@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { HealthProfile, VisitSummary } from '@angia/contracts';
 import { confirmConsentByAttestation } from '@src/shared/test/confirmConsentByAttestation.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 
 const profiles = '/api/health-profiles';
@@ -21,27 +22,58 @@ describe('Mục đau nhức trong bản tóm tắt tái khám (SPEC-024 v0.3, BR
     const profile = (await created.json()) as HealthProfile;
     await confirmConsentByAttestation(t, main, profile.id);
     const scope = [familyId, profile.id];
+    const crypto = await loadTestFamilyCrypto(t.owner, familyId, t.masterKeys);
+    const seal = (table: string, rowId: string, col: string, val: string) =>
+      crypto.sealColumn({ familyId, ownerId: profile.id, table, rowId, column: col }, val);
     const issue = async (region: string, side: string, resolvedOn: string | null = null) => {
       const id = randomUUID();
       await t.owner.query(
-        `INSERT INTO pain_issues(id,family_id,health_profile_id,region,side,status,resolved_on)
-         VALUES ($3,$1,$2,$4,$5,$6,$7)`,
-        [...scope, id, region, side, resolvedOn ? 'resolved' : 'tracking', resolvedOn],
+        `INSERT INTO pain_issues(id,family_id,health_profile_id,region,side,location_hmac,status,resolved_on)
+         VALUES ($3,$1,$2,$4,$5,$6,$7,$8)`,
+        [
+          ...scope,
+          id,
+          seal('pain_issues', id, 'region', region),
+          seal('pain_issues', id, 'side', side),
+          crypto.blindIndex('pain_issues', 'location_hmac', `${region}:${side}`),
+          resolvedOn ? 'resolved' : 'tracking',
+          resolvedOn,
+        ],
       );
       return id;
     };
-    const entry = (issueId: string, recordedAt: string, level: number, note: string | null = null) =>
-      t.owner.query(
+    const entry = (issueId: string, recordedAt: string, level: number, note: string | null = null) => {
+      const id = randomUUID();
+      return t.owner.query(
         `INSERT INTO pain_entries(id,family_id,health_profile_id,pain_issue_id,level,recorded_at,note,created_by_account_id)
          VALUES ($4,$1,$2,$3,$5,$6,$7,$8)`,
-        [...scope, issueId, randomUUID(), level, recordedAt, note, main.accountId],
+        [
+          ...scope,
+          issueId,
+          id,
+          seal('pain_entries', id, 'level', String(level)),
+          recordedAt,
+          note === null ? null : seal('pain_entries', id, 'note', note),
+          main.accountId,
+        ],
       );
-    const exercise = (issueId: string, name: string, startDate: string, endDate: string | null) =>
-      t.owner.query(
+    };
+    const exercise = (issueId: string, name: string, startDate: string, endDate: string | null) => {
+      const id = randomUUID();
+      return t.owner.query(
         `INSERT INTO exercise_notes(id,family_id,health_profile_id,pain_issue_id,name,source,prescriber,start_date,end_date)
-         VALUES ($4,$1,$2,$3,$5,'prescribed','BS. Lan',$6,$7)`,
-        [...scope, issueId, randomUUID(), name, startDate, endDate],
+         VALUES ($4,$1,$2,$3,$5,'prescribed',$6,$7,$8)`,
+        [
+          ...scope,
+          issueId,
+          id,
+          seal('exercise_notes', id, 'name', name),
+          seal('exercise_notes', id, 'prescriber', 'BS. Lan'),
+          startDate,
+          endDate,
+        ],
       );
+    };
     const base = `${profiles}/${profile.id}`;
     return { familyId, main, profile, base, issue, entry, exercise };
   };

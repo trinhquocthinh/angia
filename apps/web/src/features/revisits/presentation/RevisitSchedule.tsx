@@ -45,9 +45,14 @@ export function RevisitSchedule({ profile, session }: { profile: HealthProfile; 
           onEdit={(prescription, revisitDate) => setSelected({ prescription, revisitDate })}
         />
       ) : (
-        <div role="status" className="profile-bento-card space-y-3 p-6 text-body text-text-secondary">
-          <p>Đang tải lịch tái khám…</p>
-          <div className="h-16 animate-pulse rounded-2xl bg-surface-container motion-reduce:animate-none" />
+        <div role="status" className="flex min-h-[300px] flex-col gap-3">
+          <p className="sr-only">Đang tải lịch tái khám…</p>
+          {[0, 1, 2].map((key) => (
+            <div key={key} className="profile-bento-card flex flex-col gap-2.5 p-5" aria-hidden="true">
+              <div className="h-5 w-44 max-w-full animate-pulse rounded-lg bg-surface-container motion-reduce:animate-none" />
+              <div className="h-12 w-full animate-pulse rounded-2xl bg-surface-container motion-reduce:animate-none" />
+            </div>
+          ))}
         </div>
       )}
       {selected && !revisits.isError && (
