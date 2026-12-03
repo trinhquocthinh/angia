@@ -27,6 +27,43 @@ async function createConfirmedProfile(
   return profile;
 }
 
+async function seedDirectVitals(
+  t: ProfileTestApp,
+  crypto: Awaited<ReturnType<typeof loadTestFamilyCrypto>>,
+  familyId: string,
+  profileId: string,
+  measurementId: string,
+  labName: string,
+) {
+  const seal = (table: string, rowId: string, column: string, val: string) =>
+    crypto.sealColumn({ familyId, ownerId: profileId, table, rowId, column }, val);
+  await t.owner.query(
+    `INSERT INTO measurements(id,family_id,health_profile_id,kind,measured_on,systolic,diastolic,manual_without_source)
+     VALUES ($1,$2,$3,'blood_pressure','2026-10-02',$4,$5,true)`,
+    [
+      measurementId,
+      familyId,
+      profileId,
+      seal('measurements', measurementId, 'systolic', '120'),
+      seal('measurements', measurementId, 'diastolic', '80'),
+    ],
+  );
+  const labId = randomUUID();
+  await t.owner.query(
+    `INSERT INTO lab_results(id,family_id,health_profile_id,result_date,test_name,test_name_normalized,value,unit,manual_without_source)
+     VALUES ($1,$2,$3,'2026-10-03',$4,$5,$6,$7,true)`,
+    [
+      labId,
+      familyId,
+      profileId,
+      seal('lab_results', labId, 'test_name', labName),
+      crypto.blindIndex('lab_results', 'test_name_normalized', labName),
+      seal('lab_results', labId, 'value', '5'),
+      seal('lab_results', labId, 'unit', 'mmol/L'),
+    ],
+  );
+}
+
 async function seedDirectSelfRows(
   t: ProfileTestApp,
   familyId: string,
@@ -63,16 +100,7 @@ async function seedDirectSelfRows(
       ),
     ],
   );
-  await t.owner.query(
-    `INSERT INTO measurements(id,family_id,health_profile_id,kind,measured_on,systolic,diastolic,manual_without_source)
-     VALUES ($1,$2,$3,'blood_pressure','2026-10-02',120,80,true)`,
-    [ids.measurementId, familyId, profileId],
-  );
-  await t.owner.query(
-    `INSERT INTO lab_results(id,family_id,health_profile_id,result_date,test_name,test_name_normalized,value,unit,manual_without_source)
-     VALUES ($1,$2,$3,'2026-10-03',$4,$4,'5','mmol/L',true)`,
-    [randomUUID(), familyId, profileId, ids.lab],
-  );
+  await seedDirectVitals(t, crypto, familyId, profileId, ids.measurementId, ids.lab);
 }
 
 // Một hồ sơ có dữ liệu ở mọi route tự xem; mỗi nguồn mang dấu riêng để so nội dung phản hồi.

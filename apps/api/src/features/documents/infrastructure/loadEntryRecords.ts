@@ -1,5 +1,6 @@
 import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { and, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
+import { toLabResult } from '@src/features/labResults/infrastructure/labResultRows.js';
 import { toMeasurement } from '@src/features/measurements/infrastructure/measurementRows.js';
 import { toPrescription } from '@src/features/prescriptions/infrastructure/prescriptionRows.js';
 import { labResults, measurements, prescriptionItems, prescriptions } from '@src/shared/db/schema/index.js';
@@ -12,11 +13,6 @@ type Entry = (id: string) => EntryRecords;
 const createdKey = sql<string>`to_char(${labResults.createdAt} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
 const anyOf = (conditions: (SQL | false | undefined)[]) =>
   or(...conditions.filter((c): c is SQL => Boolean(c)));
-const toLabResult = ({
-  familyId: _family,
-  testNameNormalized: _normalized,
-  ...result
-}: typeof labResults.$inferSelect) => result;
 
 async function loadPrescriptions(
   { tx, familyId, profileId }: Scope,
@@ -53,6 +49,7 @@ async function loadLabResults(
   documentIds: string[],
   manualLabs: DocumentEntryHead[],
   entry: Entry,
+  crypto: FamilyEnvelopeCrypto,
 ) {
   const filter = anyOf([
     documentIds.length > 0 && inArray(labResults.sourceDocumentId, documentIds),
@@ -75,18 +72,24 @@ async function loadLabResults(
     const owner =
       row.sourceDocumentId ??
       manualLabs.find((h) => h.entryDate === row.resultDate && h.createdKey === key)?.id;
-    if (owner) entry(owner).labResults.push(toLabResult(row));
+    if (owner) entry(owner).labResults.push(toLabResult(crypto, familyId, row));
   }
 }
 
-async function loadMeasurements({ tx, familyId }: Scope, documentIds: string[], entry: Entry) {
+async function loadMeasurements(
+  { tx, familyId }: Scope,
+  documentIds: string[],
+  entry: Entry,
+  crypto: FamilyEnvelopeCrypto,
+) {
   if (documentIds.length === 0) return;
   const rows = await tx
     .select()
     .from(measurements)
     .where(and(eq(measurements.familyId, familyId), inArray(measurements.sourceDocumentId, documentIds)))
     .orderBy(measurements.createdAt, measurements.id);
-  for (const row of rows) entry(row.sourceDocumentId!).measurements.push(toMeasurement(row));
+  for (const row of rows)
+    entry(row.sourceDocumentId!).measurements.push(toMeasurement(crypto, familyId, row));
 }
 
 // SPEC-028: nạp theo lô (tối đa 4 truy vấn mỗi trang, không N+1) bản ghi của chứng từ đã duyệt
@@ -116,7 +119,8 @@ export async function loadEntryRecords(
     documentIds,
     manual.filter((h) => h.type === 'lab_result'),
     entry,
+    crypto,
   );
-  await loadMeasurements(scope, documentIds, entry);
+  await loadMeasurements(scope, documentIds, entry, crypto);
   return records;
 }

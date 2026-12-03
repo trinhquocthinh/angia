@@ -9,38 +9,21 @@ import {
 import type pg from 'pg';
 import { withFamilyScope } from '../db/withFamilyScope.js';
 
-const clientCache = new WeakMap<object, Map<string, Promise<FamilyEnvelopeCrypto>>>();
-
-export function loadWorkerFamilyCrypto(
+// Không cache trên pg.PoolClient vì kết nối được tái sử dụng giữa nhiều job và giữa vai trò _app / _data_export.
+export async function loadWorkerFamilyCrypto(
   client: pg.PoolClient,
   ring: HealthMasterKeyRing,
   familyId: string,
 ): Promise<FamilyEnvelopeCrypto> {
-  let byFamily = clientCache.get(client);
-  if (!byFamily) {
-    byFamily = new Map();
-    clientCache.set(client, byFamily);
-  }
-  const cached = byFamily.get(familyId);
-  if (cached) return cached;
-
-  const pending = (async () => {
-    const { rows } = await client.query<StoredFamilyDataKeyRow>(
-      `SELECT family_id AS "familyId", dek_version AS "dekVersion", state,
-              wrapping_mode AS "wrappingMode", kek_id AS "kekId", wrapped_dek AS "wrappedDek"
-         FROM family_data_keys
-        WHERE family_id = $1 AND state IN ('active', 'decrypt_only')
-        ORDER BY dek_version ASC`,
-      [familyId],
-    );
-    return buildFamilyEnvelopeFromRows(ring, familyId, rows);
-  })().catch((err) => {
-    byFamily.delete(familyId);
-    throw err;
-  });
-
-  byFamily.set(familyId, pending);
-  return pending;
+  const { rows } = await client.query<StoredFamilyDataKeyRow>(
+    `SELECT family_id AS "familyId", dek_version AS "dekVersion", state,
+            wrapping_mode AS "wrappingMode", kek_id AS "kekId", wrapped_dek AS "wrappedDek"
+       FROM family_data_keys
+      WHERE family_id = $1 AND state IN ('active', 'decrypt_only')
+      ORDER BY dek_version ASC`,
+    [familyId],
+  );
+  return buildFamilyEnvelopeFromRows(ring, familyId, rows);
 }
 
 export function createWorkerFamilyObjectKeyProvider(

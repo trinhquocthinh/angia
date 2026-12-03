@@ -44,18 +44,36 @@ describe('API bản tóm tắt tái khám SPEC-024 (E6-S1-T1)', () => {
     const saved = await t.call(main, 'GET', profiles);
     expect(await saved.json()).toEqual([]);
   });
-  const insertMeasurement = (f: Fixture, measuredOn: string) =>
-    t.owner.query(
-      `INSERT INTO measurements (id, family_id, health_profile_id, kind, measured_on, systolic, diastolic,
-         manual_without_source) VALUES ($1, $2, $3, 'blood_pressure', $4, 130, 85, true)`,
-      [randomUUID(), f.familyId, f.profile.id, measuredOn],
+  const sealVals = async (f: Fixture, table: string, rowId: string, cols: Record<string, string>) => {
+    const c = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
+    return Object.entries(cols).map(([column, v]) =>
+      c.sealColumn({ familyId: f.familyId, ownerId: f.profile.id, table, rowId, column }, v),
     );
-  const insertLab = (f: Fixture, resultDate: string, value: string) =>
-    t.owner.query(
-      `INSERT INTO lab_results (id, family_id, health_profile_id, result_date, test_name, test_name_normalized,
-         value, unit, manual_without_source) VALUES ($1, $2, $3, $4, 'HbA1c', 'hba1c', $5, '%', true)`,
-      [randomUUID(), f.familyId, f.profile.id, resultDate, value],
+  };
+  const insertMeasurement = async (f: Fixture, measuredOn: string) => {
+    const id = randomUUID();
+    const [sys, dia] = await sealVals(f, 'measurements', id, { systolic: '130', diastolic: '85' });
+    return t.owner.query(
+      `INSERT INTO measurements(id,family_id,health_profile_id,kind,measured_on,systolic,diastolic,manual_without_source) VALUES ($1,$2,$3,'blood_pressure',$4,$5,$6,true)`,
+      [id, f.familyId, f.profile.id, measuredOn, sys, dia],
     );
+  };
+  const insertLab = async (
+    f: Fixture,
+    resultDate: string,
+    value: string,
+    testName = 'HbA1c',
+    id: string = randomUUID(),
+    createdAt?: string,
+  ) => {
+    const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, t.masterKeys);
+    const [tn, val, unit] = await sealVals(f, 'lab_results', id, { test_name: testName, value, unit: '%' });
+    const h = crypto.blindIndex('lab_results', 'test_name_normalized', testName);
+    return t.owner.query(
+      `INSERT INTO lab_results(id,family_id,health_profile_id,result_date,test_name,test_name_normalized,value,unit,manual_without_source,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,true,COALESCE($9::timestamptz,now()))`,
+      [id, f.familyId, f.profile.id, resultDate, tn, h, val, unit, createdAt ?? null],
+    );
+  };
   const addCourse = (f: Fixture, name: string) =>
     t.call(f.main, 'POST', `${profiles}/${f.profile.id}/medication-courses`, {
       name,
@@ -133,20 +151,16 @@ describe('API bản tóm tắt tái khám SPEC-024 (E6-S1-T1)', () => {
       '00000000-0000-4000-8000-000000000003',
       '00000000-0000-4000-8000-000000000004',
     ];
-    for (const [i, id] of ids.entries())
-      await t.owner.query(
-        `INSERT INTO lab_results (id,family_id,health_profile_id,result_date,test_name,test_name_normalized,
-        value,manual_without_source,created_at) VALUES ($1,$2,$3,$4,$5,'hba1c',$6,true,$7)`,
-        [
-          id,
-          f.familyId,
-          f.profile.id,
-          i === 3 ? '2026-10-01' : '2026-09-20',
-          i === 2 ? 'hba1c' : 'HbA1c',
-          String(i),
-          i === 0 ? '2026-09-20T08:00Z' : '2026-09-20T09:00Z',
-        ],
+    for (const [i, id] of ids.entries()) {
+      await insertLab(
+        f,
+        i === 3 ? '2026-10-01' : '2026-09-20',
+        String(i),
+        i === 2 ? 'hba1c' : 'HbA1c',
+        id,
+        i === 0 ? '2026-09-20T08:00Z' : '2026-09-20T09:00Z',
       );
+    }
     const repository = createVisitSummaryRepository(t.database, t.masterKeys);
     const rows = await repository.withFamily(f.familyId, (store) =>
       store.listLabResults(f.profile.id, '2026-09-30'),

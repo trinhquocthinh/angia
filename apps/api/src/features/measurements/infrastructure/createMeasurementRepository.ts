@@ -19,10 +19,25 @@ export function createMeasurementRepository(
       scope(db, familyId, (tx) =>
         work({
           profileConsent: (profileId) => findProfileConsent(tx, familyId, profileId),
-          listMeasurementPage: (profileId, kind, page) =>
-            listMeasurementPage(tx, familyId, profileId, kind, page),
-          listMeasurementsBetween: (profileId, kind, from, to) =>
-            listMeasurementsBetween(tx, familyId, profileId, kind, from, to),
+          listMeasurementPage: async (profileId, kind, page) =>
+            listMeasurementPage(
+              tx,
+              familyId,
+              profileId,
+              kind,
+              page,
+              await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId),
+            ),
+          listMeasurementsBetween: async (profileId, kind, from, to) =>
+            listMeasurementsBetween(
+              tx,
+              familyId,
+              profileId,
+              kind,
+              from,
+              to,
+              await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId),
+            ),
           listAdherencePeriodsBetween: async (profileId, from, to) =>
             listAdherencePeriodsBetween(
               tx,

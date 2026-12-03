@@ -45,7 +45,8 @@ describe('SPEC-069: execute-family-deletion trên PostgreSQL thật, role app NO
     for (const familyId of [a.familyId, b.familyId]) {
       await fx.owner.query(
         `INSERT INTO family_data_keys(family_id,dek_version,state,kek_id,wrapped_dek)
-         VALUES($1,1,'active','k1',$2)`,
+         VALUES($1,1,'active','k1',$2)
+         ON CONFLICT (family_id, dek_version) DO NOTHING`,
         [familyId, randomBytes(60)],
       );
     }

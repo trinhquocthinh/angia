@@ -70,40 +70,34 @@ export async function seedTimelineExtraData(
   ];
   const crypto = await loadTestFamilyCrypto(t.owner, f.familyId, TEST_HEALTH_MASTER_KEYS);
   await seedExtraAsNeededCourse(t, crypto, f, itemId, courseId);
+  const sealDose = (col: string, val: string) =>
+    crypto.sealColumn(
+      { familyId: f.familyId, ownerId: f.profile.id, table: 'as_needed_doses', rowId: doseId, column: col },
+      val,
+    );
   await t.owner.query(
     `INSERT INTO as_needed_doses(id,family_id,health_profile_id,medication_course_id,given_at,quantity,unit)
      VALUES ($1,$2,$3,$4,'2026-10-30T02:00:59Z',$5,$6)`,
-    [
-      doseId,
-      f.familyId,
-      f.profile.id,
-      courseId,
-      crypto.sealColumn(
-        {
-          familyId: f.familyId,
-          ownerId: f.profile.id,
-          table: 'as_needed_doses',
-          rowId: doseId,
-          column: 'quantity',
-        },
-        '0.5',
-      ),
-      crypto.sealColumn(
-        {
-          familyId: f.familyId,
-          ownerId: f.profile.id,
-          table: 'as_needed_doses',
-          rowId: doseId,
-          column: 'unit',
-        },
-        'gói',
-      ),
-    ],
+    [doseId, f.familyId, f.profile.id, courseId, sealDose('quantity', '0.5'), sealDose('unit', 'gói')],
   );
   await t.owner.query(
     `INSERT INTO temperature_readings(id,family_id,health_profile_id,celsius,measured_at)
-     VALUES ($1,$2,$3,38.5,'2026-10-30T02:00:01Z')`,
-    [temperatureId, f.familyId, f.profile.id],
+     VALUES ($1,$2,$3,$4,'2026-10-30T02:00:01Z')`,
+    [
+      temperatureId,
+      f.familyId,
+      f.profile.id,
+      crypto.sealColumn(
+        {
+          familyId: f.familyId,
+          ownerId: f.profile.id,
+          table: 'temperature_readings',
+          rowId: temperatureId,
+          column: 'celsius',
+        },
+        '38.5',
+      ),
+    ],
   );
   return { courseId, doseId, temperatureId };
 }

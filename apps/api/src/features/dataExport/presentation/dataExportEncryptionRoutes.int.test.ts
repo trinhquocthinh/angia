@@ -9,6 +9,8 @@ import {
   wrapExportDek,
 } from '@angia/crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sealProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 
 const K1_SPEC = `k1:${Buffer.alloc(32, 0x11).toString('base64')}`;
@@ -83,24 +85,31 @@ describe('E34-S1-T3 (TC-949, TC-955): khóa export_dek và hiệu lực gói xu�
     expect(Buffer.from(await res.arrayBuffer()).equals(plain)).toBe(true);
   });
 
+  const seedProfile = async (familyId: string, name: string, birthYear: number) => {
+    const id = randomUUID();
+    const crypto = await loadTestFamilyCrypto(t.owner, familyId, t.masterKeys);
+    await t.owner.query(
+      `INSERT INTO health_profiles(id,family_id,display_name,birth_year) VALUES($1,$2,$3,$4)`,
+      [
+        id,
+        familyId,
+        sealProfileText(crypto, familyId, id, 'display_name', name),
+        sealProfileText(crypto, familyId, id, 'birth_year', String(birthYear)),
+      ],
+    );
+    return id;
+  };
+
   it('TC-955: xóa hồ sơ xóa luôn gói xuất liên kết/profileId và trả 404', async () => {
     const familyId = await t.family();
     const main = await t.session(familyId);
-    const childId = randomUUID();
-    await t.owner.query(
-      `INSERT INTO health_profiles(id,family_id,display_name,birth_year) VALUES($1,$2,'Bé An',2021)`,
-      [childId, familyId],
-    );
+    const childId = await seedProfile(familyId, 'Bé An', 2021);
     const member = await t.session(familyId, 'member');
     await t.owner.query('UPDATE accounts SET health_profile_id=$2 WHERE id=$1', [member.accountId, childId]);
     await t.owner.query('UPDATE accounts SET health_profile_id=NULL WHERE id=$1', [member.accountId]);
     const memberExport = await seedEncryptedExport(main.accountId, childId, ringK1);
 
-    const linkedProfileId = randomUUID();
-    await t.owner.query(
-      `INSERT INTO health_profiles(id,family_id,display_name,birth_year) VALUES($1,$2,'Bố',1990)`,
-      [linkedProfileId, familyId],
-    );
+    const linkedProfileId = await seedProfile(familyId, 'Bố', 1990);
     const linked = await t.session(familyId, 'member');
     await t.owner.query('UPDATE accounts SET health_profile_id=$2 WHERE id=$1', [
       linked.accountId,
@@ -131,11 +140,7 @@ describe('E34-S1-T3 (TC-949, TC-955): khóa export_dek và hiệu lực gói xu�
   it('TC-955: mất quyền main hoặc hồ sơ liên kết người khác → xóa gói xuất và trả 404 trước giải mã', async () => {
     const familyId = await t.family();
     const main = await t.session(familyId);
-    const childId = randomUUID();
-    await t.owner.query(
-      `INSERT INTO health_profiles(id,family_id,display_name,birth_year) VALUES($1,$2,'Con',2020)`,
-      [childId, familyId],
-    );
+    const childId = await seedProfile(familyId, 'Con', 2020);
     const { id } = await seedEncryptedExport(main.accountId, childId, ringK1);
     await t.owner.query(`UPDATE accounts SET family_role='member' WHERE id=$1`, [main.accountId]);
     const res = await t.call(main, 'GET', `${path}/${id}/file`);

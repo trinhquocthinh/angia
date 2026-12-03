@@ -105,13 +105,22 @@ describe('API dòng thời gian tám nguồn (SPEC-049)', () => {
 
   it('TC-503: giữ giá trị đường huyết thập phân, đơn vị gốc và kiểu response hiện có', async () => {
     const f = await setup();
-    const id = randomUUID();
-    await t.owner.query(
-      `INSERT INTO measurements
-      (id,family_id,health_profile_id,kind,measured_on,measured_time,glucose_value,glucose_unit,manual_without_source)
-      VALUES ($1,$2,$3,'blood_glucose','2026-10-30','07:30',5.7,'mmol/L',true)`,
-      [id, f.familyId, f.profile.id],
-    );
+    const res = await t.call(f.main, 'POST', `/api/health-profiles/${f.profile.id}/manual-records`, {
+      type: 'device_reading',
+      data: {
+        type: 'device_reading',
+        measuredAt: '2026-10-30',
+        measuredTime: '07:30',
+        kind: 'glucose',
+        systolic: null,
+        diastolic: null,
+        pulse: null,
+        glucoseValue: 5.7,
+        glucoseUnit: 'mmol/L',
+      },
+    });
+    expect(res.status).toBe(200);
+    const { id } = ((await res.json()) as { measurements: { id: string }[] }).measurements[0]!;
     expect((await read(f)).items.find((e) => e.id === id)).toMatchObject({
       kind: 'measurement',
       date: '2026-10-30',

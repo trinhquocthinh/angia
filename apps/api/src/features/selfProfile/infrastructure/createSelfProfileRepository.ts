@@ -31,12 +31,12 @@ export function createSelfProfileRepository(
             }),
           ),
         measurements: createMeasurementRepository(db, masterKeys, scope),
-        labResults: createLabResultRepository(db, scope),
+        labResults: createLabResultRepository(db, masterKeys, scope),
         medications: createMedicationRepository(db, masterKeys, scope, null),
         revisits: createRevisitRepository(db, masterKeys, scope, null),
         timeline: createTimelineRepository(db, masterKeys, scope),
         asNeededDoses: createAsNeededDoseRepository(db, masterKeys, scope, null),
-        temperatures: createTemperatureRepository(db, scope, null),
+        temperatures: createTemperatureRepository(db, masterKeys, scope, null),
       };
     },
   };

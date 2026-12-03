@@ -97,23 +97,49 @@ export async function seedTimelineData(t: ProfileTestApp) {
   const { itemId, courseId } = await seedTimelineMedicationRows(t, crypto, f, prescriptionId);
   const measure = async (time: string | null, date = '2026-10-30', documentId: string | null = null) => {
     const id = randomUUID();
+    const aad = { familyId: f.familyId, ownerId: f.profile.id, table: 'measurements', rowId: id };
     await t.owner.query(
       `INSERT INTO measurements
       (id,family_id,health_profile_id,kind,measured_on,measured_time,systolic,diastolic,manual_without_source,source_document_id)
-      VALUES ($1,$2,$3,'blood_pressure',$4,$5,120,80,$6,$7)`,
-      [id, f.familyId, f.profile.id, date, time, !documentId, documentId],
+      VALUES ($1,$2,$3,'blood_pressure',$4,$5,$6,$7,$8,$9)`,
+      [
+        id,
+        f.familyId,
+        f.profile.id,
+        date,
+        time === null ? null : crypto.sealColumn({ ...aad, column: 'measured_time' }, time),
+        crypto.sealColumn({ ...aad, column: 'systolic' }, '120'),
+        crypto.sealColumn({ ...aad, column: 'diastolic' }, '80'),
+        !documentId,
+        documentId,
+      ],
     );
     return id;
   };
   const labs = async (created: string, documentId: string | null = null) => {
     const ids = [randomUUID(), randomUUID()].sort();
-    for (const [i, id] of ids.entries())
+    for (const [i, id] of ids.entries()) {
+      const aad = { familyId: f.familyId, ownerId: f.profile.id, table: 'lab_results', rowId: id };
+      const testName = `Chỉ số ${i}`;
       await t.owner.query(
         `INSERT INTO lab_results
       (id,family_id,health_profile_id,result_date,test_name,test_name_normalized,value,unit,facility,created_at,manual_without_source,source_document_id)
-      VALUES ($1,$2,$3,'2026-10-30',$4,$4,'5','mmol/L','Phòng khám A',$5,$6,$7)`,
-        [id, f.familyId, f.profile.id, `Chỉ số ${i}`, created, !documentId, documentId],
+      VALUES ($1,$2,$3,'2026-10-30',$4,$5,$6,$7,$8,$9,$10,$11)`,
+        [
+          id,
+          f.familyId,
+          f.profile.id,
+          crypto.sealColumn({ ...aad, column: 'test_name' }, testName),
+          crypto.blindIndex('lab_results', 'test_name_normalized', testName),
+          crypto.sealColumn({ ...aad, column: 'value' }, '5'),
+          crypto.sealColumn({ ...aad, column: 'unit' }, 'mmol/L'),
+          crypto.sealColumn({ ...aad, column: 'facility' }, 'Phòng khám A'),
+          created,
+          !documentId,
+          documentId,
+        ],
       );
+    }
     return documentId ?? ids[0]!;
   };
   return { ...f, prescriptionId, itemId, courseId, measure, labs, path: `${f.base}/timeline` };

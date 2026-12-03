@@ -61,9 +61,13 @@ export function createReviewStore(
     findDocument: (id, options) => findDocumentWithConsent(tx, familyId, id, options?.lock ?? false),
     findLatestExtraction: (documentId) => findLatestDocumentExtraction(tx, familyId, documentId, getCrypto),
     insertMeasurement: async (input) => {
-      const [row] = await tx.insert(measurements).values(toMeasurementRow(input, familyId)).returning();
+      const crypto = await getCrypto();
+      const [row] = await tx
+        .insert(measurements)
+        .values(toMeasurementRow(input, familyId, crypto))
+        .returning();
       if (!row) throw new Error('Không tạo được số đo');
-      return toMeasurement(row);
+      return toMeasurement(crypto, familyId, row);
     },
     insertPrescription: async (input) => insertPrescription(tx, familyId, input, await getCrypto()),
     insertMedicationCourses: async (inputs) =>
@@ -74,11 +78,13 @@ export function createReviewStore(
       findMedicationCourses(tx, familyId, profileId, await getCrypto()),
     replaceMedicationCourses: (profileId, ids, endDate) =>
       replaceMedicationCourses(tx, familyId, profileId, ids, endDate),
-    insertLabResults: (inputs) => insertLabResults(tx, familyId, inputs),
+    insertLabResults: async (inputs) => insertLabResults(tx, familyId, inputs, await getCrypto()),
     findPrescriptionsOn: async (profileId, date) =>
       findPrescriptionsOn(tx, familyId, profileId, date, await getCrypto()),
-    findLabResultsOn: (profileId, date) => findLabResultsOn(tx, familyId, profileId, date),
-    findMeasurementsOn: (profileId, kind, date) => findMeasurementsOn(tx, familyId, profileId, kind, date),
+    findLabResultsOn: async (profileId, date) =>
+      findLabResultsOn(tx, familyId, profileId, date, await getCrypto()),
+    findMeasurementsOn: async (profileId, kind, date) =>
+      findMeasurementsOn(tx, familyId, profileId, kind, date, await getCrypto()),
     findProfile: (id) => findProfileInFamily(tx, familyId, id, 'share'),
     markApproved: async (id, changes, from) => {
       const [row] = await tx

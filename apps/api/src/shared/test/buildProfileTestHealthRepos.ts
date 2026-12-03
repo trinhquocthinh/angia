@@ -23,12 +23,12 @@ import type { Database } from '@src/shared/db/createDatabase.js';
 // Repository dữ liệu sức khỏe theo hồ sơ, đều chạy trên PostgreSQL thật qua withFamilyScope.
 export const buildProfileTestHealthRepos = (database: Database, masterKeys: HealthMasterKeyRing) => ({
   measurements: createMeasurementRepository(database, masterKeys),
-  labResults: createLabResultRepository(database),
+  labResults: createLabResultRepository(database, masterKeys),
   documentEntries: createDocumentEntryRepository(database, masterKeys),
   medications: createMedicationRepository(database, masterKeys),
   adherence: createAdherenceRepository(database, masterKeys),
   asNeededDoses: createAsNeededDoseRepository(database, masterKeys),
-  temperatures: createTemperatureRepository(database),
+  temperatures: createTemperatureRepository(database, masterKeys),
   doseSlots: createDoseSlotRepository(database),
   revisits: createRevisitRepository(database, masterKeys),
   prescriptionChain: createPrescriptionChainRepository(database, masterKeys),

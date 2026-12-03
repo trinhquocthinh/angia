@@ -66,7 +66,7 @@ export function openNullableText(
   return value === null ? null : openText(crypto, familyId, ownerId, table, rowId, column, value);
 }
 
-function sealNumeric(
+export function sealNumeric(
   crypto: FamilyEnvelopeCrypto,
   familyId: string,
   ownerId: string,
@@ -90,7 +90,7 @@ export function sealNullableNumeric(
   return value === null ? null : sealNumeric(crypto, familyId, ownerId, table, rowId, column, value);
 }
 
-function openNumeric(
+export function openNumeric(
   crypto: FamilyEnvelopeCrypto,
   familyId: string,
   ownerId: string,

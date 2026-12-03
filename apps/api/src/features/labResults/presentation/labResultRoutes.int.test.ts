@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { HealthProfile, LabSeries } from '@angia/contracts';
 import { confirmConsentByAttestation } from '@src/shared/test/confirmConsentByAttestation.js';
 import { expectCrossFamilyDenied } from '@src/shared/test/expectCrossFamilyDenied.js';
+import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 
 type Seed = { testName: string; resultDate: string; referenceRange?: string | null; createdAt?: string };
@@ -27,17 +28,23 @@ describe('API chuỗi xét nghiệm SPEC-021 (E5-S2-T1)', () => {
   };
   const insertResult = async (familyId: string, profileId: string, seed: Seed) => {
     const id = randomUUID();
+    const crypto = await loadTestFamilyCrypto(t.owner, familyId, t.masterKeys);
+    const seal = (col: string, val: string) =>
+      crypto.sealColumn({ familyId, ownerId: profileId, table: 'lab_results', rowId: id, column: col }, val);
     await t.owner.query(
       `INSERT INTO lab_results (id, family_id, health_profile_id, result_date, test_name, test_name_normalized,
          value, unit, reference_range, manual_without_source, created_at)
-       VALUES ($1, $2, $3, $4, $5, lower($5), '7.1', '%', $6, true, COALESCE($7::timestamptz, now()))`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, true, COALESCE($10::timestamptz, now()))`,
       [
         id,
         familyId,
         profileId,
         seed.resultDate,
-        seed.testName,
-        seed.referenceRange ?? null,
+        seal('test_name', seed.testName),
+        crypto.blindIndex('lab_results', 'test_name_normalized', seed.testName),
+        seal('value', '7.1'),
+        seal('unit', '%'),
+        seed.referenceRange == null ? null : seal('reference_range', seed.referenceRange),
         seed.createdAt ?? null,
       ],
     );

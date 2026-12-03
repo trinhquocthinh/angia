@@ -70,15 +70,15 @@ export function createTimelineRepository(
             return [
               await listTimelinePrescriptions(s, query, crypto),
               await listTimelineRevisits(s, query),
-              await listTimelineLabResults(s, query),
+              await listTimelineLabResults(s, query, crypto),
               await listTimelineStoppedCourses(s, query, crypto),
               await listTimelineAdherencePeriods(s, query, crypto),
-              await listTimelineTemperatures(s, query),
+              await listTimelineTemperatures(s, query, crypto),
               await listTimelineAsNeededDoses(s, query, crypto),
-              await listTimelinePainEntries(s, query),
-              await listTimelinePainIssueStatuses(s, query),
-              await listTimelineExercisesStarted(s, query),
-              includeMeasurements ? await listTimelineMeasurements(s, query) : [],
+              await listTimelinePainEntries(s, query, crypto),
+              await listTimelinePainIssueStatuses(s, query, crypto),
+              await listTimelineExercisesStarted(s, query, crypto),
+              includeMeasurements ? await listTimelineMeasurements(s, query, crypto) : [],
             ];
           },
           prescriptionPairs: async (profileId, ids) =>

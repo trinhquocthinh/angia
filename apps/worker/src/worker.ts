@@ -205,7 +205,7 @@ try {
   await registerBuildDataExportJob(
     boss,
     {
-      repository: createDataExportRepository(pool),
+      repository: createDataExportRepository(pool, config.healthDataMasterKeys),
       archive: createExportArchive(createS3Client(config), config.S3_BUCKET, config.healthDataMasterKeys),
       images: createExportImageReader(createS3Client(config), config.S3_BUCKET, objectKeys),
     },

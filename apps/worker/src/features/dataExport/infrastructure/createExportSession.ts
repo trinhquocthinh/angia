@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import type pg from 'pg';
 import { readExportProfile } from './readExportProfile.js';
 import type { ExportSession } from '../application/ports.js';
@@ -10,12 +11,13 @@ export function createExportSession(
   client: pg.PoolClient,
   exportId: string,
   request: ExportSession['request'],
+  masterKeys: HealthMasterKeyRing,
 ): ExportSession {
   return {
     request,
     getAccount: () => readExportAccount(client, request.accountId),
     getProfile: (familyId, profileId, accountId) => readExportProfile(client, familyId, profileId, accountId),
-    profileChunks: (familyId, profileId) => streamProfileJson(client, familyId, profileId),
+    profileChunks: (familyId, profileId) => streamProfileJson(client, familyId, profileId, masterKeys),
     images: async function* (familyId, profileId) {
       const sql = `SELECT id,image_key FROM source_documents WHERE health_profile_id = $1 AND family_id = $2
         AND image_key IS NOT NULL AND image_sha256 IS NOT NULL AND status <> 'uploaded'`;

@@ -9,8 +9,9 @@ import {
 } from '@angia/crypto';
 import { strFromU8, unzipSync } from 'fflate';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { createWorkerFamilyObjectKeyProvider } from '@src/shared/crypto/loadWorkerFamilyCrypto.js';
 import { createSanitizePgFixture } from '@src/shared/test/createSanitizePgFixture.test-helper.js';
-import { seedDataExport } from '@src/shared/test/seedDataExport.test-helper.js';
+import { encryptTestS3Image, seedDataExport } from '@src/shared/test/seedDataExport.test-helper.js';
 import { createMemoryExportS3 } from '@src/shared/test/createMemoryExportS3.test-helper.js';
 import { buildDataExport } from '../application/buildDataExport.js';
 import { createDataExportRepository } from './createDataExportRepository.js';
@@ -25,7 +26,7 @@ let fixture: Awaited<ReturnType<typeof createSanitizePgFixture>>;
 let seed: Awaited<ReturnType<typeof seedDataExport>>;
 beforeAll(async () => {
   fixture = await createSanitizePgFixture();
-  seed = await seedDataExport(fixture.owner);
+  seed = await seedDataExport(fixture.owner, masterKeys);
 });
 afterAll(async () => {
   await fixture?.close();
@@ -39,13 +40,22 @@ async function run(profileId: string | null = null) {
     profileId,
   ]);
   const s3 = createMemoryExportS3();
-  for (const profile of [seed.mother, seed.father, seed.child, seed.foreign]) {
-    s3.objects.set(profile.key, Buffer.from(profile.marker));
+  for (const [profile, crypto] of [
+    [seed.mother, seed.mainCrypto],
+    [seed.father, seed.mainCrypto],
+    [seed.child, seed.mainCrypto],
+    [seed.foreign, seed.otherCrypto],
+  ] as const) {
+    s3.objects.set(profile.key, encryptTestS3Image(crypto, profile.key, profile.marker));
   }
   const deps = {
-    repository: createDataExportRepository(fixture.pool),
+    repository: createDataExportRepository(fixture.pool, masterKeys),
     archive: createExportArchive(s3.client, 'bucket', masterKeys),
-    images: createExportImageReader(s3.client, 'bucket'),
+    images: createExportImageReader(
+      s3.client,
+      'bucket',
+      createWorkerFamilyObjectKeyProvider(fixture.pool, masterKeys),
+    ),
   };
   const outcome = await buildDataExport(deps, exportId);
   const row = (await fixture.owner.query(`SELECT * FROM data_exports WHERE id=$1`, [exportId])).rows[0];
@@ -77,23 +87,40 @@ function assertOnlyProfile(zip: Record<string, Uint8Array>, target: typeof seed.
     for (const secret of [profile.id, profile.marker, profile.documentId, profile.legalRef])
       expect(content).not.toContain(secret);
   }
-  for (const forbidden of ['password_hash', 'argon2id', 'image_key', 'sha256', 'family_id', 'image_sha256']) {
-    // account.json giữ family_id theo SPEC-072; dữ liệu hồ sơ loại family_id.
+  for (const forbidden of [
+    'password_hash',
+    'argon2id',
+    'image_key',
+    'sha256',
+    'family_id',
+    'image_sha256',
+    'location_hmac',
+    'enc1.',
+    'hmac1.',
+  ]) {
+    // account.json giữ family_id theo SPEC-072; dữ liệu hồ sơ loại family_id và không sót bản mã.
     const text = forbidden === 'family_id' ? strFromU8(zip[`profile-${target.id}.json`]!) : content;
     expect(text).not.toContain(forbidden);
   }
   const profile = JSON.parse(strFromU8(zip[`profile-${target.id}.json`]!));
-  expect(profile.health_profiles.id).toBe(target.id);
+  expect(profile.health_profiles).toMatchObject({ id: target.id, display_name: target.marker });
   expect(profile.prescriptions).toHaveLength(1);
+  expect(profile.prescriptions[0].facility).toBe(target.marker);
   expect(profile.prescription_items).toHaveLength(1);
   expect(profile.prescription_items[0].name).toBe(target.marker);
   expect(profile.measurements).toHaveLength(1);
+  expect(profile.measurements[0].glucose_value).toBe(5.7);
   expect(profile.temperature_readings).toHaveLength(1);
+  expect(profile.temperature_readings[0].celsius).toBe(37.1);
+  expect(profile.lab_results[0]).toMatchObject({ test_name: target.marker, value: '6.4' });
+  expect(profile.pain_issues[0]).toMatchObject({ region: 'knee', side: 'left', title: target.marker });
+  expect(profile.pain_entries[0]).toMatchObject({ level: 5, note: target.marker });
+  expect(profile.exercise_notes[0]).toMatchObject({ name: target.marker });
   expect(Buffer.from(zip[`images/${target.id}/${target.documentId}.jpg`]!)).toEqual(
     Buffer.from(target.marker),
   );
 }
-it('TC-819 & TC-949: self chỉ xuất Mẹ, object S3 mã hóa ANGIAE01 kèm wrapped_key và chạy lại bỏ qua', async () => {
+it('TC-819 & TC-949: self chỉ xuất Mẹ, giải mã ZIP + ảnh ANGIAE01 kèm wrapped_key và chạy lại bỏ qua', async () => {
   const result = await run();
   expect(result.outcome).toBe('ready');
   expect(Buffer.from(result.raw!.subarray(0, 8)).equals(ANGIAE01_MAGIC)).toBe(true);
