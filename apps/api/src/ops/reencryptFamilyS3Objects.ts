@@ -92,43 +92,47 @@ async function processSingleS3Object(opts: {
   const { envelope, key, doc } = opts;
   const obj = await opts.s3.send(new GetObjectCommand({ Bucket: opts.bucket, Key: key }));
   const rawBytes = await streamBodyToBuffer(obj.Body);
-  const header = tryReadAngiae01Header(rawBytes, obj.ContentType);
-  if (!opts.reencryptToActive && header && header.dekVersion >= 1) return false;
-
-  const { plaintext, headerDekVersion } = await decodePlainBytes(envelope, key, rawBytes, obj.ContentType);
-  let uploaded = false;
   try {
-    const shaHex = createHash('sha256').update(plaintext).digest('hex');
-    if (headerDekVersion !== envelope.activeVersion) {
-      const encrypted = encryptBytesToAngiae01(
-        {
-          dekVersion: envelope.activeVersion,
-          key: envelope.activeSubkeys.objKey,
-          aadPrefixBytes: buildAngiae01ObjectAadPrefix(envelope.familyId, key),
-        },
-        plaintext,
-      );
-      await opts.s3.send(
-        new PutObjectCommand({
-          Bucket: opts.bucket,
-          Key: key,
-          Body: encrypted,
-          ContentType: ANGIAE01_CONTENT_TYPE,
-          ContentLength: encrypted.byteLength,
-        }),
-      );
-      uploaded = true;
-    }
-    if (doc && doc.image_sha256 !== null) {
-      const nextHmac = envelope.sha256BlindIndex('source_documents', 'image_sha256', shaHex);
-      if (doc.image_sha256 !== nextHmac) {
-        await updateImmutableSourceDocHashes(opts.client, [{ id: doc.id, imageSha256: nextHmac }]);
+    const header = tryReadAngiae01Header(rawBytes, obj.ContentType);
+    if (!opts.reencryptToActive && header && header.dekVersion >= 1) return false;
+
+    const { plaintext, headerDekVersion } = await decodePlainBytes(envelope, key, rawBytes, obj.ContentType);
+    let uploaded = false;
+    try {
+      const shaHex = createHash('sha256').update(plaintext).digest('hex');
+      if (headerDekVersion !== envelope.activeVersion) {
+        const encrypted = encryptBytesToAngiae01(
+          {
+            dekVersion: envelope.activeVersion,
+            key: envelope.activeSubkeys.objKey,
+            aadPrefixBytes: buildAngiae01ObjectAadPrefix(envelope.familyId, key),
+          },
+          plaintext,
+        );
+        await opts.s3.send(
+          new PutObjectCommand({
+            Bucket: opts.bucket,
+            Key: key,
+            Body: encrypted,
+            ContentType: ANGIAE01_CONTENT_TYPE,
+            ContentLength: encrypted.byteLength,
+          }),
+        );
+        uploaded = true;
       }
+      if (doc && doc.image_sha256 !== null) {
+        const nextHmac = envelope.sha256BlindIndex('source_documents', 'image_sha256', shaHex);
+        if (doc.image_sha256 !== nextHmac) {
+          await updateImmutableSourceDocHashes(opts.client, [{ id: doc.id, imageSha256: nextHmac }]);
+        }
+      }
+    } finally {
+      plaintext.fill(0);
     }
+    return uploaded;
   } finally {
-    plaintext.fill(0);
+    rawBytes.fill(0);
   }
-  return uploaded;
 }
 
 export async function reencryptFamilyS3Objects(opts: {

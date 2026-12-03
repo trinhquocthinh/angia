@@ -5,16 +5,23 @@ import { describe, expect, it } from 'vitest';
 import {
   ANGIAE01_CONTENT_TYPE,
   buildAngiae01ObjectAadPrefix,
+  createFamilyEnvelopeCrypto,
   deriveFamilySubkeys,
   encryptBytesToAngiae01,
   EncryptionConfigError,
   generateFamilyDek,
+  loadHealthMasterKeys,
 } from '@angia/crypto';
 import { GetObjectCommand, type S3Client } from '@aws-sdk/client-s3';
 import { createOpsTestS3Client } from '@src/shared/test/createOpsTestS3Client.js';
 import { HEALTH_SCHEMA_ENCRYPTION } from '@src/shared/test/expectedHealthSchemaEncryption.js';
 import { HEALTH_TABLE_CRYPTO_SPECS } from './healthTableCryptoSpecs.js';
-import { loadOpsDbAndCryptoConfig, parseRotateDekArgs, parseVerifyEncryptionArgs } from './loadOpsConfig.js';
+import {
+  loadOpsDbAndCryptoConfig,
+  parseBackupS3Args,
+  parseRotateDekArgs,
+  parseVerifyEncryptionArgs,
+} from './loadOpsConfig.js';
 import { verifyS3BucketEncryption } from './verifyS3BucketEncryption.js';
 
 const K1 = `k1:${Buffer.alloc(32, 0x11).toString('base64')}`;
@@ -60,6 +67,11 @@ describe('TC-950/TC-952: cấu hình CLI ops và danh mục 17 bảng mã hóa (
       purgeOrphans: true,
     });
     expect(() => parseVerifyEncryptionArgs(['--bad-flag'])).toThrow();
+
+    expect(parseBackupS3Args(['--export'])).toEqual({ mode: 'export' });
+    expect(parseBackupS3Args(['--restore'])).toEqual({ mode: 'restore' });
+    expect(() => parseBackupS3Args([])).toThrow();
+    expect(() => parseBackupS3Args(['--export', '--restore'])).toThrow();
   });
 
   it('TC-950: loadOpsDbAndCryptoConfig ưu tiên HEALTH_DATA_MASTER_KEYS_FILE, fail-fast thiếu URL hoặc trùng secret', () => {
@@ -93,12 +105,14 @@ describe('TC-950/TC-952: cấu hình CLI ops và danh mục 17 bảng mã hóa (
     }
   });
 
-  it('TC-952: verifyS3BucketEncryption dùng Range bytes=0-41 và bỏ qua GetObject nếu Size < 42 byte', async () => {
+  it('TC-952: verifyS3BucketEncryption xác thực toàn luồng GCM/AAD, phát hiện thiếu object và chỉ abort multipart khi --purge-orphans', async () => {
     const familyId = '11111111-1111-4111-8111-111111111111';
     const okKey = `families/${familyId}/profiles/p1/documents/d1/images/ok.jpg`;
-    const tinyKey = `families/${familyId}/profiles/p1/documents/d2/images/tiny.jpg`;
+    const tamperedTailKey = `families/${familyId}/profiles/p1/documents/d2/images/tampered.jpg`;
+    const missingKey = `families/${familyId}/profiles/p1/documents/d3/images/missing.jpg`;
     const dek = generateFamilyDek();
     const subkeys = deriveFamilySubkeys(dek, familyId, 1);
+    const envelope = createFamilyEnvelopeCrypto(familyId, [subkeys], 1);
     const s3 = createOpsTestS3Client();
     s3.objects.set(okKey, {
       body: encryptBytesToAngiae01(
@@ -107,7 +121,20 @@ describe('TC-950/TC-952: cấu hình CLI ops và danh mục 17 bảng mã hóa (
       ),
       contentType: ANGIAE01_CONTENT_TYPE,
     });
-    s3.objects.set(tinyKey, { body: Buffer.from([1, 2, 3]), contentType: ANGIAE01_CONTENT_TYPE });
+    const tamperedBytes = Buffer.from(
+      encryptBytesToAngiae01(
+        {
+          dekVersion: 1,
+          key: subkeys.objKey,
+          aadPrefixBytes: buildAngiae01ObjectAadPrefix(familyId, tamperedTailKey),
+        },
+        Buffer.alloc(128_000, 0xcd),
+      ),
+    );
+    // Hỏng đúng 1 byte ở cuối chunk sau offset 42 -> header hợp lệ nhưng tag GCM cuối sai.
+    tamperedBytes[tamperedBytes.byteLength - 1]! ^= 0xff;
+    s3.objects.set(tamperedTailKey, { body: tamperedBytes, contentType: ANGIAE01_CONTENT_TYPE });
+    s3.multiparts.push({ Key: 'families/a/part.bin', UploadId: 'u-live' });
     dek.fill(0);
 
     const getCalls: Array<{ key: string | undefined; range: string | undefined }> = [];
@@ -120,21 +147,39 @@ describe('TC-950/TC-952: cấu hình CLI ops và danh mục 17 bảng mã hóa (
       },
     } as unknown as S3Client;
 
-    const audit = await verifyS3BucketEncryption({
+    const dryAudit = await verifyS3BucketEncryption({
       s3: wrappedS3,
       bucket: 'b',
-      referencedDocKeys: new Set([okKey, tinyKey]),
-      referencedExportKeys: new Set(),
-      usableDekVersionsByFamily: new Map([[familyId, new Set([1])]]),
+      masterKeys: loadHealthMasterKeys({ masterKeysEnv: K1 }),
+      envelopes: new Map([[familyId, envelope]]),
+      referencedDocKeys: new Set([okKey, tamperedTailKey, missingKey]),
+      readyExportsByKey: new Map(),
       purgeOrphans: false,
     });
 
-    expect(audit).toEqual({
+    expect(dryAudit).toEqual({
       totalScanned: 2,
       unencryptedObjects: 1,
+      missingReferencedObjects: [missingKey],
       orphanObjects: [],
       abortedMultipartUploads: 0,
     });
-    expect(getCalls).toEqual([{ key: okKey, range: 'bytes=0-41' }]);
+    expect(s3.multiparts).toHaveLength(1);
+    expect(getCalls).toEqual([
+      { key: okKey, range: undefined },
+      { key: tamperedTailKey, range: undefined },
+    ]);
+
+    const purgeAudit = await verifyS3BucketEncryption({
+      s3: wrappedS3,
+      bucket: 'b',
+      masterKeys: loadHealthMasterKeys({ masterKeysEnv: K1 }),
+      envelopes: new Map([[familyId, envelope]]),
+      referencedDocKeys: new Set([okKey]),
+      readyExportsByKey: new Map(),
+      purgeOrphans: true,
+    });
+    expect(purgeAudit.abortedMultipartUploads).toBe(1);
+    expect(s3.multiparts).toEqual([]);
   });
 });

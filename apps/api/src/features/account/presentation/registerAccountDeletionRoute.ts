@@ -33,6 +33,7 @@ export function registerAccountDeletionRoute(app: OpenAPIHono<AppEnv>, deps: Acc
     }
     clearSessionCookie(c, deps.cookies);
     clearPushDevice(c, deps.cookies);
+    c.header('Clear-Site-Data', '"cache", "storage"');
     return c.body(null, 204);
   });
 }

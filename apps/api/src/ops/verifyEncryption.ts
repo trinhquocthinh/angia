@@ -8,12 +8,14 @@ import {
 import type { S3Client } from '@aws-sdk/client-s3';
 import type pg from 'pg';
 import { applyCiphertextChecks } from './applyCiphertextChecks.js';
+import { countInvalidQueueEmailJobs } from './auditQueueEmailJobs.js';
 import {
   ENC1_TOKEN_RE,
   HEALTH_TABLE_CRYPTO_SPECS,
   HMAC1_TOKEN_RE,
   type HealthTableCryptoSpec,
 } from './healthTableCryptoSpecs.js';
+import type { ReadyExportVerifyMeta } from './verifyAngiae01S3Object.js';
 import { verifyS3BucketEncryption, type S3BucketAuditResult } from './verifyS3BucketEncryption.js';
 
 export interface VerifyEncryptionResult {
@@ -21,6 +23,7 @@ export interface VerifyEncryptionResult {
   readonly unprovisionedFamilies: number;
   readonly invalidKeyRows: number;
   readonly invalidExports: number;
+  readonly invalidQueueEmailJobs: number;
   readonly plaintextOrTamperedRows: Readonly<Record<string, number>>;
   readonly s3: S3BucketAuditResult;
   readonly checksEnforced: boolean;
@@ -39,26 +42,18 @@ async function loadAndVerifyKeys(client: pg.Client, masterKeys: HealthMasterKeyR
     byFamily.set(row.familyId, list);
   }
   const envelopes = new Map<string, FamilyEnvelopeCrypto>();
-  const usableVersions = new Map<string, Set<number>>();
   let unprovisionedFamilies = 0;
   let invalidKeyRows = 0;
   for (const f of families) {
     const rows = byFamily.get(f.id) ?? [];
     if (!rows.some((r) => r.state === 'active')) unprovisionedFamilies += 1;
     try {
-      const env = buildFamilyEnvelopeFromRows(masterKeys, f.id, rows);
-      envelopes.set(f.id, env);
-      usableVersions.set(
-        f.id,
-        new Set(
-          rows.filter((r) => r.state === 'active' || r.state === 'decrypt_only').map((r) => r.dekVersion),
-        ),
-      );
+      envelopes.set(f.id, buildFamilyEnvelopeFromRows(masterKeys, f.id, rows));
     } catch {
       invalidKeyRows += 1;
     }
   }
-  return { envelopes, usableVersions, unprovisionedFamilies, invalidKeyRows };
+  return { envelopes, unprovisionedFamilies, invalidKeyRows };
 }
 
 async function verifyReadyExports(client: pg.Client, masterKeys: HealthMasterKeyRing) {
@@ -68,11 +63,10 @@ async function verifyReadyExports(client: pg.Client, masterKeys: HealthMasterKey
     kek_id: string | null;
     wrapped_key: Buffer | null;
   }>(`SELECT id, object_key, kek_id, wrapped_key FROM public.data_exports WHERE status = 'ready'`);
-  const exportKeys = new Set<string>();
+  const readyExportsByKey = new Map<string, ReadyExportVerifyMeta>();
   let invalidExports = 0;
   for (const row of rows) {
-    if (row.object_key) exportKeys.add(row.object_key);
-    if (!row.kek_id || !row.wrapped_key) {
+    if (!row.object_key || !row.kek_id || !row.wrapped_key) {
       invalidExports += 1;
       continue;
     }
@@ -80,11 +74,12 @@ async function verifyReadyExports(client: pg.Client, masterKeys: HealthMasterKey
       unwrapExportDek(masterKeys, { exportId: row.id, kekId: row.kek_id, wrappedKey: row.wrapped_key })
         .export()
         .fill(0);
+      readyExportsByKey.set(row.object_key, { id: row.id, kekId: row.kek_id, wrappedKey: row.wrapped_key });
     } catch {
       invalidExports += 1;
     }
   }
-  return { exportKeys, invalidExports };
+  return { readyExportsByKey, invalidExports };
 }
 
 function isSpecRowValid(
@@ -96,7 +91,6 @@ function isSpecRowValid(
   const ownerId = row[spec.ownerCol]!;
   const env = envelopes.get(familyId);
   if (!env) return false;
-
   const baseCtx = {
     familyId: familyId.toLowerCase(),
     ownerId: ownerId.toLowerCase(),
@@ -188,7 +182,7 @@ async function auditSourceDocuments(client: pg.Client) {
   return { referencedDocKeys, badDocs };
 }
 
-// Xác minh 100% DB (15 bảng + extractions + source_documents), data_exports, S3 (gồm mồ côi & abort multipart).
+// Xác minh 100% DB, data_exports, hàng đợi email và S3 toàn luồng (chỉ abort multipart/xóa mồ côi khi --purge-orphans).
 export async function verifyEncryption(opts: {
   client: pg.Client;
   s3: S3Client;
@@ -199,6 +193,7 @@ export async function verifyEncryption(opts: {
 }): Promise<VerifyEncryptionResult> {
   const keys = await loadAndVerifyKeys(opts.client, opts.masterKeys);
   const exportsInfo = await verifyReadyExports(opts.client, opts.masterKeys);
+  const invalidQueueEmailJobs = await countInvalidQueueEmailJobs(opts.client, opts.masterKeys);
   const plaintextOrTamperedRows: Record<string, number> = {};
 
   for (const spec of HEALTH_TABLE_CRYPTO_SPECS) {
@@ -211,9 +206,10 @@ export async function verifyEncryption(opts: {
   const s3 = await verifyS3BucketEncryption({
     s3: opts.s3,
     bucket: opts.bucket,
+    masterKeys: opts.masterKeys,
+    envelopes: keys.envelopes,
     referencedDocKeys,
-    referencedExportKeys: exportsInfo.exportKeys,
-    usableDekVersionsByFamily: keys.usableVersions,
+    readyExportsByKey: exportsInfo.readyExportsByKey,
     purgeOrphans: opts.purgeOrphans ?? false,
   });
 
@@ -221,8 +217,10 @@ export async function verifyEncryption(opts: {
     keys.unprovisionedFamilies === 0 &&
     keys.invalidKeyRows === 0 &&
     exportsInfo.invalidExports === 0 &&
+    invalidQueueEmailJobs === 0 &&
     Object.keys(plaintextOrTamperedRows).length === 0 &&
     s3.unencryptedObjects === 0 &&
+    s3.missingReferencedObjects.length === 0 &&
     s3.orphanObjects.length === 0;
 
   let checksEnforced = false;
@@ -236,6 +234,7 @@ export async function verifyEncryption(opts: {
     unprovisionedFamilies: keys.unprovisionedFamilies,
     invalidKeyRows: keys.invalidKeyRows,
     invalidExports: exportsInfo.invalidExports,
+    invalidQueueEmailJobs,
     plaintextOrTamperedRows,
     s3,
     checksEnforced,

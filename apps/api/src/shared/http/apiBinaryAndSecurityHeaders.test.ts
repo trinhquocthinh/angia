@@ -155,4 +155,37 @@ describe('TC-962: header bảo mật /api/* mặc định & bộ giới hạn st
     expect(recovered.ok).toBe(true);
     if (recovered.ok) await new Response(recovered.value).arrayBuffer();
   });
+
+  it('TC-962: releaseOnStreamEnd quá hạn maxHoldMs chủ động hủy upstream và kết thúc lỗi trước khi nhả slot', async () => {
+    vi.useFakeTimers();
+    try {
+      const cancelUpstream = vi.fn();
+      const release = vi.fn();
+      let pushed = false;
+      const stalled = new ReadableStream<Uint8Array>({
+        pull(controller) {
+          if (!pushed) {
+            pushed = true;
+            controller.enqueue(new Uint8Array([1, 2, 3]));
+          }
+          // Giữ mở vô hạn để mô phỏng client tải chậm quá maxHoldMs.
+        },
+        cancel(reason) {
+          cancelUpstream(reason);
+        },
+      });
+      const reader = releaseOnStreamEnd(stalled, release, 5_000).getReader();
+      expect((await reader.read()).value).toEqual(new Uint8Array([1, 2, 3]));
+      expect(release).not.toHaveBeenCalled();
+
+      const readAssertion = expect(reader.read()).rejects.toThrow();
+      await vi.advanceTimersByTimeAsync(5_000);
+
+      expect(release).toHaveBeenCalledTimes(1);
+      expect(cancelUpstream).toHaveBeenCalledTimes(1);
+      await readAssertion;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

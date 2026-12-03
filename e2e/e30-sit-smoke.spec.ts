@@ -111,9 +111,10 @@ test('TC-862 (bảo vệ): đổi mật khẩu không token giữ màn mời đ�
   await expectScreen(page);
 });
 
-async function observeInitialTheme(page: Page) {
-  await page.addInitScript(() => {
+async function observeInitialTheme(page: Page, initialTheme?: 'system') {
+  await page.addInitScript((saved) => {
     localStorage.clear();
+    if (saved) localStorage.setItem('angia-theme', saved);
     const samples: { theme: string; mounted: boolean }[] = [];
     Object.assign(window, { __e30ThemeSamples: samples });
     const observer = new MutationObserver((records) => {
@@ -133,13 +134,31 @@ async function observeInitialTheme(page: Page) {
       },
       { once: true },
     );
-  });
+  }, initialTheme);
 }
 
+test('TC-856: lần đầu chưa lưu tùy chọn mặc định Sáng trước React mount dù máy nền tối', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await observeInitialTheme(page);
+  await page.goto('/login');
+  await expectScreen(page);
+  const captured = await page.evaluate(() => {
+    const state = window as typeof window & {
+      __e30ThemeSamples: { theme: string; mounted: boolean }[];
+      __e30ThemeAtDomReady: string;
+    };
+    return { samples: state.__e30ThemeSamples, ready: state.__e30ThemeAtDomReady };
+  });
+  expect(captured.samples[0]).toEqual({ theme: 'light', mounted: false });
+  expect(captured.samples.every((sample) => sample.theme === 'light')).toBe(true);
+  expect(captured.ready).toBe('light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
 for (const colorScheme of ['dark', 'light'] as const) {
-  test(`TC-856: theo máy ${colorScheme}, đặt nền trước React mount, không nháy`, async ({ page }) => {
+  test(`TC-856: chọn Theo máy (${colorScheme}), đặt nền trước React mount, không nháy`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    await observeInitialTheme(page);
+    await observeInitialTheme(page, 'system');
     await page.goto('/login');
     await expectScreen(page);
     const captured = await page.evaluate(() => {
@@ -170,6 +189,7 @@ test('TC-857: lựa chọn Sáng được giữ sau reload dù hệ thống tố
 for (const path of publicRoutes) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`TC-876 (công khai): ${path}, nền ${colorScheme}, axe và bố cục 360 px`, async ({ page }) => {
+      await page.addInitScript((scheme) => localStorage.setItem('angia-theme', scheme), colorScheme);
       await page.emulateMedia({ colorScheme });
       await page.goto(path);
       await expectScreen(page);
