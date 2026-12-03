@@ -110,9 +110,11 @@ try {
     (source) => source.provider === 'openrouter' && source.apiKey === config.OPENROUTER_API_KEY?.trim(),
   );
   const s3 = createS3Client(config);
-  const objectKeys = createWorkerFamilyObjectKeyProvider(pool, config.healthDataMasterKeys);
+  const keys = config.healthDataMasterKeys;
+  const orphanStorage = createOrphanStorage(s3, config.S3_BUCKET);
+  const objectKeys = createWorkerFamilyObjectKeyProvider(pool, keys);
   const extraction = {
-    repository: createExtractionRepository(pool, config.healthDataMasterKeys),
+    repository: createExtractionRepository(pool, keys),
     budget: {
       defaultMonthlyCapUsd: config.AI_DEFAULT_MONTHLY_CAP_USD,
       defaultMonthlyScans: config.SCAN_QUOTA_DEFAULT_MONTHLY,
@@ -132,7 +134,7 @@ try {
   await registerRecoverDeadExtractionJob(boss, handleRecoverDeadExtractionJob(extraction, logger));
   await registerRequeueAwaitingBudgetJob(
     boss,
-    createBudgetRequeueRepository(pool, boss, config.healthDataMasterKeys),
+    createBudgetRequeueRepository(pool, boss, keys),
     extraction.budget,
     logger,
   );
@@ -140,7 +142,7 @@ try {
     boss,
     handleSanitizeDocumentImageJob(
       {
-        repository: createSanitizeRepository(pool, boss, config.healthDataMasterKeys),
+        repository: createSanitizeRepository(pool, boss, keys),
         storage: createSanitizeStorage(s3, config.S3_BUCKET, objectKeys),
         images: createJpegSanitizer(),
         newId,
@@ -150,18 +152,12 @@ try {
   );
   await registerPurgePendingObjectsJob(
     boss,
-    {
-      repository: createObjectPurgeRepository(pool),
-      storage: createOrphanStorage(s3, config.S3_BUCKET),
-    },
+    { repository: createObjectPurgeRepository(pool), storage: orphanStorage },
     logger,
   );
   await registerSweepOrphanObjectsJob(
     boss,
-    {
-      repository: createOrphanRepository(pool),
-      storage: createOrphanStorage(s3, config.S3_BUCKET),
-    },
+    { repository: createOrphanRepository(pool), storage: orphanStorage },
     {
       graceHours: config.ORPHAN_OBJECT_GRACE_HOURS,
       maxDeletes: config.ORPHAN_OBJECT_MAX_DELETES,
@@ -173,17 +169,14 @@ try {
   // Cùng adapter list/delete của quét mồ côi; key worker đã có quyền đọc bucket (d22).
   await registerPurgeProfileObjectsJob(
     boss,
-    {
-      repository: createPurgeRepository(pool),
-      storage: createOrphanStorage(createS3Client(config), config.S3_BUCKET),
-    },
+    { repository: createPurgeRepository(pool), storage: orphanStorage },
     logger,
   );
   await registerCleanupDataExportsJob(
     boss,
     {
       repository: createCleanupDataExportsRepository(pool),
-      storage: createCleanupDataExportsStorage(createS3Client(config), config.S3_BUCKET),
+      storage: createCleanupDataExportsStorage(s3, config.S3_BUCKET),
     },
     logger,
   );
@@ -205,34 +198,34 @@ try {
   await registerBuildDataExportJob(
     boss,
     {
-      repository: createDataExportRepository(pool, config.healthDataMasterKeys),
-      archive: createExportArchive(createS3Client(config), config.S3_BUCKET, config.healthDataMasterKeys),
-      images: createExportImageReader(createS3Client(config), config.S3_BUCKET, objectKeys),
+      repository: createDataExportRepository(pool, keys),
+      archive: createExportArchive(s3, config.S3_BUCKET, keys),
+      images: createExportImageReader(s3, config.S3_BUCKET, objectKeys),
     },
     logger,
   );
   // SPEC-069: sau job vét hồ sơ để queue purge-profile-objects đã tồn tại khi job xoá nhà enqueue.
   await registerExecuteFamilyDeletionJob(boss, {
     repository: createFamilyDeletionRepository(pool, boss),
-    storage: createOrphanStorage(createS3Client(config), config.S3_BUCKET),
+    storage: orphanStorage,
     logger,
   });
   await registerGenerateRemindersJob(
     boss,
-    createReminderRepository(pool, newId, config.healthDataMasterKeys),
+    createReminderRepository(pool, newId, keys),
     { now: () => new Date() },
     logger,
   );
   if (config.webPush)
     await registerSendRemindersJob(
       boss,
-      createDeliveryRepository(pool, newId, config.healthDataMasterKeys),
+      createDeliveryRepository(pool, newId, keys),
       createReminderNotifier(createWebPushSender(config.webPush)),
       { now: () => new Date() },
       logger,
     );
   else logger.warn('Chưa cấu hình WEB_PUSH_*, không gửi lời nhắc');
-  if (config.smtp) await registerSendTransactionalEmailJob(boss, createSmtpMailer(config.smtp), logger);
+  if (config.smtp) await registerSendTransactionalEmailJob(boss, createSmtpMailer(config.smtp), logger, keys);
   else logger.warn('Chưa cấu hình SMTP_*, không gửi email giao dịch');
   const idpSyncEnabled = await registerIdpSessionSync(config, pool);
   logger.info(

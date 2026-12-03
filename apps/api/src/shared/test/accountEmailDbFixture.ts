@@ -1,15 +1,35 @@
-import { createRateLimitStore } from '@src/shared/rateLimit/infrastructure/createRateLimitStore.js';
-import { createRateLimitKeyHasher } from '@src/shared/rateLimit/infrastructure/createRateLimitKeyHasher.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { SEND_TRANSACTIONAL_EMAIL_QUEUE } from '@angia/contracts';
-import { startProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
-import { seedSession } from '@src/shared/test/seedAuthFixtures.js';
+import { openQueueMailText } from '@angia/crypto';
 import { createAccountEmails } from '@src/features/account/infrastructure/createAccountEmails.js';
+import { createRateLimitKeyHasher } from '@src/shared/rateLimit/infrastructure/createRateLimitKeyHasher.js';
+import { createRateLimitStore } from '@src/shared/rateLimit/infrastructure/createRateLimitStore.js';
+import { TEST_HEALTH_MASTER_KEYS } from './createProfileTestDataExportDependencies.js';
+import { seedSession } from '@src/shared/test/seedAuthFixtures.js';
+import { startProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
+
+interface QueuedEmailJobRow {
+  data: { to: string; subject: string; sealedText?: string; text?: string };
+  deletion_seconds: number;
+  keep_until: Date;
+  start_after: Date;
+}
+
+function decryptCandidateText(data: QueuedEmailJobRow['data']): string {
+  if (typeof data.sealedText === 'string') {
+    return openQueueMailText(TEST_HEALTH_MASTER_KEYS, {
+      to: data.to,
+      subject: data.subject,
+      sealedText: data.sealedText,
+    });
+  }
+  return data.text ?? '';
+}
 
 export async function startEmailTestContext() {
   const t = await startProfileTestApp();
   await t.boss.createQueue(SEND_TRANSACTIONAL_EMAIL_QUEUE);
-  const emails = createAccountEmails(t.database, t.boss, 'https://angia.example/');
+  const emails = createAccountEmails(t.database, t.boss, 'https://angia.example/', TEST_HEALTH_MASTER_KEYS);
   const now = new Date('2026-11-21T12:00:00Z');
   const rateLimit = {
     store: createRateLimitStore(t.database),
@@ -42,22 +62,21 @@ export async function startEmailTestContext() {
       'SELECT * FROM email_verification_tokens WHERE account_id=$1 AND used_at IS NULL',
       [accountId],
     );
-    const jobs = await t.owner.query(
+    const jobs = await t.owner.query<QueuedEmailJobRow>(
       "SELECT * FROM pgboss.job WHERE name=$1 AND data->>'to'=$2 ORDER BY created_on DESC",
       [SEND_TRANSACTIONAL_EMAIL_QUEUE, tokens.rows[0]?.email],
     );
-    const job = jobs.rows.find((candidate: { data: { text: string } }) => {
-      const token = /#token=([A-Za-z0-9_-]+)/.exec(candidate.data.text)?.[1];
-      return token && digest(token) === tokens.rows[0]?.token_hash;
-    }) as {
-      data: { to: string; subject: string; text: string };
-      deletion_seconds: number;
-      keep_until: Date;
-      start_after: Date;
-    };
-    const raw = /#token=([A-Za-z0-9_-]+)/.exec(job.data.text)?.[1];
-    if (!raw) throw new Error('Không có token trong email');
-    return { result, tokens: tokens.rows, jobs: jobs.rows, job, token: raw };
+    let matched: { job: QueuedEmailJobRow; decryptedText: string; token: string } | undefined;
+    for (const candidate of jobs.rows) {
+      const decryptedText = decryptCandidateText(candidate.data);
+      const token = /#token=([A-Za-z0-9_-]+)/.exec(decryptedText)?.[1];
+      if (token && digest(token) === tokens.rows[0]?.token_hash) {
+        matched = { job: candidate, decryptedText, token };
+        break;
+      }
+    }
+    if (!matched) throw new Error('Không có token trong email');
+    return { result, tokens: tokens.rows, jobs: jobs.rows, ...matched };
   }
   const digest = (token: string) => createHash('sha256').update(token).digest('hex');
   return { ...t, emails, rateLimit, now, seed, rows, send, digest };

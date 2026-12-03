@@ -51,6 +51,7 @@ export type { ColumnAadContext, FamilySubkeysSource } from './familyColumnCrypto
 export { generateFamilyDek, unwrapFamilyDek, wrapFamilyDek } from './familyDataKeyWrap.js';
 export type { UnwrapFamilyDekInput, WrapFamilyDekInput, WrappedFamilyDek } from './familyDataKeyWrap.js';
 export { loadHealthMasterKeys } from './loadHealthMasterKeys.js';
+export { openQueueMailText, sealQueueMailText } from './queueMailCrypto.js';
 export type {
   DerivedMasterKey,
   ForbiddenSecretEntry,

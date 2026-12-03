@@ -41,6 +41,48 @@ import { startTestDatabase } from './startTestDatabase.js';
 import { createSecureRegistrationTestDeps } from './createSecureRegistrationTestDeps.js';
 import { createStubRegistrationSecurity } from './createStubRegistrationSecurity.js';
 
+function buildRegistrationAccountDeps(
+  db: Database,
+  boss: ReturnType<typeof createPgBoss>,
+  enrollmentEnabled: boolean,
+  resetOptions: Pick<AppDependencies['account'], 'runInBackground' | 'now'>,
+  secureRegistration: boolean,
+): AppDependencies['account'] {
+  return {
+    registrationSecurity: createStubRegistrationSecurity(),
+    ...(secureRegistration ? createSecureRegistrationTestDeps(db) : {}),
+    clientIp: (c) => c.req.header('x-test-ip') ?? 'test',
+    rateLimit: {
+      store: createRateLimitStore(db),
+      keyHasher: createRateLimitKeyHasher(TEST_COOKIE_SECRET),
+      now: Date.now,
+    },
+    appBaseUrl: 'https://angia.example/app',
+    gate: createRegistrationGate(db),
+    legalVersions: createLegalVersions(db, () => new Date()),
+    invitationVerifier: createInvitationVerifier(db),
+    hasher: createArgon2PasswordHasher(),
+    identity: undefined as unknown as AppDependencies['account']['identity'],
+    localLoginSessions: createLocalLoginSessions(db),
+    passwords: createLocalPasswordChanges(db),
+    emailPasswordResets: createEmailPasswordResets(
+      db,
+      boss,
+      'https://angia.example/app',
+      TEST_HEALTH_MASTER_KEYS,
+    ),
+    emails: createAccountEmails(db, boss, 'https://angia.example/app', TEST_HEALTH_MASTER_KEYS),
+    ...createPasswordResetDependencies(db),
+    lookupLocalCredential: createLocalCredentialLookup(db),
+    enrollments: createLocalCredentialEnrollments(db),
+    enrollmentEnabled,
+    accounts: createAccountRegistrationUnitOfWork(db, createUsernameHasher('test-username-secret'.repeat(3))),
+    sessions: createSessionRepository(db),
+    generateToken: () => randomBytes(32).toString('base64url'),
+    ...resetOptions,
+  };
+}
+
 export async function startRegistrationTestApp(
   enrollmentEnabled = false,
   resetOptions: Pick<AppDependencies['account'], 'runInBackground' | 'now'> = { now: () => new Date() },
@@ -56,36 +98,15 @@ export async function startRegistrationTestApp(
   const boss = createPgBoss(testDb.appUrl, createSilentLogger());
   await boss.start();
   await boss.createQueue(SEND_TRANSACTIONAL_EMAIL_QUEUE);
-  const hasher = createArgon2PasswordHasher();
-  const identity = await createLocalIdentityProvider(createCredentialRepository(db), hasher);
-  const account: AppDependencies['account'] = {
-    registrationSecurity: createStubRegistrationSecurity(),
-    ...(secureRegistration ? createSecureRegistrationTestDeps(db) : {}),
-    clientIp: (c) => c.req.header('x-test-ip') ?? 'test',
-    rateLimit: {
-      store: createRateLimitStore(db),
-      keyHasher: createRateLimitKeyHasher(TEST_COOKIE_SECRET),
-      now: Date.now,
-    },
-    appBaseUrl: 'https://angia.example/app',
-    gate: createRegistrationGate(db),
-    legalVersions: createLegalVersions(db, () => new Date()),
-    invitationVerifier: createInvitationVerifier(db),
-    hasher,
-    identity,
-    localLoginSessions: createLocalLoginSessions(db),
-    passwords: createLocalPasswordChanges(db),
-    emailPasswordResets: createEmailPasswordResets(db, boss, 'https://angia.example/app'),
-    emails: createAccountEmails(db, boss, 'https://angia.example/app'),
-    ...createPasswordResetDependencies(db),
-    lookupLocalCredential: createLocalCredentialLookup(db),
-    enrollments: createLocalCredentialEnrollments(db),
-    enrollmentEnabled: enrollmentEnabled,
-    accounts: createAccountRegistrationUnitOfWork(db, createUsernameHasher('test-username-secret'.repeat(3))),
-    sessions: createSessionRepository(db),
-    generateToken: () => randomBytes(32).toString('base64url'),
-    ...resetOptions,
-  };
+  const baseDeps = buildRegistrationAccountDeps(
+    db,
+    boss,
+    enrollmentEnabled,
+    resetOptions,
+    secureRegistration,
+  );
+  const identity = await createLocalIdentityProvider(createCredentialRepository(db), baseDeps.hasher);
+  const account: AppDependencies['account'] = { ...baseDeps, identity };
   const app = buildRegistrationApp(db, account);
   return {
     app,

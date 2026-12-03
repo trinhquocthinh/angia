@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 import type { Database } from '@src/shared/db/createDatabase.js';
@@ -11,9 +12,10 @@ export function createEmailPasswordResets(
   db: Database,
   boss: PgBoss,
   appBaseUrl: string,
+  masterKeys: HealthMasterKeyRing,
 ): EmailPasswordResets {
   return {
-    request: createPasswordResetRequester(db, boss, appBaseUrl),
+    request: createPasswordResetRequester(db, boss, appBaseUrl, masterKeys),
     consume: createPasswordResetConsumer(db),
     findValid: async (token, now) => {
       const [account] = await db

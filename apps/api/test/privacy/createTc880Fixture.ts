@@ -4,6 +4,8 @@ import {
   SEND_TRANSACTIONAL_EMAIL_QUEUE_OPTIONS,
   sendTransactionalEmailJobSchema,
 } from '@angia/contracts';
+import { openQueueMailText } from '@angia/crypto';
+import { TEST_HEALTH_MASTER_KEYS } from '@src/shared/test/createProfileTestDataExportDependencies.js';
 import { createAdminAccountDependencies } from '@src/createAdminAccountDependencies.js';
 import { confirmEmailVerification } from '@src/features/account/application/confirmEmailVerification.js';
 import { requestEmailVerification } from '@src/features/account/application/requestEmailVerification.js';
@@ -76,8 +78,13 @@ function createEmailAndPasswordHelpers(t: ProfileTestApp) {
     keyHasher: createRateLimitKeyHasher('tc880-rate-limit-secret'),
     now: () => Date.now(),
   };
-  const emails = createAccountEmails(t.database, t.boss, APP_BASE_URL);
-  const emailPasswordResets = createEmailPasswordResets(t.database, t.boss, APP_BASE_URL);
+  const emails = createAccountEmails(t.database, t.boss, APP_BASE_URL, TEST_HEALTH_MASTER_KEYS);
+  const emailPasswordResets = createEmailPasswordResets(
+    t.database,
+    t.boss,
+    APP_BASE_URL,
+    TEST_HEALTH_MASTER_KEYS,
+  );
   const passwordResets = createPasswordResetDependencies(t.database);
 
   const runPasswordResetRequest = async (email: string) => {
@@ -143,11 +150,12 @@ export async function createTc880Fixture() {
   await t.boss.work(SEND_TRANSACTIONAL_EMAIL_QUEUE, { batchSize: 1 }, async ([job]) => {
     if (!job) return;
     const parsed = sendTransactionalEmailJobSchema.parse(job.data);
+    const text = 'sealedText' in parsed ? openQueueMailText(TEST_HEALTH_MASTER_KEYS, parsed) : parsed.text;
     sentEmails.push({
       from: MAIL_FROM,
       to: parsed.to,
       subject: parsed.subject,
-      text: parsed.text,
+      text,
     });
   });
 
