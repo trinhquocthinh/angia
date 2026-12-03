@@ -111,9 +111,10 @@ test('TC-862 (bảo vệ): đổi mật khẩu không token giữ màn mời đ�
   await expectScreen(page);
 });
 
-async function observeInitialTheme(page: Page) {
-  await page.addInitScript(() => {
+async function observeInitialTheme(page: Page, initialTheme?: 'system') {
+  await page.addInitScript((saved) => {
     localStorage.clear();
+    if (saved) localStorage.setItem('angia-theme', saved);
     const samples: { theme: string; mounted: boolean }[] = [];
     Object.assign(window, { __e30ThemeSamples: samples });
     const observer = new MutationObserver((records) => {
@@ -133,7 +134,7 @@ async function observeInitialTheme(page: Page) {
       },
       { once: true },
     );
-  });
+  }, initialTheme);
 }
 
 test('TC-856: lần đầu chưa lưu tùy chọn mặc định Sáng trước React mount dù máy nền tối', async ({ page }) => {
@@ -156,9 +157,8 @@ test('TC-856: lần đầu chưa lưu tùy chọn mặc định Sáng trước R
 
 for (const colorScheme of ['dark', 'light'] as const) {
   test(`TC-856: chọn Theo máy (${colorScheme}), đặt nền trước React mount, không nháy`, async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('angia-theme', 'system'));
     await page.emulateMedia({ colorScheme });
-    await observeInitialTheme(page);
+    await observeInitialTheme(page, 'system');
     await page.goto('/login');
     await expectScreen(page);
     const captured = await page.evaluate(() => {
