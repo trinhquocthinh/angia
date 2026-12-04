@@ -10,8 +10,8 @@ it('TC-773: chia sẻ nguyên link API, huỷ bảng chia sẻ không tự sao c
   const port = createInvitationSharing();
   expect(await port.share!(invitation)).toBe('cancelled');
   expect(share).toHaveBeenCalledWith({
-    title: 'Lời mời AN GIA',
-    text: 'Mời bạn tham gia nhà trên AN GIA. Mã mời: A7F29C4E8B1D.',
+    title: 'Lời mời AN GEN',
+    text: 'Mời bạn tham gia nhà trên AN GEN. Mã mời: A7F29C4E8B1D.',
     url: invitation.link,
   });
   expect(writeText).not.toHaveBeenCalled();

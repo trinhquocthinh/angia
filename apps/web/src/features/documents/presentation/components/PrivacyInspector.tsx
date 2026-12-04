@@ -51,7 +51,7 @@ export function PrivacyInspector({ preview, inputPending, fields, onNext, onCanc
           <span className="mt-0.5 text-accent">
             <AdminIcon name="shield" size={16} />
           </span>
-          Vùng che đen được phủ lên ảnh ngay trên máy. AN GIA chỉ nhận bản đã che.
+          Vùng che đen được phủ lên ảnh ngay trên máy. AN GEN chỉ nhận bản đã che.
         </p>
       </div>
     </aside>

@@ -17,7 +17,7 @@ export function InvitationShareActions({
 }) {
   const model = useInvitationSharing(sharing);
   const available = () => !disabled && !invitationIsExpired(invitation.expiresAt, Date.now());
-  const text = `Mời bạn tham gia nhà trên AN GIA. Mã mời: ${invitation.code}.\n${invitation.link}`;
+  const text = `Mời bạn tham gia nhà trên AN GEN. Mã mời: ${invitation.code}.\n${invitation.link}`;
   return (
     <div className="household-invite-share">
       <Button

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="apps/web/public/logo.webp" alt="Logo AN GIA" width="88" height="88" />
+<img src="apps/web/public/logo.webp" alt="Logo AN GEN" width="88" height="88" />
 
-# AN GIA
+# AN GEN
 
 **Sổ tay chăm sóc sức khỏe gia đình tự lưu trữ (Self-hosted Family Health Notebook)**
 
@@ -23,7 +23,7 @@ _Chăm chút từng thói quen, chở che từng thế hệ._
 
 ## Tổng quan
 
-**AN GIA** là nền tảng web tự lưu trữ giúp các gia đình quản lý tập trung hồ sơ sức khỏe cho nhiều thế hệ — từ ông bà, cha mẹ đến trẻ nhỏ. Hệ thống hỗ trợ số hóa đơn thuốc và phiếu xét nghiệm bằng AI (có con người đối chiếu trước khi lưu), tạo lịch nhắc uống thuốc theo buổi (**Sáng / Trưa / Chiều / Tối** và **Khi cần**), theo dõi chỉ số sinh tồn, ghi nhận nhật ký đau nhức trên mô hình cơ thể 3D và xuất bản tóm tắt chuẩn bị tái khám.
+**AN GEN** là nền tảng web tự lưu trữ giúp các gia đình quản lý tập trung hồ sơ sức khỏe cho nhiều thế hệ — từ ông bà, cha mẹ đến trẻ nhỏ. Hệ thống hỗ trợ số hóa đơn thuốc và phiếu xét nghiệm bằng AI (có con người đối chiếu trước khi lưu), tạo lịch nhắc uống thuốc theo buổi (**Sáng / Trưa / Chiều / Tối** và **Khi cần**), theo dõi chỉ số sinh tồn, ghi nhận nhật ký đau nhức trên mô hình cơ thể 3D và xuất bản tóm tắt chuẩn bị tái khám.
 
 ### Phân hệ nghiệp vụ chính
 
@@ -40,7 +40,7 @@ _Chăm chút từng thói quen, chở che từng thế hệ._
 
 ## Kiến trúc hệ thống
 
-AN GIA được thiết kế theo mô hình **Modular Monolith** trên Yarn Workspaces, tách rõ luồng đồng bộ (API), luồng bất đồng bộ (Worker) và giao diện client (SPA + trang giới thiệu tĩnh `/gioi-thieu` tối ưu SEO/GEO).
+AN GEN được thiết kế theo mô hình **Modular Monolith** trên Yarn Workspaces, tách rõ luồng đồng bộ (API), luồng bất đồng bộ (Worker) và giao diện client (SPA + trang giới thiệu tĩnh `/gioi-thieu` tối ưu SEO/GEO).
 
 ```mermaid
 flowchart LR
@@ -121,7 +121,7 @@ Presentation  ──▶  Application (Use Cases & Ports)  ──▶  Domain (Thu
 
 ### 4. Nguyên tắc trung lập lâm sàng (BR-033)
 
-- AN GIA là **công cụ ghi chép và tổ chức thông tin sức khỏe**, tuyệt đối **không** đưa ra chẩn đoán y khoa, lời khuyên điều trị hay nhãn đánh giá mang tính lâm sàng (như _"tốt / xấu / bất thường / nguy hiểm"_). Quy tắc này được kiểm tra tự động trong bộ test cho cả giao diện ứng dụng lẫn nội dung công khai `/gioi-thieu` và `llms.txt`.
+- AN GEN là **công cụ ghi chép và tổ chức thông tin sức khỏe**, tuyệt đối **không** đưa ra chẩn đoán y khoa, lời khuyên điều trị hay nhãn đánh giá mang tính lâm sàng (như _"tốt / xấu / bất thường / nguy hiểm"_). Quy tắc này được kiểm tra tự động trong bộ test cho cả giao diện ứng dụng lẫn nội dung công khai `/gioi-thieu` và `llms.txt`.
 
 ---
 

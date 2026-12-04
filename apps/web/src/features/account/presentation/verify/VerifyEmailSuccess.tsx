@@ -19,7 +19,7 @@ export function VerifyEmailSuccess() {
       }
       actions={
         <a className="verify-cta" href="/">
-          <span>Vào AN GIA</span>
+          <span>Vào AN GEN</span>
           <VerifyEmailIcon name="verify-arrow-right" className="verify-icon-sm" />
         </a>
       }

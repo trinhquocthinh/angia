@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://angia.toniboy.io.vn/sitemap.xml
+Sitemap: https://angen.famizi.vn/sitemap.xml

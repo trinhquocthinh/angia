@@ -16,7 +16,7 @@ describe('Phạm vi E2E SIT trước mọi thao tác ghi/xóa', () => {
     });
   });
   it.each([
-    'https://angia.toniboy.io.vn',
+    'https://angen.famizi.vn',
     'https://angia-sit.toniboy.io.vn.example.com',
     'https://user:password@angia-sit.toniboy.io.vn',
     'http://angia-sit.toniboy.io.vn',

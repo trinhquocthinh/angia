@@ -31,7 +31,7 @@ export function OpenInBrowserGuide() {
   return (
     <GuideCard
       id="open-in-browser-title"
-      title="Mở AN GIA bằng Safari hoặc Chrome"
+      title="Mở AN GEN bằng Safari hoặc Chrome"
       intro="Trang đang mở bên trong Zalo hoặc Facebook nên chưa bật được thông báo. Làm 3 bước sau:"
       steps={STEPS}
     />

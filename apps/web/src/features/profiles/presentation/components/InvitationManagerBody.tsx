@@ -52,7 +52,7 @@ export function InvitationManagerBody({
           <InvitationIcon name="shield" />
         </span>
         <div>
-          <p className="text-body font-semibold">Quyền riêng tư trong An Gia</p>
+          <p className="text-body font-semibold">Quyền riêng tư trong An Gen</p>
           <p className="mt-1 text-body ">Người xác nhận phải đăng nhập bằng chính tài khoản của họ.</p>
         </div>
       </footer>

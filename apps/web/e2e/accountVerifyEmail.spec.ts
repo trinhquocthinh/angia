@@ -54,7 +54,7 @@ function accountVerifyEmailHappy(theme: string) {
     await checkAccountLayout(page);
     await accountScreenshot(page, info, 'verify-email-success', theme);
 
-    const enter = page.getByRole('link', { name: 'Vào AN GIA', exact: true });
+    const enter = page.getByRole('link', { name: 'Vào AN GEN', exact: true });
     await expect(enter).toHaveAttribute('href', '/');
     // WebKit không đưa liên kết vào thứ tự Tab mặc định.
     await enter.focus();

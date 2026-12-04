@@ -19,7 +19,7 @@ export function InvitationResponseActions({
       </p>
       {view.consentNote === 'withdrawn_before' && (
         <p className="mt-3 text-caption text-text-secondary">
-          Hồ sơ này từng bị rút đồng thuận. Nếu bạn đồng ý, AN GIA sẽ lưu thông tin sức khỏe của hồ sơ trở
+          Hồ sơ này từng bị rút đồng thuận. Nếu bạn đồng ý, AN GEN sẽ lưu thông tin sức khỏe của hồ sơ trở
           lại.
         </p>
       )}

@@ -14,7 +14,7 @@ export function AccountMenuPanel({ session, pending, error, onLogout, onClose }:
         <Link to="/waiting" search={{ step: 'create' }} className="account-menu-context" onClick={onClose}>
           <AccountMenuIcon name="home" />
           <span>
-            <strong>Gia đình số AN GIA</strong>
+            <strong>Gia đình số AN GEN</strong>
             <span>Tạo nhà đầu tiên để thêm người thân</span>
           </span>
           <b>
@@ -55,7 +55,7 @@ export function AccountMenuPanel({ session, pending, error, onLogout, onClose }:
           Không thể đăng xuất. Vui lòng thử lại.
         </p>
       )}
-      <p className="account-menu-footnote">AN GIA • Sổ tay sức khỏe gia đình</p>
+      <p className="account-menu-footnote">AN GEN • Sổ tay sức khỏe gia đình</p>
     </div>
   );
 }

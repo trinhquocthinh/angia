@@ -33,7 +33,7 @@ export async function checkAccountLayout(page: Page) {
   );
   expect(smallText).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const brand = page.getByText('AN GIA', { exact: true });
+  const brand = page.getByText('AN GEN', { exact: true });
   expect(
     await brand.evaluate((element) => ({
       size: getComputedStyle(element).fontSize,

@@ -59,7 +59,7 @@ const OWNER_STEPS: TourStep[] = [
   {
     route: 'today',
     anchor: null,
-    title: 'Chào mừng Chủ hộ đến với AN GIA',
+    title: 'Chào mừng Chủ hộ đến với AN GEN',
     body: 'Bạn vừa lập sổ tay chăm sóc cho gia đình. Bấm Tiếp để đi qua từng màn hình chính: tạo hồ sơ, các tính năng trong Hồ sơ, cách chụp ảnh giấy tờ và cách mời thành viên.',
   },
   ...MAIN_CORE_STEPS,
@@ -76,7 +76,7 @@ const CO_MANAGER_STEPS: TourStep[] = [
   {
     route: 'today',
     anchor: null,
-    title: 'Chào mừng Đồng quản lý đến với AN GIA',
+    title: 'Chào mừng Đồng quản lý đến với AN GEN',
     body: 'Bạn cùng phụ trách sổ tay chăm sóc sức khỏe của gia đình. Bấm Tiếp để đi qua từng màn hình chính: tạo hồ sơ, các tính năng trong Hồ sơ, cách chụp ảnh giấy tờ và cách mời thành viên.',
   },
   ...MAIN_CORE_STEPS,
@@ -93,7 +93,7 @@ const MEMBER_STEPS: TourStep[] = [
   {
     route: 'today',
     anchor: null,
-    title: 'Chào mừng đến với AN GIA',
+    title: 'Chào mừng đến với AN GEN',
     body: 'Người thân đã mời bạn tham gia sổ tay sức khỏe gia đình. Bấm Tiếp để xem nhanh các màn hình dành cho bạn.',
   },
   {

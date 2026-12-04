@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Kịch bản precheck / offline cutover / rollback đồng thời DB + S3 cho AN GIA v1.2 trên Production (`toni`).
+# Kịch bản precheck / offline cutover / rollback đồng thời DB + S3 cho AN GEN v1.2 trên Production (`toni`).
 # Không nhúng bí mật; nạp env từ `.env` qua `.` (thay vì `docker --env-file` để tránh dính dấu nháy đơn).
 
 PROJECT_DIR="${PROJECT_DIR:-/home/toni/homelab/project/angia/angia-prod}"

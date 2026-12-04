@@ -14,7 +14,7 @@ type CheckOutcome = {
 };
 
 function parseArgs(argv: readonly string[]): CliArgs {
-  let baseUrl = 'https://angia.toniboy.io.vn';
+  let baseUrl = 'https://angen.famizi.vn';
   let expectedId: string | null = null;
 
   for (let i = 0; i < argv.length; i++) {

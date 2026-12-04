@@ -92,7 +92,7 @@ describe('Email giao dịch qua PostgreSQL, pg-boss và Mailpit thật', () => {
   it('TC-960: job mã hóa KEK_queue giải mã đúng khi gửi SMTP qua Mailpit và chặn job tráo người nhận', async () => {
     const secretMessage = {
       to: 'reset960@example.test',
-      subject: 'Đặt lại mật khẩu AN GIA',
+      subject: 'Đặt lại mật khẩu AN GEN',
       text: 'Mở https://angia.example/reset-password#token=secret_mailpit_960',
     };
     const sealedText = sealQueueMailText(TEST_WORKER_MASTER_KEYS, secretMessage);

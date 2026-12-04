@@ -29,7 +29,7 @@ export function PushDeviceCard({
             <PushToggle checked={registered} disabled={!canToggle} onToggle={onToggle} />
           </div>
           <p className="mt-1.5 text-caption text-text-secondary">
-            Bật nhận thông báo từ AN GIA. Màn hình khóa chỉ hiện{' '}
+            Bật nhận thông báo từ AN GEN. Màn hình khóa chỉ hiện{' '}
             <strong className="font-semibold text-text-primary">“Đến giờ dùng thuốc”</strong>. Chi tiết được
             xem sau khi đăng nhập và kiểm tra quyền.
           </p>

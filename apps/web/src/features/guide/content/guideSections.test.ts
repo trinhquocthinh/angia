@@ -156,7 +156,7 @@ describe('guideSectionsForRole', () => {
     expect(todayText).toContain('Đã dùng');
     expect(todayText).toContain('Hủy xác nhận');
     expect(todayText).toContain('Cài đặt thông báo');
-    expect(todayText).toContain('AN GIA');
+    expect(todayText).toContain('AN GEN');
 
     const profile = member[1]!;
     expect(profile.highlights).toHaveLength(8);

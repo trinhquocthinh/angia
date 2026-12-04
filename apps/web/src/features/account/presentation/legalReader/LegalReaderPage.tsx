@@ -10,7 +10,7 @@ import './legal-reader.css';
 import './legal-reader-article.css';
 import './legal-reader-print.css';
 
-const FALLBACK_TITLE = 'Văn bản pháp lý AN GIA';
+const FALLBACK_TITLE = 'Văn bản pháp lý AN GEN';
 
 function LegalReaderToc({ sections }: { sections: LegalSection[] }) {
   if (sections.length === 0) return null;
@@ -71,7 +71,7 @@ export function LegalReaderPage() {
   const heading = reader.document?.title ?? FALLBACK_TITLE;
 
   useEffect(() => {
-    if (typeof document !== 'undefined') document.title = `${heading} — AN GIA`;
+    if (typeof document !== 'undefined') document.title = `${heading} — AN GEN`;
   }, [heading]);
 
   return (

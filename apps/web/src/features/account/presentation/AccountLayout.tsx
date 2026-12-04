@@ -12,7 +12,7 @@ export function AccountLayout({ children, footer, back = false, admin = false }:
           </Link>
         )}
         <header className="mb-8 text-center">
-          <h1 className="text-heading-1 font-semibold">AN GIA</h1>
+          <h1 className="text-heading-1 font-semibold">AN GEN</h1>
           <p className="mt-2 text-body text-text-secondary">Sổ sức khỏe của cả nhà</p>
         </header>
         <section className="account-card rounded-[20px] border border-border bg-surface p-6 shadow-card sm:p-8">

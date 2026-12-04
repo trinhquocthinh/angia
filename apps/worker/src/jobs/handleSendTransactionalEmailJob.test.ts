@@ -32,7 +32,7 @@ describe('Xử lý email giao dịch', () => {
     });
     const secretMessage = {
       to: 'reader@example.test',
-      subject: 'Đặt lại mật khẩu AN GIA',
+      subject: 'Đặt lại mật khẩu AN GEN',
       text: 'https://angia.example/reset-password#token=secret_worker_960',
     };
     const sealedText = sealQueueMailText(TEST_WORKER_MASTER_KEYS, secretMessage);
@@ -65,12 +65,12 @@ describe('Xử lý email giao dịch', () => {
     const tokenText = 'https://angia.example/reset-password#token=leak960';
     const sealed = sealQueueMailText(TEST_WORKER_MASTER_KEYS, {
       to: 'victim@example.test',
-      subject: 'Xác minh email AN GIA',
+      subject: 'Xác minh email AN GEN',
       text: tokenText,
     });
     for (const bad of [
-      { to: 'victim@example.test', subject: 'Xác minh email AN GIA', text: tokenText },
-      { to: 'attacker@example.test', subject: 'Xác minh email AN GIA', sealedText: sealed },
+      { to: 'victim@example.test', subject: 'Xác minh email AN GEN', text: tokenText },
+      { to: 'attacker@example.test', subject: 'Xác minh email AN GEN', sealedText: sealed },
     ]) {
       const { mailer, logger, handle } = setup();
       await expect(handle({ id: 'j-bad', data: bad })).resolves.toBeUndefined();
@@ -88,14 +88,14 @@ describe('Xử lý email giao dịch', () => {
     });
     const sealed = sealQueueMailText(TEST_WORKER_MASTER_KEYS, {
       to: 'victim@example.test',
-      subject: 'Đặt lại mật khẩu AN GIA',
+      subject: 'Đặt lại mật khẩu AN GEN',
       text: 'https://angia.example/reset-password#token=retry960',
     });
     const { mailer, logger, handle } = setup(otherRing);
     await expect(
       handle({
         id: 'j-missing',
-        data: { to: 'victim@example.test', subject: 'Đặt lại mật khẩu AN GIA', sealedText: sealed },
+        data: { to: 'victim@example.test', subject: 'Đặt lại mật khẩu AN GEN', sealedText: sealed },
       }),
     ).rejects.toThrow(EncryptionKeyUnavailableError);
     expect(mailer.send).not.toHaveBeenCalled();

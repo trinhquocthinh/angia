@@ -33,13 +33,13 @@ export const memberHeaderCases = [
       await page.goto('/notifications');
       const header = page
         .locator('header')
-        .filter({ has: page.getByRole('link', { name: 'Về AN GIA', exact: true }) });
+        .filter({ has: page.getByRole('link', { name: 'Về AN GEN', exact: true }) });
       await expect(header.getByText('Thông báo thiết bị', { exact: true })).toBeVisible();
       await expect(header.locator('img[src="/logo.webp"]')).toHaveCount(0);
       await expect(header.getByRole('button', { name: 'Tài khoản', exact: true })).toBeVisible();
-      await page.getByRole('link', { name: 'Về AN GIA', exact: true }).click();
+      await page.getByRole('link', { name: 'Về AN GEN', exact: true }).click();
       await page.goto('/?view=profiles');
-      await expect(page.getByRole('link', { name: 'AN GIA', exact: true })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'AN GEN', exact: true })).toBeVisible();
     });
   },
 ];

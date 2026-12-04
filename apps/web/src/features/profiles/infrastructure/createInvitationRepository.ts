@@ -1,7 +1,7 @@
 import { apiClient } from '@src/shared/api/apiClient';
 import type { InvitationRepository } from '../application/invitationPorts';
 import { readInvitationResponse } from './readInvitationResponse';
-// SPEC-040: cần phiên AN GIA; token chỉ đi qua header, không vào path/query và không để lại referrer.
+// SPEC-040: cần phiên AN GEN; token chỉ đi qua header, không vào path/query và không để lại referrer.
 export function createInvitationRepository(client = apiClient): InvitationRepository {
   return {
     view: async (token, signal) =>

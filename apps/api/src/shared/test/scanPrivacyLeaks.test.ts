@@ -46,13 +46,13 @@ describe('TC-880: bộ quét rò rỉ dữ liệu sức khỏe và bí mật tro
       {
         from: 'no-reply@angia.example',
         to: 'nguoi.dung@example.test',
-        subject: 'Xác minh email AN GIA',
+        subject: 'Xác minh email AN GEN',
         text: 'Mở liên kết sau:\nhttps://angia.example/verify-email#token=verify-token-880\nXin cảm ơn.',
       },
       {
         from: 'no-reply@angia.example',
         to: 'nguoi.dung@example.test',
-        subject: 'Đặt lại mật khẩu AN GIA',
+        subject: 'Đặt lại mật khẩu AN GEN',
         text: 'Liên kết đặt lại:\nhttps://angia.example/reset-password#token=reset-token-880',
         html: '',
       },
@@ -147,7 +147,7 @@ describe('TC-880: bộ quét rò rỉ dữ liệu sức khỏe và bí mật tro
           {
             from: 'no-reply@angia.example',
             to: 'a@example.test',
-            subject: 'Xác minh email AN GIA',
+            subject: 'Xác minh email AN GEN',
             text: `Truy cập ${url}`,
           },
         ],
@@ -163,7 +163,7 @@ describe('TC-880: bộ quét rò rỉ dữ liệu sức khỏe và bí mật tro
         {
           from: 'no-reply@angia.example',
           to: 'a@example.test',
-          subject: 'Xác minh email AN GIA',
+          subject: 'Xác minh email AN GEN',
           text: 'https://angia.example/verify-email#token=ok',
           html: '<p>Không được gửi HTML</p>',
         },

@@ -31,7 +31,7 @@ const STEPS: GuideStep[] = [
   },
   {
     icon: 'bell',
-    title: <>Mở biểu tượng AN GIA trên Màn hình chính</>,
+    title: <>Mở biểu tượng AN GEN trên Màn hình chính</>,
     detail: 'Vào Thông báo và bật lại tại đây. Trong tab Safari, iPhone không cho trang web gửi thông báo.',
   },
 ];
@@ -42,7 +42,7 @@ export function IosInstallGuide() {
   return (
     <GuideCard
       id="ios-install-title"
-      title="Cài AN GIA lên iPhone để nhận thông báo"
+      title="Cài AN GEN lên iPhone để nhận thông báo"
       intro="Làm 4 bước sau trong Safari (cần iOS 16.4 trở lên):"
       steps={STEPS}
     />

@@ -1,5 +1,5 @@
 @font-face {
-  font-family: 'An Gia Legal Update Icons';
+  font-family: 'An Gen Legal Update Icons';
   src: url('/fonts/material-symbols/legal-update-outlined.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
@@ -78,7 +78,7 @@
   }
   .legal-update-icon-mobile {
     display: inline-block;
-    font-family: 'An Gia Legal Update Icons';
+    font-family: 'An Gen Legal Update Icons';
     font-size: 20px;
     line-height: 1;
     font-weight: 400;

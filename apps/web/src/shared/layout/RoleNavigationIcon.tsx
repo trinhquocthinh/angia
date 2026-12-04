@@ -7,7 +7,7 @@ const NAV_ICON_SRC: Record<NavigationItemId, string> = {
   household: '/icons/mobile-nav-household-3d.png',
 };
 
-// Bộ icon 3D đất sét đồng bộ bảng màu AN GIA cho thanh điều hướng di động.
+// Bộ icon 3D đất sét đồng bộ bảng màu AN GEN cho thanh điều hướng di động.
 export function RoleNavigationIcon({ id, active }: { id: NavigationItemId; active: boolean }) {
   return (
     <img

@@ -17,7 +17,7 @@ describe('tourStepsForRole', () => {
   it('TC-863: Chủ hộ có 7 bước đa màn hình, nêu đủ tính năng Hồ sơ, up ảnh che thông tin và mời thành viên', () => {
     const steps = tourStepsForRole('owner');
     expect(steps).toHaveLength(7);
-    expect(steps[0]?.title).toBe('Chào mừng Chủ hộ đến với AN GIA');
+    expect(steps[0]?.title).toBe('Chào mừng Chủ hộ đến với AN GEN');
     expect(steps.map((step) => step.route)).toEqual([
       'today',
       'today',
@@ -64,7 +64,7 @@ describe('tourStepsForRole', () => {
   it('TC-863: Đồng quản lý có 7 bước, bước 5 nêu BR-041 và bước 6 không nêu quyền Chủ hộ', () => {
     const steps = tourStepsForRole('co_manager');
     expect(steps).toHaveLength(7);
-    expect(steps[0]?.title).toBe('Chào mừng Đồng quản lý đến với AN GIA');
+    expect(steps[0]?.title).toBe('Chào mừng Đồng quản lý đến với AN GEN');
     expect(steps.map((step) => step.route)).toEqual([
       'today',
       'today',
@@ -91,7 +91,7 @@ describe('tourStepsForRole', () => {
   it('TC-863: Thành viên có 4 bước và không đi qua màn hình Giấy tờ hay Nhà của tôi', () => {
     const steps = tourStepsForRole('member');
     expect(steps).toHaveLength(4);
-    expect(steps[0]?.title).toBe('Chào mừng đến với AN GIA');
+    expect(steps[0]?.title).toBe('Chào mừng đến với AN GEN');
     expect(steps.map((step) => step.route)).toEqual(['today', 'today', 'member-profile', 'today']);
     expect(steps.map((step) => step.anchor)).toEqual([
       null,

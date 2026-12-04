@@ -8,7 +8,7 @@ export function ProfileFooter() {
     <footer className="profile-footer">
       <div className="profile-footer-content">
         <p className="profile-footer-copyright">
-          AN GIA v1.1.0 © {year} • Sổ tay sức khỏe gia đình. Bảo lưu mọi quyền.
+          AN GEN v1.1.0 © {year} • Sổ tay sức khỏe gia đình. Bảo lưu mọi quyền.
         </p>
         <div className="profile-footer-links">
           <Link to="/help">

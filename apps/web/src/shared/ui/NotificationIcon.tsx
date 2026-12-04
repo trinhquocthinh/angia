@@ -1,6 +1,6 @@
 import './notification-icon.css';
 
-// Chuông 3D đất sét đồng bộ bảng màu xanh rừng – mint – vàng ấm của AN GIA.
+// Chuông 3D đất sét đồng bộ bảng màu xanh rừng – mint – vàng ấm của AN GEN.
 export function NotificationIcon() {
   return (
     <img

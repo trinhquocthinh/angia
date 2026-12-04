@@ -77,7 +77,7 @@ export function accountEnrollmentCases(theme: string) {
     );
     await page.goto('/');
     await expect(page).toHaveURL(/\/account\/local-password$/);
-    await expect(page.getByRole('heading', { name: 'Đặt mật khẩu cho AN GIA' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Đặt mật khẩu cho AN GEN' })).toBeVisible();
     await checkAccountLayout(page);
     await expect(page.getByText('Tên đăng nhập', { exact: true })).toHaveCount(0);
     const reauth = page.waitForRequest((request) => request.url().endsWith('/api/auth/login?reauth=1'));

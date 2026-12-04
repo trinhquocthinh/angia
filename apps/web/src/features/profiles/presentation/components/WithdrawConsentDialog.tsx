@@ -26,7 +26,7 @@ export function WithdrawConsentDialog({
           Rút đồng thuận
         </h2>
         <p className="text-caption text-text-secondary">
-          Sau khi rút, AN GIA ngừng lưu thêm, ngừng nhắc thuốc và ẩn thông tin sức khỏe của hồ sơ{' '}
+          Sau khi rút, AN GEN ngừng lưu thêm, ngừng nhắc thuốc và ẩn thông tin sức khỏe của hồ sơ{' '}
           <strong className="break-words text-text-primary">{name}</strong> với mọi người trong gia đình. Dữ
           liệu đã lưu chưa bị xóa; muốn xóa hẳn, hãy nhờ người quản lý gia đình xóa hồ sơ.
         </p>

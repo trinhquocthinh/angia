@@ -103,9 +103,9 @@ export function LegalReaderHeader({
     <header className="legal-reader-header">
       <div className="legal-reader-brand-row">
         <div className="legal-reader-brand">
-          <img className="legal-reader-logo" src="/logo.webp" alt="AN GIA" width={44} height={44} />
+          <img className="legal-reader-logo" src="/logo.webp" alt="AN GEN" width={44} height={44} />
           <div>
-            <p className="legal-reader-brand-name">AN GIA</p>
+            <p className="legal-reader-brand-name">AN GEN</p>
             <p className="legal-reader-brand-sub">Sổ sức khỏe gia đình</p>
           </div>
         </div>

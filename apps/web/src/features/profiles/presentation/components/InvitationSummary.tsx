@@ -38,7 +38,7 @@ export function InvitationSummary({ view }: { view: InvitationView }) {
           <p>
             {view.inviterName ?? 'Người quản lý gia đình'} mời bạn gắn tài khoản với hồ sơ{' '}
             <strong>{view.profileName}</strong> và đồng ý lưu thông tin sức khỏe của hồ sơ vào sổ sức khỏe gia
-            đình AN GIA: đơn thuốc, kết quả xét nghiệm, chỉ số đo và lịch nhắc uống thuốc. Ảnh giấy tờ khám có
+            đình AN GEN: đơn thuốc, kết quả xét nghiệm, chỉ số đo và lịch nhắc uống thuốc. Ảnh giấy tờ khám có
             thể được gửi tới dịch vụ nhận diện tự động ở nước ngoài để trích xuất chữ, sau khi người quản lý
             gia đình đã che thông tin định danh trên ảnh.
           </p>

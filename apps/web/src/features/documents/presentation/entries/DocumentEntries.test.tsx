@@ -102,7 +102,7 @@ describe('TC-285 tab Hồ sơ & Giấy tờ khám', () => {
     const shown = panel(entry());
     expect(shown.match(/<img/g)).toHaveLength(1);
     expect(shown).toContain(`src="/api/source-documents/${entry().id}/image"`);
-    expect(shown).toContain('Đây là bản đã che. AN GIA không lưu ảnh chưa che.');
+    expect(shown).toContain('Đây là bản đã che. AN GEN không lưu ảnh chưa che.');
     expect(shown).not.toContain('<details');
     expect(shown).not.toContain('variant=');
     expect(shown).not.toContain('Dùng lại đơn này');

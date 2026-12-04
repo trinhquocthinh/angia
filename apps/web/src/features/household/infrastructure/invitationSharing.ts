@@ -16,8 +16,8 @@ export function createInvitationSharing(): InvitationSharing {
           async share(invitation: { code: string; link: string }) {
             try {
               await navigator.share({
-                title: 'Lời mời AN GIA',
-                text: `Mời bạn tham gia nhà trên AN GIA. Mã mời: ${invitation.code}.`,
+                title: 'Lời mời AN GEN',
+                text: `Mời bạn tham gia nhà trên AN GEN. Mã mời: ${invitation.code}.`,
                 url: invitation.link,
               });
               return 'shared' as const;

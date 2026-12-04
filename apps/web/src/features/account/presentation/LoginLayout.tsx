@@ -56,7 +56,7 @@ export function LoginLayout({
       </div>
       <footer className="login-footer">
         <LoginIcon name="shield" />
-        <span>AN GIA · Cùng chăm sóc, cùng an tâm</span>
+        <span>AN GEN · Cùng chăm sóc, cùng an tâm</span>
       </footer>
     </div>
   );

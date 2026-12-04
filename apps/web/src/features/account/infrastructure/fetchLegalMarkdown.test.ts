@@ -7,7 +7,7 @@ afterEach(() => {
 
 it('TC-752: tải văn bản Markdown với credentials omit, Accept text/plain và kiểm content-type', async () => {
   const mockFetch = vi.fn().mockResolvedValue(
-    new Response('# ĐIỀU KHOẢN SỬ DỤNG AN GIA', {
+    new Response('# ĐIỀU KHOẢN SỬ DỤNG AN GEN', {
       status: 200,
       headers: { 'content-type': 'text/plain; charset=utf-8' },
     }),
@@ -15,7 +15,7 @@ it('TC-752: tải văn bản Markdown với credentials omit, Accept text/plain 
   vi.stubGlobal('fetch', mockFetch);
 
   const result = await fetchLegalMarkdown('terms-v1-0.md');
-  expect(result).toEqual({ ok: true, data: '# ĐIỀU KHOẢN SỬ DỤNG AN GIA' });
+  expect(result).toEqual({ ok: true, data: '# ĐIỀU KHOẢN SỬ DỤNG AN GEN' });
   expect(mockFetch).toHaveBeenCalledWith('/legal/terms-v1-0.md', {
     credentials: 'omit',
     headers: { Accept: 'text/plain' },

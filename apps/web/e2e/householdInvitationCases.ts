@@ -127,8 +127,8 @@ export const householdInvitationCases = [
         .poll(() => page.evaluate(() => Reflect.get(window, 'invitationShares')))
         .toEqual([
           {
-            title: 'Lời mời AN GIA',
-            text: `Mời bạn tham gia nhà trên AN GIA. Mã mời: ${state.issued.code}.`,
+            title: 'Lời mời AN GEN',
+            text: `Mời bạn tham gia nhà trên AN GEN. Mã mời: ${state.issued.code}.`,
             url: state.issued.link,
           },
         ]);
@@ -151,7 +151,7 @@ export const householdInvitationCases = [
       await issue(page);
       await page.getByRole('button', { name: 'Sao chép lời mời', exact: true }).click();
       await expect(page.getByLabel('Nội dung để sao chép')).toHaveValue(
-        `Mời bạn tham gia nhà trên AN GIA. Mã mời: ${state.issued.code}.\n${state.issued.link}`,
+        `Mời bạn tham gia nhà trên AN GEN. Mã mời: ${state.issued.code}.\n${state.issued.link}`,
       );
       await expect(page.getByText('Đã sao chép lời mời.', { exact: false })).toHaveCount(0);
     });

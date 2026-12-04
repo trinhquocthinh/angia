@@ -68,7 +68,7 @@ test('TC-863: tạo nhà từ /waiting chạy đủ 7 bước tour Chủ hộ đ
 
   const popover = page.locator('.angia-tour-popover');
   await expect(popover).toBeVisible();
-  await expect(popover.locator('.driver-popover-title')).toHaveText('Chào mừng Chủ hộ đến với AN GIA');
+  await expect(popover.locator('.driver-popover-title')).toHaveText('Chào mừng Chủ hộ đến với AN GEN');
   await expectAccessibleTourPopover(popover);
 
   await expectMainTourWalkthrough(page, /\/\?view=profiles$/, true);
@@ -111,7 +111,7 @@ test('TC-863: Đồng quản lý thấy 7 bước không nêu quyền Chủ hộ
   await attachOnboardingTourRoutes(coPage, coState);
   await coPage.goto('/');
   await expect(coPage.locator('.angia-tour-popover .driver-popover-title')).toHaveText(
-    'Chào mừng Đồng quản lý đến với AN GIA',
+    'Chào mừng Đồng quản lý đến với AN GEN',
   );
   await expectMainTourWalkthrough(coPage, /\/\?view=profiles$/, false);
   await coContext.close();
@@ -127,7 +127,7 @@ test('TC-863: Đồng quản lý thấy 7 bước không nêu quyền Chủ hộ
   await linkedPage.goto('/');
   const memberPopover = linkedPage.locator('.angia-tour-popover');
   await expect(memberPopover).toBeVisible();
-  await expect(memberPopover.locator('.driver-popover-title')).toHaveText('Chào mừng đến với AN GIA');
+  await expect(memberPopover.locator('.driver-popover-title')).toHaveText('Chào mừng đến với AN GEN');
   await expect(memberPopover.locator('.driver-popover-progress-text')).toHaveText('1 / 4');
 
   await advanceStep(memberPopover, '2 / 4', 'Liều hôm nay');

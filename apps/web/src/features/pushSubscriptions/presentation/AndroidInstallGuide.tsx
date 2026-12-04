@@ -22,7 +22,7 @@ const STEPS: GuideStep[] = [
   },
   {
     icon: 'bell',
-    title: <>Mở biểu tượng AN GIA trên màn hình chính</>,
+    title: <>Mở biểu tượng AN GEN trên màn hình chính</>,
     detail: 'Từ lần sau chỉ cần nhấn biểu tượng này, không phải tìm lại đường link.',
   },
 ];
@@ -35,12 +35,12 @@ interface Props {
 // Trên Android thông báo vẫn chạy trong Chrome; cài lên màn hình chính để dễ mở lại.
 export function AndroidInstallGuide({ canPrompt, onInstall }: Props) {
   const intro = canPrompt
-    ? 'Nhấn nút dưới đây rồi chọn Cài đặt để có biểu tượng AN GIA trên màn hình chính.'
-    : 'Không bắt buộc, nhưng giúp mở AN GIA nhanh hơn. Làm 3 bước sau trong Chrome:';
+    ? 'Nhấn nút dưới đây rồi chọn Cài đặt để có biểu tượng AN GEN trên màn hình chính.'
+    : 'Không bắt buộc, nhưng giúp mở AN GEN nhanh hơn. Làm 3 bước sau trong Chrome:';
   return (
     <GuideCard
       id="android-install-title"
-      title="Cài AN GIA lên màn hình chính"
+      title="Cài AN GEN lên màn hình chính"
       intro={intro}
       steps={canPrompt ? [] : STEPS}
     >
@@ -49,7 +49,7 @@ export function AndroidInstallGuide({ canPrompt, onInstall }: Props) {
           className="mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 text-button-primary font-semibold text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
           onClick={onInstall}
         >
-          <PushIcon name="addSquare" /> Cài AN GIA lên điện thoại
+          <PushIcon name="addSquare" /> Cài AN GEN lên điện thoại
         </button>
       )}
     </GuideCard>

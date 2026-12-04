@@ -23,7 +23,7 @@ it('hiển thị thẻ Xoá tài khoản đúng mô tả, nút viền đỏ và 
   const html = renderToStaticMarkup(<AccountDeleteCard {...baseProps} />);
   expect(html).toContain('Xoá tài khoản');
   expect(html).toContain(
-    'Xoá tài khoản của bạn khỏi AN GIA. Bản ghi đồng ý pháp lý và nhật ký quản lý còn lại không chứa dữ liệu sức khoẻ.',
+    'Xoá tài khoản của bạn khỏi AN GEN. Bản ghi đồng ý pháp lý và nhật ký quản lý còn lại không chứa dữ liệu sức khoẻ.',
   );
   expect(html).toContain('Xoá tài khoản…');
   expect(html).toContain('account-shield-danger-3d.svg');

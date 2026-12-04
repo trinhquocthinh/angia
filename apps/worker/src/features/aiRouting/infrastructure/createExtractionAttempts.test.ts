@@ -123,7 +123,7 @@ describe('SPEC-041: chuẩn bị adapter theo snapshot', () => {
   });
 });
 
-it('TC-629: key OCR chưa gắn nguồn phí An Gia bị chặn trước đọc ảnh hoặc gọi AI', async () => {
+it('TC-629: key OCR chưa gắn nguồn phí An Gen bị chặn trước đọc ảnh hoặc gọi AI', async () => {
   const config = view();
   const fixture = memory();
   const network = vi.fn<typeof fetch>();

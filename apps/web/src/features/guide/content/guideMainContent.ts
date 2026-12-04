@@ -68,7 +68,7 @@ const PROFILES_SECTION: GuideSection = {
         'Bấm Thêm hồ sơ để khởi tạo hồ sơ mới, xác nhận cam kết cho hồ sơ chưa liên kết hoặc gửi đường dẫn liên kết (hiệu lực 7 ngày) để người thân tự bấm Liên kết và đồng ý.',
       screenshotSlug: 'profiles',
       screenshotLabel: 'Màn hình Hồ sơ · Danh sách thành viên cần theo dõi',
-      screenshotAlt: 'Ảnh chụp danh sách hồ sơ sức khỏe của Gia đình An Gia với nút Thêm hồ sơ',
+      screenshotAlt: 'Ảnh chụp danh sách hồ sơ sức khỏe của Gia đình An Gen với nút Thêm hồ sơ',
     },
     {
       id: 'profile-directory',

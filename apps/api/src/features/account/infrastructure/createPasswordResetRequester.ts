@@ -22,8 +22,8 @@ function buildSealedResetJob(
   const baseUrl = appBaseUrl.replace(/\/+$/, '');
   const message = transactionalEmailMessageSchema.safeParse({
     to: email,
-    subject: 'Đặt lại mật khẩu AN GIA',
-    text: `Bạn vừa yêu cầu đặt lại mật khẩu cho tài khoản AN GIA.\n\nMở liên kết sau trong 30 phút để đặt lại mật khẩu:\n${baseUrl}/reset-password#token=${token}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.`,
+    subject: 'Đặt lại mật khẩu AN GEN',
+    text: `Bạn vừa yêu cầu đặt lại mật khẩu cho tài khoản AN GEN.\n\nMở liên kết sau trong 30 phút để đặt lại mật khẩu:\n${baseUrl}/reset-password#token=${token}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.`,
   });
   if (!message.success) throw new Error('Payload email đặt lại mật khẩu không hợp lệ');
   const sealed = sendTransactionalEmailJobSchema.safeParse({
