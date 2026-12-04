@@ -42,7 +42,7 @@ describe('Tệp PDF văn bản pháp lý tĩnh', () => {
       title: 'ĐIỀU KHOẢN SỬ DỤNG AN GEN',
       version: '1.1',
       effective: '04-12-2026',
-      contact: 'hotro@angen.famizi.vn',
+      contact: 'hotroangen@famizi.vn',
       lastSection: '17. Liên hệ',
     },
     {
@@ -50,7 +50,7 @@ describe('Tệp PDF văn bản pháp lý tĩnh', () => {
       title: 'CHÍNH SÁCH QUYỀN RIÊNG TƯ AN GEN',
       version: '1.1',
       effective: '04-12-2026',
-      contact: 'hotro@angen.famizi.vn',
+      contact: 'hotroangen@famizi.vn',
       lastSection: '15. Liên hệ',
     },
   ])(

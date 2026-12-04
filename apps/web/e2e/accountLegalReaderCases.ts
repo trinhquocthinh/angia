@@ -14,9 +14,9 @@ export function accountLegalReaderCases(theme: string) {
     await expect(page.getByRole('heading', { level: 1, name: 'ĐIỀU KHOẢN SỬ DỤNG AN GEN' })).toBeVisible();
     await expect(page.getByText('Phiên bản: 1.1')).toBeVisible();
     await expect(page.getByText('Ngày có hiệu lực: 04-12-2026')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'hotro@angen.famizi.vn' }).first()).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'hotroangen@famizi.vn' }).first()).toHaveAttribute(
       'href',
-      'mailto:hotro@angen.famizi.vn',
+      'mailto:hotroangen@famizi.vn',
     );
     await expect(page.getByRole('link', { name: 'Mở bản PDF' })).toHaveAttribute(
       'href',
@@ -39,9 +39,9 @@ export function accountLegalReaderCases(theme: string) {
       page.getByRole('heading', { level: 1, name: 'CHÍNH SÁCH QUYỀN RIÊNG TƯ AN GEN' }),
     ).toBeVisible();
     await expect(page.locator('article table')).toHaveCount(4);
-    await expect(page.getByRole('link', { name: 'hotro@angen.famizi.vn' }).first()).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'hotroangen@famizi.vn' }).first()).toHaveAttribute(
       'href',
-      'mailto:hotro@angen.famizi.vn',
+      'mailto:hotroangen@famizi.vn',
     );
     await expect(page.getByRole('link', { name: 'Mở bản PDF' })).toHaveAttribute(
       'href',

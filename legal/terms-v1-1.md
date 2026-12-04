@@ -7,7 +7,7 @@ Văn bản này là thoả thuận giữa bạn và bên vận hành AN GEN về
 
 ## 1. Bên cung cấp dịch vụ
 
-QoLgroup, Safira Khang Điền, 454 Võ Chí Công, Phường Long Trường, Thủ Đức, TP Hồ Chí Minh — Thư điện tử: <hotro@angen.famizi.vn>
+QoLgroup, Safira Khang Điền, 454 Võ Chí Công, Phường Long Trường, Thủ Đức, TP Hồ Chí Minh — Thư điện tử: <hotroangen@famizi.vn>
 
 Trong văn bản này, "chúng tôi" là bên nêu trên; "bạn" là người có tài khoản AN GEN.
 
@@ -138,4 +138,4 @@ Nếu việc vận hành AN GEN được chuyển cho một bên khác, chúng t
 
 ## 17. Liên hệ
 
-QoLgroup, Safira Khang Điền, 454 Võ Chí Công, Phường Long Trường, Thủ Đức, TP Hồ Chí Minh — Thư điện tử: <hotro@angen.famizi.vn>
+QoLgroup, Safira Khang Điền, 454 Võ Chí Công, Phường Long Trường, Thủ Đức, TP Hồ Chí Minh — Thư điện tử: <hotroangen@famizi.vn>
