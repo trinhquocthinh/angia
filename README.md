@@ -63,7 +63,7 @@ flowchart LR
   subgraph External["Dịch vụ tích hợp (tùy chọn)"]
     IDP["Authentik / Google OIDC"]
     AI["OpenRouter / Woku AI<br/>+ ocr-mask"]
-    SMTP["SMTP / Brevo / Mailpit"]
+    SMTP["SMTP / Gmail / Mailpit"]
     PUSH["Web Push Services"]
   end
 

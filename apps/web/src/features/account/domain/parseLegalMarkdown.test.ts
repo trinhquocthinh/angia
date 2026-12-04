@@ -68,7 +68,7 @@ describe('Phân tích Markdown văn bản pháp lý', () => {
       '',
       'Phiên bản: 1.0',
       '',
-      'Liên hệ **AN GEN** qua <hotro@angen.famizi.vn>.',
+      'Liên hệ **AN GEN** qua <hotroangen@famizi.vn>.',
       'Không thực thi <script>alert(1)</script> hay <img src=x onerror=1> hay <javascript:alert(1)>.',
       '',
       '## 1. Mục một',
@@ -91,7 +91,7 @@ describe('Phân tích Markdown văn bản pháp lý', () => {
           { type: 'text', value: 'Liên hệ ' },
           { type: 'strong', value: 'AN GEN' },
           { type: 'text', value: ' qua ' },
-          { type: 'email', value: 'hotro@angen.famizi.vn' },
+          { type: 'email', value: 'hotroangen@famizi.vn' },
           { type: 'text', value: '.' },
         ],
         [

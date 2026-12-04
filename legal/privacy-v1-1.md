@@ -11,7 +11,7 @@ Nếu bạn không đồng ý với chính sách này, xin đừng tạo tài kh
 
 Bên kiểm soát và xử lý dữ liệu cá nhân: QoLgroup
 Địa chỉ: Safira Khang Điền, 454 Võ Chí Công, Phường Long Trường, Thủ Đức, TP Hồ Chí Minh
-Thư điện tử tiếp nhận yêu cầu về dữ liệu cá nhân: <hotro@angen.famizi.vn>
+Thư điện tử tiếp nhận yêu cầu về dữ liệu cá nhân: <hotroangen@famizi.vn>
 
 Trong văn bản này, "chúng tôi" là bên nêu trên; "bạn" là người có tài khoản AN GEN; "người có tên trong hồ sơ" là người mà một hồ sơ sức khỏe ghi nhận dữ liệu, có thể là bạn hoặc người thân của bạn.
 
@@ -115,7 +115,7 @@ Mỗi bên dưới đây chỉ nhận dữ liệu sau khi đã có hợp đồng
 | Bên nhận                                                                             | Nhận gì                                                                                                        | Để làm gì                                                 |
 | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | Dịch vụ AI nhận diện ảnh (hiện qua OpenRouter tới mô hình của Google và Moonshot AI) | Chỉ ảnh đã che định danh và yêu cầu trích xuất. Không kèm tên, mã hồ sơ, mã tài khoản hay bất kỳ định danh nào | Đọc nội dung đơn thuốc, phiếu xét nghiệm, màn hình máy đo |
-| Dịch vụ gửi thư điện tử (hiện là Brevo)                                              | Địa chỉ thư điện tử và nội dung thư giao dịch                                                                  | Gửi thư đặt lại mật khẩu, thư thông báo về tài khoản      |
+| Dịch vụ gửi thư điện tử (hiện là Gmail của Google)                                   | Địa chỉ thư điện tử và nội dung thư giao dịch                                                                  | Gửi thư đặt lại mật khẩu, thư thông báo về tài khoản      |
 | Dịch vụ thông báo đẩy của hãng trình duyệt (Google, Apple, Mozilla)                  | Địa chỉ đăng ký thông báo của thiết bị và một thông báo có nội dung chung, không nêu tên thuốc hay tên người   | Chuyển thông báo nhắc tới thiết bị của bạn                |
 | Dịch vụ lưu trữ đám mây cho bản sao lưu (hiện là Google Drive)                       | Bản sao lưu đã được mã hoá trước khi tải lên; bên lưu trữ không đọc được nội dung                              | Khôi phục dữ liệu khi có sự cố                            |
 
@@ -228,4 +228,4 @@ Chính sách này là một phần không tách rời của Điều khoản sử
 
 ## 15. Liên hệ
 
-QoLgroup, Safira Khang Điền, 454 Võ Chí Công, Phường Long Trường, Thủ Đức, TP Hồ Chí Minh — Thư điện tử: <hotro@angen.famizi.vn>
+QoLgroup, Safira Khang Điền, 454 Võ Chí Công, Phường Long Trường, Thủ Đức, TP Hồ Chí Minh — Thư điện tử: <hotroangen@famizi.vn>

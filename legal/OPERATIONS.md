@@ -17,16 +17,17 @@
 Việc owner phải làm trước khi phát hành:
 
 - Theo dõi việc hợp nhất số 115 (luật sư báo dự kiến vào 113) và ra phiên bản mới khi số đổi.
-- Ký/chấp nhận thỏa thuận xử lý dữ liệu với OpenRouter, Brevo; xác định cơ sở pháp lý cho Google Drive (tài khoản cá nhân thường không có DPA) và dịch vụ push của trình duyệt (không ký được hợp đồng riêng) — hỏi luật sư hoặc đổi nhà cung cấp.
+- Ký/chấp nhận thỏa thuận xử lý dữ liệu với OpenRouter và nhà cung cấp gửi thư (Brevo, từ 2026-12-04 là Gmail); xác định cơ sở pháp lý cho Google Drive (tài khoản cá nhân thường không có DPA) và dịch vụ push của trình duyệt (không ký được hợp đồng riêng) — hỏi luật sư hoặc đổi nhà cung cấp.
 - Lập hồ sơ đánh giá tác động chuyển dữ liệu xuyên biên giới và nộp A05.
 - Màn cam kết đồng thuận `main_attested` nên nhắc người dùng giữ chứng cứ đồng ý (đổi chuỗi UI, chưa làm).
 
 ## Bản 1.1 (2026-12-04) — đổi thương hiệu
 
-`terms-v1-1.md` và `privacy-v1-1.md` (`version: "1.1"`, `publishedAt: "2026-12-04T00:00:00.000Z"`, `material: false`) chỉ đổi tên dịch vụ AN GIA → AN GEN, thư điện tử liên hệ sang `hotro@angen.famizi.vn`, dòng phiên bản và ngày hiệu lực; không đổi quyền, nghĩa vụ hay cách xử lý dữ liệu. Vì không trọng yếu nên theo `BR-067` tài khoản đã đồng ý bản 1.0 không phải đồng ý lại; tài khoản mới đồng ý bản 1.1.
+`terms-v1-1.md` và `privacy-v1-1.md` (`version: "1.1"`, `publishedAt: "2026-12-04T00:00:00.000Z"`, `material: false`) chỉ đổi tên dịch vụ AN GIA → AN GEN, thư điện tử liên hệ sang `hotroangen@famizi.vn`, dòng phiên bản và ngày hiệu lực; không đổi quyền, nghĩa vụ hay cách xử lý dữ liệu. Vì không trọng yếu nên theo `BR-067` tài khoản đã đồng ý bản 1.0 không phải đồng ý lại; tài khoản mới đồng ý bản 1.1.
 
 - Giữ nguyên byte `terms-v1-0.md`, `privacy-v1-0.md` và hai PDF 1.0 (bằng chứng nội dung người dùng đã đồng ý). `yarn ops:legal-pdf` chỉ xuất PDF 1.1.
 - Phát hành: deploy image có hai tệp 1.1 rồi mới chạy `corepack yarn ops:legal-seed`; seed trước khi image phục vụ tệp sẽ làm `/api/legal/current` trỏ tới URL 404.
+- Trước khi seed, bản 1.1 đổi thêm: email liên hệ thành `hotroangen@famizi.vn` và bên gửi thư điện tử ở Chính sách mục 6.3 từ Brevo sang Gmail của Google (owner chuyển nhà cung cấp 2026-12-04). Chưa seed ở môi trường nào nên sửa byte được.
 - Luật sư đã xác nhận với owner (2026-12-04) rằng đổi tên dịch vụ không ảnh hưởng hiệu lực đồng ý, nên giữ `material: false`.
 
 ## Đọc văn bản trên local

@@ -8,7 +8,7 @@
 - Phiên bản hiện hành: v1.1.0 (cập nhật ngày 02/12/2026)
 - Đơn vị kiểm soát và vận hành dữ liệu: QoLgroup
 - Địa chỉ: Safira Khang Điền, 454 Võ Chí Công, Phường Long Trường, Thủ Đức, TP. Hồ Chí Minh, Việt Nam
-- Thư điện tử liên hệ: hotro@angen.famizi.vn
+- Thư điện tử liên hệ: hotroangen@famizi.vn
 - Ngôn ngữ & khu vực phục vụ: Tiếng Việt (vi-VN), Việt Nam
 - Chi phí hiện tại: Miễn phí (0 VND), không quảng cáo, không cookie theo dõi hành vi
 

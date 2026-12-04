@@ -47,7 +47,7 @@ it('TC-752: hiển thị đầy đủ tiêu đề, bảng, liên kết email, n�
         'Phiên bản: 1.0',
         'Ngày có hiệu lực: 30-11-2026',
         '',
-        'Liên hệ <hotro@angen.famizi.vn> và giữ nguyên <script>alert(1)</script>.',
+        'Liên hệ <hotroangen@famizi.vn> và giữ nguyên <script>alert(1)</script>.',
         '',
         '## 1. Bảng minh hoạ',
         '',
@@ -64,7 +64,7 @@ it('TC-752: hiển thị đầy đủ tiêu đề, bảng, liên kết email, n�
   expect(html).toContain('href="/legal-pdf/terms-v1-0.pdf"');
   expect(html).toContain('download="dieu-khoan-su-dung-an-gia-v1.0.pdf"');
   expect(html).toContain('href="/legal/terms-v1-0.md"');
-  expect(html).toContain('href="mailto:hotro@angen.famizi.vn"');
+  expect(html).toContain('href="mailto:hotroangen@famizi.vn"');
   expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
   expect(html).not.toContain('<script>');
   expect(html).toContain('<table');
