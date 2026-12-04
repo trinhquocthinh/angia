@@ -7,7 +7,7 @@ type FakeScript = {
   dataset: Record<string, string | undefined>;
 };
 
-function createFakeEnv(title = 'AN GIA') {
+function createFakeEnv(title = 'AN GEN') {
   const scripts: FakeScript[] = [];
   const win: { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void } = {};
   const env = {
@@ -36,7 +36,7 @@ describe('Nạp và gửi page_view sang Google Analytics 4', () => {
     for (const invalid of [null, '', 'UA-12345', 'G-bad']) {
       const tracker = initGoogleAnalytics(invalid, env);
       tracker.trackPageView({
-        origin: 'https://angia.toniboy.io.vn',
+        origin: 'https://angen.famizi.vn',
         pathname: '/login',
         search: '',
       });
@@ -47,7 +47,7 @@ describe('Nạp và gửi page_view sang Google Analytics 4', () => {
   });
 
   it('chèn script gtag.js đúng một lần, tắt quảng cáo/signals và gửi page_view đã làm sạch', () => {
-    const { env, scripts } = createFakeEnv('AN GIA');
+    const { env, scripts } = createFakeEnv('AN GEN');
     const first = initGoogleAnalytics('G-ABCD1234EF', env);
     initGoogleAnalytics('G-ABCD1234EF', env);
 
@@ -56,18 +56,18 @@ describe('Nạp và gửi page_view sang Google Analytics 4', () => {
     expect(scripts[0]?.src).toBe('https://www.googletagmanager.com/gtag/js?id=G-ABCD1234EF');
 
     first.trackPageView({
-      origin: 'https://angia.toniboy.io.vn',
+      origin: 'https://angen.famizi.vn',
       pathname: '/profiles/550e8400-e29b-41d4-a716-446655440000/medications',
       search: '?token=secret',
     });
     // Lặp lại cùng đường dẫn không gửi đúp page_view.
     first.trackPageView({
-      origin: 'https://angia.toniboy.io.vn',
+      origin: 'https://angen.famizi.vn',
       pathname: '/profiles/550e8400-e29b-41d4-a716-446655440000/medications',
       search: '',
     });
     first.trackPageView({
-      origin: 'https://angia.toniboy.io.vn',
+      origin: 'https://angen.famizi.vn',
       pathname: '/upload',
       search: '',
     });
@@ -76,7 +76,18 @@ describe('Nạp và gửi page_view sang Google Analytics 4', () => {
     // Mỗi phần tử trong dataLayer phải là IArguments (không phải Array thường) theo yêu cầu gtag.js.
     expect(dataLayer.every((entry) => !Array.isArray(entry) && typeof entry.length === 'number')).toBe(true);
 
-    const commands = dataLayer.map((entry) => Array.from(entry));
+    const commands = dataLayer.map((entry) => Array.from(entry)).slice(1);
+    // Từ chối lưu trữ trước mọi lệnh khác: gtag.js không đặt cookie _ga, chỉ gửi ping không cookie.
+    expect(Array.from(dataLayer[0] ?? [])).toEqual([
+      'consent',
+      'default',
+      {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      },
+    ]);
     expect(commands[0]?.[0]).toBe('js');
     expect(commands[0]?.[1]).toBeInstanceOf(Date);
     expect(commands[1]).toEqual([
@@ -94,8 +105,8 @@ describe('Nạp và gửi page_view sang Google Analytics 4', () => {
         'page_view',
         {
           page_path: '/profiles/:id/medications',
-          page_location: 'https://angia.toniboy.io.vn/profiles/:id/medications',
-          page_title: 'AN GIA',
+          page_location: 'https://angen.famizi.vn/profiles/:id/medications',
+          page_title: 'AN GEN',
         },
       ],
       [
@@ -103,8 +114,8 @@ describe('Nạp và gửi page_view sang Google Analytics 4', () => {
         'page_view',
         {
           page_path: '/upload',
-          page_location: 'https://angia.toniboy.io.vn/upload',
-          page_title: 'AN GIA',
+          page_location: 'https://angen.famizi.vn/upload',
+          page_title: 'AN GEN',
         },
       ],
     ]);
