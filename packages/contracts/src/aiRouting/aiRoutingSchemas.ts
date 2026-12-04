@@ -18,7 +18,7 @@ export const aiRoutingSettingsSchema = z
 
 export type AiRoutingSettings = z.infer<typeof aiRoutingSettingsSchema>;
 
-// Quy ước ngân sách 1:1 nằm ở chính sách An Gia; không nhận hệ số từ client.
+// Quy ước ngân sách 1:1 nằm ở chính sách An Gen; không nhận hệ số từ client.
 export const updateAiRoutingRequestSchema = z
   .strictObject({
     expectedVersion: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),

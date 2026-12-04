@@ -15,7 +15,7 @@ vi.mock('@tanstack/react-router', () => ({
 
 const session: ProfileSession = {
   account: { id: 'u-1', displayName: 'Chủ hộ', isSystemAdmin: false, healthProfileId: null },
-  family: { id: 'f-1', name: 'Nhà An Gia', isOwner: true },
+  family: { id: 'f-1', name: 'Nhà An Gen', isOwner: true },
   role: 'main',
   csrfToken: 'csrf',
   authMethod: 'local',

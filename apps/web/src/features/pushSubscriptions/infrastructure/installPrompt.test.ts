@@ -13,7 +13,7 @@ function deferred(outcome: 'accepted' | 'dismissed') {
   const prompt = vi.fn(async () => undefined);
   return Object.assign(event, { prompt, userChoice: Promise.resolve({ outcome }) });
 }
-describe('TC-372 Nút cài AN GIA một chạm trên Android', () => {
+describe('TC-372 Nút cài AN GEN một chạm trên Android', () => {
   it('chưa có beforeinstallprompt → không có nút cài', () => {
     const { store } = setup();
     expect(store.available()).toBe(false);

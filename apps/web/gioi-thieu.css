@@ -1357,7 +1357,7 @@ summary:focus-visible {
   font-weight: 700;
 }
 
-/* Bổ sung bố cục cho trang /gioi-thieu (giữ nguyên bảng màu & style AN GIA) */
+/* Bổ sung bố cục cho trang /gioi-thieu (giữ nguyên bảng màu & style AN GEN) */
 .intro-section-soft {
   background: color-mix(in srgb, var(--color-surface-container) 48%, var(--color-bg));
 }

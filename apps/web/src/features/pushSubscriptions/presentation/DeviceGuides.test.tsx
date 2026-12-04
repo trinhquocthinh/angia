@@ -15,19 +15,19 @@ describe('TC-373 Hướng dẫn cài đặt và mở lại thông báo', () => {
   it('Android có lời mời cài → nút cài một chạm', () => {
     const html = renderToStaticMarkup(<AndroidInstallGuide canPrompt onInstall={() => undefined} />);
     expect(html).toContain('<button');
-    expect(html).toContain('Cài AN GIA lên điện thoại');
+    expect(html).toContain('Cài AN GEN lên điện thoại');
     expect(steps(html)).toBe(0);
   });
   it('Android chưa có lời mời → các bước cài qua menu ⋮', () => {
     const html = renderToStaticMarkup(<AndroidInstallGuide canPrompt={false} onInstall={() => undefined} />);
     expect(html).not.toContain('<button');
-    for (const text of ['⋮', 'Thêm vào màn hình chính', 'Cài đặt ứng dụng', 'biểu tượng AN GIA'])
+    for (const text of ['⋮', 'Thêm vào màn hình chính', 'Cài đặt ứng dụng', 'biểu tượng AN GEN'])
       expect(html).toContain(text);
     expect(steps(html)).toBe(3);
   });
   it('đã chặn trên iPhone → mở lại trong Cài đặt của máy', () => {
     const html = renderToStaticMarkup(<DeviceGuide guide="unblock-ios" installPrompt={prompt} />);
-    for (const text of ['Cài đặt', 'Thông báo', 'AN GIA', 'Cho phép thông báo']) expect(html).toContain(text);
+    for (const text of ['Cài đặt', 'Thông báo', 'AN GEN', 'Cho phép thông báo']) expect(html).toContain(text);
   });
   it('đã chặn trên Android → mở lại trong thông tin ứng dụng hoặc quyền của trang', () => {
     const html = renderToStaticMarkup(<DeviceGuide guide="unblock-android" installPrompt={prompt} />);

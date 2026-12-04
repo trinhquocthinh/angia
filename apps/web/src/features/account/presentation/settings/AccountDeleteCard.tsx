@@ -30,7 +30,7 @@ export function AccountDeleteCard(props: Props) {
         </h2>
       </div>
       <p className="account-card-copy">
-        Xoá tài khoản của bạn khỏi AN GIA. Bản ghi đồng ý pháp lý và nhật ký quản lý còn lại không chứa dữ
+        Xoá tài khoản của bạn khỏi AN GEN. Bản ghi đồng ý pháp lý và nhật ký quản lý còn lại không chứa dữ
         liệu sức khoẻ.
       </p>
       <div className="account-delete-card-footer">

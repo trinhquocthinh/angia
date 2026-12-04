@@ -1,6 +1,6 @@
 # Icon 3D menu tài khoản và thông báo
 
-Nguồn: Stitch **Project An Gia**, project `12209147960511107004`, owner yêu cầu ngày 2026-11-25.
+Nguồn: Stitch **Project An Gen**, project `12209147960511107004`, owner yêu cầu ngày 2026-11-25.
 Các màn nguồn là `IMAGE`, không có HTML/code export. URL ảnh hosted cần xác thực;
 đã lấy qua connector Stitch sau khi `curl -L` trực tiếp trả 401.
 

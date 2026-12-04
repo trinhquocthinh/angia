@@ -129,7 +129,7 @@ describe('SPEC-085: đổi và xác minh email qua HTTP/PostgreSQL', () => {
     expect(queued).toHaveLength(1);
     expect(queued[0].data).toEqual({
       to: `${accountId}@example.com`,
-      subject: 'Xác minh email AN GIA',
+      subject: 'Xác minh email AN GEN',
       sealedText: expect.stringMatching(/^qmail1\.k1\.[A-Za-z0-9_-]{38,}$/),
     });
     expect(JSON.stringify(queued[0].data)).not.toContain('#token=');

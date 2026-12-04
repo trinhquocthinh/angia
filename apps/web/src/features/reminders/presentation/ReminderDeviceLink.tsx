@@ -33,7 +33,7 @@ export function ReminderDeviceLink() {
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2 text-caption">
-              <span className="font-bold text-accent">AN GIA</span>
+              <span className="font-bold text-accent">AN GEN</span>
               <span className="text-text-secondary">Bây giờ</span>
             </div>
             <p className="mt-0.5 text-body font-semibold text-text-primary">Đến giờ dùng thuốc</p>

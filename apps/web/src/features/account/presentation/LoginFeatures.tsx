@@ -17,7 +17,7 @@ const features = [
 
 export function LoginFeatures({ clayIcons = false }: { clayIcons?: boolean }) {
   return (
-    <ul className="login-features" aria-label="Tiện ích AN GIA">
+    <ul className="login-features" aria-label="Tiện ích AN GEN">
       {features.map(({ icon, title, description }) => (
         <li key={icon} className={`login-feature login-feature-${icon}`}>
           <span className="login-feature-icon">

@@ -14,10 +14,10 @@ const IOS_STEPS: GuideStep[] = [
     icon: 'bell',
     title: (
       <>
-        Chọn <strong>Thông báo</strong> → <strong>AN GIA</strong>
+        Chọn <strong>Thông báo</strong> → <strong>AN GEN</strong>
       </>
     ),
-    detail: 'Kéo xuống danh sách ứng dụng để tìm AN GIA.',
+    detail: 'Kéo xuống danh sách ứng dụng để tìm AN GEN.',
   },
   {
     icon: 'check',
@@ -26,7 +26,7 @@ const IOS_STEPS: GuideStep[] = [
         Bật <strong>Cho phép thông báo</strong>
       </>
     ),
-    detail: 'Quay lại AN GIA và nhấn Bật thông báo.',
+    detail: 'Quay lại AN GEN và nhấn Bật thông báo.',
   },
 ];
 
@@ -35,7 +35,7 @@ const ANDROID_STEPS: GuideStep[] = [
     icon: 'settings',
     title: (
       <>
-        Nhấn giữ biểu tượng AN GIA → <strong>Thông tin ứng dụng</strong>
+        Nhấn giữ biểu tượng AN GEN → <strong>Thông tin ứng dụng</strong>
       </>
     ),
     detail: 'Nếu đang mở trong tab Chrome: nhấn biểu tượng bên trái thanh địa chỉ → Quyền.',
@@ -51,7 +51,7 @@ const ANDROID_STEPS: GuideStep[] = [
   },
   {
     icon: 'check',
-    title: <>Quay lại AN GIA và nhấn Bật thông báo</>,
+    title: <>Quay lại AN GEN và nhấn Bật thông báo</>,
     detail: 'Sau đó nhấn Gửi thông báo thử để kiểm tra.',
   },
 ];

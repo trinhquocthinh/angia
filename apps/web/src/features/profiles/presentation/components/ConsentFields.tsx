@@ -30,8 +30,8 @@ export function ConsentFields({ mode, draft, profileName, onChange }: Props) {
       </label>
       <p id={`${id}-notice`} className="mt-2 pl-8 text-caption text-text-secondary">
         {mode === 'self'
-          ? 'Tôi đồng ý cho AN GIA lưu thông tin sức khỏe của tôi.'
-          : 'Tôi đã hỏi ý kiến và được chính người này (hoặc người giám hộ hợp pháp) đồng ý cho AN GIA lưu thông tin sức khỏe của họ. Tôi chịu trách nhiệm về xác nhận này.'}
+          ? 'Tôi đồng ý cho AN GEN lưu thông tin sức khỏe của tôi.'
+          : 'Tôi đã hỏi ý kiến và được chính người này (hoặc người giám hộ hợp pháp) đồng ý cho AN GEN lưu thông tin sức khỏe của họ. Tôi chịu trách nhiệm về xác nhận này.'}
       </p>
       {mode === 'attestation' && (
         <ConsentIdentityFields id={id} draft={draft} profileName={profileName} onChange={onChange} />

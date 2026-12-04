@@ -91,7 +91,7 @@ const render = (data: VisitSummary = summary) => renderToStaticMarkup(<SummarySh
 describe('Bản tóm tắt đi khám A4 (Design v0.1 §7, E6-S1-T2)', () => {
   it('TC-093 — đầu trang tên + tuổi, khoảng dữ liệu; chân trang dòng miễn trừ + ngày tạo (BR-035)', () => {
     const html = render();
-    expect(html).toContain('AN GIA · TÓM TẮT SỨC KHỎE');
+    expect(html).toContain('AN GEN · TÓM TẮT SỨC KHỎE');
     expect(html).toContain('Mẹ · 72 tuổi');
     expect(html).toContain('05/07/2026 – 05/10/2026');
     expect(html).toContain('Tài liệu tổng hợp từ gia đình, không phải chỉ định y khoa.');

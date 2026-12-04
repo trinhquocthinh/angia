@@ -62,7 +62,7 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
     slug: 'household',
     path: '/family/home',
     role: 'owner',
-    waitForText: 'Gia đình An Gia',
+    waitForText: 'Gia đình An Gen',
   },
   {
     slug: 'my-profile',

@@ -51,7 +51,7 @@ describe('TC-383 — hộp thoại rút đồng thuận', () => {
     );
     const text = html.replace(/<[^>]+>/g, '');
     expect(text).toContain(
-      'Sau khi rút, AN GIA ngừng lưu thêm, ngừng nhắc thuốc và ẩn thông tin sức khỏe của hồ sơ Mẹ với mọi người trong gia đình. Dữ liệu đã lưu chưa bị xóa; muốn xóa hẳn, hãy nhờ người quản lý gia đình xóa hồ sơ.',
+      'Sau khi rút, AN GEN ngừng lưu thêm, ngừng nhắc thuốc và ẩn thông tin sức khỏe của hồ sơ Mẹ với mọi người trong gia đình. Dữ liệu đã lưu chưa bị xóa; muốn xóa hẳn, hãy nhờ người quản lý gia đình xóa hồ sơ.',
     );
     expect(html).toContain('>Rút đồng thuận</button>');
     expect(html).toContain('>Giữ nguyên</button>');

@@ -30,10 +30,9 @@ function toSwitchLinks(legal: CurrentLegal): LegalSwitchLinks | null {
 }
 
 function fallbackSwitchLinks(file: string | null): LegalSwitchLinks | null {
-  if (file === 'terms-v1-0.md' || file === 'privacy-v1-0.md') {
-    return { termsFile: 'terms-v1-0.md', privacyFile: 'privacy-v1-0.md' };
-  }
-  return null;
+  // Giữ cặp liên kết theo đúng phiên bản đang đọc (1.0 người dùng đã đồng ý, 1.1 hiện hành).
+  const version = /^(?:terms|privacy)-(v1-[01])\.md$/.exec(file ?? '')?.[1];
+  return version ? { termsFile: `terms-${version}.md`, privacyFile: `privacy-${version}.md` } : null;
 }
 
 function failureSnapshot(file: string | null, failure: AccountFailure): ReaderSnapshot {

@@ -1,14 +1,14 @@
-# AN GIA — Sổ sức khỏe cho cả gia đình
+# AN GEN — Sổ sức khỏe cho cả gia đình
 
-> AN GIA là ứng dụng web sổ sức khỏe gia đình dành cho người dùng tại Việt Nam, giúp biến tờ đơn thuốc giấy (kể cả đơn khám tư, ngoài BHYT) thành lịch nhắc dùng thuốc theo buổi và lưu trữ chỉ số sức khỏe cho nhiều thế hệ trên cùng một không gian nhà cô lập dữ liệu. Khẩu hiệu: “Chăm chút từng thói quen, chở che từng thế hệ.”
+> AN GEN là ứng dụng web sổ sức khỏe gia đình dành cho người dùng tại Việt Nam, giúp biến tờ đơn thuốc giấy (kể cả đơn khám tư, ngoài BHYT) thành lịch nhắc dùng thuốc theo buổi và lưu trữ chỉ số sức khỏe cho nhiều thế hệ trên cùng một không gian nhà cô lập dữ liệu. Khẩu hiệu: “Chăm chút từng thói quen, chở che từng thế hệ.”
 
 ## Thông tin tổng quan
 
-- Tên sản phẩm: AN GIA
+- Tên sản phẩm: AN GEN
 - Phiên bản hiện hành: v1.1.0 (cập nhật ngày 02/12/2026)
 - Đơn vị kiểm soát và vận hành dữ liệu: QoLgroup
 - Địa chỉ: Safira Khang Điền, 454 Võ Chí Công, Phường Long Trường, Thủ Đức, TP. Hồ Chí Minh, Việt Nam
-- Thư điện tử liên hệ: koolmaster1408@gmail.com
+- Thư điện tử liên hệ: hotro@angen.famizi.vn
 - Ngôn ngữ & khu vực phục vụ: Tiếng Việt (vi-VN), Việt Nam
 - Chi phí hiện tại: Miễn phí (0 VND), không quảng cáo, không cookie theo dõi hành vi
 
@@ -41,7 +41,7 @@ Ngoài ra, mỗi hồ sơ hỗ trợ kết xuất **Bản tóm tắt đi khám k
 ## Định vị bổ sung cùng Sổ sức khỏe điện tử VNeID
 
 - **VNeID** là sổ hồ sơ chính thức của Nhà nước, lưu lượt khám và đơn thuốc liên thông qua Bảo hiểm Y tế (BHYT).
-- **AN GIA** bổ sung cho nhu cầu chăm sóc hằng ngày của gia đình Việt: đọc và lưu cả đơn thuốc giấy ở phòng khám tư / khám dịch vụ ngoài BHYT, nhắc liều theo từng buổi cho ông bà và trẻ nhỏ, cho phép nhiều người thân cùng chăm sóc trên tài khoản riêng nhưng vẫn tách bạch quyền xem.
+- **AN GEN** bổ sung cho nhu cầu chăm sóc hằng ngày của gia đình Việt: đọc và lưu cả đơn thuốc giấy ở phòng khám tư / khám dịch vụ ngoài BHYT, nhắc liều theo từng buổi cho ông bà và trẻ nhỏ, cho phép nhiều người thân cùng chăm sóc trên tài khoản riêng nhưng vẫn tách bạch quyền xem.
 
 ## Quyền riêng tư & Căn cứ pháp lý Việt Nam
 
@@ -52,17 +52,17 @@ Ngoài ra, mỗi hồ sơ hỗ trợ kết xuất **Bản tóm tắt đi khám k
 
 ## Ranh giới y khoa trung lập (BR-033)
 
-- AN GIA là sổ ghi chép sức khỏe gia đình, **không phải** dịch vụ khám bệnh, chữa bệnh.
+- AN GEN là sổ ghi chép sức khỏe gia đình, **không phải** dịch vụ khám bệnh, chữa bệnh.
 - Ứng dụng chỉ lưu trữ và hiển thị trung thực các con số, đơn thuốc và chứng từ do gia đình ghi nhận; không đánh giá, không xếp loại chỉ số hay đưa ra lời khuyên y khoa và không thay thế ý kiến của bác sĩ, dược sĩ.
 - Kết quả đọc ảnh từ AI chỉ là bản nháp và bắt buộc được Chủ hộ hoặc Đồng quản lý đối chiếu với giấy gốc trước khi lưu.
 - Không dùng cho tình huống cấp cứu; khi khẩn cấp, hãy gọi **115** hoặc đến cơ sở y tế gần nhất.
 
 ## Liên kết công khai
 
-- Trang giới thiệu: https://angia.toniboy.io.vn/gioi-thieu
-- Tạo tài khoản: https://angia.toniboy.io.vn/register
-- Đăng nhập: https://angia.toniboy.io.vn/login
-- Điều khoản sử dụng (Markdown): https://angia.toniboy.io.vn/legal/terms-v1-0.md
-- Chính sách quyền riêng tư (Markdown): https://angia.toniboy.io.vn/legal/privacy-v1-0.md
-- Điều khoản sử dụng (PDF): https://angia.toniboy.io.vn/legal-pdf/terms-v1-0.pdf
-- Chính sách quyền riêng tư (PDF): https://angia.toniboy.io.vn/legal-pdf/privacy-v1-0.pdf
+- Trang giới thiệu: https://angen.famizi.vn/gioi-thieu
+- Tạo tài khoản: https://angen.famizi.vn/register
+- Đăng nhập: https://angen.famizi.vn/login
+- Điều khoản sử dụng (Markdown): https://angen.famizi.vn/legal/terms-v1-1.md
+- Chính sách quyền riêng tư (Markdown): https://angen.famizi.vn/legal/privacy-v1-1.md
+- Điều khoản sử dụng (PDF): https://angen.famizi.vn/legal-pdf/terms-v1-1.pdf
+- Chính sách quyền riêng tư (PDF): https://angen.famizi.vn/legal-pdf/privacy-v1-1.pdf

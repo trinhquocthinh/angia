@@ -40,7 +40,7 @@ describe('TC-449 — form sửa hồ sơ và dải nhắc', () => {
   });
   it('dải nhắc có nút Bổ sung để mở cùng hộp thoại', () => {
     const html = renderToStaticMarkup(<BirthYearReminder onEdit={() => undefined} />);
-    expect(html).toContain('Bổ sung năm sinh để AN GIA hiển thị đúng mục theo độ tuổi.');
+    expect(html).toContain('Bổ sung năm sinh để AN GEN hiển thị đúng mục theo độ tuổi.');
     expect(html).toContain('type="button"');
     expect(html).toContain('Bổ sung</button>');
   });

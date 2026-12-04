@@ -15,9 +15,9 @@ self.addEventListener('push', (event) => {
   const test = payload.type === 'test';
   const revisit = payload.type === 'revisit-reminder';
   event.waitUntil(
-    self.registration.showNotification('AN GIA', {
+    self.registration.showNotification('AN GEN', {
       body: test
-        ? 'Đây là thông báo thử từ AN GIA.'
+        ? 'Đây là thông báo thử từ AN GEN.'
         : revisit
           ? 'Sắp đến lịch tái khám'
           : 'Đến giờ dùng thuốc',

@@ -2,6 +2,14 @@ import { type AnalyticsLocationInput, sanitizeAnalyticsLocation } from './saniti
 
 const GA_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]{4,20}$/;
 
+// Không đặt cookie _ga khi chưa có cơ chế xin đồng ý; GA4 chỉ nhận ping không cookie.
+const CONSENT_DENIED = {
+  analytics_storage: 'denied',
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
+} as const;
+
 type ScriptNodeLike = {
   async: boolean;
   src: string;
@@ -65,6 +73,7 @@ export function initGoogleAnalytics<TScript extends ScriptNodeLike = HTMLScriptE
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
     script.dataset.angiaGa = 'true';
+    gtag('consent', 'default', CONSENT_DENIED);
     runtime.doc.head.appendChild(script);
 
     gtag('js', new Date());

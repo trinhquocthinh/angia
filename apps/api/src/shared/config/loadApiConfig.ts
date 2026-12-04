@@ -25,7 +25,7 @@ const apiEnvSchema = z.object({
   OIDC_CLIENT_ID: z.string().min(1),
   OIDC_CLIENT_SECRET: z.string().min(1),
   OIDC_REDIRECT_URI: z.string().url(),
-  // Google OIDC trực tiếp tại API AN GIA; để trống cả 3 biến CLIENT_ID/SECRET/REDIRECT_URI = chưa bật.
+  // Google OIDC trực tiếp tại API AN GEN; để trống cả 3 biến CLIENT_ID/SECRET/REDIRECT_URI = chưa bật.
   GOOGLE_ISSUER_URL: z.string().url().default('https://accounts.google.com'),
   GOOGLE_CLIENT_ID: z.string().default(''),
   GOOGLE_CLIENT_SECRET: z.string().default(''),

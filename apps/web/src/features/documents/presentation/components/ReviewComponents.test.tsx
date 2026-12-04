@@ -23,7 +23,7 @@ describe('TC-435 màn duyệt chỉ hiện bản đã che', () => {
   it('khung ảnh dùng route ảnh duy nhất, không có link "Mở ảnh gốc"', () => {
     const html = renderToStaticMarkup(<DocumentImagePanel document={document()} />);
     expect(html).toContain('/api/source-documents/doc-1/image"');
-    expect(html).toContain('Đây là bản đã che. AN GIA không lưu ảnh chưa che.');
+    expect(html).toContain('Đây là bản đã che. AN GEN không lưu ảnh chưa che.');
     expect(html).toContain('Xem toàn màn hình');
     expect(html).not.toMatch(/AI OCR|đầu cuối|chuẩn y khoa/);
     expect(html).not.toContain('Mở ảnh gốc');

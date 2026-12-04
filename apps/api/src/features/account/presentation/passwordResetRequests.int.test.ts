@@ -40,7 +40,7 @@ describe('SPEC-063: yêu cầu đặt lại qua email HTTP/PostgreSQL', () => {
     t.setNow();
     expect(job.data).toEqual({
       to: verified.email,
-      subject: 'Đặt lại mật khẩu AN GIA',
+      subject: 'Đặt lại mật khẩu AN GEN',
       sealedText: expect.stringMatching(/^qmail1\.k1\.[A-Za-z0-9_-]{38,}$/),
     });
     expect(JSON.stringify(job.data)).not.toContain('#token=');

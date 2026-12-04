@@ -14,7 +14,7 @@ function resolveGoogleDisplayName(claims: IdentityClaims, emailNormalized: strin
   const fromName = claims.name?.trim();
   if (fromName) return fromName.slice(0, 80);
   const localPart = emailNormalized.split('@')[0]?.trim();
-  return (localPart || 'Thành viên AN GIA').slice(0, 80);
+  return (localPart || 'Thành viên AN GEN').slice(0, 80);
 }
 
 export async function authenticateGoogleCallback(

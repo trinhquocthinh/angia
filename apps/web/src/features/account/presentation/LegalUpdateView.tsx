@@ -36,7 +36,7 @@ export function LegalUpdateView({ legal, loading, token, busy, error, onSubmit }
       </div>
       <div className="legal-update-copy">
         <p>Chúng tôi cập nhật cách lưu và xử lý dữ liệu sức khỏe của gia đình.</p>
-        <p>Bạn cần đồng ý bản mới để tiếp tục dùng AN GIA.</p>
+        <p>Bạn cần đồng ý bản mới để tiếp tục dùng AN GEN.</p>
       </div>
       <div className="legal-update-documents">
         {legal && (

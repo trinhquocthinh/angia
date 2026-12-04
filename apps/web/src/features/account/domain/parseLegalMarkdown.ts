@@ -21,7 +21,7 @@ export type LegalDocumentAst = {
   blocks: LegalBlock[];
 };
 
-const DEFAULT_TITLE = 'Văn bản pháp lý AN GIA';
+const DEFAULT_TITLE = 'Văn bản pháp lý AN GEN';
 const DRAFT_PREFIX = 'BẢN NHÁP CHƯA ĐƯỢC LUẬT SƯ DUYỆT';
 const METADATA_PATTERN = /^(Phiên bản|Ngày có hiệu lực):\s*.+$/;
 const EMAIL_TOKEN_PATTERN = /^<([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})>/;

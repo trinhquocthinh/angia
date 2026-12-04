@@ -42,7 +42,7 @@ function setup() {
   return { api, events, intents };
 }
 describe('Bật/tắt Web Push trên trình duyệt', () => {
-  it('TC-348: xin quyền trước, tự gửi đăng ký về AN GIA', async () => {
+  it('TC-348: xin quyền trước, tự gửi đăng ký về AN GEN', async () => {
     const { api, events, intents } = setup();
     await enableBrowserPush(api, 'public', 'csrf');
     expect(events).toEqual(['permission', 'register']);

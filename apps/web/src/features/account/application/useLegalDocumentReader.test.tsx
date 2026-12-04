@@ -93,7 +93,7 @@ it('TC-752: có ?file hợp lệ thì tải thẳng Markdown và vẫn hiển th
   const fetchCurrentLegal = vi.fn<FetchCurrentLegal>().mockResolvedValue({ ok: false, code: 'NETWORK' });
   const fetchLegalMarkdown = vi
     .fn<FetchLegalMarkdown>()
-    .mockResolvedValue({ ok: true, data: '# ĐIỀU KHOẢN SỬ DỤNG AN GIA\n\nPhiên bản: 1.0\n\nNội dung.' });
+    .mockResolvedValue({ ok: true, data: '# ĐIỀU KHOẢN SỬ DỤNG AN GEN\n\nPhiên bản: 1.0\n\nNội dung.' });
 
   const mounted = mount({ fileParam: 'terms-v1-0.md', fetchCurrentLegal, fetchLegalMarkdown });
   await flushMicrotasks();
@@ -102,7 +102,7 @@ it('TC-752: có ?file hợp lệ thì tải thẳng Markdown và vẫn hiển th
   expect(fetchLegalMarkdown).toHaveBeenCalledWith('terms-v1-0.md');
   expect(ready.status).toBe('ready');
   expect(ready.file).toBe('terms-v1-0.md');
-  expect(ready.document?.title).toBe('ĐIỀU KHOẢN SỬ DỤNG AN GIA');
+  expect(ready.document?.title).toBe('ĐIỀU KHOẢN SỬ DỤNG AN GEN');
   expect(ready.pdf).toEqual({
     href: '/legal-pdf/terms-v1-0.pdf',
     downloadName: 'dieu-khoan-su-dung-an-gia-v1.0.pdf',
@@ -113,7 +113,7 @@ it('TC-752: không có ?file thì đọc /api/legal/current rồi mở bản ter
   const fetchCurrentLegal = vi.fn<FetchCurrentLegal>().mockResolvedValue({ ok: true, data: sampleLegal });
   const fetchLegalMarkdown = vi
     .fn<FetchLegalMarkdown>()
-    .mockResolvedValue({ ok: true, data: '# CHÍNH SÁCH QUYỀN RIÊNG TƯ AN GIA\n\nNội dung.' });
+    .mockResolvedValue({ ok: true, data: '# CHÍNH SÁCH QUYỀN RIÊNG TƯ AN GEN\n\nNội dung.' });
 
   const mounted = mount({
     fileParam: undefined,
@@ -148,12 +148,27 @@ it('TC-752: ?file không hợp lệ trả trạng thái invalid và không gọi
   });
 });
 
+it('TC-752: không tải được bản hiện hành thì liên kết chuyển văn bản giữ đúng phiên bản 1.1 đang đọc', async () => {
+  const fetchCurrentLegal = vi.fn<FetchCurrentLegal>().mockResolvedValue({ ok: false, code: 'NETWORK' });
+  const fetchLegalMarkdown = vi
+    .fn<FetchLegalMarkdown>()
+    .mockResolvedValue({ ok: true, data: '# CHÍNH SÁCH QUYỀN RIÊNG TƯ AN GEN\n\nĐã tải.' });
+
+  const mounted = mount({ fileParam: 'privacy-v1-1.md', fetchCurrentLegal, fetchLegalMarkdown });
+  await flushMicrotasks();
+
+  expect(mounted.rerender().switchLinks).toEqual({
+    termsFile: 'terms-v1-1.md',
+    privacyFile: 'privacy-v1-1.md',
+  });
+});
+
 it('TC-752: 404 báo không tìm thấy và lỗi mạng hỗ trợ thử lại', async () => {
   const fetchCurrentLegal = vi.fn<FetchCurrentLegal>().mockResolvedValue({ ok: false, code: 'NETWORK' });
   const fetchLegalMarkdown = vi
     .fn<FetchLegalMarkdown>()
     .mockResolvedValueOnce({ ok: false, code: 'ERR_NOT_FOUND', status: 404 })
-    .mockResolvedValueOnce({ ok: true, data: '# ĐIỀU KHOẢN SỬ DỤNG AN GIA\n\nĐã tải.' });
+    .mockResolvedValueOnce({ ok: true, data: '# ĐIỀU KHOẢN SỬ DỤNG AN GEN\n\nĐã tải.' });
 
   const mounted = mount({ fileParam: 'missing.md', fetchCurrentLegal, fetchLegalMarkdown });
   await flushMicrotasks();

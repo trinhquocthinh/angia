@@ -12,7 +12,7 @@ describe('queueMailCrypto (TC-960 / SPEC-088)', () => {
     const ring = loadHealthMasterKeys({ masterKeysEnv: `k1:${key1}` });
     const message = {
       to: 'reader@example.test',
-      subject: 'Đặt lại mật khẩu AN GIA',
+      subject: 'Đặt lại mật khẩu AN GEN',
       text: 'Mở https://angia.example/reset-password#token=secret_token_960',
     };
 
@@ -34,7 +34,7 @@ describe('queueMailCrypto (TC-960 / SPEC-088)', () => {
     const rotated = loadHealthMasterKeys({ masterKeysEnv: `k2:${key2},k1:${key1}` });
     const message = {
       to: 'reader@example.test',
-      subject: 'Xác minh email AN GIA',
+      subject: 'Xác minh email AN GEN',
       text: 'https://angia.example/verify-email#token=abc123',
     };
 
@@ -63,19 +63,19 @@ describe('queueMailCrypto (TC-960 / SPEC-088)', () => {
     const ring = loadHealthMasterKeys({ masterKeysEnv: `k1:${key1}` });
     const sealedText = sealQueueMailText(ring, {
       to: 'victim@example.test',
-      subject: 'Đặt lại mật khẩu AN GIA',
+      subject: 'Đặt lại mật khẩu AN GEN',
       text: 'https://angia.example/reset-password#token=topsecret960',
     });
 
     for (const tampered of [
-      { to: 'attacker@example.test', subject: 'Đặt lại mật khẩu AN GIA', sealedText },
+      { to: 'attacker@example.test', subject: 'Đặt lại mật khẩu AN GEN', sealedText },
       { to: 'victim@example.test', subject: 'Chủ đề khác', sealedText },
       {
         to: 'victim@example.test',
-        subject: 'Đặt lại mật khẩu AN GIA',
+        subject: 'Đặt lại mật khẩu AN GEN',
         sealedText: `${sealedText.slice(0, -1)}${sealedText.endsWith('A') ? 'B' : 'A'}`,
       },
-      { to: 'victim@example.test', subject: 'Đặt lại mật khẩu AN GIA', sealedText: 'qmail1.k1.invalid' },
+      { to: 'victim@example.test', subject: 'Đặt lại mật khẩu AN GEN', sealedText: 'qmail1.k1.invalid' },
     ]) {
       try {
         openQueueMailText(ring, tampered);
@@ -93,7 +93,7 @@ describe('queueMailCrypto (TC-960 / SPEC-088)', () => {
     expect(() =>
       openQueueMailText(otherRing, {
         to: 'victim@example.test',
-        subject: 'Đặt lại mật khẩu AN GIA',
+        subject: 'Đặt lại mật khẩu AN GEN',
         sealedText,
       }),
     ).toThrow(EncryptionKeyUnavailableError);

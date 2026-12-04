@@ -17,7 +17,7 @@ export function AccountMenuIdentity({
       <div className="account-menu-person">
         <strong>{session.account.displayName}</strong>
         <span title={session.emailStatus?.email ?? undefined}>
-          {session.emailStatus?.email ?? 'Tài khoản AN GIA'}
+          {session.emailStatus?.email ?? 'Tài khoản AN GEN'}
         </span>
       </div>
       <span className="account-menu-role">

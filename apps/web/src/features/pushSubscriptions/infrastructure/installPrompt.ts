@@ -12,7 +12,7 @@ export interface InstallPrompt {
 }
 
 // Chrome/Edge/Samsung Internet trên Android bắn `beforeinstallprompt` khi trang đủ điều kiện cài.
-// Giữ sự kiện lại để nút "Cài AN GIA" mở hộp thoại hệ thống; iOS không có sự kiện này.
+// Giữ sự kiện lại để nút "Cài AN GEN" mở hộp thoại hệ thống; iOS không có sự kiện này.
 export function createInstallPrompt(target: EventTarget): InstallPrompt {
   let deferred: BeforeInstallPromptEvent | null = null;
   const listeners = new Set<() => void>();

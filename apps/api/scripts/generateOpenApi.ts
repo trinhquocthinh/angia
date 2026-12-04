@@ -7,7 +7,7 @@ const app = createStubApp();
 
 const document = app.getOpenAPI31Document({
   openapi: '3.1.0',
-  info: { title: 'An Gia API', version: '0.1.0' },
+  info: { title: 'An Gen API', version: '0.1.0' },
 });
 
 // Middleware áp dụng trước mọi validator JSON; khai báo cùng lỗi 413 trên hợp đồng sinh ra.

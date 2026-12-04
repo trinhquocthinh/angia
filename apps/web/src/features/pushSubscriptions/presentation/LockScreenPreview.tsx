@@ -1,7 +1,7 @@
 import { PushClayIcon } from './PushClayIcon';
 import { PushIcon } from './PushIcon';
 
-// Mô phỏng đúng nội dung public/sw.js gửi ra: tiêu đề "AN GIA", nội dung "Đến giờ dùng thuốc", không kèm chi tiết.
+// Mô phỏng đúng nội dung public/sw.js gửi ra: tiêu đề "AN GEN", nội dung "Đến giờ dùng thuốc", không kèm chi tiết.
 export function LockScreenPreview() {
   return (
     <section className="push-bento-card p-5 lg:p-6">
@@ -32,7 +32,7 @@ export function LockScreenPreview() {
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2 text-caption">
-              <span className="font-bold text-accent">AN GIA</span>
+              <span className="font-bold text-accent">AN GEN</span>
               <span className="text-text-secondary">Bây giờ</span>
             </div>
             <p className="mt-0.5 text-body font-semibold text-text-primary">Đến giờ dùng thuốc</p>
@@ -45,7 +45,7 @@ export function LockScreenPreview() {
         </span>
         <span>
           Tên thuốc, liều lượng và thành viên không hiện trên màn hình khóa — chỉ xem được sau khi đăng nhập
-          AN GIA.
+          AN GEN.
         </span>
       </p>
     </section>

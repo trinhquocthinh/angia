@@ -8,7 +8,7 @@ export function StartPrivacyNote() {
       <div>
         <strong>Sổ sức khỏe riêng của nhà</strong>
         <p>
-          Mỗi nhà trên AN GIA có không gian riêng để lưu hồ sơ, giấy tờ và thông tin sức khỏe của người thân.
+          Mỗi nhà trên AN GEN có không gian riêng để lưu hồ sơ, giấy tờ và thông tin sức khỏe của người thân.
           Bạn quyết định người được mời tham gia để cùng quản lý sổ tay sức khỏe gia đình.
         </p>
       </div>

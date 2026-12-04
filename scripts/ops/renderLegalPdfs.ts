@@ -16,15 +16,16 @@ type LegalPdfJob = {
 };
 
 const JOBS: readonly LegalPdfJob[] = [
+  // PDF 1.0 giữ nguyên byte đã phát hành; chỉ xuất bản hiện hành.
   {
-    file: 'terms-v1-0.md',
-    outputName: 'terms-v1-0.pdf',
-    footerLabel: 'AN GIA — Điều khoản sử dụng (Phiên bản 1.0)',
+    file: 'terms-v1-1.md',
+    outputName: 'terms-v1-1.pdf',
+    footerLabel: 'AN GEN — Điều khoản sử dụng (Phiên bản 1.1)',
   },
   {
-    file: 'privacy-v1-0.md',
-    outputName: 'privacy-v1-0.pdf',
-    footerLabel: 'AN GIA — Chính sách quyền riêng tư (Phiên bản 1.0)',
+    file: 'privacy-v1-1.md',
+    outputName: 'privacy-v1-1.pdf',
+    footerLabel: 'AN GEN — Chính sách quyền riêng tư (Phiên bản 1.1)',
   },
 ];
 

@@ -70,7 +70,7 @@ export function DocumentImagePanel({ document }: { document: SourceDocument }) {
             aria-hidden="true"
             className="shrink-0"
           />
-          Đây là bản đã che. AN GIA không lưu ảnh chưa che.
+          Đây là bản đã che. AN GEN không lưu ảnh chưa che.
         </p>
       )}
       {expanded && document.hasImage && !failed && (

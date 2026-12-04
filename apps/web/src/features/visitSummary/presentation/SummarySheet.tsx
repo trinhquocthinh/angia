@@ -74,7 +74,7 @@ function SheetHeader({ summary, createdYear }: { summary: VisitSummary; createdY
     <header className="flex items-end justify-between gap-6 border-b-[1.5px] border-print-text pb-2.5">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-[12pt] font-semibold tracking-[.06em] text-print-accent">
-          AN GIA · TÓM TẮT SỨC KHỎE
+          AN GEN · TÓM TẮT SỨC KHỎE
         </span>
         <span className="text-[20pt] leading-[26pt] font-semibold break-words">{name}</span>
       </div>

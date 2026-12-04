@@ -36,7 +36,7 @@ describe('Giao diện thông báo trên thiết bị', () => {
     const html = renderToStaticMarkup(<IosInstallGuide />);
     expect(html).toContain('<ol');
     expect(html.match(/<li/g)).toHaveLength(4);
-    for (const text of ['Chia sẻ', 'Thêm vào Màn hình chính', 'Thêm', 'biểu tượng AN GIA', 'iOS 16.4'])
+    for (const text of ['Chia sẻ', 'Thêm vào Màn hình chính', 'Thêm', 'biểu tượng AN GEN', 'iOS 16.4'])
       expect(html).toContain(text);
   });
   it('chưa có cấu hình → không khẳng định trạng thái máy chủ', () => {

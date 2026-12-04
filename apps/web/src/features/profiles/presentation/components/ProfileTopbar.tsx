@@ -35,7 +35,7 @@ export function ProfileTopbar({
           <img src="/logo.webp" alt="" className="h-10 w-10 object-contain" />
           <span className="flex flex-col">
             <span className="font-['Newsreader',Georgia,serif] text-body font-bold tracking-tight text-accent leading-5">
-              AN GIA
+              AN GEN
             </span>
             <span className="text-body text-text-secondary">Sổ tay sức khỏe gia đình</span>
           </span>

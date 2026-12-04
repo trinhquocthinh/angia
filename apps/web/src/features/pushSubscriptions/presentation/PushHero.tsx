@@ -11,7 +11,7 @@ export function PushHero() {
           to="/"
           className="hidden min-h-11 items-center gap-1.5 rounded-full border border-border/45 bg-surface px-4 text-caption font-semibold text-accent shadow-2xs transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-focus lg:inline-flex"
         >
-          <PushIcon name="back" size={16} /> Về AN GIA
+          <PushIcon name="back" size={16} /> Về AN GEN
         </Link>
         <span className="flex items-center gap-1.5 text-caption font-semibold tracking-wider text-accent uppercase lg:hidden">
           <span className="h-2.5 w-2.5 rounded-full bg-accent" aria-hidden="true" />
@@ -35,7 +35,7 @@ export function PushHero() {
             Thông báo trên thiết bị này
           </h1>
           <p className="mt-2 max-w-2xl text-body text-text-secondary">
-            Bật nhận thông báo từ AN GIA. Màn hình khóa chỉ hiện “Đến giờ dùng thuốc”. Chi tiết được xem sau
+            Bật nhận thông báo từ AN GEN. Màn hình khóa chỉ hiện “Đến giờ dùng thuốc”. Chi tiết được xem sau
             khi đăng nhập và kiểm tra quyền.
           </p>
         </div>

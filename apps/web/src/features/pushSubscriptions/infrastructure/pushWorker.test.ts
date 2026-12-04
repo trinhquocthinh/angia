@@ -24,7 +24,7 @@ function harness() {
   vm.runInNewContext(source, { self, URL });
   return { handlers, notices, opened };
 }
-describe('Service worker AN GIA', () => {
+describe('Service worker AN GEN', () => {
   it('TC-493: nhắc thuốc giữ nội dung chung, không có nút xác nhận "Đã dùng"', async () => {
     const h = harness();
     let work: unknown;
@@ -37,7 +37,7 @@ describe('Service worker AN GIA', () => {
       },
     });
     await work;
-    expect(h.notices[0]).toMatchObject(['AN GIA', { body: 'Đến giờ dùng thuốc' }]);
+    expect(h.notices[0]).toMatchObject(['AN GEN', { body: 'Đến giờ dùng thuốc' }]);
     expect(h.notices[0]?.[1]).not.toHaveProperty('actions');
   });
   it('TC-477: nhắc tái khám hiện nội dung chung và mở đúng trang cùng origin', async () => {
@@ -60,7 +60,7 @@ describe('Service worker AN GIA', () => {
     });
     await work;
     const options = h.notices[0]?.[1] as { data: unknown };
-    expect(h.notices[0]).toMatchObject(['AN GIA', { body: 'Sắp đến lịch tái khám' }]);
+    expect(h.notices[0]).toMatchObject(['AN GEN', { body: 'Sắp đến lịch tái khám' }]);
     expect(JSON.stringify(options)).not.toContain('bí mật');
     h.handlers.get('notificationclick')!({
       notification: { close: () => undefined, data: options.data },
@@ -79,7 +79,7 @@ describe('Service worker AN GIA', () => {
       },
     });
     await work;
-    expect(h.notices[0]?.[0]).toBe('AN GIA');
+    expect(h.notices[0]?.[0]).toBe('AN GEN');
     expect(h.notices[0]?.[1]).toMatchObject({ body: 'Đến giờ dùng thuốc' });
     expect(h.handlers.has('fetch')).toBe(false);
   });

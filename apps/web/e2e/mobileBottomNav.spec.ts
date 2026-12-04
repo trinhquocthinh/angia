@@ -20,7 +20,7 @@ async function expectMainNavFlow(page: Page) {
       : [today, profiles, 'Thêm đơn thuốc', documents, household],
   );
   await expect(nav.locator('[aria-current="page"]')).toHaveText(today);
-  if (!desktop) await expect(page.getByRole('link', { name: 'AN GIA', exact: true })).toBeVisible();
+  if (!desktop) await expect(page.getByRole('link', { name: 'AN GEN', exact: true })).toBeVisible();
   await nav.getByRole('link', { name: profiles, exact: true }).click();
   await expect(page).toHaveURL(/\?view=profiles$/);
   await expect(nav.locator('[aria-current="page"]')).toHaveText(profiles);
@@ -36,7 +36,7 @@ async function expectMainNavFlow(page: Page) {
   await nav.getByRole('link', { name: household, exact: true }).click();
   await expect(page).toHaveURL(/\/family\/home$/);
   await expect(nav.locator('[aria-current="page"]')).toHaveText(household);
-  if (!desktop) await expect(page.getByRole('link', { name: 'AN GIA', exact: true })).toBeVisible();
+  if (!desktop) await expect(page.getByRole('link', { name: 'AN GEN', exact: true })).toBeVisible();
 }
 
 for (const theme of ['light', 'dark']) {

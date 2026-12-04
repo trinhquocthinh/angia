@@ -27,8 +27,8 @@ function buildSealedVerificationJob(
   const baseUrl = appBaseUrl.replace(/\/+$/, '');
   const message = transactionalEmailMessageSchema.safeParse({
     to: email,
-    subject: 'Xác minh email AN GIA',
-    text: `Bạn vừa yêu cầu xác minh email cho tài khoản AN GIA.\n\nMở liên kết sau trong 24 giờ để xác minh:\n${baseUrl}/verify-email#token=${token}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.`,
+    subject: 'Xác minh email AN GEN',
+    text: `Bạn vừa yêu cầu xác minh email cho tài khoản AN GEN.\n\nMở liên kết sau trong 24 giờ để xác minh:\n${baseUrl}/verify-email#token=${token}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.`,
   });
   if (!message.success) return null;
   const sealed = sendTransactionalEmailJobSchema.safeParse({

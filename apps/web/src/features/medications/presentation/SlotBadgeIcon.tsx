@@ -1,4 +1,4 @@
-// Icon 3D đất sét cho các buổi uống thuốc (Sáng, Trưa, Chiều, Tối, Khi cần) đồng bộ bảng màu AN GIA.
+// Icon 3D đất sét cho các buổi uống thuốc (Sáng, Trưa, Chiều, Tối, Khi cần) đồng bộ bảng màu AN GEN.
 const SLOT_ICONS = {
   morning: '/images/slots/slot-morning-3d.svg',
   noon: '/images/slots/slot-noon-3d.svg',

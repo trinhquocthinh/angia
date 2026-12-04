@@ -8,7 +8,7 @@ export function LoginBrand() {
         </span>
       </div>
       <div>
-        <h1>AN GIA</h1>
+        <h1>AN GEN</h1>
         <p className="login-brand-caption">Sổ tay chăm sóc &amp; kết nối gia đình</p>
       </div>
       <p className="login-mobile-tagline">

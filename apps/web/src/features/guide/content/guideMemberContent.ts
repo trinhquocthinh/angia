@@ -23,7 +23,7 @@ export const MEMBER_SECTIONS: readonly GuideSection[] = [
     tocSubtitle: 'Xác nhận Đã dùng & bật chuông nhắc',
     title: 'Liều hôm nay & thông báo nhắc thuốc',
     description:
-      'Mở Hôm nay để xem các buổi uống thuốc trong ngày của riêng bạn và bấm Đã dùng sau khi uống (nếu bấm nhầm, chọn Hủy xác nhận ngay trong ngày). Bấm biểu tượng chuông Cài đặt thông báo ở góc trên để bật thông báo nhắc thuốc; thông báo trên màn hình khóa chỉ hiện chung từ AN GIA, không lộ tên người, tên thuốc hay dữ liệu sức khỏe.',
+      'Mở Hôm nay để xem các buổi uống thuốc trong ngày của riêng bạn và bấm Đã dùng sau khi uống (nếu bấm nhầm, chọn Hủy xác nhận ngay trong ngày). Bấm biểu tượng chuông Cài đặt thông báo ở góc trên để bật thông báo nhắc thuốc; thông báo trên màn hình khóa chỉ hiện chung từ AN GEN, không lộ tên người, tên thuốc hay dữ liệu sức khỏe.',
     steps: [
       {
         id: 'member-today-step',

@@ -1,5 +1,5 @@
 @font-face {
-  font-family: 'AN GIA Login Symbols';
+  font-family: 'AN GEN Login Symbols';
   font-style: normal;
   font-weight: 400;
   font-display: block;
@@ -14,7 +14,7 @@
   flex-shrink: 0;
 }
 .login-icon-mobile {
-  font-family: 'AN GIA Login Symbols';
+  font-family: 'AN GEN Login Symbols';
   font-feature-settings: 'liga';
   font-size: 24px;
   font-weight: 400;

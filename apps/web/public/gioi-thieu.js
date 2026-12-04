@@ -131,6 +131,13 @@
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
     script.dataset.angiaGa = 'true';
+    // Không đặt cookie _ga khi chưa có cơ chế xin đồng ý; GA4 chỉ nhận ping không cookie.
+    window.gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    });
     document.head.appendChild(script);
     const { pagePath, pageLocation } = sanitizeIntroUrl();
     window.gtag('js', new Date());

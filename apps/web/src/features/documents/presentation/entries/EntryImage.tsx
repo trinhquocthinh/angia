@@ -16,7 +16,7 @@ export function EntryImage({ documentId, hasImage }: { documentId: string; hasIm
         className="w-full rounded-xl border border-border bg-bg object-contain"
       />
       <figcaption className="text-caption text-text-secondary">
-        Đây là bản đã che. AN GIA không lưu ảnh chưa che.
+        Đây là bản đã che. AN GEN không lưu ảnh chưa che.
       </figcaption>
     </figure>
   );

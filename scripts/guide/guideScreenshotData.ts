@@ -91,7 +91,7 @@ export function buildMeResponse(role: TourRole) {
       isSystemAdmin: false,
       healthProfileId: isMember ? GUIDE_SAMPLE_PROFILE_IDS.mother : null,
     },
-    family: { id: FAMILY_ID, name: 'Gia đình An Gia', isOwner: role === 'owner' },
+    family: { id: FAMILY_ID, name: 'Gia đình An Gen', isOwner: role === 'owner' },
     role: isMember ? 'member' : 'main',
     csrfToken: 'csrf-guide-capture',
     authMethod: 'local',

@@ -74,7 +74,7 @@ export function RedactionSuggestionControl({ suggestions, choices, onChooseProfi
         )}
       </div>
       <p className="text-caption leading-relaxed text-text-secondary">
-        Ảnh sẽ được gửi tới máy chủ AN GIA để tìm thông tin cá nhân. Ảnh không được lưu và không gửi ra ngoài.
+        Ảnh sẽ được gửi tới máy chủ AN GEN để tìm thông tin cá nhân. Ảnh không được lưu và không gửi ra ngoài.
         Xoay ảnh cho đúng chiều trước khi gợi ý.
       </p>
       <p

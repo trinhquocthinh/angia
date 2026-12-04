@@ -11,7 +11,7 @@ export function RedactionConfirmHeading({ maskCount }: { maskCount: number }) {
         <div className="min-w-0">
           <h3 className="auth-heading text-heading-2 font-semibold text-accent">Xem bản sẽ tải lên</h3>
           <p className="mt-1 text-caption text-text-secondary">
-            Đây là đúng ảnh sẽ được gửi đi. AN GIA không nhận ảnh chưa che.
+            Đây là đúng ảnh sẽ được gửi đi. AN GEN không nhận ảnh chưa che.
           </p>
         </div>
       </div>

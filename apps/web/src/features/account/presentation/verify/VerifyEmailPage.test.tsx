@@ -66,7 +66,7 @@ it('TC-925: trạng thái đang xử lý đặt focus vào tiêu đề và có a
   expect(useEffect).toHaveBeenCalled();
 });
 
-it('TC-925: trạng thái thành công hiển thị đúng nội dung, icon Stitch, aria-live và nút Vào AN GIA', () => {
+it('TC-925: trạng thái thành công hiển thị đúng nội dung, icon Stitch, aria-live và nút Vào AN GEN', () => {
   const html = renderToStaticMarkup(<VerifyEmailSuccess />);
   expect(html).toContain('id="verify-title"');
   expect(html).toContain('tabindex="-1"');
@@ -76,7 +76,7 @@ it('TC-925: trạng thái thành công hiển thị đúng nội dung, icon Stit
   );
   expect(html).toContain('role="status"');
   expect(html).toContain('aria-live="polite"');
-  expect(html).toContain('Vào AN GIA');
+  expect(html).toContain('Vào AN GEN');
   expect(html).toContain('href="/"');
   expect(html).toContain('verify-check.svg');
   expect(html).toContain('verify-arrow-right.svg');

@@ -17,7 +17,7 @@ export function MobileTopbar({ title, hasFamily, account }: Props) {
           {title && (
             <Link
               to="/"
-              aria-label="Về AN GIA"
+              aria-label="Về AN GEN"
               className="-ml-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-secondary hover:text-text-primary focus-visible:outline-2 focus-visible:outline-focus"
             >
               <AdminIcon name="arrow_back" size={22} />
@@ -27,7 +27,7 @@ export function MobileTopbar({ title, hasFamily, account }: Props) {
             <a
               href="/"
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center"
-              aria-label="AN GIA"
+              aria-label="AN GEN"
             >
               <img src="/logo.webp" alt="" className="h-8 w-8 rounded-lg object-contain" />
             </a>
@@ -39,7 +39,7 @@ export function MobileTopbar({ title, hasFamily, account }: Props) {
           ) : (
             <div className="flex min-w-0 flex-col">
               <span className="truncate font-['Newsreader',Georgia,serif] text-body font-bold tracking-tight text-accent">
-                AN GIA
+                AN GEN
               </span>
               <span className="elder-hide hidden truncate text-caption font-medium tracking-[0.02em] text-text-secondary sm:block">
                 Sổ tay sức khỏe gia đình

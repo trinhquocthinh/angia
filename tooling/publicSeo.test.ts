@@ -2,8 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { forbiddenWords } from '@angia/contracts';
 
-const canonical = 'https://angia.toniboy.io.vn/gioi-thieu';
-const ogImage = 'https://angia.toniboy.io.vn/og-gioi-thieu.png';
+const canonical = 'https://angen.famizi.vn/gioi-thieu';
+const ogImage = 'https://angen.famizi.vn/og-gioi-thieu.png';
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const EXTRA_FORBIDDEN =
   'xấu|bất thường|bình thường|ổn định|chẩn đoán|khuyến nghị|tư vấn y khoa|tư vấn điều trị|cần chú ý|báo động|sốt cao|ngừa bệnh'.split(
@@ -48,7 +48,7 @@ describe('SEO, GEO, CSP và tuân thủ y đức trang /gioi-thieu', () => {
     expect(html).toContain('<html lang="vi">');
     expect(html).toMatch(/<meta\s+charset=["']UTF-8["']\s*\/?>/i);
     expect(html).toMatch(/<meta\s+name=["']viewport["']/i);
-    expect(title).toContain('AN GIA');
+    expect(title).toContain('AN GEN');
     expect(title.length).toBeGreaterThanOrEqual(45);
     expect(title.length).toBeLessThanOrEqual(68);
     expect(desc.length).toBeGreaterThanOrEqual(120);
@@ -65,7 +65,7 @@ describe('SEO, GEO, CSP và tuân thủ y đức trang /gioi-thieu', () => {
     for (const snippet of [
       'property="og:type" content="website"',
       'property="og:locale" content="vi_VN"',
-      'property="og:site_name" content="AN GIA"',
+      'property="og:site_name" content="AN GEN"',
       `property="og:url" content="${canonical}"`,
       `property="og:image" content="${ogImage}"`,
       'property="og:image:type" content="image/png"',
@@ -164,8 +164,8 @@ describe('SEO, GEO, CSP và tuân thủ y đức trang /gioi-thieu', () => {
       '<details',
       'href="/register"',
       'href="/login"',
-      'href="/legal-pdf/terms-v1-0.pdf"',
-      'href="/legal-pdf/privacy-v1-0.pdf"',
+      'href="/legal-pdf/terms-v1-1.pdf"',
+      'href="/legal-pdf/privacy-v1-1.pdf"',
       'href="/llms.txt"',
     ]) {
       expect(html).toContain(marker);
@@ -182,10 +182,10 @@ describe('SEO, GEO, CSP và tuân thủ y đức trang /gioi-thieu', () => {
     expect(robots).toContain('User-agent: *');
     expect(robots).toContain('Allow: /');
     expect(robots).toContain('Disallow: /api/');
-    expect(robots).toContain('Sitemap: https://angia.toniboy.io.vn/sitemap.xml');
+    expect(robots).toContain('Sitemap: https://angen.famizi.vn/sitemap.xml');
 
     const llms = readWebText('public/llms.txt');
-    expect(llms.startsWith('# AN GIA')).toBe(true);
+    expect(llms.startsWith('# AN GEN')).toBe(true);
     for (const token of [
       'Chủ hộ',
       'Đồng quản lý',
@@ -198,8 +198,8 @@ describe('SEO, GEO, CSP và tuân thủ y đức trang /gioi-thieu', () => {
       '/gioi-thieu',
       '/register',
       '/login',
-      '/legal/terms-v1-0.md',
-      '/legal/privacy-v1-0.md',
+      '/legal/terms-v1-1.md',
+      '/legal/privacy-v1-1.md',
     ]) {
       expect(llms).toContain(token);
     }

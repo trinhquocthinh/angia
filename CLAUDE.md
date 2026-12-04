@@ -1,4 +1,4 @@
-# AN GIA — Hướng dẫn cho AI Coding Agent
+# AN GEN — Hướng dẫn cho AI Coding Agent
 
 Tài liệu đặc tả nằm tại `../../Docs/angia/` (đồng bộ từ `12-onboarding-guide.md §9`).
 Trước khi viết code: đọc SPEC liên quan trong `04-sdd.md` và mã subtask trong `11-master-plan.md`.

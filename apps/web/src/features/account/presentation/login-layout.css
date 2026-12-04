@@ -68,7 +68,7 @@
   border-radius: 50%;
   background: var(--color-login-accent);
   color: var(--color-login-on-accent);
-  font: 20px/1 'AN GIA Login Symbols';
+  font: 20px/1 'AN GEN Login Symbols';
 }
 .login-brand-header h1 {
   font-size: var(--font-heading-1);

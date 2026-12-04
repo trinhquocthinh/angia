@@ -19,13 +19,13 @@ describe('Lưu trữ thay đổi và xác minh email PostgreSQL', () => {
     expect(sent.job.keep_until.getTime() - sent.job.start_after.getTime()).toBe(86400000);
     expect(sent.job.data).toEqual({
       to: 'verify@example.com',
-      subject: 'Xác minh email AN GIA',
+      subject: 'Xác minh email AN GEN',
       sealedText: expect.stringMatching(/^qmail1\.k1\.[A-Za-z0-9_-]{38,}$/),
     });
     expect(JSON.stringify(sent.job.data)).not.toContain('#token=');
     expect(JSON.stringify(sent.job.data)).not.toContain(sent.token);
     expect(sent.decryptedText).toBe(
-      `Bạn vừa yêu cầu xác minh email cho tài khoản AN GIA.\n\nMở liên kết sau trong 24 giờ để xác minh:\nhttps://angia.example/verify-email#token=${sent.token}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.`,
+      `Bạn vừa yêu cầu xác minh email cho tài khoản AN GEN.\n\nMở liên kết sau trong 24 giờ để xác minh:\nhttps://angia.example/verify-email#token=${sent.token}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.`,
     );
     expect(sent.tokens).toHaveLength(1);
     expect(sent.tokens[0]).toMatchObject({
