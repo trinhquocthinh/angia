@@ -25,6 +25,8 @@ describe('Văn bản pháp lý trên local', () => {
     'privacy-v0-2-draft.md',
     'terms-v1-0.md',
     'privacy-v1-0.md',
+    'terms-v1-1.md',
+    'privacy-v1-1.md',
   ])('TC-752: đọc công khai đúng byte của %s', (file) => {
     const { response, next } = request(`/legal/${file}?v=1`);
     expect(response.statusCode).toBe(200);

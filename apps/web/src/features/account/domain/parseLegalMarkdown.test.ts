@@ -6,6 +6,21 @@ const readLegalFile = (name: string) =>
   readFileSync(new URL(`../../../../../../legal/${name}`, import.meta.url), 'utf8');
 
 describe('Phân tích Markdown văn bản pháp lý', () => {
+  it('TC-752: bản 1.1 đổi thương hiệu giữ nguyên cấu trúc mục của bản 1.0', () => {
+    for (const kind of ['terms', 'privacy'] as const) {
+      const previous = parseLegalMarkdown(readLegalFile(`${kind}-v1-0.md`));
+      const current = parseLegalMarkdown(readLegalFile(`${kind}-v1-1.md`));
+      expect(current.title).toBe(previous.title.replace('AN GIA', 'AN GEN'));
+      expect(current.metadata).toEqual(['Phiên bản: 1.1', 'Ngày có hiệu lực: 04-12-2026']);
+      const renamed = previous.sections.map((item) => ({
+        ...item,
+        label: item.label.replace('AN GIA', 'AN GEN'),
+      }));
+      expect(current.sections).toEqual(renamed);
+      expect(current.draftNotice).toBeNull();
+    }
+  });
+
   it('TC-752: phân tích tiêu đề, siêu dữ liệu, mục lục, bảng, danh sách và inline trong bản v1.0', () => {
     const privacy = parseLegalMarkdown(readLegalFile('privacy-v1-0.md'));
     expect(privacy.draftNotice).toBeNull();
@@ -35,7 +50,7 @@ describe('Phân tích Markdown văn bản pháp lý', () => {
 
     const placeholder = parseLegalMarkdown(readLegalFile('terms.md'));
     expect(placeholder.draftNotice).toContain('BẢN NHÁP CHƯA ĐƯỢC LUẬT SƯ DUYỆT');
-    expect(placeholder.title).toBe('Văn bản pháp lý AN GIA');
+    expect(placeholder.title).toBe('Văn bản pháp lý AN GEN');
     expect(placeholder.metadata).toEqual([]);
     expect(placeholder.blocks).toEqual([
       {
@@ -53,7 +68,7 @@ describe('Phân tích Markdown văn bản pháp lý', () => {
       '',
       'Phiên bản: 1.0',
       '',
-      'Liên hệ **AN GIA** qua <koolmaster1408@gmail.com>.',
+      'Liên hệ **AN GEN** qua <hotro@angen.famizi.vn>.',
       'Không thực thi <script>alert(1)</script> hay <img src=x onerror=1> hay <javascript:alert(1)>.',
       '',
       '## 1. Mục một',
@@ -74,9 +89,9 @@ describe('Phân tích Markdown văn bản pháp lý', () => {
       lines: [
         [
           { type: 'text', value: 'Liên hệ ' },
-          { type: 'strong', value: 'AN GIA' },
+          { type: 'strong', value: 'AN GEN' },
           { type: 'text', value: ' qua ' },
-          { type: 'email', value: 'koolmaster1408@gmail.com' },
+          { type: 'email', value: 'hotro@angen.famizi.vn' },
           { type: 'text', value: '.' },
         ],
         [

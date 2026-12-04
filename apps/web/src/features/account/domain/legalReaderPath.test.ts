@@ -6,6 +6,7 @@ describe('Đường dẫn văn bản pháp lý', () => {
     ['terms-v1-0.md', 'terms-v1-0.md'],
     ['/legal/terms-v1-0.md', 'terms-v1-0.md'],
     ['privacy-v1-0.md', 'privacy-v1-0.md'],
+    ['/legal/terms-v1-1.md', 'terms-v1-1.md'],
     ['/legal/terms-v0-2-draft.md', 'terms-v0-2-draft.md'],
     ['/legal/terms.md', 'terms.md'],
   ])('TC-752: chấp nhận tên tệp pháp lý hợp lệ %s -> %s', (input, expected) => {
