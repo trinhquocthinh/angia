@@ -97,7 +97,7 @@ export function buildMeResponse(role: TourRole) {
     authMethod: 'local',
     hasLocalCredential: true,
     onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
-    emailStatus: { email: 'giadinh@angia.example', emailVerified: true, pendingEmail: null },
+    emailStatus: { email: 'giadinh@angen.example', emailVerified: true, pendingEmail: null },
     features: { redactionSuggestions: true, localEnrollmentEnabled: false },
   };
 }
