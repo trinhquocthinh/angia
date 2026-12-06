@@ -82,7 +82,7 @@ describe('SCREENSHOT_TARGETS', () => {
     const emails = serialized.match(EMAIL_RE) ?? [];
     expect(emails.length).toBeGreaterThan(0);
     for (const email of emails) {
-      expect(email.toLowerCase().endsWith('@angia.example')).toBe(true);
+      expect(email.toLowerCase().endsWith('@angen.example')).toBe(true);
     }
 
     const withoutUuids = serialized.replace(UUID_RE, '');
