@@ -1,14 +1,10 @@
-import { SeasonalBottomNavSnowDecor } from './SeasonalBottomNavSnowDecor';
-import { SeasonalHeaderSnowDecor } from './SeasonalHeaderSnowDecor';
-import { SeasonalSnowFlakeLayer } from './SeasonalSnowFlakeLayer';
-import {
-  DESKTOP_FALLING_FLAKES,
-  DESKTOP_SETTLING_FLAKES,
-  MOBILE_FALLING_FLAKES,
-  MOBILE_SETTLING_FLAKES,
-} from './seasonalSnowFlakes';
+import { lazy, Suspense } from 'react';
 import { useChristmasSeason } from './useChristmasSeason';
-import './seasonal-snow-edge.css';
+
+// Trang trí tải sau để không tính vào gói JS ban đầu (NFR-1, ngân sách 200 KB).
+const SeasonalSnowEdgeContent = lazy(() =>
+  import('./SeasonalSnowEdgeContent').then((module) => ({ default: module.SeasonalSnowEdgeContent })),
+);
 
 type Props = {
   variant: 'header' | 'bottom-nav';
@@ -20,36 +16,9 @@ type Props = {
 export function SeasonalSnowEdge({ variant, active }: Props) {
   const isSeason = useChristmasSeason();
   if (!(active ?? isSeason)) return null;
-
-  if (variant === 'header') {
-    return (
-      <div className="seasonal-snow-edge seasonal-snow-edge-header" aria-hidden="true">
-        <SeasonalSnowFlakeLayer
-          className="seasonal-snow-layer seasonal-desktop-region-fall"
-          flakes={DESKTOP_FALLING_FLAKES}
-        />
-        <SeasonalSnowFlakeLayer
-          className="seasonal-snow-layer seasonal-desktop-settle"
-          flakes={DESKTOP_SETTLING_FLAKES}
-          settle
-        />
-        <SeasonalHeaderSnowDecor />
-      </div>
-    );
-  }
-
   return (
-    <div className="seasonal-snow-edge seasonal-snow-edge-bottom-nav" aria-hidden="true">
-      <SeasonalSnowFlakeLayer
-        className="seasonal-snow-layer seasonal-mobile-nav-fall"
-        flakes={MOBILE_FALLING_FLAKES}
-      />
-      <SeasonalSnowFlakeLayer
-        className="seasonal-snow-layer seasonal-mobile-settle"
-        flakes={MOBILE_SETTLING_FLAKES}
-        settle
-      />
-      <SeasonalBottomNavSnowDecor />
-    </div>
+    <Suspense fallback={null}>
+      <SeasonalSnowEdgeContent variant={variant} />
+    </Suspense>
   );
 }
