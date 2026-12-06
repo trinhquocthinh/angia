@@ -59,13 +59,15 @@ function ProfileInfoStep({
   );
 }
 
+const isSubmitDisabled = (form: ReturnType<typeof useProfileForm>, pending: boolean) =>
+  pending ||
+  form.consentResult.body === null ||
+  (form.step === 2 && form.outOfRangeFields.length > 0 && !form.confirmOutOfRange);
+
 export function NewProfileForm(props: NewProfileFormProps) {
   const { familyName, pending, onSave, onClose, currentAccountId, initial } = props;
   const form = useProfileForm(pending, onSave, currentAccountId, initial);
-  const submitDisabled =
-    pending ||
-    form.consentResult.body === null ||
-    (form.step === 2 && form.outOfRangeFields.length > 0 && !form.confirmOutOfRange);
+  const submitDisabled = isSubmitDisabled(form, pending);
 
   return (
     <>

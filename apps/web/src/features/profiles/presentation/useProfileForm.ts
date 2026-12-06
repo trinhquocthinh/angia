@@ -82,7 +82,11 @@ function useStepAndFeedback(initial?: ProfileFormInitial) {
       setFeedback((prev) => ({ ...prev, outOfRangeFields: [], confirmOutOfRange: false }));
     }
   };
-  return { step, setStep, metrics, feedback, setFeedback, setMetricField };
+  const goBackToInfoStep = () => {
+    setStep(1);
+    setFeedback(EMPTY_FEEDBACK());
+  };
+  return { step, setStep, metrics, feedback, setFeedback, setMetricField, goBackToInfoStep };
 }
 
 async function submitProfileDraft(params: {
@@ -132,6 +136,35 @@ const toConsentInit = (initial?: ProfileFormInitial) => ({
   ...(initial?.consent !== undefined ? { draft: initial.consent } : {}),
 });
 
+type ConsentForm = ReturnType<typeof useProfileConsentForm>;
+
+function advanceToMetricsStep(
+  consent: ConsentForm,
+  birthYear: string,
+  year: number,
+  setFeedback: (updater: (prev: FeedbackState) => FeedbackState) => void,
+  setStep: (step: ProfileFormStep) => void,
+) {
+  const draft = readProfileDraft(consent.state.displayName, birthYear, consent.state.accountId, year);
+  const consentError = !consent.result.body
+    ? consent.result.error || 'Vui lòng xác nhận đồng ý trước khi thêm chỉ số.'
+    : '';
+  setFeedback((prev) => ({ ...prev, errors: draft.errors, error: draft.body ? consentError : '' }));
+  if (draft.body && consent.result.body) setStep(2);
+}
+
+const toCreateInput = (
+  consent: ConsentForm,
+  birthYear: string,
+  metrics: ProfileMetricsValues,
+): CreateProfileInput => ({
+  ...metrics,
+  displayName: consent.state.displayName,
+  birthYear,
+  linkedAccountId: consent.state.accountId,
+  consent: consent.state.draft,
+});
+
 export function useProfileForm(
   pending: boolean,
   onSave: (body: ProfileRequest) => Promise<unknown>,
@@ -140,34 +173,21 @@ export function useProfileForm(
 ) {
   const consent = useProfileConsentForm(currentAccountId, toConsentInit(initial));
   const [birthYear, setBirthYear] = useState(initial?.birthYear ?? '');
-  const { step, setStep, metrics, feedback, setFeedback, setMetricField } = useStepAndFeedback(initial);
+  const { step, setStep, metrics, feedback, setFeedback, setMetricField, goBackToInfoStep } =
+    useStepAndFeedback(initial);
   const sending = useRef(false);
   const year = currentVietnamYear();
   const parsedBirthYear = readBirthYear(birthYear, year);
   const age = parsedBirthYear !== null ? year - parsedBirthYear : null;
   const showMetricsStep = consent.mode !== 'invitation';
 
-  const goToMetricsStep = () => {
-    if (!showMetricsStep) return;
-    const draft = readProfileDraft(consent.state.displayName, birthYear, consent.state.accountId, year);
-    const consentError = !consent.result.body
-      ? consent.result.error || 'Vui lòng xác nhận đồng ý trước khi thêm chỉ số.'
-      : '';
-    setFeedback((prev) => ({ ...prev, errors: draft.errors, error: draft.body ? consentError : '' }));
-    if (draft.body && consent.result.body) setStep(2);
-  };
+  const goToMetricsStep = () =>
+    showMetricsStep && advanceToMetricsStep(consent, birthYear, year, setFeedback, setStep);
 
   const save = async (options?: { includeMetrics?: boolean }) => {
     if (pending || sending.current) return;
-    const input: CreateProfileInput = {
-      ...metrics,
-      displayName: consent.state.displayName,
-      birthYear,
-      linkedAccountId: consent.state.accountId,
-      consent: consent.state.draft,
-    };
     await submitProfileDraft({
-      input,
+      input: toCreateInput(consent, birthYear, metrics),
       mode: consent.mode,
       year,
       includeMetrics: options?.includeMetrics ?? step === 2,
@@ -204,10 +224,7 @@ export function useProfileForm(
     },
     setConfirmOutOfRange: (value: boolean) => setFeedback((prev) => ({ ...prev, confirmOutOfRange: value })),
     goToMetricsStep,
-    goBackToInfoStep: () => {
-      setStep(1);
-      setFeedback(EMPTY_FEEDBACK());
-    },
+    goBackToInfoStep,
     save,
   };
 }

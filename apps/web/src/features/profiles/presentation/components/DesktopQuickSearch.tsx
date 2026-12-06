@@ -1,12 +1,16 @@
-import { useRef } from 'react';
+import { lazy, Suspense, useRef } from 'react';
 import { SearchGlyph } from '@src/shared/ui/SearchGlyph';
 import type { HealthProfile } from '../../application/ports';
 import { DesktopQuickSearchCue } from './DesktopQuickSearchCue';
-import { DesktopQuickSearchPanel } from './DesktopQuickSearchPanel';
 import { useDesktopQuickSearch } from './useDesktopQuickSearch';
 import './desktop-quick-search.css';
 import './desktop-quick-search-cards.css';
 import './desktop-quick-search-profiles.css';
+
+// Bảng kết quả chỉ tải khi mở để giữ ngân sách 200 KB gói đầu (NFR-1).
+const DesktopQuickSearchPanel = lazy(() =>
+  import('./DesktopQuickSearchPanel').then((module) => ({ default: module.DesktopQuickSearchPanel })),
+);
 
 type Props = {
   profiles: HealthProfile[];
@@ -57,7 +61,11 @@ export function DesktopQuickSearch({ profiles, pendingCount, showToday = true }:
           onToggle={search.onToggleCue}
         />
       </div>
-      {search.open && <DesktopQuickSearchPanel {...search.panelProps} pendingCount={pendingCount} />}
+      {search.open && (
+        <Suspense fallback={null}>
+          <DesktopQuickSearchPanel {...search.panelProps} pendingCount={pendingCount} />
+        </Suspense>
+      )}
     </div>
   );
 }

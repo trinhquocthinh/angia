@@ -39,7 +39,7 @@ export interface LinkableAccount {
 export interface LinkCandidate extends LinkableAccount {
   healthProfileId: string | null;
 }
-export interface InitialMeasurement {
+interface InitialMeasurement {
   bloodPressure?: { systolic: number; diastolic: number; pulse?: number | null | undefined } | undefined;
   bloodGlucose?: { value: number; unit?: 'mmol/L' | 'mg/dL' | undefined } | undefined;
   confirmOutOfRange?: boolean | undefined;

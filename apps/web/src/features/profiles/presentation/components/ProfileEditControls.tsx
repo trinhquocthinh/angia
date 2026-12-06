@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { HealthProfile, ProfileSession } from '../../application/ports';
 import { createProfilesRepository } from '../../infrastructure/createProfilesRepository';
 import { BirthYearReminder } from './BirthYearReminder';
-import { EditProfileDialog } from './EditProfileDialog';
 
 const repository = createProfilesRepository();
+// Hộp sửa hồ sơ (kèm chỉ số cơ thể) chỉ tải khi mở để giữ ngân sách 200 KB gói đầu (NFR-1).
+const EditProfileDialog = lazy(() =>
+  import('./EditProfileDialog').then((module) => ({ default: module.EditProfileDialog })),
+);
 
 export function ProfileEditControls({
   profile,
@@ -39,13 +42,15 @@ export function ProfileEditControls({
         Sửa hồ sơ
       </button>
       {opened && (
-        <EditProfileDialog
-          key={profile.id}
-          profile={profile}
-          repository={repository}
-          session={session}
-          onClose={() => setOpened(false)}
-        />
+        <Suspense fallback={null}>
+          <EditProfileDialog
+            key={profile.id}
+            profile={profile}
+            repository={repository}
+            session={session}
+            onClose={() => setOpened(false)}
+          />
+        </Suspense>
       )}
     </div>
   );
