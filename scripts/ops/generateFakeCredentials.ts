@@ -35,6 +35,9 @@ const FAMILY_B_NAME = 'Gia đình mẫu B';
 
 export const FAKE_DEPENDENT_PROFILE_NAMES = {
   familyAUnlinkedAdult: 'Ông Nguyễn Văn Cả (Mẫu A)',
+  familyASecondAdult: 'Bà Trần Thị Hòa (Mẫu A)',
+  familyBUnlinkedAdult: 'Ông Lê Văn Nam (Mẫu B)',
+  familyBSecondAdult: 'Bà Lê Thị Lan (Mẫu B)',
   familyAMinor: 'Bé Nguyễn Minh Khang (Mẫu A)',
   familyBMinor: 'Bé Lê Minh Quân (Mẫu B)',
 } as const;
@@ -142,19 +145,18 @@ export function buildFakeProfileRows(
     consentRespondentName: m.displayName,
   }));
   const attested = { ...base, consentSource: 'main_attested' as const, consentConfirmedBy: family.ownerId };
-  const unlinked =
+  const adultNames =
     family.key === 'A'
-      ? [
-          {
-            ...attested,
-            displayName: FAKE_DEPENDENT_PROFILE_NAMES.familyAUnlinkedAdult,
-            birthYear: '1956',
-            vitalsEnabled: true,
-            consentBasis: 'self' as const,
-            consentRespondentName: FAKE_DEPENDENT_PROFILE_NAMES.familyAUnlinkedAdult,
-          },
-        ]
-      : [];
+      ? [FAKE_DEPENDENT_PROFILE_NAMES.familyAUnlinkedAdult, FAKE_DEPENDENT_PROFILE_NAMES.familyASecondAdult]
+      : [FAKE_DEPENDENT_PROFILE_NAMES.familyBUnlinkedAdult, FAKE_DEPENDENT_PROFILE_NAMES.familyBSecondAdult];
+  const unlinked = adultNames.map((displayName, index) => ({
+    ...attested,
+    displayName,
+    birthYear: String(1956 + index * 3),
+    vitalsEnabled: true,
+    consentBasis: 'self' as const,
+    consentRespondentName: displayName,
+  }));
   const minor = {
     ...attested,
     displayName:

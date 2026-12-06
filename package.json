@@ -51,6 +51,7 @@
     "ops:identity-reconcile": "tsx scripts/ops/identityReconcile.ts",
     "ops:legal-seed": "tsx --env-file-if-exists=.env scripts/ops/seedLegalDocuments.ts",
     "ops:legal-pdf": "tsx scripts/ops/renderLegalPdfs.ts",
+    "ops:seed-demo": "tsx --env-file-if-exists=.env scripts/ops/seedDemo.ts",
     "ops:seed-fake": "tsx --env-file-if-exists=.env scripts/ops/seedFake.ts",
     "ops:ocr-latency": "tsx --env-file-if-exists=.env scripts/ops/measureOcrLatency.ts",
     "ops:reminder-audit": "tsx --env-file-if-exists=.env scripts/ops/auditReminders.ts",
@@ -73,6 +74,7 @@
   },
   "devDependencies": {
     "@angia/contracts": "workspace:*",
+    "@aws-sdk/client-s3": "3.1139.0",
     "@axe-core/playwright": "4.14.0",
     "@commitlint/cli": "21.2.3",
     "@commitlint/config-conventional": "21.2.3",
