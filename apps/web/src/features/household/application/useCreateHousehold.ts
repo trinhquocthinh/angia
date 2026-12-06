@@ -1,7 +1,8 @@
+import type { HouseholdCreationValues } from './HouseholdCreationValues';
+import { prepareHouseholdCreation } from './prepareHouseholdCreation';
 import { clearPendingInvitation } from './pendingHouseholdInvitation';
 import { useRef, useState, type BaseSyntheticEvent } from 'react';
 import { useForm } from 'react-hook-form';
-import { prepareHouseholdName } from './prepareHouseholdName';
 import { householdErrorMessage } from './householdErrorMessage';
 import type { SubmitHousehold } from './ports';
 
@@ -11,7 +12,7 @@ export function useCreateHousehold(
   refresh: () => Promise<unknown>,
   invitationToken?: string,
 ) {
-  const form = useForm<{ name: string }>({ defaultValues: { name: '' } });
+  const form = useForm<HouseholdCreationValues>({ defaultValues: { name: '', birthYear: '' } });
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -29,16 +30,16 @@ export function useCreateHousehold(
       setRefreshing(false);
     }
   }
-  async function create({ name }: { name: string }) {
+  async function create({ name, birthYear }: HouseholdCreationValues) {
     if (locked.current || invalid.current) return;
     locked.current = true;
     setError(null);
     form.clearErrors();
     try {
       if (needsSession.current) return await recover();
-      const body = prepareHouseholdName(name, invitationToken);
+      const body = prepareHouseholdCreation({ name, birthYear }, invitationToken);
       if ('error' in body) {
-        form.setError('name', { type: 'validate', message: body.error });
+        form.setError(body.field, { type: 'validate', message: body.error });
         return;
       }
       const result = await action(body, token);

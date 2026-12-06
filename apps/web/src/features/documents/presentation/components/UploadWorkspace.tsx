@@ -13,6 +13,7 @@ import { useOpenUploadedDocument } from '../../application/useOpenUploadedDocume
 import { useUploadProfileChoice } from '../../application/useUploadProfileChoice';
 import { ProfileChoices } from './ProfileChoices';
 import { QuickProfilePickDialog } from './QuickProfilePickDialog';
+import { UploadManualLink } from './UploadManualLink';
 import { UploadIntro } from './UploadIntro';
 import { UploadQueuePanel } from './UploadQueuePanel';
 import { UploadRedactionStudio } from './UploadRedactionStudio';
@@ -175,6 +176,7 @@ export function UploadWorkspace(props: UploadWorkspaceProps) {
         declaredType={selectedType}
         onType={setDeclaredType}
       />
+      <UploadManualLink profileId={ready?.id ?? null} />
       <UploadWorkspaceStage
         editing={editing}
         queue={queue}

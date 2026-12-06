@@ -26,7 +26,24 @@ vi.mock('react', async (original) => ({
     ];
   },
 }));
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('@tanstack/react-router', () => ({
+  useNavigate: () => vi.fn(),
+  Link: ({
+    to,
+    params,
+    search,
+    ...props
+  }: React.ComponentProps<'a'> & {
+    to: string;
+    params?: { profileId: string };
+    search?: { type?: string };
+  }) => (
+    <a
+      {...props}
+      href={to.replace('$profileId', params?.profileId ?? '') + (search?.type ? `?type=${search.type}` : '')}
+    />
+  ),
+}));
 vi.mock('../../application/useUploadQueue', () => ({
   useUploadQueue: () => ({
     items: [],
@@ -128,4 +145,17 @@ it('TC-447 — trẻ bật theo dõi giữ lựa chọn máy đo và gửi đún
   expect(harness.choices!.declaredType).toBe('device_reading');
   harness.panel!.onSubmit();
   expect(harness.submit).toHaveBeenCalledExactlyOnceWith('child', 'device_reading');
+});
+
+it('nhập tay đơn thuốc dùng hồ sơ đã chọn hoặc hồ sơ duy nhất đã đồng thuận', () => {
+  expect(render()).not.toContain('href="/profiles/');
+  harness.choices!.onProfile('child');
+  expect(render()).toContain('href="/profiles/child/manual?type=prescription"');
+  harness.choices!.onProfile('adult');
+  expect(render()).toContain('href="/profiles/adult/manual?type=prescription"');
+  harness.slots = [];
+  expect(render([adult])).toContain('Nhập tay đơn thuốc');
+  expect(render([adult])).toContain('href="/profiles/adult/manual?type=prescription"');
+  harness.slots = [];
+  expect(render([{ ...adult, consentStatus: 'invited' }])).not.toContain('href="/profiles/');
 });

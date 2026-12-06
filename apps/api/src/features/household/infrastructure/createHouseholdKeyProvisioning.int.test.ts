@@ -18,7 +18,7 @@ describe('E34-S2-T1 (SPEC-086): cấp phát Family DEK khi tạo nhà qua POST /
        ON CONFLICT(key) DO UPDATE SET value='true'::jsonb`,
     );
     const user = await seedSession(t.owner, await seedAccount(t.owner, { legalAccepted: true }));
-    const res = await t.call(user, 'POST', '/api/families', { name: 'Nhà Mới E34' });
+    const res = await t.call(user, 'POST', '/api/families', { birthYear: 1985, name: 'Nhà Mới E34' });
     expect(res.status).toBe(201);
     const { id: familyId } = (await res.json()) as { id: string };
     const { rows } = await t.owner.query<{
@@ -50,7 +50,7 @@ describe('E34-S2-T1 (SPEC-086): cấp phát Family DEK khi tạo nhà qua POST /
     const me = await t.call(user, 'GET', '/api/me');
     expect(me.status).toBe(200);
     expect(await me.json()).toMatchObject({ family: { id: familyId }, role: 'main' });
-    const rolledBack = await t.call(user, 'POST', '/api/families', { name: 'Nhà Trùng' });
+    const rolledBack = await t.call(user, 'POST', '/api/families', { birthYear: 1985, name: 'Nhà Trùng' });
     expect(rolledBack.status).toBe(409);
     expect(
       (await t.owner.query('SELECT count(*)::int n FROM family_data_keys WHERE family_id=$1', [familyId]))

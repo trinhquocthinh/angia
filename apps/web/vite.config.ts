@@ -8,7 +8,13 @@ import { servePublicIntroduction } from './servePublicIntroduction';
 
 export default defineConfig({
   build: {
-    rolldownOptions: { input: ['index.html', 'gioi-thieu.html'] },
+    rolldownOptions: {
+      input: ['index.html', 'gioi-thieu.html'],
+      // Gom react-query một chunk: tách nhỏ theo route làm tăng gói đầu (NFR-1).
+      output: {
+        advancedChunks: { groups: [{ name: 'react-query', test: /@tanstack[\\/](query-core|react-query)/ }] },
+      },
+    },
   },
   plugins: [
     {

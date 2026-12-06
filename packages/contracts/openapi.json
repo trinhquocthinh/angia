@@ -302,6 +302,10 @@
       "CreateHouseholdRequest": {
         "type": "object",
         "properties": {
+          "birthYear": {
+            "type": "integer",
+            "minimum": 1900
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -313,6 +317,7 @@
           }
         },
         "required": [
+          "birthYear",
           "name"
         ],
         "additionalProperties": false
@@ -1731,6 +1736,18 @@
               "null"
             ]
           },
+          "heightCm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "weightKg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "vitalsEnabled": {
             "type": [
               "boolean",
@@ -1795,6 +1812,77 @@
             "type": "string",
             "format": "date-time"
           },
+          "latestBloodPressure": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "systolic": {
+                "type": "number"
+              },
+              "diastolic": {
+                "type": "number"
+              },
+              "pulse": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "measuredOn": {
+                "type": "string",
+                "format": "date"
+              },
+              "measuredTime": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "systolic",
+              "diastolic",
+              "pulse",
+              "measuredOn",
+              "measuredTime"
+            ]
+          },
+          "latestBloodGlucose": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "mmol/L",
+                  "mg/dL"
+                ]
+              },
+              "measuredOn": {
+                "type": "string",
+                "format": "date"
+              },
+              "measuredTime": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "unit",
+              "measuredOn",
+              "measuredTime"
+            ]
+          },
           "consentAction": {
             "type": [
               "string",
@@ -1822,6 +1910,8 @@
           "familyId",
           "displayName",
           "birthYear",
+          "heightCm",
+          "weightKg",
           "vitalsEnabled",
           "consentConfirmedAt",
           "consentConfirmedBy",
@@ -1830,6 +1920,8 @@
           "consentSource",
           "consentRespondentName",
           "createdAt",
+          "latestBloodPressure",
+          "latestBloodGlucose",
           "consentAction",
           "hasLinkedAccount",
           "consentConfirmedByName"
@@ -1868,6 +1960,18 @@
           "birthYear": {
             "type": [
               "integer",
+              "null"
+            ]
+          },
+          "heightCm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "weightKg": {
+            "type": [
+              "number",
               "null"
             ]
           },
@@ -1944,6 +2048,8 @@
           "familyId",
           "displayName",
           "birthYear",
+          "heightCm",
+          "weightKg",
           "vitalsEnabled",
           "consentConfirmedAt",
           "consentConfirmedBy",
@@ -1988,6 +2094,69 @@
           },
           "consent": {
             "$ref": "#/components/schemas/ConsentConfirmation"
+          },
+          "heightCm": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 30,
+            "maximum": 250
+          },
+          "weightKg": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 300
+          },
+          "initialMeasurement": {
+            "type": "object",
+            "properties": {
+              "bloodPressure": {
+                "type": "object",
+                "properties": {
+                  "systolic": {
+                    "type": "integer"
+                  },
+                  "diastolic": {
+                    "type": "integer"
+                  },
+                  "pulse": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "systolic",
+                  "diastolic"
+                ]
+              },
+              "bloodGlucose": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "mmol/L",
+                      "mg/dL"
+                    ]
+                  }
+                },
+                "required": [
+                  "value"
+                ]
+              },
+              "confirmOutOfRange": {
+                "type": "boolean"
+              }
+            }
           }
         },
         "required": [
@@ -2068,6 +2237,18 @@
               "null"
             ]
           },
+          "heightCm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "weightKg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "vitalsEnabled": {
             "type": [
               "boolean",
@@ -2138,6 +2319,8 @@
           "familyId",
           "displayName",
           "birthYear",
+          "heightCm",
+          "weightKg",
           "vitalsEnabled",
           "consentConfirmedAt",
           "consentConfirmedBy",
@@ -2157,6 +2340,22 @@
           },
           "vitalsEnabled": {
             "type": "boolean"
+          },
+          "heightCm": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 30,
+            "maximum": 250
+          },
+          "weightKg": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 300
           }
         }
       },
@@ -10279,6 +10478,16 @@
               }
             }
           },
+          "400": {
+            "description": "ERR_VALIDATION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "ERR_UNAUTHENTICATED",
             "content": {
@@ -14011,7 +14220,7 @@
             }
           },
           "422": {
-            "description": "ERR_VALIDATION: tên/năm sinh/tài khoản không hợp lệ",
+            "description": "ERR_VALIDATION | ERR_BP_INVALID | ERR_GLUCOSE_UNIT_REQUIRED | ERR_OUT_OF_RANGE_UNCONFIRMED",
             "content": {
               "application/json": {
                 "schema": {
@@ -14071,7 +14280,7 @@
         "tags": [
           "profiles"
         ],
-        "summary": "Sửa năm sinh và lựa chọn theo dõi huyết áp, đường huyết (SPEC-039)",
+        "summary": "Sửa năm sinh, chỉ số cơ thể và lựa chọn theo dõi huyết áp, đường huyết (SPEC-039)",
         "parameters": [
           {
             "schema": {

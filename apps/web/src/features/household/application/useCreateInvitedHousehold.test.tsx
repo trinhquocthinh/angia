@@ -20,6 +20,7 @@ function mount(action: SubmitHousehold, refresh: () => Promise<unknown> = vi.fn(
     return null;
   }
   renderToStaticMarkup(<Probe />);
+  model.form.setValue('birthYear', '1985');
   model.form.setValue('name', ' Nhà Lan ');
   return { model, refresh };
 }
@@ -30,7 +31,10 @@ it('SPEC-065: lập nhà gửi tên và token, xoá token trước khi tải phi
   });
   const { model } = mount(action, refresh);
   await model.submit();
-  expect(action).toHaveBeenCalledExactlyOnceWith({ name: 'Nhà Lan', invitationToken: token }, 'csrf');
+  expect(action).toHaveBeenCalledExactlyOnceWith(
+    { birthYear: 1985, name: 'Nhà Lan', invitationToken: token },
+    'csrf',
+  );
   expect(refresh).toHaveBeenCalledOnce();
 });
 it.each(['ERR_NOT_FOUND', 'ERR_REGISTRATION_CLOSED'])(

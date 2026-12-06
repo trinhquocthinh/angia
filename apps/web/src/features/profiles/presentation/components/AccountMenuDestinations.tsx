@@ -3,17 +3,19 @@ import type { AccountMenuProps } from './accountMenuTypes';
 
 export function AccountMenuDestinations({
   session,
+  showHouseholdLink = true,
   onClose,
-}: Pick<AccountMenuProps, 'session'> & { onClose?: (() => void) | undefined }) {
+}: Pick<AccountMenuProps, 'session' | 'showHouseholdLink'> & { onClose?: (() => void) | undefined }) {
   if (!session.account.healthProfileId && !session.account.isSystemAdmin && !session.family) return null;
   return (
     <div className="account-menu-links">
-      {session.family && (
+      {session.family && showHouseholdLink && (
         <AccountMenuItem
           to="/family/home"
           icon="home"
           label="Nhà của tôi"
           description="Thành viên & thông tin nhà"
+          className={showHouseholdLink === 'desktop' ? 'account-menu-desktop-only' : undefined}
           onClose={onClose}
         />
       )}

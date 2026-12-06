@@ -1,11 +1,13 @@
-import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
-import { useProfileConsentForm } from '../useProfileConsentForm';
+import type { LinkableAccount, ProfileRequest } from '../../application/ports';
+import { useProfileForm, type ProfileFormInitial } from '../useProfileForm';
 import { ConsentFields } from './ConsentFields';
+import { NewProfileHeader } from './NewProfileHeader';
 import { NewProfileSubmit } from './NewProfileSubmit';
 import { ProfileFormFields } from './ProfileFormFields';
-import { useProfileForm } from '../useProfileForm';
-import type { LinkableAccount, ProfileRequest } from '../../application/ports';
+import { ProfileMetricsStep } from './ProfileMetricsStep';
+
 type NewProfileFormProps = {
+  familyName?: string | undefined;
   currentAccountId: string;
   accounts: LinkableAccount[];
   accountsLoading: boolean;
@@ -13,58 +15,111 @@ type NewProfileFormProps = {
   retry: () => void;
   pending: boolean;
   onSave: (body: ProfileRequest) => Promise<unknown>;
+  onClose: () => void;
+  initial?: ProfileFormInitial;
 };
-export function NewProfileForm({
-  accounts,
-  accountsLoading,
-  accountsError,
-  retry,
-  pending,
-  onSave,
-  currentAccountId,
-}: NewProfileFormProps) {
-  const consent = useProfileConsentForm(currentAccountId);
-  const { errors, error, save } = useProfileForm(pending, onSave, currentAccountId, consent.state.draft);
+
+function ProfileInfoStep({
+  form,
+  props,
+}: {
+  form: ReturnType<typeof useProfileForm>;
+  props: NewProfileFormProps;
+}) {
   return (
-    <form
-      noValidate
-      onChange={consent.onChange}
-      onSubmit={(event) => {
-        event.preventDefault();
-        void save(event.currentTarget);
-      }}
-      className="min-h-0 flex-auto overflow-y-auto overscroll-contain border-t border-border px-6 pt-5 max-md:px-5"
-    >
-      <fieldset disabled={pending} className="space-y-5">
-        <ProfileFormFields
-          errors={errors}
-          accounts={accounts}
-          accountsLoading={accountsLoading}
-          accountsError={accountsError}
-          retry={retry}
-          currentAccountId={currentAccountId}
-        />
-        <ConsentFields
-          mode={consent.mode}
-          draft={consent.state.draft}
-          profileName={consent.state.displayName}
-          onChange={consent.setDraft}
-        />
-        <p className="flex items-start gap-2 px-1 text-caption text-text-secondary">
-          <span className="mt-0.5 shrink-0 text-text-secondary">
-            <AdminIcon name="info" size={16} />
-          </span>
-          {consent.mode === 'invitation'
-            ? 'Sau khi tạo, AN GEN hiện link để bạn gửi cho chính người này. Hồ sơ chỉ gắn với tài khoản khi họ xác nhận.'
-            : 'Bạn có thể bỏ tick và tạo hồ sơ trước; chỉ ghi được dữ liệu sức khỏe sau khi xác nhận đồng ý.'}
-        </p>
-        {error && (
-          <p role="alert" className="text-body text-danger">
-            {error}
-          </p>
-        )}
-        <NewProfileSubmit disabled={pending || consent.result.body === null} pending={pending} />
-      </fieldset>
-    </form>
+    <>
+      <ProfileFormFields
+        displayName={form.displayName}
+        birthYear={form.birthYear}
+        age={form.age}
+        linkedAccountId={form.linkedAccountId}
+        showMetricsStep={form.showMetricsStep}
+        errors={form.errors}
+        accounts={props.accounts}
+        accountsLoading={props.accountsLoading}
+        accountsError={props.accountsError}
+        retry={props.retry}
+        currentAccountId={props.currentAccountId}
+        onDisplayNameChange={form.setDisplayName}
+        onBirthYearChange={form.setBirthYear}
+        onLinkedAccountChange={form.setLinkedAccountId}
+      />
+      <ConsentFields
+        mode={form.consentMode}
+        draft={form.consentDraft}
+        profileName={form.displayName}
+        onChange={form.setConsentDraft}
+      />
+      <p className="px-0.5 text-caption text-text-secondary">
+        {form.consentMode === 'invitation'
+          ? 'Sau khi tạo, AN GEN hiện link để bạn gửi cho chính người này. Hồ sơ chỉ gắn với tài khoản khi họ xác nhận.'
+          : 'Bạn có thể bỏ tick và tạo hồ sơ trước; chỉ ghi được dữ liệu sức khỏe sau khi xác nhận đồng ý.'}
+      </p>
+    </>
+  );
+}
+
+const isSubmitDisabled = (form: ReturnType<typeof useProfileForm>, pending: boolean) =>
+  pending ||
+  form.consentResult.body === null ||
+  (form.step === 2 && form.outOfRangeFields.length > 0 && !form.confirmOutOfRange);
+
+export function NewProfileForm(props: NewProfileFormProps) {
+  const { familyName, pending, onSave, onClose, currentAccountId, initial } = props;
+  const form = useProfileForm(pending, onSave, currentAccountId, initial);
+  const submitDisabled = isSubmitDisabled(form, pending);
+
+  return (
+    <>
+      <NewProfileHeader
+        titleId="new-profile-title"
+        step={form.step}
+        familyName={familyName}
+        showStepper={form.showMetricsStep}
+        pending={pending}
+        onClose={onClose}
+      />
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void form.save({ includeMetrics: form.step === 2 });
+        }}
+        className="min-h-0 flex-auto overflow-y-auto overscroll-contain px-6 pt-5 max-md:px-5"
+      >
+        <fieldset disabled={pending} className="min-w-0 space-y-4">
+          {form.step === 1 ? (
+            <ProfileInfoStep form={form} props={props} />
+          ) : (
+            <ProfileMetricsStep
+              displayName={form.displayName.trim()}
+              birthYear={form.parsedBirthYear}
+              age={form.age}
+              isSenior={form.isSenior}
+              metrics={form.metrics}
+              errors={form.errors}
+              outOfRangeFields={form.outOfRangeFields}
+              confirmOutOfRange={form.confirmOutOfRange}
+              onMetricChange={form.setMetricField}
+              onConfirmOutOfRange={form.setConfirmOutOfRange}
+            />
+          )}
+          {form.error && (
+            <p role="alert" className="text-body text-danger">
+              {form.error}
+            </p>
+          )}
+          <NewProfileSubmit
+            step={form.step}
+            showMetricsStep={form.showMetricsStep}
+            canContinue={form.hasConsent}
+            submitDisabled={submitDisabled}
+            pending={pending}
+            onContinue={form.goToMetricsStep}
+            onBack={form.goBackToInfoStep}
+          />
+        </fieldset>
+      </form>
+    </>
   );
 }

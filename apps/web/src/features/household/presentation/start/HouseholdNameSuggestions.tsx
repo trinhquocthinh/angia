@@ -1,5 +1,6 @@
+import type { HouseholdCreationValues } from '../../application/HouseholdCreationValues';
 import type { UseFormReturn } from 'react-hook-form';
-export function HouseholdNameSuggestions({ form }: { form: UseFormReturn<{ name: string }> }) {
+export function HouseholdNameSuggestions({ form }: { form: UseFormReturn<HouseholdCreationValues> }) {
   return (
     <div className="household-name-suggestions">
       <span>Gợi ý nhanh</span>

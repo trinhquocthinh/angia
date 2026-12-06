@@ -1,26 +1,27 @@
 import { expect, test, type Page } from '@playwright/test';
 import { householdStartFixture } from './householdStartFixture.js';
 
-const mainLabels = (desktop: boolean) =>
-  desktop
-    ? (['Liều hôm nay', 'Hồ sơ gia đình', 'Giấy tờ chờ duyệt', 'Nhà của tôi'] as const)
-    : (['Hôm nay', 'Hồ sơ', 'Giấy tờ', 'Nhà'] as const);
-const memberLabels = (desktop: boolean) =>
-  desktop ? ['Liều hôm nay', 'Hồ sơ của tôi', 'Nhà của tôi'] : ['Hôm nay', 'Hồ sơ của tôi', 'Nhà'];
+const mobileMainLabels = ['Hôm nay', 'Hồ sơ', 'Chờ duyệt', 'Nhà'] as const;
+const desktopMainLabels = ['Liều hôm nay', 'Hồ sơ gia đình', 'Giấy tờ chờ duyệt', 'Nhà của tôi'] as const;
 const visibleNav = (page: Page) =>
   page.getByRole('navigation', { name: 'Điều hướng chính' }).filter({ visible: true });
+const quickSearchBox = (page: Page) =>
+  page.locator('.profile-topbar').getByRole('combobox', { name: 'Tìm hồ sơ thành viên' });
+const quickSearchPanel = (page: Page) => page.getByRole('region', { name: 'Bảng đi nhanh và tìm kiếm' });
 
-async function expectMainNavFlow(page: Page) {
-  const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
-  const [today, profiles, documents, household] = mainLabels(desktop);
+async function openQuickSearch(page: Page) {
+  await quickSearchBox(page).click();
+  const panel = quickSearchPanel(page);
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+async function expectMobileMainFlow(page: Page) {
+  const [today, profiles, documents, household] = mobileMainLabels;
   const nav = visibleNav(page);
-  await expect(nav.getByRole('link')).toHaveText(
-    desktop
-      ? [today, profiles, documents, household]
-      : [today, profiles, 'Thêm đơn thuốc', documents, household],
-  );
+  await expect(nav.getByRole('link')).toHaveText([today, profiles, '', documents, household]);
   await expect(nav.locator('[aria-current="page"]')).toHaveText(today);
-  if (!desktop) await expect(page.getByRole('link', { name: 'AN GEN', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'ANGEN', exact: true })).toBeVisible();
   await nav.getByRole('link', { name: profiles, exact: true }).click();
   await expect(page).toHaveURL(/\?view=profiles$/);
   await expect(nav.locator('[aria-current="page"]')).toHaveText(profiles);
@@ -32,11 +33,40 @@ async function expectMainNavFlow(page: Page) {
   await page.getByRole('link', { name: 'Chụp / chọn ảnh', exact: true }).click();
   await expect(page).toHaveURL(/\/upload$/);
   await page.getByRole('button', { name: 'Tôi đã hiểu', exact: true }).click();
-  await expect(nav.locator('[aria-current="page"]')).toHaveText(desktop ? documents : 'Thêm đơn thuốc');
+  await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', '/upload');
   await nav.getByRole('link', { name: household, exact: true }).click();
   await expect(page).toHaveURL(/\/family\/home$/);
   await expect(nav.locator('[aria-current="page"]')).toHaveText(household);
-  if (!desktop) await expect(page.getByRole('link', { name: 'AN GEN', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'ANGEN', exact: true })).toBeVisible();
+}
+
+async function expectDesktopMainFlow(page: Page) {
+  const [today, profiles, documents, household] = desktopMainLabels;
+  await expect(visibleNav(page)).toHaveCount(0);
+  let panel = await openQuickSearch(page);
+  for (const label of desktopMainLabels) {
+    await expect(panel.getByRole('link', { name: new RegExp(label) })).toBeVisible();
+  }
+  await expect(panel.locator('[aria-current="page"]')).toContainText(today);
+  await panel.getByRole('link', { name: new RegExp(profiles) }).click();
+  await expect(page).toHaveURL(/\?view=profiles$/);
+  panel = await openQuickSearch(page);
+  await expect(panel.locator('[aria-current="page"]')).toContainText(profiles);
+  await panel.getByRole('link', { name: new RegExp(today) }).click();
+  await expect(page).toHaveURL(/\/$/);
+  panel = await openQuickSearch(page);
+  await expect(panel.locator('[aria-current="page"]')).toContainText(today);
+  await panel.getByRole('link', { name: new RegExp(documents) }).click();
+  await expect(page).toHaveURL(/\/review$/);
+  await page.getByRole('link', { name: 'Chụp / chọn ảnh', exact: true }).click();
+  await expect(page).toHaveURL(/\/upload$/);
+  await page.getByRole('button', { name: 'Tôi đã hiểu', exact: true }).click();
+  panel = await openQuickSearch(page);
+  await expect(panel.locator('[aria-current="page"]')).toContainText(documents);
+  await panel.getByRole('link', { name: new RegExp(household) }).click();
+  await expect(page).toHaveURL(/\/family\/home$/);
+  panel = await openQuickSearch(page);
+  await expect(panel.locator('[aria-current="page"]')).toContainText(household);
 }
 
 for (const theme of ['light', 'dark']) {
@@ -49,7 +79,8 @@ for (const theme of ['light', 'dark']) {
       const state = await householdStartFixture(page);
       state.family = true;
       await page.goto('/');
-      await expectMainNavFlow(page);
+      const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
+      await (desktop ? expectDesktopMainFlow(page) : expectMobileMainFlow(page));
     });
 
     for (const linked of [false, true]) {
@@ -61,10 +92,15 @@ for (const theme of ['light', 'dark']) {
           if (/source-documents|review-queue/.test(request.url())) queueReads.push(request.url());
         });
         await page.goto('/');
+        const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
+        if (desktop) {
+          await expect(visibleNav(page)).toHaveCount(0);
+          await expect(quickSearchBox(page)).toHaveCount(0);
+          expect(queueReads).toEqual([]);
+          return;
+        }
         const nav = visibleNav(page);
-        await expect(nav.getByRole('link')).toHaveText(
-          memberLabels((page.viewportSize()?.width ?? 0) >= 1024),
-        );
+        await expect(nav.getByRole('link')).toHaveText(['Hôm nay', 'Hồ sơ của tôi', 'Nhà']);
         await nav.getByRole('link', { name: 'Hồ sơ của tôi', exact: true }).click();
         await expect(page).toHaveURL(/\/my-profile$/);
         await expect(nav.locator('[aria-current="page"]')).toHaveText('Hồ sơ của tôi');
@@ -94,8 +130,28 @@ for (const width of [360, 768, 1024, 1440]) {
     state.family = true;
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    const nav = page.getByRole('navigation', { name: 'Điều hướng chính' }).filter({ visible: true });
-    await expect(nav.getByRole('link')).toHaveCount(width >= 1024 ? 4 : 5);
+    if (width >= 1024) {
+      await expect(visibleNav(page)).toHaveCount(0);
+      await expect(page.locator('.profile-topbar').getByRole('navigation')).toHaveCount(0);
+      await expect(quickSearchBox(page)).toBeVisible();
+      const panel = await openQuickSearch(page);
+      await expect(panel.locator('.quick-search-card')).toHaveCount(4);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+      });
+      await page.evaluate(() => document.fonts.ready);
+      for (const card of await panel.locator('.quick-search-card').all()) {
+        const box = (await card.boundingBox())!;
+        expect(box.width).toBeGreaterThanOrEqual(48);
+        expect(box.height).toBeGreaterThanOrEqual(48);
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      return;
+    }
+    const nav = visibleNav(page);
+    await expect(nav.getByRole('link')).toHaveCount(5);
     if (width === 768) expect((await nav.boundingBox())!.width).toBe(88);
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';

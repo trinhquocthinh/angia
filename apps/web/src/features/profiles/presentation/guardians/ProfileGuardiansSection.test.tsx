@@ -13,6 +13,10 @@ import { ProfileGuardiansSection } from './ProfileGuardiansSection';
 import { RemoveSelfGuardianDialog } from './RemoveSelfGuardianDialog';
 
 const minorProfile: ProfileListItem = {
+  heightCm: null,
+  weightKg: null,
+  latestBloodPressure: null,
+  latestBloodGlucose: null,
   id: 'profile-an',
   familyId: 'fam-1',
   displayName: 'Bé An',

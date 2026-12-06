@@ -16,8 +16,8 @@ export function LegalUpdateLayout({ children, footer }: { children: ReactNode; f
           <div className="legal-update-logo">
             <img src="/logo.webp" width="96" height="96" alt="" />
           </div>
-          <h1>AN GEN</h1>
-          <p>Sổ tay chăm sóc &amp; kết nối gia đình</p>
+          <h1>ANGEN</h1>
+          <p>Sổ tay sức khỏe gia đình</p>
         </header>
         <section className="legal-update-card" aria-labelledby="legal-update-title">
           {children}

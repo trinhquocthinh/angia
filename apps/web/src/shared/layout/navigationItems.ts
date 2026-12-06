@@ -33,7 +33,7 @@ export function navigationItems(
       ? [
           {
             id: 'documents',
-            label: 'Giấy tờ',
+            label: 'Chờ duyệt',
             desktopLabel: 'Giấy tờ chờ duyệt',
             to: '/review',
           } as const,

@@ -1,16 +1,24 @@
 import { Link } from '@tanstack/react-router';
+import { isDevicePushActive } from '@src/features/pushSubscriptions/application/isDevicePushActive';
+import { usePushSettings } from '@src/features/pushSubscriptions/application/usePushSettings';
+import { createPushApi } from '@src/features/pushSubscriptions/infrastructure/createPushApi';
+import { getNotificationPermission } from '@src/features/pushSubscriptions/infrastructure/getNotificationPermission';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
-import { ProfileSectionIcon } from '@src/features/profiles/presentation/components/ProfileSectionIcon';
 
 // BR-040: minh họa thông báo màn hình khóa trung tính, không giả trạng thái đã bật thông báo trên thiết bị.
-export function ReminderDeviceLink() {
+const pushApi = createPushApi();
+
+// Trên di động, thiết bị đã nhận thông báo thì ẩn thẻ hướng dẫn này để trang gọn hơn.
+export function ReminderDeviceLink({ csrf }: { csrf: string }) {
+  const { config } = usePushSettings(pushApi, csrf);
+  const active = isDevicePushActive(config.data, getNotificationPermission());
   return (
-    <section aria-labelledby="reminder-device-title" className="reminder-card flex flex-col gap-4 p-5 md:p-6">
+    <section
+      aria-labelledby="reminder-device-title"
+      className={`reminder-card flex flex-col gap-4 p-5 md:p-6${active ? ' max-lg:hidden' : ''}`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="reminder-section-tile" aria-hidden="true">
-            <ProfileSectionIcon name="notifications" size={30} />
-          </span>
           <div className="min-w-0">
             <h2
               id="reminder-device-title"

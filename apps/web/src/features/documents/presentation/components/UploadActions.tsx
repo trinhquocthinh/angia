@@ -22,8 +22,8 @@ function uploadActionCopy(
     : needsProfilePrompt && canPromptProfile
       ? `Chọn hồ sơ để gửi (${summary.ready} ảnh)`
       : summary.ready > 0
-        ? `Xong — gửi ${summary.ready} ảnh, đến Chờ duyệt`
-        : 'Xong — gửi ảnh';
+        ? `Xong, gửi ${summary.ready} ảnh, đến Chờ duyệt`
+        : 'Xong, gửi ảnh';
   const hint = sending
     ? 'Giữ trang này mở cho tới khi gửi xong.'
     : unredacted > 0

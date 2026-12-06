@@ -34,6 +34,10 @@ export function CreateHouseholdForm({ token, refresh, invitationToken }: Props) 
           <HouseholdCreationFields form={form} disabled={busy || created || invitationInvalid} />
           <HouseholdCreationHighlights />
           {created && <p role="status">Đang cập nhật thông tin nhà cho tài khoản của bạn.</p>}
+          <p className="household-create-consent">
+            Khi bấm Tạo nhà, ANGEN tạo hồ sơ sức khỏe của bạn và bạn đồng ý lưu dữ liệu sức khỏe của chính
+            mình trong nhà này.
+          </p>
           <Button
             type="submit"
             disabled={busy || !token || invitationInvalid}

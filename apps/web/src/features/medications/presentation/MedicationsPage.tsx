@@ -3,7 +3,6 @@ import { AsNeededDoseActions } from '@src/features/asNeededDoses/presentation/As
 import { ProfileHealthHeader } from '@src/features/measurements/presentation/components/ProfileHealthHeader';
 import { PrescriptionChainLink } from '@src/features/prescriptions/presentation/PrescriptionChainLink';
 import type { ProfileListItem, ProfileSession } from '@src/features/profiles/application/ports';
-import { ProfileSectionIcon } from '@src/features/profiles/presentation/components/ProfileSectionIcon';
 import { ProfileSectionPage } from '@src/features/profiles/presentation/components/ProfileSectionPage';
 import { DoseSlotsLink } from '@src/features/reminders/presentation/DoseSlotsLink';
 import { useCurrentMedications } from '../application/useCurrentMedications';
@@ -41,18 +40,13 @@ function MedicationsContent({ profile, session }: { profile: ProfileListItem; se
         }
       />
       <section className="profile-bento-card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
-        <div className="flex min-w-0 items-center gap-3.5">
-          <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft">
-            <ProfileSectionIcon name="medication" size={38} />
-          </span>
-          <div className="min-w-0">
-            <h2 className="auth-heading text-heading-2 font-semibold text-accent">Thuốc đang dùng hôm nay</h2>
-            <p className="mt-0.5 text-caption text-text-secondary">
-              {count === undefined
-                ? 'Danh mục thuốc hiện có hiệu lực theo từng buổi trong ngày.'
-                : `${count} đợt thuốc đang có hiệu lực theo buổi trong ngày.`}
-            </p>
-          </div>
+        <div className="min-w-0">
+          <h2 className="auth-heading text-heading-2 font-semibold text-accent">Thuốc đang dùng hôm nay</h2>
+          <p className="mt-0.5 text-caption text-text-secondary">
+            {count === undefined
+              ? 'Danh mục thuốc hiện có hiệu lực theo từng buổi trong ngày.'
+              : `${count} đợt thuốc đang có hiệu lực theo buổi trong ngày.`}
+          </p>
         </div>
         {profile.consentStatus === 'confirmed' && <PrescriptionChainLink profileId={profile.id} />}
       </section>

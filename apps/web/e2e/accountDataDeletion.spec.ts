@@ -69,29 +69,16 @@ function registerDialogFocusCase() {
     await accountDataDeletionFixture(page, { healthProfileId: 'prof-me' });
     await page.goto('/account');
     const trigger = page.getByRole('button', { name: 'Xoá tài khoản…', exact: true });
-    const before = await page.evaluate(() => [
-      getComputedStyle(document.documentElement).overflow,
-      getComputedStyle(document.body).overflow,
-    ]);
+    const before = await page.evaluate(() => getComputedStyle(document.documentElement).overflow);
     await trigger.focus();
     await trigger.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Xoá tài khoản?' });
     await expect(dialog.getByLabel('Nhập mật khẩu để xác nhận')).toBeFocused();
-    expect(
-      await page.evaluate(() => [
-        getComputedStyle(document.documentElement).overflow,
-        getComputedStyle(document.body).overflow,
-      ]),
-    ).toEqual(['hidden', 'hidden']);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(trigger).toBeFocused();
-    expect(
-      await page.evaluate(() => [
-        getComputedStyle(document.documentElement).overflow,
-        getComputedStyle(document.body).overflow,
-      ]),
-    ).toEqual(before);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe(before);
   });
 }
 

@@ -8,6 +8,10 @@ export const commonRouteResponses: Record<string, unknown> = {
     displayName: 'Cô Lan',
   } satisfies Schemas['GooglePendingSignupResponse'],
   '/api/legal/current': currentLegal,
+  '/api/browser-policy': { blockInspect: false },
+  '/api/registration-switch': { registrationOpen: true },
+  '/api/admin/stats': { weeks: [] },
+  '/api/admin/audit-events': { items: [], nextCursor: null },
   '/api/me/consent': { profile: null },
   '/api/me/push-config': {
     enabled: false,

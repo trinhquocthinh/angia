@@ -2,7 +2,6 @@ import { Link } from '@tanstack/react-router';
 import type { Prescription, PrescriptionDetail, PrescriptionListItem } from '@angia/contracts';
 import { formatDay } from '@src/features/measurements/application/formatMeasurement';
 import { documentImageUrl } from '@src/features/documents/infrastructure/createReviewRepository';
-import { ProfileSectionIcon } from '@src/features/profiles/presentation/components/ProfileSectionIcon';
 import { PrescriptionItems } from './PrescriptionItems';
 import { PrescriptionComparison } from './PrescriptionComparison';
 import { PrescriptionNavigation } from './PrescriptionNavigation';
@@ -11,24 +10,19 @@ function PrescriptionHeroCard({ prescription }: { prescription: Prescription }) 
   return (
     <section className="profile-bento-card flex min-w-0 flex-col gap-4 p-5 break-words sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 items-start gap-3.5">
-          <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft">
-            <ProfileSectionIcon name="receipt_long" size={38} />
-          </span>
-          <div className="min-w-0">
-            <h2 className="auth-heading text-heading-2 font-semibold text-accent">
-              Đơn ngày {formatDay(prescription.issuedDate)}
-            </h2>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-caption">
-              <span className="rounded-full bg-secondary-container px-3 py-0.5 font-semibold text-on-secondary-container">
-                {prescription.sourceDocumentId ? 'Từ giấy tờ' : 'Nhập tay'}
+        <div className="min-w-0">
+          <h2 className="auth-heading text-heading-2 font-semibold text-accent">
+            Đơn ngày {formatDay(prescription.issuedDate)}
+          </h2>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-caption">
+            <span className="rounded-full bg-secondary-container px-3 py-0.5 font-semibold text-on-secondary-container">
+              {prescription.sourceDocumentId ? 'Từ giấy tờ' : 'Nhập tay'}
+            </span>
+            {prescription.revisitDate && (
+              <span className="rounded-full bg-accent-soft px-3 py-0.5 font-semibold text-accent tabular-nums">
+                Ngày hẹn: {formatDay(prescription.revisitDate)}
               </span>
-              {prescription.revisitDate && (
-                <span className="rounded-full bg-accent-soft px-3 py-0.5 font-semibold text-accent tabular-nums">
-                  Ngày hẹn: {formatDay(prescription.revisitDate)}
-                </span>
-              )}
-            </div>
+            )}
           </div>
         </div>
         {prescription.sourceDocumentId && (

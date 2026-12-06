@@ -29,7 +29,7 @@ async function expectMainTourWalkthrough(page: Page, expectedStep4Url: RegExp, i
   await expect(popover.locator('.driver-popover-progress-text')).toHaveText('1 / 7');
 
   await advanceStep(popover, '2 / 7', 'Liều hôm nay');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/(?:\?tour=1)?$/);
 
   await advanceStep(popover, '3 / 7', 'Tạo hồ sơ & đồng thuận');
   await expect(page).toHaveURL(/\/\?view=profiles$/);
@@ -56,22 +56,27 @@ async function expectMainTourWalkthrough(page: Page, expectedStep4Url: RegExp, i
   return popover;
 }
 
-test('TC-863: tạo nhà từ /waiting chạy đủ 7 bước tour Chủ hộ đa màn hình, hỗ trợ Quay lại và không lặp sau reload', async ({
+test('TC-863: tạo nhà từ /waiting không tự chạy tour; Chủ hộ xem lại đủ 7 bước, hỗ trợ Quay lại và không lưu hoàn tất', async ({
   page,
 }) => {
   const state = createOnboardingTourState({ family: false, onboardingCompletedAt: null });
   await attachOnboardingTourRoutes(page, state);
   await page.goto('/waiting?step=create');
+  await page.getByLabel('Năm sinh của bạn', { exact: true }).fill('1985');
   await page.getByLabel('Tên nhà', { exact: true }).fill('Nhà Lan');
   await page.getByRole('button', { name: 'Tạo nhà', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
 
   const popover = page.locator('.angia-tour-popover');
+  await expect(popover).toHaveCount(0);
+  expect(state.completions).toEqual([]);
+
+  await page.goto('/?tour=1');
   await expect(popover).toBeVisible();
   await expect(popover.locator('.driver-popover-title')).toHaveText('Chào mừng Chủ hộ đến với AN GEN');
   await expectAccessibleTourPopover(popover);
 
-  await expectMainTourWalkthrough(page, /\/\?view=profiles$/, true);
+  await expectMainTourWalkthrough(page, new RegExp(`/profiles/${state.healthProfileId}$`), true);
 
   await popover.getByRole('button', { name: 'Quay lại', exact: true }).click();
   await expect(popover.locator('.driver-popover-progress-text')).toHaveText('6 / 7');
@@ -82,10 +87,15 @@ test('TC-863: tạo nhà từ /waiting chạy đủ 7 bước tour Chủ hộ đ
 
   await popover.getByRole('button', { name: 'Bắt đầu dùng', exact: true }).click();
   await expect(popover).toBeHidden();
-  expect(state.completions).toEqual([{ csrf: 'csrf-tour' }]);
+  expect(state.completions).toEqual([]);
 
   await page.reload();
-  await expect(page.getByRole('navigation', { name: 'Điều hướng chính' })).toBeVisible();
+  const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
+  await expect(
+    desktop
+      ? page.getByRole('combobox', { name: 'Tìm hồ sơ thành viên' })
+      : page.getByRole('navigation', { name: 'Điều hướng chính' }),
+  ).toBeVisible();
   await expect(popover).toHaveCount(0);
 });
 
@@ -94,15 +104,15 @@ test('TC-863: khi đã có hồ sơ, bước 4 mở /profiles/:id và khoanh sá
     profiles: [{ id: FIRST_PROFILE_ID, displayName: 'Bà Ngoại', birthYear: 1952 }],
   });
   await attachOnboardingTourRoutes(page, state);
-  await page.goto('/');
+  await page.goto('/?tour=1');
 
   const popover = await expectMainTourWalkthrough(page, new RegExp(`/profiles/${FIRST_PROFILE_ID}$`), true);
   await popover.getByRole('button', { name: 'Bắt đầu dùng', exact: true }).click();
   await expect(popover).toBeHidden();
-  expect(state.completions).toEqual([{ csrf: 'csrf-tour' }]);
+  expect(state.completions).toEqual([]);
 });
 
-test('TC-863: Đồng quản lý thấy 7 bước không nêu quyền Chủ hộ; Thành viên thấy 4 bước qua /my-profile', async ({
+test('TC-863: Đồng quản lý chỉ xem lại 7 bước không nêu quyền Chủ hộ; Thành viên tự chạy 4 bước qua /my-profile', async ({
   browser,
 }) => {
   const coContext = await browser.newContext();
@@ -110,10 +120,16 @@ test('TC-863: Đồng quản lý thấy 7 bước không nêu quyền Chủ hộ
   const coState = createOnboardingTourState({ isOwner: false, role: 'main' });
   await attachOnboardingTourRoutes(coPage, coState);
   await coPage.goto('/');
+  await expect(coPage.locator('.angia-tour-popover')).toHaveCount(0);
+  expect(coState.completions).toEqual([]);
+  await coPage.goto('/?tour=1');
   await expect(coPage.locator('.angia-tour-popover .driver-popover-title')).toHaveText(
     'Chào mừng Đồng quản lý đến với AN GEN',
   );
-  await expectMainTourWalkthrough(coPage, /\/\?view=profiles$/, false);
+  const coPopover = await expectMainTourWalkthrough(coPage, /\/\?view=profiles$/, false);
+  await coPopover.getByRole('button', { name: 'Bắt đầu dùng', exact: true }).click();
+  await expect(coPopover).toBeHidden();
+  expect(coState.completions).toEqual([]);
   await coContext.close();
 
   const linkedContext = await browser.newContext();
@@ -155,7 +171,12 @@ test('TC-865: bấm Bỏ qua không hiện lại trên trình duyệt mới; nh�
   page,
   browser,
 }) => {
-  const sharedState = createOnboardingTourState({ onboardingCompletedAt: null });
+  const sharedState = createOnboardingTourState({
+    isOwner: false,
+    role: 'member',
+    healthProfileId: SELF_PROFILE_ID,
+    onboardingCompletedAt: null,
+  });
   await attachOnboardingTourRoutes(page, sharedState);
   await page.goto('/');
   const popover = page.locator('.angia-tour-popover');
@@ -168,7 +189,8 @@ test('TC-865: bấm Bỏ qua không hiện lại trên trình duyệt mới; nh�
   const freshPage = await freshContext.newPage();
   await attachOnboardingTourRoutes(freshPage, sharedState);
   await freshPage.goto('/');
-  await expect(freshPage.getByRole('navigation', { name: 'Điều hướng chính' })).toBeVisible();
+  // Thành viên không có ô tìm hồ sơ trên desktop; chờ trang Hôm nay dựng xong.
+  await expect(freshPage.getByRole('heading', { name: 'Liều hôm nay', exact: true })).toBeVisible();
   await expect(freshPage.locator('.angia-tour-popover')).toHaveCount(0);
   await freshContext.close();
 
@@ -176,6 +198,9 @@ test('TC-865: bấm Bỏ qua không hiện lại trên trình duyệt mới; nh�
   const escapePage = await escapeContext.newPage();
   const escapeState = createOnboardingTourState({
     accountId: '00000000-0000-4000-8000-000000000009',
+    isOwner: false,
+    role: 'member',
+    healthProfileId: SELF_PROFILE_ID,
     onboardingCompletedAt: null,
   });
   await attachOnboardingTourRoutes(escapePage, escapeState);

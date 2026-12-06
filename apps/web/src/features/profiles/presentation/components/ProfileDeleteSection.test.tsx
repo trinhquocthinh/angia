@@ -10,6 +10,10 @@ vi.mock('../../infrastructure/createProfilesRepository', () => ({
 }));
 
 const profile: ProfileListItem = {
+  heightCm: null,
+  weightKg: null,
+  latestBloodPressure: null,
+  latestBloodGlucose: null,
   id: 'p-1',
   familyId: 'f-1',
   displayName: 'Bà ngoại',

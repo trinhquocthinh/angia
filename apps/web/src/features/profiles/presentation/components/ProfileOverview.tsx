@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import { VisitSummaryLink } from '@src/features/visitSummary/presentation/VisitSummaryLink';
 import type { ProfileListItem, ProfileSession } from '../../application/ports';
 import { ProfileConditionSearch } from './ProfileConditionSearch';
@@ -8,6 +7,7 @@ import { ProfileDeleteSection } from './ProfileDeleteSection';
 import { ProfileDirectory } from './ProfileDirectory';
 import { ProfileEditControls } from './ProfileEditControls';
 import { ProfileIdentityHero } from './ProfileIdentityHero';
+import { ProfileMetricsStrip } from './ProfileMetricsStrip';
 
 export function ProfileOverview({ profile, session }: { profile: ProfileListItem; session: ProfileSession }) {
   return (
@@ -15,9 +15,16 @@ export function ProfileOverview({ profile, session }: { profile: ProfileListItem
       <Link
         to="/"
         search={{ view: 'profiles' }}
-        className="inline-flex min-h-12 items-center gap-1.5 self-start rounded-full px-3 text-body font-semibold text-secondary transition-colors hover:bg-surface-container hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="inline-flex min-h-11 items-center gap-2 self-start rounded-full px-2 text-body font-semibold text-accent transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
-        <AdminIcon name="arrow_back" size={20} />
+        <img
+          src="/images/household/stitch/forgot-arrow_back.svg"
+          alt=""
+          width={18}
+          height={18}
+          aria-hidden="true"
+          className="shrink-0"
+        />
         Hồ sơ
       </Link>
       <ProfileIdentityHero
@@ -25,11 +32,23 @@ export function ProfileOverview({ profile, session }: { profile: ProfileListItem
         displayName={profile.displayName}
         birthYear={profile.birthYear}
         consentStatus={profile.consentStatus}
+        consentIcon="asset"
         actions={
           <>
             <ProfileEditControls profile={profile} session={session} />
             <VisitSummaryLink profileId={profile.id} />
           </>
+        }
+        summaryStrip={
+          profile.consentStatus === 'confirmed' ? (
+            <ProfileMetricsStrip
+              birthYear={profile.birthYear}
+              heightCm={profile.heightCm}
+              weightKg={profile.weightKg}
+              latestBloodPressure={profile.latestBloodPressure}
+              latestBloodGlucose={profile.latestBloodGlucose}
+            />
+          ) : undefined
         }
         footer={
           profile.consentStatus !== 'confirmed' ? <ProfileConsentStatus profile={profile} /> : undefined

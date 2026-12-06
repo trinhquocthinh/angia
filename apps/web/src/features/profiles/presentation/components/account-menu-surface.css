@@ -1,14 +1,14 @@
 .account-menu-surface {
   position: fixed;
   inset: var(--account-menu-top) var(--account-menu-right) auto auto;
-  width: 340px;
+  width: 360px;
   max-width: calc(100vw - 32px);
   max-height: calc(100dvh - var(--account-menu-top) - 16px);
   margin: 0;
   padding: 0;
   overflow: auto;
-  border: 1px solid var(--color-design-border);
-  border-radius: 16px;
+  border: 0.5px solid var(--color-border);
+  border-radius: 22px;
   background: var(--color-surface);
   color: var(--color-text-primary);
   font-family: var(--font-sans);
@@ -28,7 +28,7 @@
   transform: translateY(-6px) scale(0.97);
 }
 :root[data-theme='dark'] .account-menu-surface {
-  border-color: var(--color-border);
+  border-color: var(--color-surface-variant);
   box-shadow: none;
 }
 .account-menu-handle {

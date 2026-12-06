@@ -44,7 +44,7 @@ export function TodayPage() {
   return (
     <ProfileFrame session={session} profiles={profiles} logout={workspace.logout}>
       <div className="today-shell flex flex-col gap-5 font-sans text-body">
-        <TodayHeader familyName={session.family?.name} main={main} />
+        <TodayHeader main={main} />
         {main ? (
           workspace.profiles.isError ? (
             <div role="alert" className="today-status-card flex flex-col items-start gap-4">

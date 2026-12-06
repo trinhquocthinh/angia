@@ -1,6 +1,3 @@
-.login-clouds {
-  display: none;
-}
 .login-submit {
   position: relative;
   overflow: hidden;
@@ -39,60 +36,8 @@
   }
 }
 @media (min-width: 1024px) {
-  .login-clouds {
-    position: absolute;
-    z-index: -1;
-    display: block;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-  .login-cloud {
-    position: absolute;
-    width: clamp(120px, 15vw, 260px);
-    height: auto;
-    opacity: 0.85;
-  }
-  .login-cloud-1 {
-    top: 2%;
-    left: -2%;
-    animation: login-cloud-a 9s ease-in-out infinite;
-  }
-  .login-cloud-2 {
-    top: 3%;
-    right: -1%;
-    animation: login-cloud-b 11s ease-in-out infinite;
-  }
-  .login-cloud-3 {
-    top: 36%;
-    left: -4%;
-    animation: login-cloud-a 8s ease-in-out infinite reverse;
-  }
-  .login-cloud-4 {
-    top: 28%;
-    right: -4%;
-    animation: login-cloud-b 10s ease-in-out infinite reverse;
-  }
   .login-fields:disabled .login-submit {
     background: var(--color-login-accent-hover);
-  }
-}
-@keyframes login-cloud-a {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-  50% {
-    transform: translate(14px, 8px);
-  }
-}
-@keyframes login-cloud-b {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-  50% {
-    transform: translate(-12px, 10px);
   }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -104,9 +49,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .login-cloud {
-    animation: none;
-  }
   .login-button-ripple {
     display: none;
   }

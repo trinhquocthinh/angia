@@ -5,6 +5,7 @@ import { expect, it, vi } from 'vitest';
 import { ThemeProvider } from '@src/shared/theme/ThemeProvider';
 import { TextSizeProvider } from '@src/shared/accessibility/TextSizeProvider';
 import { ProfileFrame } from './ProfileFrame';
+import { AccountMenuDestinations } from './AccountMenuDestinations';
 import { AccountMenuPanel } from './AccountMenuPanel';
 import type { ProfileSession } from '../../application/ports';
 
@@ -57,7 +58,10 @@ it('TC-767: chưa có nhà không hiện search hoặc điều hướng chính',
   const html = render(session, '/waiting');
   expect(html).not.toContain('Điều hướng chính');
   expect(html).not.toContain('Tìm hồ sơ thành viên');
-  expect(html).toContain('Chưa có nhà');
+  expect(html).not.toContain('profile-topbar-add');
+  expect(html).toContain('aria-label="Tài khoản"');
+  expect(html).not.toContain('account-menu-trigger-name');
+  expect(html).not.toContain('Chưa có nhà');
 });
 it.each(['main', 'member'] as const)('TC-767: đã có nhà giữ điều hướng cho vai trò %s', (role) => {
   const html = render(
@@ -70,6 +74,11 @@ it.each(['main', 'member'] as const)('TC-767: đã có nhà giữ điều hướ
     '/',
   );
   expect(html).toContain('Điều hướng chính');
+  if (role === 'main') {
+    expect(html).toMatch(/class="profile-topbar-add[^"]*"[^>]*href="\/upload"[^>]*>[\s\S]*?Thêm đơn/);
+  } else {
+    expect(html).not.toContain('profile-topbar-add');
+  }
 });
 it('TC-767: member chưa liên kết có ba mục điều hướng và không tìm hồ sơ', () => {
   const html = render(
@@ -121,6 +130,7 @@ it('TC-925: menu tài khoản luôn có mục Quản lý tài khoản trước �
       <AccountMenuPanel session={session} pending={false} error={false} onLogout={vi.fn()} />
     </ThemeProvider>,
   );
+  expect(html).toContain('Chưa có nhà');
   expect(html).toContain('Quản lý tài khoản');
   expect(html).toContain('href="/account"');
   expect(html.indexOf('Quản lý tài khoản')).toBeLessThan(html.indexOf('Đăng xuất'));
@@ -136,6 +146,7 @@ it('menu tài khoản không lặp công tắc Chữ to (đã đưa vào Quản 
             family: { id: 'family', name: 'Nhà Lan', isOwner: true },
             account: { ...session.account, healthProfileId: 'profile-1' },
           }}
+          showHouseholdLink={false}
           pending={false}
           error={false}
           onLogout={vi.fn()}
@@ -143,8 +154,72 @@ it('menu tài khoản không lặp công tắc Chữ to (đã đưa vào Quản 
       </ThemeProvider>
     </TextSizeProvider>,
   );
+  expect(html).not.toContain('Nhà của tôi');
   expect(html).not.toContain('Chữ to · Người lớn tuổi');
   expect(html).not.toContain('role="switch"');
   expect(html).toContain('href="/account"');
   expect(html).toContain('href="/profiles/$profileId"');
+});
+
+it('desktop: header có combobox tìm kiếm kiêm lối tắt mục chính và không còn sidebar', () => {
+  const html = render(
+    { ...session, role: 'main', family: { id: 'family', name: 'Nhà Lan', isOwner: true } },
+    '/',
+  );
+  const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+  expect(header).toContain('role="combobox"');
+  expect(header).toContain('aria-label="Tìm hồ sơ thành viên"');
+  expect(header).toContain('4 mục');
+  expect(header).toContain('aria-label="Tài khoản"');
+  expect(header).toContain('account-menu-trigger-avatar');
+  expect(header).toContain('account-menu-trigger-chevron');
+  expect(header).not.toContain('account-menu-trigger-name');
+  expect(header).not.toContain('Quản trị gia đình');
+  expect(header).not.toContain('<details');
+  expect(header).not.toContain('Điều hướng chính');
+  expect(html).not.toContain('role-navigation-sidebar');
+  expect(html).not.toContain('desktop-side-nav');
+});
+it('khối danh tính menu xếp dọc tên, email và pill vai trò không chấm', () => {
+  const html = renderToStaticMarkup(
+    <ThemeProvider>
+      <AccountMenuPanel
+        session={{
+          ...session,
+          role: 'main',
+          account: { ...session.account, displayName: 'Nguyễn Văn An (Mẫu A)' },
+          emailStatus: { email: 'fake.a.owner@angen.vn', emailVerified: true, pendingEmail: null },
+        }}
+        pending={false}
+        error={false}
+        onLogout={vi.fn()}
+      />
+    </ThemeProvider>,
+  );
+  expect(html).toMatch(
+    /<div class="account-menu-person"><strong>Nguyễn Văn An \(Mẫu A\)<\/strong><span class="account-menu-email"[^>]*>fake\.a\.owner@angen\.vn<\/span><span class="account-menu-role">Quản trị gia đình<\/span><\/div>/,
+  );
+  expect(html).not.toMatch(/<span class="account-menu-role"><i/);
+});
+it.each([true, false])(
+  'menu tài khoản chỉ hiện Nhà của tôi khi showHouseholdLink=%s',
+  (showHouseholdLink) => {
+    const html = renderToStaticMarkup(
+      <AccountMenuDestinations
+        session={{ ...session, role: 'main', family: { id: 'family', name: 'Nhà Lan', isOwner: true } }}
+        showHouseholdLink={showHouseholdLink}
+      />,
+    );
+    expect(html.includes('Nhà của tôi')).toBe(showHouseholdLink);
+  },
+);
+it('thành viên: Nhà của tôi trong menu chỉ dành cho desktop vì không có bảng đi nhanh', () => {
+  const html = renderToStaticMarkup(
+    <AccountMenuDestinations
+      session={{ ...session, role: 'member', family: { id: 'family', name: 'Nhà Lan', isOwner: false } }}
+      showHouseholdLink="desktop"
+    />,
+  );
+  expect(html).toContain('Nhà của tôi');
+  expect(html).toContain('account-menu-desktop-only');
 });

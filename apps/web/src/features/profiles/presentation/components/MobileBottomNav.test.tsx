@@ -3,6 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { MobileBottomNav } from './MobileBottomNav';
 
+// Cố định ngoài mùa Noel để test không phụ thuộc ngày chạy.
+vi.mock('@src/shared/seasonal/useChristmasSeason', () => ({ useChristmasSeason: () => false }));
+
 const location = vi.hoisted(() => ({ pathname: '/', search: {} as { view?: string } }));
 vi.mock('@tanstack/react-router', () => ({
   useLocation: () => location,
@@ -21,10 +24,11 @@ vi.mock('@tanstack/react-router', () => ({
 it('E30-S1-T1: main có bốn mục kèm nút dấu cộng thêm đơn thuốc ở chính giữa', () => {
   const html = renderToStaticMarkup(<MobileBottomNav pendingCount={7} />);
   expect(html.match(/<a /g)).toHaveLength(5);
-  for (const label of ['Hôm nay', 'Hồ sơ', 'Giấy tờ', 'Nhà']) expect(html).toContain(label);
+  for (const label of ['Hôm nay', 'Hồ sơ', 'Chờ duyệt', 'Nhà']) expect(html).toContain(label);
   expect(html).toContain('href="/?view=profiles"');
   expect(html).toContain('href="/upload"');
   expect(html).toContain('aria-label="Thêm đơn thuốc"');
+  expect(html).not.toContain('role-navigation-add-label');
   expect(html).toContain('href="/review"');
   expect(html).toContain('href="/family/home"');
   expect(html).toContain('7 giấy tờ chờ duyệt');
@@ -48,7 +52,7 @@ it.each([
   ['/', 'profiles', 'Hồ sơ'],
   ['/profiles/person/medications', undefined, 'Hồ sơ'],
   ['/upload', undefined, 'Thêm đơn thuốc'],
-  ['/review/document', undefined, 'Giấy tờ'],
+  ['/review/document', undefined, 'Chờ duyệt'],
   ['/family/home', undefined, 'Nhà'],
   ['/account/change-password', undefined, 'Nhà'],
 ])('E30-S1-T1: %s chọn duy nhất mục %s %s', (pathname, view, label) => {

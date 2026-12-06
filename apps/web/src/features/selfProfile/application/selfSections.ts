@@ -11,7 +11,7 @@ const SECTIONS = [
 export type SelfSectionKey = (typeof SECTIONS)[number]['key'];
 
 // BR-049: hồ sơ không hiện số đo thì không có mục biểu đồ.
-export function selfSections(showsVitals: boolean) {
+function selfSections(showsVitals: boolean) {
   return SECTIONS.filter((item) => item.key !== 'health' || showsVitals);
 }
 

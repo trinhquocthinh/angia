@@ -19,6 +19,10 @@ const accountId = '00000000-0000-4000-8000-000000000005';
 
 export function todayState(role: 'main' | 'member') {
   const own: ProfileListItem = {
+    heightCm: null,
+    weightKg: null,
+    latestBloodPressure: null,
+    latestBloodGlucose: null,
     id: profileId,
     familyId,
     displayName: 'Mẹ',

@@ -60,19 +60,8 @@
   }
   .household-name-input input {
     min-height: 48px;
-    padding-left: 44px;
     border-radius: 8px;
     box-shadow: 0 1px 3px color-mix(in srgb, var(--color-text-primary) 6%, transparent);
-  }
-  .household-name-home {
-    display: inline-flex;
-    align-items: center;
-    position: absolute;
-    top: 0;
-    left: 14px;
-    height: 100%;
-    color: var(--color-secondary);
-    pointer-events: none;
   }
   .household-name-edit {
     display: none;

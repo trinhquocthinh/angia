@@ -1,3 +1,4 @@
+import type { ProfileListItem } from '@src/features/profiles/application/ports';
 import { useRef, useState } from 'react';
 import { canManageMember } from '../../application/memberDisplay';
 import type { HouseholdMember, HouseholdMemberRole } from '../../application/memberPorts';
@@ -5,13 +6,22 @@ import { MemberDetailPanel } from './MemberDetailPanel';
 import { HouseholdMembersList } from './HouseholdMembersList';
 
 type Props = {
+  profiles?: ProfileListItem[] | undefined;
+  onLinkProfile?: ((profile: ProfileListItem) => void) | undefined;
   members: HouseholdMember[];
   viewerRole: HouseholdMemberRole;
   csrfToken: string;
   onReload: () => Promise<void>;
 };
 
-export function HouseholdMembersSection({ members, viewerRole, csrfToken, onReload }: Props) {
+export function HouseholdMembersSection({
+  profiles,
+  onLinkProfile,
+  members,
+  viewerRole,
+  csrfToken,
+  onReload,
+}: Props) {
   const returnFocusRef = useRef<HTMLButtonElement | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [panelNotice, setPanelNotice] = useState<string | null>(null);
@@ -28,6 +38,8 @@ export function HouseholdMembersSection({ members, viewerRole, csrfToken, onRelo
   return (
     <section className="household-members-directory" aria-labelledby="household-members-section-title">
       <HouseholdMembersList
+        profiles={profiles}
+        onLinkProfile={onLinkProfile}
         members={members}
         viewerRole={viewerRole}
         selectedId={selectedMember?.accountId ?? null}

@@ -1,3 +1,4 @@
+import type { components } from '../src/shared/api/schema.gen.js';
 import { registrationAdminRoute } from './registrationAdminRoute.js';
 import type { Page, Route } from '@playwright/test';
 import { currentLegal } from './accountFixture.js';
@@ -14,6 +15,7 @@ export async function householdStartFixture(page: Page) {
     registrationWrites: [] as { path: string; method: string; body: unknown; csrf: string | undefined }[],
     signedIn: true,
     linked: false,
+    profiles: [] as components['schemas']['ProfileListItem'][],
     family: false,
     admin: false,
     role: 'main' as 'main' | 'member',
@@ -66,6 +68,8 @@ async function householdRoute(route: Route, state: State) {
     });
   }
   if (path === '/api/legal/current') return route.fulfill({ json: currentLegal });
+  // Cấu hình trình duyệt công khai, không phải dữ liệu gia đình.
+  if (path === '/api/browser-policy') return route.fulfill({ json: { blockInspect: false } });
   if (path === '/api/auth/register') {
     state.signedIn = true;
     return route.fulfill({
@@ -81,7 +85,7 @@ async function householdRoute(route: Route, state: State) {
   const admin = enrollmentAdminResponse(path);
   if (admin !== undefined && state.admin) return route.fulfill({ json: admin });
   if (!state.family) state.readsBeforeFamily.push(path);
-  if (path === '/api/health-profiles') return route.fulfill({ json: [] });
+  if (path === '/api/health-profiles') return route.fulfill({ json: state.profiles });
   if (path === '/api/documents/review-queue') return route.fulfill({ json: { items: [], nextCursor: null } });
   return route.fulfill({ status: 404, json: { error: { code: 'ERR_NOT_FOUND' } } });
 }
@@ -100,6 +104,31 @@ async function createHousehold(route: Route, state: State) {
     });
   }
   state.family = true;
-  state.name = (route.request().postDataJSON() as { name: string }).name;
+  state.linked = true;
+  const { name, birthYear } = route.request().postDataJSON() as { name: string; birthYear: number };
+  state.name = name;
+  state.profiles = [
+    {
+      heightCm: null,
+      weightKg: null,
+      latestBloodPressure: null,
+      latestBloodGlucose: null,
+      id: 'profile',
+      familyId: 'family',
+      displayName: 'Lan',
+      birthYear,
+      vitalsEnabled: null,
+      consentStatus: 'confirmed',
+      consentSource: 'self',
+      consentBasis: 'self',
+      consentConfirmedAt: '2026-12-05T00:00:00.000Z',
+      consentConfirmedBy: 'account',
+      consentConfirmedByName: 'Lan',
+      consentRespondentName: 'Lan',
+      createdAt: '2026-12-05T00:00:00.000Z',
+      consentAction: null,
+      hasLinkedAccount: true,
+    },
+  ];
   return route.fulfill({ status: 201, json: { id: 'family', name: state.name } });
 }

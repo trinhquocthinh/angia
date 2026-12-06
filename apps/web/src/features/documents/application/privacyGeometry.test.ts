@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { privacyPoint } from './privacyPoint';
 import { privacyDragRectangle } from './privacyDragRectangle';
-import { privacyRectangleInput } from './privacyRectangleInput';
 
 describe('Hình học vùng cắt và che', () => {
   it('TC-200: quy đổi đúng điểm trên hộp ảnh, không dùng kích thước khung ngoài', () => {
@@ -21,12 +20,5 @@ describe('Hình học vùng cắt và che', () => {
       height: 500000,
     });
     expect(privacyDragRectangle({ x: 1, y: 1 }, { x: 1, y: 1 })).toBeNull();
-  });
-  it('TC-203: ô số không tạo chiều dài âm hoặc vượt ảnh', () => {
-    const rect = { left: 800000, top: 0, width: 200000, height: 1000000 };
-    expect(privacyRectangleInput(rect, 'width', '60', 'crop')).toBeNull();
-    expect(privacyRectangleInput(rect, 'left', '99', 'crop')).toMatchObject({ left: 990000, width: 10000 });
-    expect(privacyRectangleInput(rect, 'height', '0', 'crop')).toBeNull();
-    expect(privacyRectangleInput(rect, 'top', 'NaN', 'crop')).toBeNull();
   });
 });

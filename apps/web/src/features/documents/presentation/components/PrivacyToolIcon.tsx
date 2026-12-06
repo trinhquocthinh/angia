@@ -1,8 +1,7 @@
-type Name = 'crop' | 'mask' | 'add' | 'rotate' | 'undo' | 'shield' | 'keyboard' | 'info' | 'pointer' | 'eye';
+type Name = 'crop' | 'mask' | 'rotate' | 'undo' | 'shield' | 'keyboard' | 'info' | 'pointer' | 'eye';
 const paths: Record<Name, string> = {
   crop: 'M6 3v15h15M3 6h15v15M9 6h9v9',
   mask: 'M4 5h16v14H4zM8 12h8',
-  add: 'M4 4h16v16H4zM12 8v8M8 12h8',
   rotate: 'M20 6v6h-6M20 12a8 8 0 1 0-2 6',
   undo: 'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6',
   shield: 'M12 3 20 6v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6',

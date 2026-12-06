@@ -64,6 +64,8 @@ async function captureTarget(
     reducedMotion: 'reduce',
     deviceScaleFactor: 2,
   });
+  // Ảnh hướng dẫn dùng giao diện thường quanh năm, không chụp trang trí mùa Noel.
+  await context.addInitScript(() => sessionStorage.setItem('angen.season', 'off'));
   try {
     const page = await context.newPage();
     await attachGuideScreenshotFixtures(page, target.role);

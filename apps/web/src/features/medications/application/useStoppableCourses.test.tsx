@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import type { HealthProfile, ProfileSession } from '@src/features/profiles/application/ports';
 import { useStoppableCourses } from './useStoppableCourses';
 const profile: HealthProfile = {
+  heightCm: null,
+  weightKg: null,
   id: 'p',
   familyId: 'f',
   displayName: 'Mẹ',

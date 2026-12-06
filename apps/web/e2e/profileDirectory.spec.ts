@@ -52,7 +52,10 @@ test('SPEC-081 — danh sách và mục lục không tràn ngang ở hai nền v
       if (theme === 'light' && !large)
         await page.screenshot({ path: testInfo.outputPath('profiles-list.png'), fullPage: true });
       await page
-        .getByRole('link', { name: /Xem hồ sơ chi tiết/ })
+        .getByRole('region', { name: 'Danh sách hồ sơ' })
+        .getByRole('article')
+        .first()
+        .getByRole('link')
         .first()
         .click();
       await expect(page.getByRole('heading', { name: 'Mục lục sức khỏe', exact: true })).toBeVisible();

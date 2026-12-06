@@ -1,15 +1,15 @@
+import { SeasonalLogoHat } from '@src/shared/seasonal/SeasonalLogoHat';
+
 export function LoginBrand() {
   return (
     <header className="login-brand-header">
       <div className="login-logo-tile">
         <img src="/logo.webp" width="72" height="72" alt="" />
-        <span className="login-logo-heart" aria-hidden="true">
-          favorite
-        </span>
+        <SeasonalLogoHat />
       </div>
       <div>
-        <h1>AN GEN</h1>
-        <p className="login-brand-caption">Sổ tay chăm sóc &amp; kết nối gia đình</p>
+        <h1>ANGEN</h1>
+        <p className="login-brand-caption">Sổ tay sức khỏe gia đình</p>
       </div>
       <p className="login-mobile-tagline">
         Chăm chút từng thói quen,

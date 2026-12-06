@@ -45,7 +45,6 @@ export function ReminderSettings({
           <ReminderSettingSection
             title="Khung giờ nhắc"
             subtitle="4 buổi trong ngày · Giờ Việt Nam"
-            icon="notifications"
             badge={activeSlotCount !== null ? `${activeSlotCount}/4 buổi` : undefined}
             query={slots.query}
             loadingText="Đang tải khung giờ nhắc…"
@@ -66,7 +65,7 @@ export function ReminderSettings({
             ) : (
               <ReminderRecipientsSection profile={profile} session={session} />
             )}
-            <ReminderDeviceLink />
+            <ReminderDeviceLink csrf={session.csrfToken} />
           </div>
         </div>
       )}

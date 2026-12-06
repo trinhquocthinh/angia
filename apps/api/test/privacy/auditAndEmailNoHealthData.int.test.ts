@@ -112,6 +112,7 @@ describe('TC-880 (BR-084, Tech Spec §10.5): audit và email giao dịch không 
 
     const owner = await f.waitingSession('Chủ hộ 880');
     const { id: familyId } = await mustJson<{ id: string }>(f, owner, 'POST', '/api/families', 201, {
+      birthYear: 1985,
       name: 'Nhà Canary 880',
     });
     const coManager = await f.session(familyId, 'main', 'Đồng quản lý 880');
@@ -170,7 +171,7 @@ describe('TC-880 (BR-084, Tech Spec §10.5): audit và email giao dịch không 
       action: 'remove',
     });
 
-    await mustCall(f, soloOwner, 'POST', '/api/families', 201, { name: 'Nhà Xoá Thử 880' });
+    await mustCall(f, soloOwner, 'POST', '/api/families', 201, { birthYear: 1985, name: 'Nhà Xoá Thử 880' });
     const delReq = await mustJson<{ id: string }>(f, soloOwner, 'POST', '/api/family/deletion-request', 201, {
       confirmFamilyName: 'Nhà Xoá Thử 880',
     });

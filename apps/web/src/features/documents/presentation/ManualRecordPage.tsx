@@ -21,8 +21,13 @@ import { ReviewLoading } from './components/ReviewLoading';
 const profilesRepository = createProfilesRepository();
 const reviewRepository = createReviewRepository();
 
+type Props = {
+  profileId: string;
+  initialType?: 'prescription' | undefined;
+};
+
 // `/profiles/:id/manual` (SPEC-011): nhập số đo, đơn thuốc hoặc phiếu xét nghiệm không kèm ảnh.
-export function ManualRecordPage({ profileId }: { profileId: string }) {
+export function ManualRecordPage({ profileId, initialType }: Props) {
   const navigate = useNavigate();
   const session = useCurrentSession(fetchCurrentSession);
   const workspace = useProfilesWorkspace(profilesRepository, session.data);
@@ -42,6 +47,7 @@ export function ManualRecordPage({ profileId }: { profileId: string }) {
         <ReviewLoading />
       ) : (
         <ManualRecordContent
+          initialType={initialType}
           profile={profiles.find((item) => item.id === profileId) ?? null}
           saved={create.isSuccess}
           pending={create.isPending}

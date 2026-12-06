@@ -37,10 +37,7 @@ export function ProfilesContent(props: ProfilesContentProps) {
   return (
     <section aria-label="Danh sách hồ sơ" className="flex flex-col gap-5 py-1">
       <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-        <div className="flex items-baseline gap-3">
-          <h2 className="auth-heading text-heading-2 font-semibold text-text-primary">Thành viên gia đình</h2>
-          <span className="text-caption font-medium text-text-secondary">{profiles.length} hồ sơ</span>
-        </div>
+        <h2 className="auth-heading text-heading-2 font-semibold text-text-primary">Thành viên gia đình</h2>
         <span className="hidden items-center gap-1.5 text-caption font-medium text-text-secondary sm:inline-flex">
           <img
             src="/images/profiles/profile-shield-check.svg"
@@ -52,7 +49,7 @@ export function ProfilesContent(props: ProfilesContentProps) {
           Riêng tư theo từng gia đình
         </span>
       </div>
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {profiles.map((profile, index) => (
           <div key={profile.id} className="angia-enter grid" style={revealStyle(index)}>
             <ProfileCard

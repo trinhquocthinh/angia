@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { ProfileConsentStatus } from './ProfileConsentStatus';
 import type { HealthProfile } from '../../application/ports';
 const profile: HealthProfile = {
+  heightCm: null,
+  weightKg: null,
   id: 'p',
   familyId: 'f',
   displayName: 'Bé',

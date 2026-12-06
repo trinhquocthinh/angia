@@ -115,7 +115,7 @@ describe('E27-S3-T3: đăng ký bằng lời mời thật', () => {
         'x-csrf-token': body.session.csrfToken,
         'content-type': 'application/json',
       },
-      body: JSON.stringify({ name: 'Nhà mới', invitationToken: issued.code }),
+      body: JSON.stringify({ birthYear: 1985, name: 'Nhà mới', invitationToken: issued.code }),
     });
     expect(created.status).toBe(201);
     const family = (await created.json()) as { id: string };

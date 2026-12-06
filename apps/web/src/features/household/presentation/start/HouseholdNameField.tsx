@@ -1,7 +1,7 @@
-import { ClayIcon } from '@src/shared/ui/ClayIcon';
+import type { HouseholdCreationValues } from '../../application/HouseholdCreationValues';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
-export function HouseholdNameField({ form }: { form: UseFormReturn<{ name: string }> }) {
+export function HouseholdNameField({ form }: { form: UseFormReturn<HouseholdCreationValues> }) {
   const name = useWatch({ control: form.control, name: 'name' });
   const fieldError = form.formState.errors.name?.message;
   return (
@@ -11,9 +11,6 @@ export function HouseholdNameField({ form }: { form: UseFormReturn<{ name: strin
         <span>{name.trim().length}/60 ký tự</span>
       </div>
       <div className="household-name-input">
-        <span className="household-name-home">
-          <ClayIcon name="name-house" size={28} />
-        </span>
         <input
           id="household-name"
           {...form.register('name')}

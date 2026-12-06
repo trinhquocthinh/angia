@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { PainIssueSummary } from '@angia/contracts';
-import { BodyRegionIcon } from '../BodyRegionIcon';
 import { describeBodyLocation } from '../BodyMap2D/describeBodyLocation';
 type Props = {
   issue: PainIssueSummary;
@@ -22,9 +21,6 @@ export function PainIssueDetailHeader({ issue, onBack, actions }: Props) {
         {actions}
       </div>
       <div className="flex flex-wrap items-start gap-3.5">
-        <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft">
-          <BodyRegionIcon region={issue.region} side={issue.side} size={44} />
-        </span>
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="auth-heading text-heading-1 font-semibold text-accent">

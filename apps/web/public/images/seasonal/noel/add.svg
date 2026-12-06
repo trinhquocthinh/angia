@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <radialGradient id="na-disc" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#2D725B"/>
+      <stop offset="58%" stop-color="#175240"/>
+      <stop offset="100%" stop-color="#00382D"/>
+    </radialGradient>
+    <linearGradient id="na-gold" x1="10" y1="8" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7CA74"/>
+      <stop offset="100%" stop-color="#C98322"/>
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="20.5" fill="url(#na-disc)"/>
+  <circle cx="24" cy="24" r="17.8" stroke="url(#na-gold)" stroke-width="1.2" stroke-opacity="0.65"/>
+  <path d="M24 15.5V32.5M15.5 24H32.5" stroke="#FAF8F4" stroke-width="3.2" stroke-linecap="round"/>
+  <g transform="translate(31.2 10.6)">
+    <path d="M0.6 3.6C1.2 1.2 3.7 0 6 0.7C5.3 3 3.1 4.3 0.6 3.6Z" fill="#3B8A6B"/>
+    <path d="M1.4 4.1C3.7 3.6 6.2 4.8 7 7C4.6 7.3 2.2 6.2 1.4 4.1Z" fill="#23684F"/>
+    <circle cx="1.6" cy="3.9" r="1.8" fill="#C43833"/>
+    <circle cx="3.8" cy="5.5" r="1.45" fill="#9D2422"/>
+    <circle cx="1.1" cy="3.3" r="0.5" fill="#F9CECB" opacity="0.85"/>
+  </g>
+</svg>

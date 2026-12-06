@@ -1,3 +1,4 @@
+import { validBodyMetrics } from '../domain/validBodyMetrics.js';
 import { needsProfileGuardian } from '../guardians/application/needsProfileGuardian.js';
 import type { UpdateHealthProfileRequest } from '@angia/contracts';
 import type { HealthProfile, ProfileOutcome } from '../domain/HealthProfile.js';
@@ -13,7 +14,8 @@ export async function updateProfile(
   actorId: string,
 ): Promise<ProfileOutcome<HealthProfile, 'ERR_NOT_FOUND' | 'ERR_VALIDATION' | 'ERR_CONSENT_REQUIRED'>> {
   if (
-    (input.birthYear === undefined && input.vitalsEnabled === undefined) ||
+    !Object.values(input).some((value) => value !== undefined) ||
+    !validBodyMetrics(input) ||
     (input.birthYear !== undefined && !isValidBirthYear(input.birthYear, now()))
   ) {
     return { ok: false, code: 'ERR_VALIDATION' };
@@ -22,7 +24,11 @@ export async function updateProfile(
     if (!(await store.prepareGuardianCreator(actorId))) return { ok: false, code: 'ERR_VALIDATION' };
     const profile = await store.lockProfile(profileId);
     if (!profile) return { ok: false, code: 'ERR_NOT_FOUND' };
-    if (profile.consentStatus === 'withdrawn') {
+    if (
+      profile.consentStatus === 'withdrawn' ||
+      ((input.heightCm !== undefined || input.weightKg !== undefined) &&
+        profile.consentStatus !== 'confirmed')
+    ) {
       return { ok: false, code: 'ERR_CONSENT_REQUIRED' };
     }
     if (!needsProfileGuardian(input.birthYear ?? profile.birthYear, false, now()))
@@ -36,6 +42,8 @@ export async function updateProfile(
     )
       return { ok: false, code: 'ERR_VALIDATION' };
     const patch = {
+      ...(input.heightCm !== undefined ? { heightCm: input.heightCm } : {}),
+      ...(input.weightKg !== undefined ? { weightKg: input.weightKg } : {}),
       ...(input.birthYear !== undefined ? { birthYear: input.birthYear } : {}),
       ...(input.vitalsEnabled !== undefined
         ? { vitalsEnabled: input.vitalsEnabled ? (true as const) : null }

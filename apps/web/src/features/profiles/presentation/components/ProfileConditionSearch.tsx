@@ -177,20 +177,7 @@ export function ProfileConditionSearch({
   const loading = prescriptions.isPending || medications.isPending || painIssues.isPending;
 
   return (
-    <section
-      aria-labelledby="profile-condition-search-title"
-      className="profile-bento-card flex flex-col gap-3 p-4 sm:p-5"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2
-          id="profile-condition-search-title"
-          className="auth-heading flex items-center gap-2 text-heading-3 font-semibold text-accent"
-        >
-          <AdminIcon name="search" size={20} />
-          Tìm bệnh trong hồ sơ
-        </h2>
-        <span className="text-caption text-text-secondary">Chẩn đoán · Thuốc · Sổ đau</span>
-      </div>
+    <section aria-label="Tìm bệnh trong hồ sơ" className="profile-bento-card flex flex-col gap-3 p-4 sm:p-5">
       <ConditionSearchInput value={query} onChange={setQuery} />
       {!query.trim() && <RecentDiagnosisChips diagnoses={recentDiagnoses} onSelect={setQuery} />}
       <ConditionSearchResults query={query} loading={loading} matches={matches} profileId={profile.id} />

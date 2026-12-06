@@ -74,7 +74,7 @@ const PROFILES_SECTION: GuideSection = {
       id: 'profile-directory',
       title: 'Khám phá 12 mục trong từng Hồ sơ',
       summary:
-        'Chọn Xem hồ sơ chi tiết để mở Mục lục sức khỏe với đủ 12 mục riêng cho từng người thân, cùng nút Tóm tắt đi khám in bản A4 mang đi khám.',
+        'Bấm vào tên người thân để mở Mục lục sức khỏe với đủ 12 mục riêng cho từng người thân, cùng nút Tóm tắt đi khám in bản A4 mang đi khám.',
       screenshotSlug: 'profile-directory',
       screenshotLabel: 'Màn hình Chi tiết hồ sơ · Mục lục sức khỏe 12 mục',
       screenshotAlt: 'Ảnh chụp Mục lục sức khỏe của hồ sơ Mẹ với 12 mục theo dõi',

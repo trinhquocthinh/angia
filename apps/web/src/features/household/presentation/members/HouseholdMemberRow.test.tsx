@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { HouseholdMemberRow } from './HouseholdMemberRow';
 
-it('SPEC-066: hàng Chủ hộ và hàng Bạn không chọn được, có icon bảo vệ/khoá và không có nút bấm', () => {
+it('SPEC-066: hàng Chủ hộ và hàng Bạn không chọn được, không có icon trang trí hay nút bấm', () => {
   const html = renderToStaticMarkup(
     <ul>
       <HouseholdMemberRow
@@ -21,12 +21,16 @@ it('SPEC-066: hàng Chủ hộ và hàng Bạn không chọn được, có icon 
   );
 
   expect(html).not.toContain('<button');
-  expect(html).toContain('Chủ hộ được bảo vệ');
-  expect(html).toContain('Tài khoản của bạn');
-  expect(html).toContain('>Bạn<');
+  expect(html).not.toContain('Sửa quyền');
+  expect(html).not.toContain('Tài khoản của bạn');
+  expect(html).not.toContain('member-protected.svg');
+  expect(html).not.toContain('role-owner.svg');
+  expect(html).not.toContain('member-lock.svg');
+  expect(html).not.toContain('role-main.svg');
+  expect(html).toContain('>(Bạn)<');
 });
 
-it('E28-S3-T2b: hàng thành viên quản lý được là nút có aria-pressed và nhãn Đang chọn khi được chọn', () => {
+it('E28-S3-T2b: hàng thành viên quản lý được là nút có aria-pressed và hành động Sửa quyền khi được chọn', () => {
   const html = renderToStaticMarkup(
     <ul>
       <HouseholdMemberRow
@@ -40,8 +44,10 @@ it('E28-S3-T2b: hàng thành viên quản lý được là nút có aria-pressed
 
   expect(html).toContain('<button');
   expect(html).toContain('aria-pressed="true"');
-  expect(html).toContain('Đang chọn');
-  expect(html).toContain('/images/household/stitch/member-chevron.svg');
+  expect(html).toContain('Sửa quyền');
+  expect(html).not.toContain('Đang chọn');
+  expect(html).not.toContain('/images/household/stitch/member-chevron.svg');
+  expect(html).toContain('<svg');
   expect(html).not.toContain('material-symbols');
 });
 
@@ -58,5 +64,7 @@ it('SPEC-066: người xem là thành viên thường không thấy nút bấm t
   );
 
   expect(html).not.toContain('<button');
+  expect(html).not.toContain('Sửa quyền');
+  expect(html).not.toContain('Tài khoản của bạn');
   expect(html).toContain('Đồng quản lý');
 });

@@ -6,6 +6,7 @@ export function householdRecoveryCases() {
     const state = await householdStartFixture(page);
     state.failRefresh = true;
     await page.goto('/waiting?step=create');
+    await page.getByLabel('Năm sinh của bạn', { exact: true }).fill('1985');
     await page.getByLabel('Tên nhà', { exact: true }).fill('Nhà Lan');
     await page.getByRole('button', { name: 'Tạo nhà', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('Chưa thể tải thông tin nhà');
@@ -22,6 +23,7 @@ export function householdRecoveryCases() {
       const state = await householdStartFixture(page);
       state.code = code!;
       await page.goto('/waiting?step=create');
+      await page.getByLabel('Năm sinh của bạn', { exact: true }).fill('1985');
       await page.getByLabel('Tên nhà', { exact: true }).fill('Nhà Lan');
       await page.getByRole('button', { name: 'Tạo nhà', exact: true }).click();
       await expect(page.getByRole('alert')).toHaveText(message!);
@@ -32,6 +34,7 @@ export function householdRecoveryCases() {
     const state = await householdStartFixture(page);
     Object.assign(state, { code: 'ERR_ACCOUNT_ALREADY_IN_FAMILY', status: 409 });
     await page.goto('/waiting?step=create');
+    await page.getByLabel('Năm sinh của bạn', { exact: true }).fill('1985');
     await page.getByLabel('Tên nhà', { exact: true }).fill('Nhà Lan');
     await page.getByRole('button', { name: 'Tạo nhà', exact: true }).click();
     await expect(page).toHaveURL(/\/$/);

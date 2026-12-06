@@ -1,3 +1,4 @@
+import { prepareProfileHealth } from './prepareProfileHealth.js';
 import { needsProfileGuardian } from '../guardians/application/needsProfileGuardian.js';
 import { createConsentReceipt } from '../domain/createConsentReceipt.js';
 import { isValidBirthYear } from '../domain/isValidBirthYear.js';
@@ -17,12 +18,15 @@ export async function createProfile(
   ) {
     return { ok: false, code: 'ERR_VALIDATION' };
   }
+  const at = now();
+  const health = prepareProfileHealth(input, at);
+  if (!health.ok) return health;
   const displayName = input.displayName.trim();
-  if (!displayName || displayName.length > 60 || !isValidBirthYear(input.birthYear, now())) {
+  if (!displayName || displayName.length > 60 || !isValidBirthYear(input.birthYear, at)) {
     return { ok: false, code: 'ERR_VALIDATION' };
   }
   return repository.withFamily(familyId, async (store) => {
-    const guarded = needsProfileGuardian(input.birthYear, input.linkedAccountId === actorId, now());
+    const guarded = needsProfileGuardian(input.birthYear, input.linkedAccountId === actorId, at);
     if (guarded && !(await store.prepareGuardianCreator(actorId)))
       return { ok: false, code: 'ERR_VALIDATION' };
     let account = null;
@@ -35,10 +39,14 @@ export async function createProfile(
       input.consent,
       input.linkedAccountId ?? null,
       { id: actorId, displayName: account?.displayName ?? null },
-      now(),
+      at,
     );
     if (!receipt.ok) return receipt;
     const profile = await store.insertProfile({ ...input, displayName }, receipt.value);
+    if (health.value.length)
+      await store.insertInitialMeasurements(
+        health.value.map((measurement) => ({ ...measurement, healthProfileId: profile.id })),
+      );
     if (guarded) await store.addCreatorGuardian(profile.id, actorId);
     // SPEC-004 (E14): chỉ gắn ngay tài khoản của chính người tạo; tài khoản khác phải tự xác nhận qua link (SPEC-040).
     if (input.linkedAccountId === actorId) await store.linkAccount(actorId, profile.id);

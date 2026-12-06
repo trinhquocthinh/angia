@@ -127,6 +127,11 @@
   box-shadow: 0 4px 16px color-mix(in srgb, var(--color-household-shadow) 9%, transparent);
 }
 
+/* Icon Stitch có thân ống nghiệm trắng → nền ô phải có màu thì mới thấy hình. */
+.review-page .review-queue-item .profile-porcelain-tile {
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface));
+}
+
 :root[data-theme='dark'] .review-page .review-queue-header {
   border-color: var(--color-border);
   background: var(--color-surface-raised);

@@ -10,12 +10,11 @@ type Props = {
   personal?: boolean;
   showToday?: boolean;
   pendingCount?: number | undefined;
-  variant: 'topbar' | 'responsive';
 };
 
-export function RoleNavigation({ personal = false, showToday = true, pendingCount, variant }: Props) {
+export function RoleNavigation({ personal = false, showToday = true, pendingCount }: Props) {
   const location = useLocation();
-  const showQuickAdd = variant === 'responsive' && !personal;
+  const showQuickAdd = !personal;
   const isUploadActive = showQuickAdd && location.pathname === '/upload';
   const active = isUploadActive
     ? null
@@ -24,7 +23,7 @@ export function RoleNavigation({ personal = false, showToday = true, pendingCoun
   return (
     <nav
       aria-label="Điều hướng chính"
-      className={`role-navigation role-navigation-${variant}${variant === 'responsive' ? ' mobile-bottom-nav' : ''}`}
+      className="role-navigation role-navigation-responsive mobile-bottom-nav"
     >
       {items.map((item) => {
         const isActive = active === item.id;
@@ -42,7 +41,7 @@ export function RoleNavigation({ personal = false, showToday = true, pendingCoun
               <span className="role-navigation-icon-wrap" aria-hidden="true">
                 <RoleNavigationIcon id={item.id} active={isActive} />
               </span>
-              <span>{variant === 'topbar' ? item.desktopLabel : item.label}</span>
+              <span>{item.label}</span>
               {item.id === 'documents' && pendingCount !== undefined && pendingCount > 0 && (
                 <span className="role-navigation-badge">
                   <span aria-hidden="true">{pendingCount}</span>

@@ -1,4 +1,3 @@
-import { MemberClayGlyph } from '../members/MemberClayGlyph';
 import type { HouseholdGovernanceProps } from './householdGovernanceProps';
 import { HouseholdGovernanceLeave } from './HouseholdGovernanceLeave';
 import { OwnerGovernanceGrid } from './OwnerGovernanceGrid';
@@ -15,9 +14,6 @@ export function HouseholdGovernanceSection(props: HouseholdGovernanceProps) {
   return (
     <section className="household-governance-bento" aria-labelledby="household-governance-title">
       <div className="household-governance-head">
-        <div className="household-governance-icon" aria-hidden="true">
-          <MemberClayGlyph name="home-delete-shield" size={22} />
-        </div>
         <div>
           <h2 id="household-governance-title">Quản trị Quyền Chủ hộ &amp; Pháp lý nhà</h2>
           <p>Trao quyền đại diện, rời nhà hoặc yêu cầu xoá nhà.</p>

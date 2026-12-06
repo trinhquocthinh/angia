@@ -195,7 +195,7 @@ for (const width of [360, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const theme of ['light', 'dark']) {
       await page.addInitScript((t) => localStorage.setItem('angia-theme', t), theme);
-      await page.goto(`/profiles/${state.profile.id}/timeline`);
+      await page.goto(`/profiles/${state.profile.id}/temperatures`);
       await expect(page.getByRole('heading', { name: 'Nhiệt độ' })).toBeVisible();
       await expect(page.getByText('38,5 °C').first()).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

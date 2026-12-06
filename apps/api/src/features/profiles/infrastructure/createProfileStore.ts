@@ -1,3 +1,5 @@
+import { listStoredProfiles } from './listStoredProfiles.js';
+import { createProfileMeasurementStore } from './createProfileMeasurementStore.js';
 import type { HealthMasterKeyRing } from '@angia/crypto';
 import { createProfileGuardianStore } from '../guardians/infrastructure/createProfileGuardianStore.js';
 import { createProfileConsentStore } from './createProfileConsentStore.js';
@@ -43,18 +45,10 @@ export function createProfileStore(
   const sameProfile = (id: string) => and(eq(healthProfiles.id, id), eq(healthProfiles.familyId, familyId));
   const cryptoFor = () => loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
   return {
+    ...createProfileMeasurementStore(tx, familyId, cryptoFor),
     ...createProfileConsentStore(tx, familyId, masterKeys),
     ...createProfileGuardianStore(tx, familyId),
-    listProfiles: async () => {
-      const rows = await tx
-        .select()
-        .from(healthProfiles)
-        .where(eq(healthProfiles.familyId, familyId))
-        .orderBy(asc(healthProfiles.createdAt), asc(healthProfiles.id));
-      if (rows.length === 0) return [];
-      const crypto = await cryptoFor();
-      return rows.map((row) => toHealthProfile(row, crypto));
-    },
+    listProfiles: () => listStoredProfiles(tx, familyId, cryptoFor),
     listLinkableAccounts: () =>
       tx
         .select({ id: accounts.id, displayName: accounts.displayName })

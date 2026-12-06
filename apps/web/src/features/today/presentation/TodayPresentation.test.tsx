@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { reminder, session } from '../application/todayTestFixture.test-helper';
 import { DoseSlotCard } from './DoseSlotCard';
 import { ProfileSwitcher } from './ProfileSwitcher';
+import { TodayHeader } from './TodayHeader';
 import { TodayNotice } from './TodayNotice';
 
 vi.mock('@tanstack/react-router', () => ({
@@ -75,5 +76,9 @@ describe('Trình bày liều hôm nay (SPEC-079)', () => {
     const html = renderToStaticMarkup(<TodayNotice kind="empty" main={false} />);
     expect(html).toContain('Hôm nay không có liều nào');
     expect(html).toContain('Xem thuốc đang dùng');
+  });
+  it('tiêu đề Liều hôm nay không còn nút Hồ sơ gia đình; người chưa liên kết vẫn có lối quản lý', () => {
+    expect(renderToStaticMarkup(<TodayHeader main />)).not.toContain('Hồ sơ gia đình');
+    expect(renderToStaticMarkup(<TodayHeader main={false} />)).toContain('Quản lý liên kết hồ sơ');
   });
 });

@@ -1,25 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { parseSelfSection, resolveSelfSection, selfSections } from './selfSections';
+import { parseSelfSection, resolveSelfSection } from './selfSections';
 
 describe('SPEC-042 — các mục "Hồ sơ của tôi"', () => {
   it('BR-049: ẩn "Diễn biến sức khỏe" khi hồ sơ không hiện số đo, giữ các mục khác', () => {
-    expect(selfSections(true).map((item) => item.key)).toEqual([
-      'today',
-      'revisits',
-      'timeline',
-      'health',
-      'lab-results',
-      'temperatures',
-      'pain',
-    ]);
-    expect(selfSections(false).map((item) => item.key)).toEqual([
-      'today',
-      'revisits',
-      'timeline',
-      'lab-results',
-      'temperatures',
-      'pain',
-    ]);
+    const all = ['today', 'revisits', 'timeline', 'health', 'lab-results', 'temperatures', 'pain'] as const;
+    expect(all.map((key) => resolveSelfSection(key, true))).toEqual(all);
+    expect(all.map((key) => resolveSelfSection(key, false))).toEqual(
+      all.map((key) => (key === 'health' ? 'today' : key)),
+    );
   });
   it('sửa URL sang mục bị ẩn hoặc không có thì về trang đầu', () => {
     expect(resolveSelfSection('health', false)).toBe('today');

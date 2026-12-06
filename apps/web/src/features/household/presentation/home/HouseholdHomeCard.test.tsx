@@ -1,3 +1,4 @@
+import { unlinkedProfiles } from '../members/unlinkedProfiles.testFixture';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
@@ -57,9 +58,15 @@ it('E28-S3-T2b: Chủ hộ thấy tên nhà, dòng đếm vai trò thật, nút 
 
   expect(html).toContain('Nhà Ngọc Lan');
   expect(html).toContain('Đang hoạt động');
+  expect(html).not.toContain('family-home.svg');
+  expect(html).not.toContain('home-delete-shield.svg');
+  expect(html).not.toContain('+ Mời người thân');
   expect(html).toContain('3 thành viên · 1 Chủ hộ / 1 Đồng quản lý / 1 Thành viên');
-  expect(html).toContain('+ Mời người thân');
+  expect(html).toContain('Mời người thân');
   expect(html).toContain('Thành viên &amp; Phân quyền');
+  expect(html).toContain('Thành viên có tài khoản');
+  expect(html).toContain('Sửa quyền');
+  expect(html).not.toContain('Chạm để xem');
   expect(html).toContain('Quản trị Quyền Chủ hộ &amp; Pháp lý nhà');
   expect(html).toContain('Trao quyền Chủ hộ');
   expect(html).toContain('Rời nhà');
@@ -77,7 +84,7 @@ it('SPEC-069: thành viên không phải Chủ hộ không thấy nút mời, kh
   expect(html).toContain('household-home-non-owner-leave');
   expect(html).toContain('Rời nhà');
   expect(html).not.toContain('household-members-directory-split');
-  expect(html).not.toContain('+ Mời người thân');
+  expect(html).not.toContain('Mời người thân');
   expect(html).not.toContain('Quản trị Quyền Chủ hộ &amp; Pháp lý nhà');
   expect(html).not.toContain('Trao quyền Chủ hộ');
   expect(html).not.toContain('Xoá nhà');
@@ -93,10 +100,22 @@ it('E28-S3-T3: Đồng quản lý không phải Chủ hộ thấy danh sách to�
     <HouseholdHomeCard {...baseProps()} viewerRole="main" members={coManagerMembers} />,
   );
 
-  expect(html).toContain('+ Mời người thân');
+  expect(html).toContain('Mời người thân');
   expect(html).toContain('household-home-non-owner-leave');
   expect(html).toContain('Rời nhà');
   expect(html).not.toContain('household-members-directory-split');
   expect(html).not.toContain('household-members-detail-rail');
   expect(html).not.toContain('Quản trị Quyền Chủ hộ &amp; Pháp lý nhà');
+});
+
+it('BR-005: dòng đếm nối thêm số hồ sơ, chỉ người quản lý thấy số hồ sơ', () => {
+  const props = { ...baseProps(), profiles: unlinkedProfiles, members: ownerMembers };
+  const mainHtml = renderToStaticMarkup(<HouseholdHomeCard {...props} viewerRole="main" />);
+  const memberHtml = renderToStaticMarkup(
+    <HouseholdHomeCard {...props} viewerRole="member" members={nonOwnerMembers} />,
+  );
+  expect(mainHtml).toContain('3 thành viên · 1 Chủ hộ / 1 Đồng quản lý / 1 Thành viên · 1 hồ sơ');
+  expect(mainHtml).toContain('Bé An');
+  expect(memberHtml).not.toContain('1 hồ sơ');
+  expect(memberHtml).not.toContain('Bé An');
 });

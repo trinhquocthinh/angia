@@ -8,6 +8,8 @@ const profile: HealthProfile = {
   familyId: '4f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b',
   displayName: 'Mẹ',
   birthYear: 1950,
+  heightCm: null,
+  weightKg: null,
   vitalsEnabled: null,
   consentConfirmedAt: null,
   consentConfirmedBy: null,

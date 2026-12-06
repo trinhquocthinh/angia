@@ -11,6 +11,10 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 
 const minorPendingConsent: ProfileListItem = {
+  heightCm: null,
+  weightKg: null,
+  latestBloodPressure: null,
+  latestBloodGlucose: null,
   id: 'profile-an',
   familyId: 'fam-1',
   displayName: 'Bé An',

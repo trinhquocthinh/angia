@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { NotificationLink } from '@src/shared/ui/NotificationLink';
+import { SeasonalLogoHat } from '@src/shared/seasonal/SeasonalLogoHat';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 
 // Header di động (< lg): có `title` thì hiện nút quay lại + tên trang, không thì hiện thương hiệu.
@@ -26,10 +27,11 @@ export function MobileTopbar({ title, hasFamily, account }: Props) {
           {!title && (
             <a
               href="/"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center"
-              aria-label="AN GEN"
+              className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center"
+              aria-label="ANGEN"
             >
               <img src="/logo.webp" alt="" className="h-8 w-8 rounded-lg object-contain" />
+              <SeasonalLogoHat className="-right-[4%] -top-[6%] w-[46%]" />
             </a>
           )}
           {title ? (
@@ -39,7 +41,7 @@ export function MobileTopbar({ title, hasFamily, account }: Props) {
           ) : (
             <div className="flex min-w-0 flex-col">
               <span className="truncate font-['Newsreader',Georgia,serif] text-body font-bold tracking-tight text-accent">
-                AN GEN
+                ANGEN
               </span>
               <span className="elder-hide hidden truncate text-caption font-medium tracking-[0.02em] text-text-secondary sm:block">
                 Sổ tay sức khỏe gia đình

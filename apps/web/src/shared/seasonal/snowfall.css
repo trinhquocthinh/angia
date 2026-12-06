@@ -1,0 +1,66 @@
+/* Hiệu ứng tuyết rơi mùa Noel thuần CSS: chỉ chuyển động transform và opacity. */
+.seasonal-snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.seasonal-snowflake {
+  position: absolute;
+  top: -16px;
+  left: var(--snow-x, 50%);
+  width: var(--snow-size, 6px);
+  height: var(--snow-size, 6px);
+  border-radius: 999px;
+  background: var(--color-paper);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--color-accent) 14%, transparent);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: seasonal-snow-fall var(--snow-duration, 14s) linear var(--snow-delay, 0s) infinite;
+}
+
+:root[data-theme='dark'] .seasonal-snowflake {
+  background: var(--color-paper);
+  border-color: color-mix(in srgb, var(--color-paper) 34%, transparent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+@keyframes seasonal-snow-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -4vh, 0);
+  }
+  12% {
+    opacity: var(--snow-opacity, 0.72);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 18px), 52vh, 0);
+  }
+  88% {
+    opacity: var(--snow-opacity, 0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--snow-drift, 18px) * -0.6), 106vh, 0);
+  }
+}
+
+/* Giảm một nửa số bông tuyết trên màn hình di động để giữ gọn nhẹ và tiết kiệm pin. */
+@media (max-width: 767px) {
+  .seasonal-snowflake:nth-child(n + 12) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-snowfall {
+    display: none;
+  }
+  .seasonal-snowflake {
+    animation: none;
+  }
+}

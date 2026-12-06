@@ -13,7 +13,7 @@ export function InvitationLayout({ children }: { children: ReactNode }) {
           <div className="mb-3 rounded-xl bg-accent-soft p-2">
             <img src="/logo.webp" alt="" width={48} height={48} className="h-12 w-12 object-contain" />
           </div>
-          <p className="auth-heading text-button-primary font-semibold tracking-wider text-accent">AN GEN</p>
+          <p className="auth-heading text-button-primary font-semibold tracking-wider text-accent">ANGEN</p>
           <p className="auth-heading mt-1 text-body italic text-accent">
             “Chăm chút từng thói quen, chở che từng thế hệ.”
           </p>

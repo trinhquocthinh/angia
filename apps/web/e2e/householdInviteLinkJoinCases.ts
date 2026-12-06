@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectHouseholdNavigation } from './householdNavigationReady.js';
 import { householdInviteLinkFixture, invitationPath, invitationToken } from './householdInviteLinkFixture.js';
 export const householdInviteLinkJoinCases = [
   () => {
@@ -16,11 +17,9 @@ export const householdInviteLinkJoinCases = [
         await page.getByRole('button', { name: 'Nhận lời mời', exact: true }).click();
         await expect(page).toHaveURL(/\/$/);
         // Trang chủ của main không hiện tên nhà; kiểm điều hướng Nhà thay thế.
-        await expect(
-          role === 'member'
-            ? page.getByText(state.household.name, { exact: true }).first()
-            : page.getByRole('link', { name: /^Nhà(?: của tôi)?$/ }).first(),
-        ).toBeVisible();
+        if (role === 'member')
+          await expect(page.getByText(state.household.name, { exact: true }).first()).toBeVisible();
+        else await expectHouseholdNavigation(page);
         expect(state.inspections).toEqual([{ token: invitationToken }]);
         expect(state.accepts).toEqual([{ body: { token: invitationToken }, csrf: 'csrf' }]);
         expect(state.household.family).toBe(true);
@@ -35,11 +34,14 @@ export const householdInviteLinkJoinCases = [
       state.kind = 'found_family';
       await page.goto(invitationPath);
       await expect(page.getByRole('heading', { name: 'Lập nhà mới theo lời mời' })).toBeVisible();
+      await page.getByLabel('Năm sinh của bạn', { exact: true }).fill('1985');
       await page.getByLabel('Tên nhà', { exact: true }).fill(' Nhà Hoa ');
       await page.getByRole('button', { name: 'Tạo nhà', exact: true }).click();
       await expect(page).toHaveURL(/\/$/);
-      await expect(page.getByRole('link', { name: /^Nhà(?: của tôi)?$/ }).first()).toBeVisible();
-      expect(state.household.writes).toEqual([{ body: { name: 'Nhà Hoa', invitationToken }, csrf: 'csrf' }]);
+      await expectHouseholdNavigation(page);
+      expect(state.household.writes).toEqual([
+        { body: { birthYear: 1985, name: 'Nhà Hoa', invitationToken }, csrf: 'csrf' },
+      ]);
       expect(state.accepts).toHaveLength(0);
     });
   },

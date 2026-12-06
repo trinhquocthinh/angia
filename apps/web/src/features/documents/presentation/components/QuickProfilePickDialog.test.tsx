@@ -11,6 +11,8 @@ const profile = (
   displayName: string,
   consentStatus: HealthProfile['consentStatus'],
 ): HealthProfile => ({
+  heightCm: null,
+  weightKg: null,
   id,
   familyId: 'f',
   displayName,

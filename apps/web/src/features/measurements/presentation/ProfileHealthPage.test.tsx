@@ -33,6 +33,8 @@ const session = {
   csrfToken: 'csrf',
 };
 const profileOf = (consentStatus: HealthProfile['consentStatus']): HealthProfile => ({
+  heightCm: null,
+  weightKg: null,
   id: 'p1',
   familyId: 'family',
   displayName: 'Mẹ',

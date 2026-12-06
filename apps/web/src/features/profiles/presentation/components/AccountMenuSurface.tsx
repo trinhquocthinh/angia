@@ -13,10 +13,7 @@ export function AccountMenuSurface({
   const [closing, setClosing] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    const previous = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
     return () => {
-      document.documentElement.style.overflow = previous;
       if (timer.current) clearTimeout(timer.current);
     };
   }, []);

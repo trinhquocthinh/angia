@@ -40,8 +40,13 @@ export function householdShellCases(theme: string) {
     Object.assign(state, { family: true, role: 'member' });
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Tài khoản', exact: true })).toBeVisible();
-    // Owner duyệt 2026-11-25 (E30-S1-T1): thành viên đã có nhà luôn có 3 tab, kể cả chưa liên kết.
-    await expect(page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link')).toHaveCount(3);
+    // Owner duyệt 2026-11-25 (E30-S1-T1): thành viên đã có nhà luôn có 3 tab ở di động, ẩn search trên desktop.
+    const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
+    if (!desktop) {
+      await expect(page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link')).toHaveCount(
+        3,
+      );
+    }
     await expect(
       page.getByRole('combobox', { name: 'Tìm hồ sơ thành viên', includeHidden: true }),
     ).toHaveCount(0);

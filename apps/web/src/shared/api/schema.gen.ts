@@ -1841,6 +1841,15 @@ export interface paths {
             'application/json': components['schemas']['Family'];
           };
         };
+        /** @description ERR_VALIDATION */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
         /** @description ERR_UNAUTHENTICATED */
         401: {
           headers: {
@@ -5636,7 +5645,7 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse'];
           };
         };
-        /** @description ERR_VALIDATION: tên/năm sinh/tài khoản không hợp lệ */
+        /** @description ERR_VALIDATION | ERR_BP_INVALID | ERR_GLUCOSE_UNIT_REQUIRED | ERR_OUT_OF_RANGE_UNCONFIRMED */
         422: {
           headers: {
             [name: string]: unknown;
@@ -5789,7 +5798,7 @@ export interface paths {
     };
     options?: never;
     head?: never;
-    /** Sửa năm sinh và lựa chọn theo dõi huyết áp, đường huyết (SPEC-039) */
+    /** Sửa năm sinh, chỉ số cơ thể và lựa chọn theo dõi huyết áp, đường huyết (SPEC-039) */
     patch: {
       parameters: {
         query?: never;
@@ -14263,6 +14272,7 @@ export interface components {
       createdAt: string;
     };
     CreateHouseholdRequest: {
+      birthYear: number;
       name: string;
       invitationToken?: string;
     };
@@ -14609,6 +14619,8 @@ export interface components {
       familyId: string;
       displayName: string;
       birthYear: number | null;
+      heightCm: number | null;
+      weightKg: number | null;
       vitalsEnabled: boolean | null;
       /** Format: date-time */
       consentConfirmedAt: string | null;
@@ -14623,6 +14635,22 @@ export interface components {
       consentRespondentName: string | null;
       /** Format: date-time */
       createdAt: string;
+      latestBloodPressure: {
+        systolic: number;
+        diastolic: number;
+        pulse: number | null;
+        /** Format: date */
+        measuredOn: string;
+        measuredTime: string | null;
+      } | null;
+      latestBloodGlucose: {
+        value: number;
+        /** @enum {string} */
+        unit: 'mmol/L' | 'mg/dL';
+        /** Format: date */
+        measuredOn: string;
+        measuredTime: string | null;
+      } | null;
       /** @enum {string|null} */
       consentAction: 'attestation' | 'self' | 'invitation' | null;
       hasLinkedAccount: boolean;
@@ -14640,6 +14668,8 @@ export interface components {
       familyId: string;
       displayName: string;
       birthYear: number | null;
+      heightCm: number | null;
+      weightKg: number | null;
       vitalsEnabled: boolean | null;
       /** Format: date-time */
       consentConfirmedAt: string | null;
@@ -14667,6 +14697,21 @@ export interface components {
       /** Format: uuid */
       linkedAccountId?: string;
       consent?: components['schemas']['ConsentConfirmation'];
+      heightCm?: number | null;
+      weightKg?: number | null;
+      initialMeasurement?: {
+        bloodPressure?: {
+          systolic: number;
+          diastolic: number;
+          pulse?: number | null;
+        };
+        bloodGlucose?: {
+          value: number;
+          /** @enum {string} */
+          unit?: 'mmol/L' | 'mg/dL';
+        };
+        confirmOutOfRange?: boolean;
+      };
     };
     ConsentConfirmation:
       | {
@@ -14689,6 +14734,8 @@ export interface components {
       familyId: string;
       displayName: string;
       birthYear: number | null;
+      heightCm: number | null;
+      weightKg: number | null;
       vitalsEnabled: boolean | null;
       /** Format: date-time */
       consentConfirmedAt: string | null;
@@ -14707,6 +14754,8 @@ export interface components {
     UpdateHealthProfileRequest: {
       birthYear?: number;
       vitalsEnabled?: boolean;
+      heightCm?: number | null;
+      weightKg?: number | null;
     };
     ConfirmConsentRequest: {
       /** @enum {string} */

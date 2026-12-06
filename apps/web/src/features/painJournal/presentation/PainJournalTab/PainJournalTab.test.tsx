@@ -36,9 +36,8 @@ describe('E21-S2-T1 — tab và thẻ đau nhức', () => {
   it('tab sau dòng thời gian, vẫn hiện khi ẩn số đo và đánh dấu đang chọn', () => {
     const html = renderToStaticMarkup(<ProfileTabs profileId="p" active="pain" showsVitals={false} />);
     expect(html).toContain('href="/profiles/p/pain" aria-current="page"');
-    expect(html.indexOf('Dòng thời gian')).toBeLessThan(html.indexOf('Đau nhức'));
-    expect(html.indexOf('Đau nhức')).toBeLessThan(html.indexOf('Thuốc điều trị'));
-    expect(html).not.toContain('Diễn biến sức khỏe');
+    expect(html.indexOf('>Dòng thời gian<')).toBeLessThan(html.indexOf('href="/profiles/p/pain"'));
+    expect(html).not.toContain('>Sức khỏe</a>');
   });
   it('hiện đúng vùng, giờ Việt Nam qua ngày, mức và số lần; không có thao tác chưa được nối', () => {
     const html = renderToStaticMarkup(<PainIssueCard issue={issue} />);

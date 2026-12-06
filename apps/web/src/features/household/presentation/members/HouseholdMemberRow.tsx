@@ -14,27 +14,32 @@ export function HouseholdMemberRow({ member, viewerRole, selected, onSelect }: P
 
   return (
     <li className="household-member-item">
-      {manageable ? (
-        <button
-          type="button"
-          className={
-            selected
-              ? 'household-member-row household-member-row-btn household-member-row-selected'
-              : 'household-member-row household-member-row-btn'
-          }
-          aria-pressed={selected}
-          onClick={(event) => {
-            event.currentTarget.focus();
-            onSelect(member.accountId, event.currentTarget);
-          }}
-        >
-          <HouseholdMemberRowContent member={member} manageable={manageable} selected={selected} />
-        </button>
-      ) : (
-        <div className="household-member-row">
-          <HouseholdMemberRowContent member={member} manageable={manageable} selected={selected} />
-        </div>
-      )}
+      <div className="household-member-row">
+        <HouseholdMemberRowContent member={member} />
+        {manageable && (
+          <button
+            type="button"
+            className="household-member-edit"
+            aria-label={`Sửa quyền cho ${member.displayName}`}
+            aria-pressed={selected}
+            onClick={(event) => {
+              event.currentTarget.focus();
+              onSelect(member.accountId, event.currentTarget);
+            }}
+          >
+            <span className="household-member-edit-label">Sửa quyền</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="m9 5 7 7-7 7"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
+      </div>
     </li>
   );
 }

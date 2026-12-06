@@ -35,7 +35,7 @@ export function householdDesignCases(theme: string) {
     await expect(dialog.getByRole('radio')).toHaveCount(0);
     await expect(dialog).toHaveCSS(
       'border-top-left-radius',
-      info.project.name.includes('desktop') ? '16px' : '28px',
+      info.project.name.includes('desktop') ? '22px' : '28px',
     );
     const box = await dialog.boundingBox();
     expect(box).not.toBeNull();

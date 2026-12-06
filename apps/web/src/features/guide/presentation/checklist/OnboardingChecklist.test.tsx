@@ -27,6 +27,10 @@ const session: ProfileSession = {
 };
 
 const memberProfile: ProfileListItem = {
+  heightCm: null,
+  weightKg: null,
+  latestBloodPressure: null,
+  latestBloodGlucose: null,
   id: 'p-1',
   familyId: 'f-1',
   displayName: 'Bà ngoại',
@@ -88,4 +92,20 @@ describe('Checklist khởi đầu 4 bước trên trang chủ', () => {
     expect(html).toBe('');
     client.clear();
   });
+});
+
+it('phiên đã có hồ sơ cá nhân tự hoàn tất bước hồ sơ và liên kết', () => {
+  const client = new QueryClient();
+  const html = renderToStaticMarkup(
+    <QueryClientProvider client={client}>
+      <OnboardingChecklist
+        session={{ ...session, account: { ...session.account, healthProfileId: 'self' } }}
+        profiles={[]}
+        onLinkProfile={() => undefined}
+      />
+    </QueryClientProvider>,
+  );
+  expect(html).toContain('3/4 bước');
+  expect(html).not.toContain('href="/profiles/new"');
+  client.clear();
 });

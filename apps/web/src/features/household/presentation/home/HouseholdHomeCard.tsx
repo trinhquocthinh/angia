@@ -1,3 +1,4 @@
+import type { ProfileListItem } from '@src/features/profiles/application/ports';
 import { HouseholdHomeBody } from './HouseholdHomeBody';
 import { Button } from '@src/shared/ui/button/Button';
 import type {
@@ -9,6 +10,8 @@ import type { HouseholdMember, HouseholdMemberRole } from '../../application/mem
 import { HouseholdHomeHeader } from './HouseholdHomeHeader';
 
 export type HouseholdHomeCardProps = {
+  profiles?: ProfileListItem[] | undefined;
+  onLinkProfile?: ((profile: ProfileListItem) => void) | undefined;
   familyName: string;
   viewerRole: HouseholdMemberRole;
   csrfToken: string;
@@ -44,6 +47,7 @@ export function HouseholdHomeCard(props: HouseholdHomeCardProps) {
     <div className="household-home-shell" aria-labelledby="household-home-title">
       <HouseholdHomeHeader
         familyName={props.familyName}
+        profileCount={props.profiles?.length}
         members={props.members}
         viewerRole={viewerRole}
         hasPendingDeletion={Boolean(props.pendingDeletion)}

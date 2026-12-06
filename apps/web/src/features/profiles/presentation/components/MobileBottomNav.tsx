@@ -5,5 +5,5 @@ export function MobileBottomNav(props: {
   personal?: boolean;
   showToday?: boolean;
 }) {
-  return <RoleNavigation {...props} variant="responsive" />;
+  return <RoleNavigation {...props} />;
 }

@@ -53,6 +53,7 @@ export const householdInviteLinkErrorCases = [
       state.kind = 'found_family';
       state.household.code = 'ERR_REGISTRATION_CLOSED';
       await page.goto(invitationPath);
+      await page.getByLabel('Năm sinh của bạn', { exact: true }).fill('1985');
       await page.getByLabel('Tên nhà', { exact: true }).fill('Nhà Hoa');
       await page.getByRole('button', { name: 'Tạo nhà', exact: true }).click();
       await expect(page.getByRole('alert')).toHaveText(

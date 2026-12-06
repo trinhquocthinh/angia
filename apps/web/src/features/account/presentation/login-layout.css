@@ -7,22 +7,23 @@
   background: var(--color-login-bg);
   color: var(--color-login-ink);
 }
-.login-landscape {
-  position: absolute;
-  z-index: -2;
-  inset: auto 0 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center bottom;
-  opacity: 0.22;
-}
 .login-screen::before {
   position: absolute;
   z-index: -1;
   inset: 0;
   content: '';
-  background: linear-gradient(var(--color-login-bg) 8%, transparent 70%);
+  /* Nền tĩnh, trưởng thành: chỉ một vệt màu thương hiệu rất nhạt, không minh họa. */
+  background:
+    radial-gradient(
+      70% 55% at 100% 0%,
+      color-mix(in srgb, var(--color-login-accent) 7%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 50% at 0% 100%,
+      color-mix(in srgb, var(--color-login-accent) 5%, transparent),
+      transparent 70%
+    );
   pointer-events: none;
 }
 .login-shell,
@@ -56,19 +57,6 @@
   height: 64px;
   object-fit: contain;
   border-radius: 14px;
-}
-.login-logo-heart {
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-login-accent);
-  color: var(--color-login-on-accent);
-  font: 20px/1 'AN GEN Login Symbols';
 }
 .login-brand-header h1 {
   font-size: var(--font-heading-1);
@@ -106,9 +94,6 @@
   color: var(--color-login-muted);
   text-align: center;
 }
-:root[data-theme='dark'] .login-landscape {
-  filter: brightness(0.55) saturate(0.8);
-}
 @media (min-width: 768px) and (max-width: 1023px) {
   .login-screen {
     padding-block: 40px;
@@ -128,14 +113,6 @@
     align-items: center;
     justify-content: center;
     padding: 32px;
-  }
-  .login-landscape {
-    inset: 0;
-    height: 100%;
-    opacity: 1;
-  }
-  .login-screen::before {
-    background: linear-gradient(color-mix(in srgb, var(--color-login-bg) 12%, transparent), transparent 55%);
   }
   .login-shell {
     display: grid;
@@ -177,7 +154,6 @@
     line-height: var(--line-caption);
     color: var(--color-login-muted);
   }
-  .login-logo-heart,
   .login-mobile-tagline,
   .login-mobile-features,
   .login-footer {

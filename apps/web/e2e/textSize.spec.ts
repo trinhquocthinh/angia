@@ -19,21 +19,30 @@ for (const theme of ['light', 'dark']) {
     );
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
-    await expect(primary).toHaveCSS('font-size', '16px');
-    expect((await primary.boundingBox())!.height).toBeGreaterThanOrEqual(56);
-    await expect(page.locator('body')).toHaveCSS('font-size', '18px');
+    await expect(primary).toHaveCSS('font-size', '18px');
+    expect((await primary.boundingBox())!.height).toBeGreaterThanOrEqual(60);
+    await expect(page.locator('body')).toHaveCSS('font-size', '20px');
     await expect(page.getByRole('heading', { name: 'Tài khoản', exact: true })).toHaveCSS(
       'font-size',
-      '26px',
+      '30px',
     );
     await page.reload();
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
     expect(await page.evaluate(() => localStorage.getItem('angia-large-text'))).toBe('true');
-    const nav = page.getByRole('navigation', { name: 'Điều hướng chính' }).filter({ visible: true });
-    await nav.getByRole('link', { name: 'Hôm nay', exact: true }).click();
+    const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
+    if (desktop) {
+      await page.locator('.profile-topbar').getByRole('combobox', { name: 'Tìm hồ sơ thành viên' }).click();
+      await page
+        .getByRole('region', { name: 'Bảng đi nhanh và tìm kiếm' })
+        .getByRole('link', { name: /Liều hôm nay/ })
+        .click();
+    } else {
+      const nav = page.getByRole('navigation', { name: 'Điều hướng chính' }).filter({ visible: true });
+      await nav.getByRole('link', { name: 'Hôm nay', exact: true }).click();
+    }
     await expect(page.getByRole('heading', { name: 'Liều hôm nay', exact: true })).toHaveCSS(
       'font-size',
-      '26px',
+      '30px',
     );
     await page.goto('/account');
     await toggle.click();
@@ -60,7 +69,7 @@ test('Cỡ chữ: storage bị chặn vẫn bật/tắt được trong phiên', 
   await expect(toggle).toHaveAttribute('aria-checked', 'false');
   await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
-  await expect(page.locator('body')).toHaveCSS('font-size', '18px');
+  await expect(page.locator('body')).toHaveCSS('font-size', '20px');
   await toggle.click();
   await expect(page.locator('body')).toHaveCSS('font-size', '16px');
 });
@@ -78,7 +87,7 @@ for (const largeText of [false, true]) {
       await page.evaluate(() => {
         document.documentElement.style.fontSize = '200%';
       });
-      await expect(page.locator('body')).toHaveCSS('font-size', largeText ? '36px' : '32px');
+      await expect(page.locator('body')).toHaveCSS('font-size', largeText ? '40px' : '32px');
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const box = (await toggle.boundingBox())!;

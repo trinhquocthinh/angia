@@ -6,6 +6,14 @@ export const memberHeaderCases = [
       const state = await householdStartFixture(page);
       Object.assign(state, { family: true, role: 'member', linked: true });
       await page.goto('/');
+      const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
+      if (desktop) {
+        await expect(page.getByRole('navigation', { name: 'Điều hướng chính' })).toHaveCount(0);
+        await expect(page.getByRole('combobox', { name: 'Tìm hồ sơ thành viên' })).toHaveCount(0);
+        await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
+        await expect(page.getByRole('link', { name: 'Hồ sơ của tôi', exact: true })).toBeVisible();
+        return;
+      }
       const nav = page.getByRole('navigation', { name: 'Điều hướng chính' });
       await expect(nav).toBeVisible();
       await expect(nav.getByRole('link', { name: 'Hồ sơ của tôi', exact: true })).toBeVisible();
@@ -17,7 +25,12 @@ export const memberHeaderCases = [
       const state = await householdStartFixture(page);
       Object.assign(state, { family: true, role: 'main', linked: false });
       await page.goto('/');
-      await expect(page.getByRole('navigation', { name: 'Điều hướng chính' })).toBeVisible();
+      const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
+      if (desktop) {
+        await expect(page.getByRole('combobox', { name: 'Tìm hồ sơ thành viên' })).toBeVisible();
+      } else {
+        await expect(page.getByRole('navigation', { name: 'Điều hướng chính' })).toBeVisible();
+      }
       await expect(
         page.getByRole('combobox', { name: 'Tìm hồ sơ thành viên', includeHidden: true }),
       ).toHaveCount(1);
@@ -39,7 +52,7 @@ export const memberHeaderCases = [
       await expect(header.getByRole('button', { name: 'Tài khoản', exact: true })).toBeVisible();
       await page.getByRole('link', { name: 'Về AN GEN', exact: true }).click();
       await page.goto('/?view=profiles');
-      await expect(page.getByRole('link', { name: 'AN GEN', exact: true })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'ANGEN', exact: true })).toBeVisible();
     });
   },
 ];

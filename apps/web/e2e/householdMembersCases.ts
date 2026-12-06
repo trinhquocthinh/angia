@@ -1,3 +1,4 @@
+import { householdMembersDirectoryCases } from './householdMembersDirectoryCases.js';
 import { householdMemberOfferRefreshCases } from './householdMemberOfferRefreshCases.js';
 import { householdMemberResizeCases } from './householdMemberResizeCases.js';
 import { setFourHouseholdMembers } from './setFourHouseholdMembers.js';
@@ -8,6 +9,7 @@ import { householdMemberResetPasswordCases } from './householdMemberResetPasswor
 import { householdMembersSafetyCases } from './householdMembersSafetyCases.js';
 
 export const householdMembersCases = [
+  ...householdMembersDirectoryCases,
   ...householdMemberDetailCases,
   ...householdMemberResetPasswordCases,
   ...householdMemberResizeCases,
@@ -51,7 +53,8 @@ export const householdMembersCases = [
       await expect(ownerItem.locator('a, button')).toHaveCount(0);
 
       const selfItem = page.locator('li.household-member-item', { hasText: 'Lan' });
-      await expect(selfItem).toContainText('Bạn');
+      await expect(selfItem).toContainText('(Bạn)');
+      await expect(selfItem).not.toContainText('Tài khoản của bạn');
       await expect(selfItem.locator('a, button')).toHaveCount(0);
     });
   },
@@ -125,6 +128,7 @@ export const householdMembersCases = [
       await expect(page.getByRole('link', { name: /Mời người thân/ })).toHaveCount(0);
       await expect(page.locator('ul.household-members-list a')).toHaveCount(0);
       await expect(page.locator('ul.household-members-list button')).toHaveCount(0);
+      await expect(page.getByText('Chọn thành viên đã có tài khoản', { exact: false })).toHaveCount(0);
     });
   },
 ];

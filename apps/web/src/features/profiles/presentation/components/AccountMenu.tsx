@@ -1,7 +1,6 @@
 import { ClayIcon } from '@src/shared/ui/ClayIcon';
 import { lazy, Suspense, useId, useState } from 'react';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
-import { roleLabel } from './roleLabel';
 import type { AccountMenuProps } from './accountMenuTypes';
 import './account-menu.css';
 
@@ -24,19 +23,15 @@ export function AccountMenu(props: AccountMenuProps) {
         onClick={(event) => {
           event.currentTarget.focus();
           const box = event.currentTarget.getBoundingClientRect();
-          setAnchor({ top: box.bottom + 8, right: Math.max(16, innerWidth - box.right) });
+          setAnchor({
+            top: box.bottom + 8,
+            right: Math.max(16, document.documentElement.clientWidth - box.right),
+          });
           setOpen((value) => !value);
         }}
       >
         <span className="account-menu-trigger-avatar">
           <ClayIcon name="avatar" size={32} />
-        </span>
-        <span className="account-menu-trigger-name">
-          <strong>{props.session.account.displayName}</strong>
-          <span>
-            <i />
-            {roleLabel(props.session.role)}
-          </span>
         </span>
         <span className="account-menu-trigger-chevron" data-open={open}>
           <AdminIcon name="expand_more" size={18} />

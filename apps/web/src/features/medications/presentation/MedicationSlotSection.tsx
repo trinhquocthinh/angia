@@ -18,7 +18,8 @@ export function MedicationSlotSection({
     <section aria-labelledby={headingId} className="profile-bento-card flex flex-col gap-3.5 p-5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <SlotBadgeIcon slot={group.slot} />
+          {/* Owner 2026-12-06: "Khi cần" chưa có icon phù hợp nên không hiện icon. */}
+          {group.slot !== 'as_needed' && <SlotBadgeIcon slot={group.slot} />}
           <h3 id={headingId} className="auth-heading text-heading-2 font-semibold text-accent">
             {group.label}
           </h3>

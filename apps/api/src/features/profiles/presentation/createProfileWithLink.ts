@@ -11,6 +11,9 @@ type Outcome =
   | {
       ok: false;
       code:
+        | 'ERR_BP_INVALID'
+        | 'ERR_GLUCOSE_UNIT_REQUIRED'
+        | 'ERR_OUT_OF_RANGE_UNCONFIRMED'
         | 'ERR_NOT_FOUND'
         | 'ERR_PROFILE_ALREADY_LINKED'
         | 'ERR_VALIDATION'

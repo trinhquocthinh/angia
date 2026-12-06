@@ -7,11 +7,7 @@ export async function checkHomeDialogSafety(page: Page, trigger: Locator) {
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('[data-autofocus]')).toBeFocused();
   await expect
-    .poll(() =>
-      page.evaluate(() =>
-        [document.documentElement, document.body].every((el) => getComputedStyle(el).overflow === 'hidden'),
-      ),
-    )
+    .poll(() => page.evaluate(() => getComputedStyle(document.documentElement).overflow === 'hidden'))
     .toBe(true);
   for (const key of ['Tab', 'Shift+Tab']) {
     for (let i = 0; i < 10; i++) {

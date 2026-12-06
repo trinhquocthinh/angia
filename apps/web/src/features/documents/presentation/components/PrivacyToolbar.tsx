@@ -9,33 +9,16 @@ type Props = {
   mode: 'crop' | 'mask';
   state: PrivacyEditorState;
   setMode: (mode: 'crop' | 'mask') => void;
-  setSelected: (index: number) => void;
   dispatch: (action: PrivacyEditorAction) => void;
 };
 
-export function PrivacyToolbar({
-  disabled,
-  historyLocked,
-  mode,
-  state,
-  setMode,
-  setSelected,
-  dispatch,
-}: Props) {
+export function PrivacyToolbar({ disabled, historyLocked, mode, state, setMode, dispatch }: Props) {
   return (
     <div aria-label="Công cụ cắt và che" className="privacy-tool-dock">
-      <PrivacyModeControls
-        disabled={disabled}
-        mode={mode}
-        count={state.edits.masks.length}
-        setMode={setMode}
-        setSelected={setSelected}
-        dispatch={dispatch}
-      />
+      <PrivacyModeControls disabled={disabled} mode={mode} setMode={setMode} />
       <PrivacyHistoryControls
         disabled={disabled || historyLocked}
         canUndo={Boolean(state.history.length)}
-        setSelected={setSelected}
         dispatch={dispatch}
       />
     </div>
