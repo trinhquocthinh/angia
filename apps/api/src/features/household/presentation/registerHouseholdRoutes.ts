@@ -11,6 +11,7 @@ export function registerHouseholdRoutes(app: OpenAPIHono<AppEnv>, repository: Ho
   app.openapi(createHouseholdRoute, async (c) => {
     c.header('Cache-Control', 'no-store');
     const result = await createHousehold(repository, currentSession(c).account.id, c.req.valid('json'));
+    if (!result.ok && result.code === 'ERR_VALIDATION') return c.json(errorJson(result.code)[0], 400);
     if (!result.ok) return c.json(...errorJson(result.code));
     return c.json({ ...result.family, createdAt: result.family.createdAt.toISOString() }, 201);
   });

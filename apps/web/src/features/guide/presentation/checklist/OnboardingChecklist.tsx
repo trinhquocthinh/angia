@@ -92,8 +92,9 @@ export function OnboardingChecklist({ session, profiles, onLinkProfile }: Props)
 
   const state = buildOnboardingSteps({
     hasFamily: true,
-    profilesCount: profiles.length,
-    hasLinkedMember: profiles.some((item) => item.hasLinkedAccount),
+    profilesCount: Math.max(profiles.length, session.account.healthProfileId ? 1 : 0),
+    hasLinkedMember:
+      Boolean(session.account.healthProfileId) || profiles.some((item) => item.hasLinkedAccount),
     linkSkipped,
     hasMedicationData: session.hasMedicationData === true,
   });

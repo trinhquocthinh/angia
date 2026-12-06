@@ -16,6 +16,7 @@ export const createHouseholdRoute = createRoute({
   },
   responses: {
     201: { description: 'Nhà mới', content: { 'application/json': { schema: familySchema } } },
+    400: error('ERR_VALIDATION'),
     401: error('ERR_UNAUTHENTICATED'),
     403: error(
       'ERR_FORBIDDEN | ERR_PASSWORD_CHANGE_REQUIRED | ERR_REGISTRATION_CLOSED | ERR_LEGAL_ACCEPTANCE_REQUIRED',

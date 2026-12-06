@@ -13,20 +13,29 @@ vi.mock('@tanstack/react-router', () => ({
   }) => <a aria-current={ariaCurrent}>{children}</a>,
 }));
 
-describe('SPEC-081 — mục lục Hồ sơ của tôi dùng bộ icon 3D đất sét đồng bộ', () => {
-  it('hiển thị đầy đủ mục cùng icon 3D và đánh dấu mục đang chọn', () => {
-    const html = renderToStaticMarkup(<SelfTabs active="pain" showsVitals />);
-    expect(html).toContain('/images/profile-sections/medications-3d.png');
-    expect(html).toContain('/images/profile-sections/health-3d.png');
-    expect(html).toContain('/images/profile-sections/temperatures-3d.png');
-    expect(html).toContain('/images/profile-sections/pain-3d.png');
+describe('thanh tab Hồ sơ của tôi', () => {
+  it('hiển thị các mục chính không có icon và gom mục phụ vào Thêm', () => {
+    const html = renderToStaticMarkup(<SelfTabs active="today" showsVitals />);
+    const primary = html.split('<details')[0];
+    expect(primary).toContain('Sức khỏe');
+    expect(primary).toContain('Thuốc');
+    expect(primary).toContain('Tái khám');
+    expect(primary).not.toContain('Đau nhức');
+    expect(html).toContain('>Thêm<');
+    expect(html).not.toContain('<img');
     expect(html).toContain('aria-current="page"');
-    expect(html).toContain('profile-bento-tile-dot');
   });
 
-  it('BR-049 — ẩn mục Diễn biến sức khỏe khi showsVitals=false', () => {
+  it('hiện tên mục phụ đang mở trên nút và đánh dấu link tương ứng', () => {
+    const html = renderToStaticMarkup(<SelfTabs active="pain" showsVitals />);
+    expect(html).toMatch(/<summary[^>]*data-active="true"[^>]*>Đau nhức</);
+    expect(html).toMatch(/<a[^>]*aria-current="page"[^>]*>Đau nhức</);
+  });
+
+  it('đưa Nhiệt độ lên tab chính khi không hiện số đo', () => {
     const html = renderToStaticMarkup(<SelfTabs active="today" showsVitals={false} />);
-    expect(html).not.toContain('/images/profile-sections/health-3d.png');
-    expect(html).not.toContain('Diễn biến sức khỏe');
+    expect(html.split('<details')[0]).toContain('Nhiệt độ');
+    expect(html).not.toContain('Sức khỏe');
+    expect(html.match(/Nhiệt độ/g)).toHaveLength(1);
   });
 });

@@ -4,7 +4,6 @@ import { SlotBadgeIcon } from '@src/features/medications/presentation/SlotBadgeI
 import { describeReminderSchedule } from '@src/features/myReminders/application/describeReminderSchedule';
 import { reminderMedicationLine } from '@src/features/myReminders/application/reminderMedicationLine';
 import type { ProfileSession } from '@src/features/profiles/application/ports';
-import { ProfileSectionIcon } from '@src/features/profiles/presentation/components/ProfileSectionIcon';
 import { Card } from '@src/shared/ui/card/Card';
 import { TodayDoseControl } from './TodayDoseControl';
 
@@ -37,7 +36,6 @@ export function DoseSlotCard({ reminder, session }: { reminder: SelfReminder; se
         <ul className="flex flex-col gap-2">
           {reminder.medications.map((medication, index) => (
             <li key={index} className="today-med-item">
-              <ProfileSectionIcon name="medication" size={26} />
               <span className="min-w-0 flex-1 text-body font-medium">
                 {reminderMedicationLine(medication)}
               </span>

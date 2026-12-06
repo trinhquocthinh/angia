@@ -21,16 +21,16 @@ export const householdMemberResizeCases = [
       await page.setViewportSize({ width: targetWidth, height: 900 });
       await expect(confirm).toBeVisible();
       await expect(confirm.getByRole('button', { name: 'Huỷ', exact: true })).toBeFocused();
-      await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+      await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
       await page.keyboard.press('Escape');
       await expect(confirm).toHaveCount(0);
       await expect(detail).toBeVisible();
       await expect(removeTrigger).toBeFocused();
-      await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+      await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
       await page.keyboard.press('Escape');
       await expect(detail).toHaveCount(0);
       await expect(row).toBeFocused();
-      await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+      await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
       expect(state.membersState.patches).toHaveLength(0);
     });
   }),

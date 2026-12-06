@@ -25,7 +25,6 @@ export function ReminderRecipientsSection({
     <ReminderSettingSection
       title="Người nhận nhắc"
       subtitle="Quy định ai nhận thông báo đến giờ thuốc"
-      icon="supervisor_account"
       badge={badge}
       query={people.query}
       loadingText="Đang tải người nhận nhắc…"

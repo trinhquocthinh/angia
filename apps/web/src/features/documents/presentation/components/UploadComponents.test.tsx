@@ -9,12 +9,10 @@ import { UploadGrid } from './UploadGrid';
 import { UploadIntro } from './UploadIntro';
 import { UploadPhotoTips } from './UploadPhotoTips';
 import { UploadStepper } from './UploadStepper';
-
 vi.mock('@tanstack/react-router', () => ({ Link: ({ children }: { children: unknown }) => children }));
 const { FamilyUsageCard } = await import('./FamilyUsageCard');
 const { ProfilePicker } = await import('./ProfilePicker');
 const { UploadActions } = await import('./UploadActions');
-
 const profile = (id: string, consentStatus: HealthProfile['consentStatus']): HealthProfile => ({
   id,
   familyId: 'f',
@@ -47,7 +45,6 @@ const item = (name: string, patch: Partial<UploadItem> = {}): UploadItem => ({
   ...patch,
 });
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
-
 describe('Giao diện /upload theo Stitch a48f7111', () => {
   it('nhắc quyền riêng tư theo Design §6, không có tuyên bố mã hóa đầu cuối/AI nội bộ', () => {
     const text = html(<UploadIntro />);
@@ -124,20 +121,20 @@ describe('Giao diện /upload theo Stitch a48f7111', () => {
     const idle = { needsRedaction: 0, ready: 0, total: 0, done: 0, active: 0 };
     const button = (summary: typeof idle, profileChosen: boolean) =>
       html(<UploadActions summary={summary} profileChosen={profileChosen} onSubmit={() => undefined} />);
-    expect(button(idle, true)).toMatch(/<button[^>]*disabled=""[^>]*>Xong — gửi ảnh/);
+    expect(button(idle, true)).toMatch(/<button[^>]*disabled=""[^>]*>Xong, gửi ảnh/);
     expect(button({ ...idle, ready: 3, total: 3 }, false)).toContain(
       'Chọn hồ sơ ở mục “Của ai?” trước khi gửi.',
     );
     expect(button({ ...idle, ready: 3, total: 3 }, false)).toMatch(/<button[^>]*disabled=""/);
     const ready = button({ ...idle, ready: 3, total: 3 }, true);
-    expect(ready).toMatch(/<button type="button" class="[^"]*min-w-0[^"]*">Xong — gửi 3 ảnh, đến Chờ duyệt/);
+    expect(ready).toMatch(/<button type="button" class="[^"]*min-w-0[^"]*">Xong, gửi 3 ảnh, đến Chờ duyệt/);
     expect(ready).not.toMatch(/gap-2 whitespace-nowrap/);
     expect(button({ ...idle, total: 3, done: 1, active: 2 }, true)).toMatch(/disabled=""[^>]*>Đang gửi 1\/3/);
   });
   it('TC-429: còn ảnh chưa che thì khóa nút Xong; ô ảnh có nút "Che thông tin"', () => {
     const summary = { needsRedaction: 1, ready: 2, total: 3, done: 0, active: 0, failed: 0 };
     const actions = html(<UploadActions summary={summary} profileChosen onSubmit={() => undefined} />);
-    expect(actions).toMatch(/<button[^>]*disabled=""[^>]*>Xong — gửi 2 ảnh/);
+    expect(actions).toMatch(/<button[^>]*disabled=""[^>]*>Xong, gửi 2 ảnh/);
     expect(actions).toContain('Còn 1 ảnh chưa che. Che xong mọi ảnh rồi bấm Xong.');
     expect(actions).toContain('Ảnh được che và nén trên máy rồi gửi cùng một lô');
     const grid = html(

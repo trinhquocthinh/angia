@@ -41,7 +41,11 @@ export async function attachOnboardingTourRoutes(page: Page, state: OnboardingTo
   await page.route('**/api/**', (route) => handleOnboardingRoute(route, state));
 }
 
-function toProfileListItem(profile: OnboardingTourProfile, accountId: string) {
+function toProfileListItem(
+  profile: OnboardingTourProfile,
+  accountId: string,
+  healthProfileId: string | null,
+) {
   return {
     id: profile.id,
     familyId: FAMILY_ID,
@@ -56,7 +60,7 @@ function toProfileListItem(profile: OnboardingTourProfile, accountId: string) {
     consentRespondentName: profile.displayName,
     createdAt: '2026-11-28T08:00:00.000Z',
     consentAction: null,
-    hasLinkedAccount: false,
+    hasLinkedAccount: profile.id === healthProfileId,
     consentConfirmedByName: 'Lan',
   };
 }
@@ -93,11 +97,13 @@ function handleSelfProfileRoutes(route: Route, path: string, state: OnboardingTo
 
 function handleFamilyRoutes(route: Route, path: string, method: string, state: OnboardingTourState) {
   if (path === '/api/families' && method === 'POST') {
-    const body = route.request().postDataJSON() as { name: string };
+    const body = route.request().postDataJSON() as { name: string; birthYear: number };
     state.family = true;
     state.isOwner = true;
     state.role = 'main';
     state.familyName = body.name;
+    state.healthProfileId = '00000000-0000-4000-8000-000000000020';
+    state.profiles = [{ id: state.healthProfileId, displayName: 'Lan', birthYear: body.birthYear }];
     return route.fulfill({ status: 201, json: { id: FAMILY_ID, name: state.familyName } });
   }
   if (path === '/api/family/members') {
@@ -156,7 +162,9 @@ function handleOnboardingRoute(route: Route, state: OnboardingTourState) {
   if (selfHandled) return selfHandled;
   if (path === '/api/legal/current') return route.fulfill({ json: currentLegal });
   if (path === '/api/health-profiles') {
-    return route.fulfill({ json: state.profiles.map((p) => toProfileListItem(p, state.accountId)) });
+    return route.fulfill({
+      json: state.profiles.map((p) => toProfileListItem(p, state.accountId, state.healthProfileId)),
+    });
   }
   if (path === '/api/health-profiles/linkable-accounts') return route.fulfill({ json: [] });
   if (path === '/api/documents/review-queue') return route.fulfill({ json: { items: [], nextCursor: null } });

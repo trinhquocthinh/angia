@@ -16,15 +16,21 @@ export function householdCreationCases() {
     await page.getByRole('link', { name: /Tạo nhà mới/ }).click();
     await expect(page).toHaveURL(/\/waiting\?step=create$/);
     await expect(page.getByLabel('Tên nhà', { exact: true })).toHaveValue('');
+    await page.getByLabel('Năm sinh của bạn', { exact: true }).fill('1985');
     await page.getByLabel('Tên nhà', { exact: true }).fill(' Nhà Lan ');
     await page.getByRole('button', { name: 'Tạo nhà', exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole('navigation', { name: 'Điều hướng chính' })).toBeVisible();
-    expect(state.writes).toEqual([{ body: { name: 'Nhà Lan' }, csrf: 'csrf' }]);
+    const navLocator =
+      (page.viewportSize()?.width ?? 0) >= 1024
+        ? page.getByRole('combobox', { name: 'Tìm hồ sơ thành viên' })
+        : page.getByRole('navigation', { name: 'Điều hướng chính' });
+    await expect(navLocator).toBeVisible();
+    expect(state.writes).toEqual([{ body: { birthYear: 1985, name: 'Nhà Lan' }, csrf: 'csrf' }]);
   });
   test('TC-767: tên rỗng, tải lại và quay lại không tạo nhà', async ({ page }) => {
     const state = await householdStartFixture(page);
     await page.goto('/waiting?step=create');
+    await page.getByLabel('Năm sinh của bạn', { exact: true }).fill('1985');
     await page.getByLabel('Tên nhà', { exact: true }).fill('   ');
     await page.getByRole('button', { name: 'Tạo nhà', exact: true }).click();
     await expect(page.getByRole('alert')).toHaveText('Vui lòng nhập tên nhà.');
@@ -46,6 +52,7 @@ export function householdCreationCases() {
       release = resolve;
     });
     await page.goto('/waiting?step=create');
+    await page.getByLabel('Năm sinh của bạn', { exact: true }).fill('1985');
     await page.getByLabel('Tên nhà', { exact: true }).fill('Nhà Lan');
     await page.getByRole('button', { name: 'Tạo nhà', exact: true }).dblclick();
     await expect(page.getByRole('button', { name: 'Đang tạo nhà…' })).toBeDisabled();

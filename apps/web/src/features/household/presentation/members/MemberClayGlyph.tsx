@@ -10,8 +10,7 @@ type Name =
   | 'home-logout-danger'
   | 'home-send'
   | 'home-delete-shield'
-  | 'family'
-  | 'member-chevron';
+  | 'family';
 
 export function MemberClayGlyph({ name, size }: { name: Name; size: number }) {
   return (

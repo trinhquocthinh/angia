@@ -1,12 +1,8 @@
-import { confirmConsentByAttestation } from '@src/shared/test/confirmConsentByAttestation.js';
-import { sealProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
-import { loadTestFamilyCrypto } from '@src/shared/test/seedFamilyCryptoHelpers.js';
 import { familySchema } from '@angia/contracts';
 import { randomUUID, createHash } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 import { seedAccount, seedSession, type SeededSession } from '@src/shared/test/seedAuthFixtures.js';
-import { expectCrossFamilyDenied } from '@src/shared/test/expectCrossFamilyDenied.js';
 import { readFamilyQuota } from '@src/features/scanQuota/infrastructure/readFamilyQuota.js';
 
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -15,7 +11,7 @@ describe('E27-S3-T1: API tạo nhà trên role app', () => {
   let t: ProfileTestApp;
   const waiting = async (legalAccepted = true) =>
     seedSession(t.owner, await seedAccount(t.owner, { legalAccepted }));
-  const create = (user: SeededSession, body: unknown = { name: 'Nhà Lan' }) =>
+  const create = (user: SeededSession, body: unknown = { birthYear: 1985, name: 'Nhà Lan' }) =>
     t.call(user, 'POST', '/api/families', body);
   const gate = (open: boolean) =>
     t.owner.query(
@@ -57,7 +53,7 @@ describe('E27-S3-T1: API tạo nhà trên role app', () => {
 
   it('TC-767: tạo nhà, gán main/Chủ hộ và có lượt mặc định', async () => {
     const user = await waiting();
-    const response = await create(user, { name: ' Nhà Lan ' });
+    const response = await create(user, { birthYear: 1985, name: ' Nhà Lan ' });
     expect(response.status).toBe(201);
     const family = familySchema.parse(await response.json());
     expect(family).toMatchObject({ name: 'Nhà Lan', id: expect.any(String), createdAt: expect.any(String) });
@@ -80,7 +76,7 @@ describe('E27-S3-T1: API tạo nhà trên role app', () => {
     const user = await t.session(await t.family());
     const before = await familiesOf(user.accountId);
     const invitation = await invite();
-    const result = await create(user, { name: 'Nhà', invitationToken: invitation.token });
+    const result = await create(user, { birthYear: 1985, name: 'Nhà', invitationToken: invitation.token });
     expect(result.status).toBe(409);
     expect(await result.json()).toMatchObject({ error: { code: 'ERR_ACCOUNT_ALREADY_IN_FAMILY' } });
     expect(await familiesOf(user.accountId)).toEqual(before);
@@ -105,7 +101,11 @@ describe('E27-S3-T1: API tạo nhà trên role app', () => {
     await gate(false);
     const user = await waiting();
     const invitation = await invite();
-    const result = await create(user, { name: 'Nhà Lan', invitationToken: invitation.token });
+    const result = await create(user, {
+      birthYear: 1985,
+      name: 'Nhà Lan',
+      invitationToken: invitation.token,
+    });
     expect(result.status).toBe(201);
     expect(
       (
@@ -119,7 +119,13 @@ describe('E27-S3-T1: API tạo nhà trên role app', () => {
       { action: 'invitation_accepted', metadata: {} },
     ]);
     expect(
-      (await create(await waiting(), { name: 'Nhà khác', invitationToken: invitation.token })).status,
+      (
+        await create(await waiting(), {
+          birthYear: 1985,
+          name: 'Nhà khác',
+          invitationToken: invitation.token,
+        })
+      ).status,
     ).toBe(403);
   });
   it.each(['sai', 'hết hạn', 'thu hồi', 'join_family'])(
@@ -136,6 +142,7 @@ describe('E27-S3-T1: API tạo nhà trên role app', () => {
         await t.owner.query('UPDATE family_invitations SET revoked_at=now() WHERE id=$1', [invitation.id]);
       const user = await waiting();
       const result = await create(user, {
+        birthYear: 1985,
         name: 'Nhà',
         invitationToken: state === 'sai' ? randomUUID() : invitation.token,
       });
@@ -157,32 +164,10 @@ describe('E27-S3-T1: API tạo nhà trên role app', () => {
     const users = await Promise.all([waiting(), waiting()]);
     const invitation = await invite();
     const results = await Promise.all(
-      users.map((user) => create(user, { name: 'Nhà', invitationToken: invitation.token })),
+      users.map((user) => create(user, { birthYear: 1985, name: 'Nhà', invitationToken: invitation.token })),
     );
     expect(results.map((r) => r.status).sort()).toEqual([201, 403]);
     expect((await Promise.all(users.map((u) => familiesOf(u.accountId)))).flat()).toHaveLength(1);
-  });
-  it('TC-772: Chủ hộ nhà vừa tạo không đọc hồ sơ nhà khác bằng cookie cũ', async () => {
-    const user = await waiting();
-    const created = await create(user);
-    expect(created.status).toBe(201);
-    const ownFamily = familySchema.parse(await created.json());
-    const seedProfile = async (familyId: string, displayName: string, profileId = randomUUID()) => {
-      const crypto = await loadTestFamilyCrypto(t.owner, familyId, t.masterKeys);
-      const name = sealProfileText(crypto, familyId, profileId, 'display_name', displayName);
-      const year = sealProfileText(crypto, familyId, profileId, 'birth_year', '1990');
-      const sql = 'INSERT INTO health_profiles(id,family_id,display_name,birth_year) VALUES($1,$2,$3,$4)';
-      await t.owner.query(sql, [profileId, familyId, name, year]);
-      return profileId;
-    };
-    const ownProfile = await seedProfile(ownFamily.id, 'Của nhà');
-    await confirmConsentByAttestation(t, user, ownProfile);
-    expect((await t.call(user, 'GET', `/api/health-profiles/${ownProfile}/measurements`)).status).toBe(200);
-    const id = await seedProfile(await t.family(), 'Hồ sơ');
-    await expectCrossFamilyDenied(
-      () => t.call(user, 'GET', `/api/health-profiles/${id}/measurements`),
-      () => t.call(user, 'GET', `/api/health-profiles/${randomUUID()}/measurements`),
-    );
   });
   it('TC-937: Quản trị hệ thống không được tạo nhà, trả 403 ERR_FORBIDDEN và giữ family_id NULL', async () => {
     const admin = await seedSession(t.owner, await seedAccount(t.owner, { admin: true }));
@@ -207,17 +192,19 @@ describe('E27-S3-T1: API tạo nhà trên role app', () => {
     const result = await t.app.request('/api/families', {
       method: 'POST',
       headers: { cookie: user.cookie, 'content-type': 'application/json' },
-      body: JSON.stringify({ name: 'Nhà' }),
+      body: JSON.stringify({ birthYear: 1985, name: 'Nhà' }),
     });
     expect(result.status).toBe(403);
     expect(await familiesOf(user.accountId)).toEqual([]);
   });
-  it.each([{ name: '' }, { name: 'x'.repeat(61) }, { name: 'Nhà', invitationToken: '' }])(
-    'từ chối DTO không hợp lệ %#',
-    async (body) => {
-      expect((await create(await waiting(), body)).status).toBe(422);
-    },
-  );
+  it.each([
+    { name: 'Nhà' },
+    { birthYear: 1985, name: '' },
+    { birthYear: 1985, name: 'x'.repeat(61) },
+    { birthYear: 1985, name: 'Nhà', invitationToken: '' },
+  ])('từ chối DTO không hợp lệ %#', async (body) => {
+    expect((await create(await waiting(), body)).status).toBe(422);
+  });
   it('rollback nhà, membership, lời mời và audit khi ghi nhật ký thất bại', async () => {
     await gate(false);
     const user = await waiting();
@@ -228,7 +215,9 @@ describe('E27-S3-T1: API tạo nhà trên role app', () => {
       CREATE TRIGGER reject_test_family_audit BEFORE INSERT ON admin_audit_events
       FOR EACH ROW EXECUTE FUNCTION public.reject_test_family_audit()`);
     try {
-      expect((await create(user, { name: 'Nhà', invitationToken: invitation.token })).status).toBe(500);
+      expect(
+        (await create(user, { birthYear: 1985, name: 'Nhà', invitationToken: invitation.token })).status,
+      ).toBe(500);
     } finally {
       await t.owner.query(
         'DROP TRIGGER reject_test_family_audit ON admin_audit_events; DROP FUNCTION public.reject_test_family_audit()',

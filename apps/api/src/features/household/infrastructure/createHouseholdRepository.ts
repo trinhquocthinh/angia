@@ -1,3 +1,4 @@
+import { insertCreatorProfile } from './insertCreatorProfile.js';
 import { generateFamilyDek, type HealthMasterKeyRing, wrapFamilyDek } from '@angia/crypto';
 import { writeAdminAuditEvent } from '@src/shared/audit/writeAdminAuditEvent.js';
 import { eq, sql } from 'drizzle-orm';
@@ -40,13 +41,13 @@ async function provisionInitialFamilyDek(
 async function insertHousehold(
   tx: FamilyScopedTx,
   accountId: string,
-  name: string,
+  input: CreateHouseholdInput,
   claimedInvitation: boolean,
   masterKeys: HealthMasterKeyRing,
 ): Promise<CreateHouseholdOutcome> {
   const [family] = await tx
     .insert(families)
-    .values({ name, ownerAccountId: accountId })
+    .values({ name: input.name, ownerAccountId: accountId })
     .returning({ id: families.id, name: families.name, createdAt: families.createdAt });
   if (!family) throw new Error('INSERT families không trả về nhà');
   await provisionInitialFamilyDek(tx, family.id, masterKeys);
@@ -54,6 +55,7 @@ async function insertHousehold(
     .update(accounts)
     .set({ familyId: family.id, familyRole: 'main' })
     .where(eq(accounts.id, accountId));
+  await insertCreatorProfile(tx, family.id, accountId, input.birthYear, masterKeys);
   // CP5.5: nhà mới tự có lượt mặc định; không tạo lượt dùng thử hoặc ghi dòng quota tháng.
   const event = { actorAccountId: accountId, familyId: family.id, targetAccountId: accountId };
   await writeAdminAuditEvent(tx, { ...event, action: 'family_created' });
@@ -72,11 +74,11 @@ async function createInTransaction(
   const open = await createRegistrationGate(tx).isOpen();
   if (!input.invitationToken) {
     if (!open) return { ok: false, code: 'ERR_REGISTRATION_CLOSED' };
-    return insertHousehold(tx, accountId, input.name, false, masterKeys);
+    return insertHousehold(tx, accountId, input, false, masterKeys);
   }
   const accepted = await claimFoundingInvitation(tx, input.invitationToken, accountId);
   if (!accepted) return { ok: false, code: open ? 'ERR_NOT_FOUND' : 'ERR_REGISTRATION_CLOSED' };
-  return insertHousehold(tx, accountId, input.name, true, masterKeys);
+  return insertHousehold(tx, accountId, input, true, masterKeys);
 }
 
 export function createHouseholdRepository(

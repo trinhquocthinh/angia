@@ -181,7 +181,7 @@ export const householdInvitationCases = [
     });
   },
   () => {
-    test('Stitch: menu mở màn mời qua Nhà của tôi, 360px/chữ 200% không tràn ngang', async ({ page }) => {
+    test('Stitch: điều hướng mở màn mời qua Nhà, 360px/chữ 200% không tràn ngang', async ({ page }) => {
       const { household } = await householdInvitationFixture(page);
       await householdMembersFixture(page, household);
       await page.route(
@@ -189,13 +189,21 @@ export const householdInvitationCases = [
         (route) => route.fulfill({ status: 404, json: { error: { code: 'ERR_NOT_FOUND' } } }),
       );
       await page.goto('/family/home');
-      await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
-      await page
-        .getByRole('dialog', { name: 'Tài khoản', exact: true })
-        .getByRole('link', { name: 'Nhà của tôi', exact: true })
-        .click();
-      await expect(page.getByRole('dialog', { name: 'Tài khoản', exact: true })).toHaveCount(0);
-      await page.getByRole('link', { name: '+ Mời người thân', exact: true }).click();
+      const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
+      if (desktop) {
+        await page.locator('.profile-topbar').getByRole('combobox', { name: 'Tìm hồ sơ thành viên' }).click();
+        await page
+          .getByRole('region', { name: 'Bảng đi nhanh và tìm kiếm' })
+          .getByRole('link', { name: /Nhà của tôi/ })
+          .click();
+      } else {
+        await page
+          .getByRole('navigation', { name: 'Điều hướng chính', exact: true })
+          .filter({ visible: true })
+          .getByRole('link', { name: 'Nhà', exact: true })
+          .click();
+      }
+      await page.getByRole('link', { name: 'Mời người thân', exact: true }).click();
       await expect(page).toHaveURL(/\/family\/invite$/);
       // Nút quay lại của màn mời bị ẩn trên mobile nên kiểm qua DOM, không qua role.
       await expect(page.locator('a.household-invite-back')).toHaveAttribute('href', '/family/home');

@@ -12,8 +12,8 @@ export function HouseholdCreationHighlights() {
       <div>
         <ClayIcon name="family" size={36} />
         <span>
-          <strong>Hồ sơ gia đình</strong>
-          <small>Thêm sau khi tạo nhà</small>
+          <strong>Hồ sơ của bạn</strong>
+          <small>Tạo sẵn cùng nhà</small>
         </span>
       </div>
     </div>

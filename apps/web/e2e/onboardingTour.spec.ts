@@ -62,6 +62,7 @@ test('TC-863: tạo nhà từ /waiting chạy đủ 7 bước tour Chủ hộ đ
   const state = createOnboardingTourState({ family: false, onboardingCompletedAt: null });
   await attachOnboardingTourRoutes(page, state);
   await page.goto('/waiting?step=create');
+  await page.getByLabel('Năm sinh của bạn', { exact: true }).fill('1985');
   await page.getByLabel('Tên nhà', { exact: true }).fill('Nhà Lan');
   await page.getByRole('button', { name: 'Tạo nhà', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -71,7 +72,7 @@ test('TC-863: tạo nhà từ /waiting chạy đủ 7 bước tour Chủ hộ đ
   await expect(popover.locator('.driver-popover-title')).toHaveText('Chào mừng Chủ hộ đến với AN GEN');
   await expectAccessibleTourPopover(popover);
 
-  await expectMainTourWalkthrough(page, /\/\?view=profiles$/, true);
+  await expectMainTourWalkthrough(page, new RegExp(`/profiles/${state.healthProfileId}$`), true);
 
   await popover.getByRole('button', { name: 'Quay lại', exact: true }).click();
   await expect(popover.locator('.driver-popover-progress-text')).toHaveText('6 / 7');
@@ -85,7 +86,12 @@ test('TC-863: tạo nhà từ /waiting chạy đủ 7 bước tour Chủ hộ đ
   expect(state.completions).toEqual([{ csrf: 'csrf-tour' }]);
 
   await page.reload();
-  await expect(page.getByRole('navigation', { name: 'Điều hướng chính' })).toBeVisible();
+  const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
+  await expect(
+    desktop
+      ? page.getByRole('combobox', { name: 'Tìm hồ sơ thành viên' })
+      : page.getByRole('navigation', { name: 'Điều hướng chính' }),
+  ).toBeVisible();
   await expect(popover).toHaveCount(0);
 });
 
@@ -168,7 +174,12 @@ test('TC-865: bấm Bỏ qua không hiện lại trên trình duyệt mới; nh�
   const freshPage = await freshContext.newPage();
   await attachOnboardingTourRoutes(freshPage, sharedState);
   await freshPage.goto('/');
-  await expect(freshPage.getByRole('navigation', { name: 'Điều hướng chính' })).toBeVisible();
+  const freshDesktop = (freshPage.viewportSize()?.width ?? 0) >= 1024;
+  await expect(
+    freshDesktop
+      ? freshPage.getByRole('combobox', { name: 'Tìm hồ sơ thành viên' })
+      : freshPage.getByRole('navigation', { name: 'Điều hướng chính' }),
+  ).toBeVisible();
   await expect(freshPage.locator('.angia-tour-popover')).toHaveCount(0);
   await freshContext.close();
 

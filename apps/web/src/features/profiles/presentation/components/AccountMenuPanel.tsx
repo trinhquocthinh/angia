@@ -6,7 +6,7 @@ import { AccountMenuIdentity } from './AccountMenuIdentity';
 import { AccountMenuDestinations } from './AccountMenuDestinations';
 import type { AccountMenuProps } from './accountMenuTypes';
 type Props = AccountMenuProps & { onClose?: (() => void) | undefined };
-export function AccountMenuPanel({ session, pending, error, onLogout, onClose }: Props) {
+export function AccountMenuPanel({ session, pending, error, onLogout, onClose, showHouseholdLink }: Props) {
   return (
     <div className="account-menu-content">
       <AccountMenuIdentity session={session} onClose={onClose} />
@@ -22,7 +22,7 @@ export function AccountMenuPanel({ session, pending, error, onLogout, onClose }:
           </b>
         </Link>
       )}
-      <AccountMenuDestinations session={session} onClose={onClose} />
+      <AccountMenuDestinations session={session} showHouseholdLink={showHouseholdLink} onClose={onClose} />
       <div className="account-menu-links">
         <AccountMenuItem
           to="/account"

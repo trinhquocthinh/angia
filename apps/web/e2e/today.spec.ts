@@ -58,7 +58,10 @@ test('TC-852/855: main chuyển hồ sơ, rỗng, withdrawn và quay lại hồ 
   expect(state.reads.some((path) => path.includes(state.profiles[1]!.id))).toBe(false);
   await page.getByRole('button', { name: 'Mẹ', exact: true }).click();
   await expect(page.getByRole('article')).toHaveCount(2);
-  await page.getByRole('link', { name: 'Hồ sơ gia đình', exact: true }).click();
+  // Tiêu đề không còn nút Hồ sơ gia đình; lối quay lại nằm ở thông báo hồ sơ đã rút đồng thuận.
+  await expect(page.locator('.today-header-link')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ba', exact: true }).click();
+  await page.locator('.today-notice-link', { hasText: 'Hồ sơ gia đình' }).click();
   await expect(page).toHaveURL(/view=profiles/);
   await expect(page.getByRole('main').getByRole('link', { name: 'Hôm nay', exact: true })).toBeVisible();
 });

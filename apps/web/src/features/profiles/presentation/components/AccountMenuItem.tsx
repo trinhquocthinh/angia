@@ -10,6 +10,7 @@ type Props =
       label: string;
       description: string;
       onClose?: (() => void) | undefined;
+      className?: string | undefined;
     }
   | {
       to: '/profiles/$profileId';
@@ -18,15 +19,17 @@ type Props =
       label: string;
       description: string;
       onClose?: (() => void) | undefined;
+      className?: string | undefined;
     };
 
-export function AccountMenuItem({ to, params, icon, label, description, onClose }: Props) {
+export function AccountMenuItem({ to, params, icon, label, description, onClose, className }: Props) {
   const descriptionId = useId();
   return (
     <Link
       to={to}
       {...(params ? { params } : {})}
       onClick={onClose}
+      className={className}
       aria-label={label}
       aria-describedby={descriptionId}
     >

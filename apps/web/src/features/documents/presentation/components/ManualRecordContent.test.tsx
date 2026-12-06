@@ -20,6 +20,7 @@ describe('Nhập trực tiếp không kèm ảnh (SPEC-011, BR-014)', () => {
     expect(html).toContain('Nhập tay cho Mẹ');
     expect(html).toContain('không kèm ảnh giấy tờ gốc');
     expect(html).toContain('Loại dữ liệu');
+    expect(html).not.toContain('<form');
   });
 
   it('SPEC-012: cảnh báo nghi trùng hiện dưới form nhập', () => {
@@ -57,4 +58,16 @@ it('TC-448 — nhập trực tiếp cho trẻ ẩn số đo, giữ đơn thuốc
   expect(html).not.toContain('Máy đo cá nhân');
   expect(html).toContain('Đơn thuốc');
   expect(html).toContain('Xét nghiệm');
+});
+
+it('mở sẵn form đơn thuốc khi truyền loại ban đầu, vẫn kiểm tra đồng thuận', () => {
+  const html = renderToStaticMarkup(
+    <ManualRecordContent {...props} profile={profile('confirmed')} initialType="prescription" />,
+  );
+  expect(html).toContain('Tên thuốc');
+  expect(html).toContain('<form');
+  const blocked = renderToStaticMarkup(
+    <ManualRecordContent {...props} profile={profile('invited')} initialType="prescription" />,
+  );
+  expect(blocked).not.toContain('<form');
 });

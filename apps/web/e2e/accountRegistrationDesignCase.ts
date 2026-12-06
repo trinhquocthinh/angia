@@ -7,25 +7,17 @@ async function layoutSignature(page: Page) {
   await page.locator('.login-screen').waitFor();
   return page.evaluate(() => ({
     background: getComputedStyle(document.querySelector('.login-screen')!).backgroundColor,
-    landscape: document.querySelector('.login-landscape')?.getAttribute('src'),
     brand: (() => {
       const brand = document.querySelector('.login-brand-panel')?.cloneNode(true) as HTMLElement | undefined;
       // Nội dung thương hiệu không bao gồm tên glyph hoặc SVG trang trí.
       brand?.querySelectorAll('[aria-hidden="true"], svg').forEach((element) => element.remove());
       return brand?.textContent;
     })(),
-    clouds: Array.from(document.querySelectorAll('.login-cloud')).map((element) => ({
-      name: getComputedStyle(element).animationName,
-      duration: getComputedStyle(element).animationDuration,
-    })),
-    mobileClouds: Array.from(document.querySelectorAll('.login-mobile-clouds img')).map((element) =>
-      element.getAttribute('src'),
-    ),
   }));
 }
 
 export function accountRegistrationDesignCase(theme: string) {
-  test(`đăng ký giữ layout, animation login và liên kết pháp lý rõ ràng — ${theme}`, async ({ page }) => {
+  test(`đăng ký giữ layout login và liên kết pháp lý rõ ràng — ${theme}`, async ({ page }) => {
     await accountFixture(page);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/login');
@@ -54,7 +46,6 @@ export function accountRegistrationDesignCase(theme: string) {
     await expect(page.locator('.login-button-ripple')).toHaveCount(0);
     if (page.viewportSize()!.width < 1024) {
       await expect(page.locator('.login-desktop-features')).toBeHidden();
-      await expect(page.locator('.login-mobile-clouds')).toBeVisible();
     }
   });
 }

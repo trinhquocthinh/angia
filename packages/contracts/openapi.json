@@ -302,6 +302,10 @@
       "CreateHouseholdRequest": {
         "type": "object",
         "properties": {
+          "birthYear": {
+            "type": "integer",
+            "minimum": 1900
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -313,6 +317,7 @@
           }
         },
         "required": [
+          "birthYear",
           "name"
         ],
         "additionalProperties": false
@@ -10275,6 +10280,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Family"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ERR_VALIDATION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }

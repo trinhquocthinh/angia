@@ -62,7 +62,7 @@ export const profileGuardiansSafetyCases = [
         await expect(dialog.getByLabel('Ba Minh · Chủ hộ')).toBeDisabled();
         await page.keyboard.press('Escape');
         await expect(dialog).toBeVisible();
-        await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+        await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
         expect(writes).toBe(1);
       } finally {
         release();

@@ -17,7 +17,7 @@ export const householdMembersSafetyCases = [
       await trigger.click();
       const dialog = page.getByRole('dialog', { name: /^Gỡ / });
       await expect(dialog.getByRole('button', { name: 'Huỷ', exact: true })).toBeFocused();
-      await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+      await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
       for (let i = 0; i < 12; i++) {
         await page.keyboard.press('Tab');
         // Dialog modal native: nội dung ngoài bị inert; Tab qua phần tử cuối có thể ra thanh trình duyệt (body).
@@ -31,11 +31,11 @@ export const householdMembersSafetyCases = [
       const detail = page.getByRole('dialog', { name: 'Chi tiết thành viên', exact: true });
       await expect(detail).toBeVisible();
       await expect(trigger).toBeFocused();
-      await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+      await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
       await page.keyboard.press('Escape');
       await expect(detail).toHaveCount(0);
       await expect(page.getByRole('button', { name: /Mẹ Hoa/ })).toBeFocused();
-      await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+      await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
       expect(state.membersState.patches).toHaveLength(0);
     });
   },

@@ -1841,6 +1841,15 @@ export interface paths {
             'application/json': components['schemas']['Family'];
           };
         };
+        /** @description ERR_VALIDATION */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
         /** @description ERR_UNAUTHENTICATED */
         401: {
           headers: {
@@ -14263,6 +14272,7 @@ export interface components {
       createdAt: string;
     };
     CreateHouseholdRequest: {
+      birthYear: number;
       name: string;
       invitationToken?: string;
     };

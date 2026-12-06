@@ -98,21 +98,21 @@ export const profileGuardiansCases = [
       await openBtn.click();
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
-      await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+      await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
       await expect(dialog.getByRole('button', { name: 'Huỷ' })).toBeFocused();
 
       await page.keyboard.press('Escape');
       await expect(dialog).toHaveCount(0);
       await expect(openBtn).toBeFocused();
-      await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+      await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
       const remove = page.getByRole('button', { name: 'Tự gỡ' });
       await remove.click();
       await expect(dialog.getByRole('button', { name: 'Huỷ' })).toBeFocused();
-      await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+      await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
       await page.keyboard.press('Escape');
       await expect(dialog).toHaveCount(0);
       await expect(remove).toBeFocused();
-      await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+      await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
     }),
 
   () =>
@@ -131,6 +131,8 @@ export const profileGuardiansCases = [
       await profileGuardiansFixture(page);
       await page.goto(`/profiles/${MINOR_PROFILE_ID}/medications`);
 
+      // Người giám hộ nằm trong nhóm "Thêm" của thanh tab hồ sơ.
+      await page.getByRole('navigation', { name: 'Các mục hồ sơ' }).locator('summary').click();
       const tab = page.getByRole('link', { name: 'Người giám hộ' });
       await expect(tab).toBeVisible();
       await tab.click();

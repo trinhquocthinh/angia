@@ -6,16 +6,14 @@
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--color-border) 48%, transparent);
-  background: var(--color-surface);
+  border: 0;
+  background: transparent;
   transition:
     background-color 160ms ease-out,
-    border-color 160ms ease-out,
     transform 160ms ease-out;
 }
 .notification-link:hover {
   background: var(--color-accent-soft);
-  border-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 .notification-link:active {
   transform: scale(0.96);
@@ -64,10 +62,6 @@
   80% {
     transform: rotate(-8deg);
   }
-}
-:root[data-theme='dark'] .notification-link {
-  border-color: var(--color-border);
-  background: var(--color-surface-raised);
 }
 @media (prefers-reduced-motion: reduce) {
   .notification-link,

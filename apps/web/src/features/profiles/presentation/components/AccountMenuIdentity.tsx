@@ -1,6 +1,7 @@
 import type { ProfileSession } from '../../application/ports';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import { roleLabel } from './roleLabel';
+
 export function AccountMenuIdentity({
   session,
   onClose,
@@ -16,14 +17,11 @@ export function AccountMenuIdentity({
       </span>
       <div className="account-menu-person">
         <strong>{session.account.displayName}</strong>
-        <span title={session.emailStatus?.email ?? undefined}>
+        <span className="account-menu-email" title={session.emailStatus?.email ?? undefined}>
           {session.emailStatus?.email ?? 'Tài khoản AN GEN'}
         </span>
+        <span className="account-menu-role">{roleLabel(session.role)}</span>
       </div>
-      <span className="account-menu-role">
-        <i />
-        {roleLabel(session.role)}
-      </span>
       <button type="button" aria-label="Đóng bảng tài khoản" className="account-menu-close" onClick={onClose}>
         <AdminIcon name="close" />
       </button>

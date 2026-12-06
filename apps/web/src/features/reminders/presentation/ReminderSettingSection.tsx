@@ -1,16 +1,11 @@
 import type { ReactNode } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useId } from 'react';
-import {
-  ProfileSectionIcon,
-  type ProfileSectionIconName,
-} from '@src/features/profiles/presentation/components/ProfileSectionIcon';
 import { Button } from '@src/shared/ui/button/Button';
 
 type Props<T> = {
   title: string;
   subtitle?: string | undefined;
-  icon?: ProfileSectionIconName | undefined;
   badge?: string | undefined;
   query: UseQueryResult<T>;
   loadingText: string;
@@ -21,7 +16,6 @@ type Props<T> = {
 export function ReminderSettingSection<T>({
   title,
   subtitle,
-  icon = 'notifications',
   badge,
   query,
   loadingText,
@@ -32,9 +26,6 @@ export function ReminderSettingSection<T>({
     <section aria-labelledby={titleId} className="reminder-card flex min-w-0 flex-col gap-5 p-5 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="reminder-section-tile" aria-hidden="true">
-            <ProfileSectionIcon name={icon} size={30} />
-          </span>
           <div className="min-w-0">
             <h2 id={titleId} className="auth-heading text-heading-2 font-semibold text-text-primary">
               {title}

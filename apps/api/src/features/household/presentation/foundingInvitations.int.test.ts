@@ -47,6 +47,7 @@ describe('E27-S3-T3: API lời mời lập nhà', () => {
       expect(
         (
           await t.call(user, 'POST', '/api/families', {
+            birthYear: 1985,
             name: 'Nhà mới',
             invitationToken: issued.code.toLowerCase(),
           })
@@ -59,6 +60,7 @@ describe('E27-S3-T3: API lời mời lập nhà', () => {
       expect(
         (
           await t.call(await f.waiting(), 'POST', '/api/families', {
+            birthYear: 1985,
             name: 'Nhà khác',
             invitationToken: token,
           })

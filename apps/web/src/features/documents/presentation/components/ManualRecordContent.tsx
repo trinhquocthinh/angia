@@ -10,6 +10,7 @@ import { ReviewNotice } from './ReviewNotice';
 
 type ManualRecordContentProps = {
   profile: HealthProfile | null;
+  initialType?: 'prescription' | undefined;
   saved: boolean;
   pending: boolean;
   error: ReviewRequestError | null;
@@ -72,6 +73,7 @@ function ManualSavedCard({
 // SPEC-011 không kèm ảnh: chỉ hồ sơ đã đồng thuận (BR-009); bản ghi gắn cờ nhập tay (BR-014).
 export function ManualRecordContent({
   profile,
+  initialType = undefined,
   saved,
   notice,
   formDisabled = false,
@@ -118,9 +120,9 @@ export function ManualRecordContent({
       </header>
       <fieldset disabled={formDisabled} className="min-w-0 border-0 p-0">
         <ManualEntryForm
-          key={profile.id}
+          key={`${profile.id}:${initialType ?? 'choose'}`}
           allowReading={profileShowsVitals(profile)}
-          initialType={null}
+          initialType={initialType ?? null}
           intro="Dữ liệu được ghi là nhập tay, không kèm ảnh giấy tờ gốc. Nhập đúng như trên giấy tờ hoặc màn hình máy đo."
           {...form}
         />

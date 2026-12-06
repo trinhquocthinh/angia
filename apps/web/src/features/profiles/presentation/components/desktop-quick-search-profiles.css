@@ -1,0 +1,108 @@
+/* Danh sách hồ sơ trong bảng đi nhanh trên header desktop. */
+.quick-search-divider {
+  height: 0.5px;
+  background: var(--color-surface-variant);
+  margin: 4px 0 14px;
+}
+
+.quick-search-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  margin-bottom: 8px;
+  padding-left: 6px;
+}
+
+.quick-search-profile-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.quick-search-profile-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.quick-search-profile-item:hover,
+.quick-search-profile-item[data-active='true'] {
+  background: var(--color-accent-soft);
+}
+
+.quick-search-profile-item:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.quick-search-profile-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.quick-search-profile-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.quick-search-profile-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick-search-profile-meta {
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+}
+
+.quick-search-empty {
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 1180px) {
+  .quick-search-panel {
+    left: -60px;
+    transform: none;
+    width: 640px;
+    max-width: min(680px, calc(100vw - 32px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-search-shell,
+  .quick-search-cue-pill,
+  .quick-search-cue-chevron,
+  .quick-search-card,
+  .quick-search-profile-item {
+    transition: none;
+  }
+}

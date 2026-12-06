@@ -29,8 +29,17 @@ for (const theme of ['light', 'dark']) {
     await page.reload();
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
     expect(await page.evaluate(() => localStorage.getItem('angia-large-text'))).toBe('true');
-    const nav = page.getByRole('navigation', { name: 'Điều hướng chính' }).filter({ visible: true });
-    await nav.getByRole('link', { name: 'Hôm nay', exact: true }).click();
+    const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
+    if (desktop) {
+      await page.locator('.profile-topbar').getByRole('combobox', { name: 'Tìm hồ sơ thành viên' }).click();
+      await page
+        .getByRole('region', { name: 'Bảng đi nhanh và tìm kiếm' })
+        .getByRole('link', { name: /Liều hôm nay/ })
+        .click();
+    } else {
+      const nav = page.getByRole('navigation', { name: 'Điều hướng chính' }).filter({ visible: true });
+      await nav.getByRole('link', { name: 'Hôm nay', exact: true }).click();
+    }
     await expect(page.getByRole('heading', { name: 'Liều hôm nay', exact: true })).toHaveCSS(
       'font-size',
       '26px',

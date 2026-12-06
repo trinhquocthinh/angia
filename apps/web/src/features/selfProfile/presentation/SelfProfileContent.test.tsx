@@ -130,7 +130,7 @@ describe('SPEC-042, Design §9.5 — trang "Hồ sơ của tôi"', () => {
   it('BR-049: không hiện số đo thì không có mục Diễn biến sức khỏe', () => {
     expect(render(linked).html).toContain('Đau nhức');
     expect(render(linked, { showsVitals: false }).html).toContain('Đau nhức');
-    expect(render(linked).html).toContain('Diễn biến sức khỏe');
-    expect(render(linked, { showsVitals: false }).html).not.toContain('Diễn biến sức khỏe');
+    expect(render(linked).html).toContain('>Sức khỏe</a>');
+    expect(render(linked, { showsVitals: false }).html).not.toContain('>Sức khỏe</a>');
   });
 });

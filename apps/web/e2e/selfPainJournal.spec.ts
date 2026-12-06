@@ -6,9 +6,10 @@ for (const role of ['main', 'member'] as const) {
   test(`US-042: ${role} mở → ghi → khỏi → mở lại bằng cửa tự quản`, async ({ page }) => {
     const fixture = await selfPainFixture(page, role);
     await page.goto('/my-profile');
-    const pain = page
-      .getByRole('navigation', { name: 'Các mục hồ sơ của tôi' })
-      .getByRole('link', { name: 'Đau nhức' });
+    const tabs = page.getByRole('navigation', { name: 'Các mục hồ sơ của tôi' });
+    // Đau nhức nằm trong nhóm "Thêm" của thanh tab.
+    await tabs.locator('summary').click();
+    const pain = tabs.getByRole('link', { name: 'Đau nhức' });
     await expect(pain).toBeVisible();
     expect(fixture.requests.some((r) => r.path.includes('/pain-issues'))).toBe(false);
     expect(fixture.loaded.some((p) => /SelfPainJournal|painIssueDetail/.test(p))).toBe(false);
@@ -113,10 +114,10 @@ test('US-042: đổi liên kết khi ghi không hiện sổ của hồ sơ cũ',
 test('US-042: mục xét nghiệm vẫn chỉ đọc, tab đau nhức không phụ thuộc số đo', async ({ page }) => {
   await selfPainFixture(page);
   await page.goto('/my-profile?section=lab-results');
-  await expect(
-    page.getByRole('navigation', { name: 'Các mục hồ sơ của tôi' }).getByRole('link', { name: 'Đau nhức' }),
-  ).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Diễn biến sức khỏe', exact: true })).toHaveCount(0);
+  const tabs = page.getByRole('navigation', { name: 'Các mục hồ sơ của tôi' });
+  await tabs.locator('summary').click();
+  await expect(tabs.getByRole('link', { name: 'Đau nhức' })).toBeVisible();
+  await expect(tabs.getByRole('link', { name: 'Sức khỏe', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Thêm|Sửa|Xóa|Nhập tay/ })).toHaveCount(0);
 });
 
@@ -175,10 +176,9 @@ test('TC-861: chỉ tải giao diện xét nghiệm khi mở mục xét nghiệm
   await page.goto('/my-profile');
   await expect(page.getByRole('heading', { name: 'Hồ sơ của tôi', exact: true })).toBeVisible();
   expect(fixture.loaded.some((path) => /LabSeriesList/.test(path))).toBe(false);
-  await page
-    .getByRole('navigation', { name: 'Các mục hồ sơ của tôi' })
-    .getByRole('link', { name: 'Kết quả xét nghiệm', exact: true })
-    .click();
+  const tabs = page.getByRole('navigation', { name: 'Các mục hồ sơ của tôi' });
+  await tabs.locator('summary').click();
+  await tabs.getByRole('link', { name: 'Xét nghiệm', exact: true }).click();
   await expect(page.getByText('Chưa có kết quả xét nghiệm nào.', { exact: true })).toBeVisible();
   expect(fixture.loaded.some((path) => /LabSeriesList/.test(path))).toBe(true);
   await expect(page.getByRole('button', { name: /Thêm|Sửa|Xóa|Nhập tay/ })).toHaveCount(0);

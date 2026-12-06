@@ -1,4 +1,5 @@
 import { fillLogin, fillRegistration } from './accountChecks.js';
+import { expectHouseholdNavigation } from './householdNavigationReady.js';
 import { expect, test, type Page } from '@playwright/test';
 import { householdInviteLinkFixture, invitationPath, invitationToken } from './householdInviteLinkFixture.js';
 
@@ -51,12 +52,15 @@ export const householdInviteLinkAuthCases = [
       await register(page);
       await expect(page).toHaveURL(/\/invite$/);
       await expect(page.getByRole('heading', { name: 'Lập nhà mới theo lời mời' })).toBeVisible();
+      await page.getByLabel('Năm sinh của bạn', { exact: true }).fill('1985');
       await page.getByLabel('Tên nhà', { exact: true }).fill('Nhà Hoa');
       await page.getByRole('button', { name: 'Tạo nhà', exact: true }).click();
       await expect(page).toHaveURL(/\/$/);
-      await expect(page.getByRole('link', { name: /^Nhà(?: của tôi)?$/ }).first()).toBeVisible();
+      await expectHouseholdNavigation(page);
       expect(state.registrations[0]).toMatchObject({ invitationToken });
-      expect(state.household.writes).toEqual([{ body: { name: 'Nhà Hoa', invitationToken }, csrf: 'csrf' }]);
+      expect(state.household.writes).toEqual([
+        { body: { birthYear: 1985, name: 'Nhà Hoa', invitationToken }, csrf: 'csrf' },
+      ]);
       expect(state.accepts).toHaveLength(0);
     });
   },

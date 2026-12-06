@@ -32,6 +32,8 @@ export function HouseholdHomeBody({ props, self, members, viewerRole }: BodyProp
         onRevokeDeletion={props.onRevokeDeletion}
       />
       <HouseholdMembersSection
+        profiles={props.profiles}
+        onLinkProfile={props.onLinkProfile}
         members={members}
         viewerRole={viewerRole}
         csrfToken={props.csrfToken}

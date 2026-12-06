@@ -48,6 +48,7 @@
     align-items: center;
     gap: 12px;
     padding: 14px 10px 14px 16px;
+    margin-bottom: 0;
   }
   .account-menu-initial {
     width: 48px;
@@ -74,18 +75,20 @@
   }
   .account-menu-person > strong {
     font-size: var(--font-body);
-    line-height: var(--line-body);
+    line-height: 1.3;
   }
-  .account-menu-person > span {
-    font-size: var(--font-caption);
-    line-height: var(--line-caption);
+  .account-menu-email {
+    font-size: 13.5px;
+    line-height: 1.35;
   }
   .account-menu-role {
-    align-self: center;
-    padding: 4px 10px;
-    background: color-mix(in srgb, var(--color-secondary-container) 70%, transparent);
-    font-size: var(--font-caption);
-    line-height: var(--line-caption);
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 2px 10px;
+    background: var(--color-accent-fixed);
+    color: var(--color-accent);
+    font-size: 12.5px;
+    line-height: 1.4;
   }
   .account-menu-close {
     display: flex;

@@ -35,6 +35,7 @@ export function ProfileFrame({
   const account = (
     <AccountMenu
       session={session}
+      showHouseholdLink={!showNavigation || (personal ? 'desktop' : false)}
       pending={logout.isPending}
       error={logout.isError}
       onLogout={() => logout.mutate()}
@@ -47,12 +48,11 @@ export function ProfileFrame({
       <ProfileTopbar
         profiles={profiles}
         hasFamily={Boolean(session.family)}
-        showNavigation={showNavigation}
-        showToday={showToday}
         showSearch={!unlinkedMember}
-        pendingCount={pendingCount}
         account={account}
         personal={personal}
+        pendingCount={pendingCount}
+        showToday={showToday}
       />
       <MobileTopbar title={mobileTitle} hasFamily={Boolean(session.family)} account={account} />
       <main

@@ -72,6 +72,7 @@ describe('SPEC-065: kiểm tra lời mời không cần phiên', () => {
       expect(
         (
           await t.call(await f.waiting(), 'POST', '/api/families', {
+            birthYear: 1985,
             name: 'Nhà mới',
             invitationToken: token,
           })

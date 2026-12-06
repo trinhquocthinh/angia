@@ -54,7 +54,10 @@ export async function exerciseAuditFlows(t: TestApp) {
     (await writeRequest(t, f.admin, '/api/admin/registration-switch', 'PUT', { open: true })).status,
   ).toBe(200);
   const creator = await seedSession(t.owner, await seedAccount(t.owner));
-  const created = await writeRequest(t, creator, '/api/families', 'POST', { name: 'Nhà không lộ metadata' });
+  const created = await writeRequest(t, creator, '/api/families', 'POST', {
+    birthYear: 1985,
+    name: 'Nhà không lộ metadata',
+  });
   expect(created.status).toBe(201);
   const invitation = await writeRequest(t, creator, '/api/family/invitations', 'POST', {
     kind: 'join_family',

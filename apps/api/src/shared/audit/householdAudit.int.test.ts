@@ -29,13 +29,13 @@ async function prepare(t: ProfileTestApp) {
       actor: creator,
       actions: ['family_created'],
       target: creator,
-      run: () => household.create(creator, { name: 'Nhà thử' }),
+      run: () => household.create(creator, { birthYear: 1985, name: 'Nhà thử' }),
     },
     {
       actor: creator,
       actions: ['family_created', 'invitation_accepted'],
       target: creator,
-      run: () => household.create(creator, { name: 'Nhà thử', invitationToken: foundToken }),
+      run: () => household.create(creator, { birthYear: 1985, name: 'Nhà thử', invitationToken: foundToken }),
     },
     {
       actor: owner,

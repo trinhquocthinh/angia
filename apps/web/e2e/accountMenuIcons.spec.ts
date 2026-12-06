@@ -18,8 +18,10 @@ for (const theme of ['light', 'dark']) {
     const trigger = page.getByRole('button', { name: 'Tài khoản', exact: true }).filter({ visible: true });
     await trigger.click();
     const menu = page.getByRole('dialog', { name: 'Tài khoản', exact: true });
+    const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
+    // Thành viên không có bảng đi nhanh nên desktop giữ Nhà của tôi trong menu; di động đã có ở thanh đáy.
+    await expect(menu.getByRole('link', { name: 'Nhà của tôi', exact: true })).toHaveCount(desktop ? 1 : 0);
     for (const [label, path, icon] of [
-      ['Nhà của tôi', '/family/home', 'home'],
       ['Hồ sơ của tôi', '/my-profile', 'profile-card'],
       ['Quản lý tài khoản', '/account', 'account-settings'],
     ] as const) {
@@ -28,13 +30,13 @@ for (const theme of ['light', 'dark']) {
       await expect(link.locator('img')).toHaveAttribute('src', `/images/account-menu/${icon}-3d.png`);
     }
     await expectMenuCopy(menu);
-    const icons = menu.locator('.account-menu-clay-icon');
-    await expect(icons).toHaveCount(4);
+    const icons = menu.locator('.account-menu-clay-icon').filter({ visible: true });
+    await expect(icons).toHaveCount(desktop ? 4 : 3);
     for (const icon of await icons.all()) {
       await expect
         .poll(() => icon.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0))
         .toBe(true);
-      await expect(icon).toHaveCSS('width', '40px');
+      await expect(icon).toHaveCSS('width', desktop ? '34px' : '40px');
       await expect(icon).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       await expect(icon).toHaveCSS('border-top-width', '0px');
       await expect(icon).toHaveCSS('box-shadow', 'none');
@@ -87,12 +89,7 @@ test('Chuông 3D: rung hữu hạn khi hover/focus, giảm chuyển động tắ
 });
 
 async function expectMenuCopy(menu: Locator) {
-  for (const description of [
-    'Thành viên & thông tin nhà',
-    'Thuốc & sức khoẻ của bạn',
-    'Bảo mật & cài đặt',
-    'Thoát khỏi thiết bị này',
-  ]) {
+  for (const description of ['Thuốc & sức khoẻ của bạn', 'Bảo mật & cài đặt', 'Thoát khỏi thiết bị này']) {
     await expect(menu.getByText(description, { exact: true })).toBeVisible();
   }
   const profile = menu.getByRole('link', { name: 'Hồ sơ của tôi', exact: true });
