@@ -2,8 +2,6 @@ import './clay-icon.css';
 
 type Name =
   | 'avatar'
-  | 'create-house'
-  | 'name-house'
   | 'owner'
   | 'privacy'
   | 'family'
