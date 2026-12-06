@@ -50,6 +50,7 @@
       "project": [
         "src/**/*.{ts,tsx,css}!",
         "!src/**/*.test-helper.ts!",
+        "!src/**/*.testFixture.ts!",
         "!src/features/scanQuota/test/**!",
         "!src/shared/theme/ThemeSwitch.tsx!",
         "e2e/**/*.{ts,tsx}"

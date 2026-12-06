@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ProfileRequest } from '../application/ports';
 import { ProfileRequestError } from '../application/ProfileRequestError';
 import type { ConsentDraft } from '../application/readConsentDraft';
-import { mapProfileSubmitError, useProfileForm, type ProfileFormInitial } from './useProfileForm';
+import { mapProfileSubmitError } from './mapProfileSubmitError';
+import { useProfileForm, type ProfileFormInitial } from './useProfileForm';
 
 const consent: ConsentDraft = { checked: true, basis: 'guardian', respondentName: '  Mẹ  ' };
 
