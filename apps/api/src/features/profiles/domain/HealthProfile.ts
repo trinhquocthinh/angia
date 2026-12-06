@@ -8,6 +8,8 @@ export interface HealthProfile {
   familyId: string;
   displayName: string;
   birthYear: number | null;
+  heightCm: number | null;
+  weightKg: number | null;
   vitalsEnabled: boolean | null;
   consentConfirmedAt: Date | null;
   consentConfirmedBy: string | null;
@@ -23,6 +25,9 @@ export interface HealthProfile {
 export interface NewProfile {
   displayName: string;
   birthYear: number;
+  heightCm?: number | null | undefined;
+  weightKg?: number | null | undefined;
+  initialMeasurement?: InitialMeasurement | undefined;
   linkedAccountId?: string | undefined;
   consent?: ConsentConfirmation | undefined;
 }
@@ -34,7 +39,16 @@ export interface LinkableAccount {
 export interface LinkCandidate extends LinkableAccount {
   healthProfileId: string | null;
 }
+export interface InitialMeasurement {
+  bloodPressure?: { systolic: number; diastolic: number; pulse?: number | null | undefined } | undefined;
+  bloodGlucose?: { value: number; unit?: 'mmol/L' | 'mg/dL' | undefined } | undefined;
+  confirmOutOfRange?: boolean | undefined;
+}
+
 type ProfileError =
+  | 'ERR_BP_INVALID'
+  | 'ERR_GLUCOSE_UNIT_REQUIRED'
+  | 'ERR_OUT_OF_RANGE_UNCONFIRMED'
   | 'ERR_NOT_FOUND'
   | 'ERR_PROFILE_ALREADY_LINKED'
   | 'ERR_VALIDATION'

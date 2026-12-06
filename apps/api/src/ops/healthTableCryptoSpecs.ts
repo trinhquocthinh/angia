@@ -21,7 +21,7 @@ export const HEALTH_TABLE_CRYPTO_SPECS: readonly HealthTableCryptoSpec[] = [
     table: 'health_profiles',
     ownerCol: 'id',
     textCols: ['display_name', 'birth_year', 'consent_respondent_name'],
-    numCols: [],
+    numCols: ['height_cm', 'weight_kg'],
     jsonCols: [],
   },
   {

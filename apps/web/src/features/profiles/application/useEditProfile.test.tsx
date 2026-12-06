@@ -17,6 +17,8 @@ const session: ProfileSession = {
   features: { redactionSuggestions: false, localEnrollmentEnabled: false },
 };
 const healthProfile: HealthProfile = {
+  heightCm: null,
+  weightKg: null,
   id: 'p',
   familyId: 'f',
   displayName: 'Bé An',
@@ -31,6 +33,8 @@ const healthProfile: HealthProfile = {
   createdAt: '2026-10-29T00:00:00Z',
 };
 const profile: ProfileListItem = {
+  latestBloodPressure: null,
+  latestBloodGlucose: null,
   ...healthProfile,
   consentAction: 'attestation',
   consentConfirmedByName: null,

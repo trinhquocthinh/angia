@@ -1,6 +1,10 @@
 import type { components } from '../src/shared/api/schema.gen.js';
 
 export const householdDirectoryProfile: components['schemas']['ProfileListItem'] = {
+  heightCm: null,
+  weightKg: null,
+  latestBloodPressure: null,
+  latestBloodGlucose: null,
   id: 'unlinked',
   familyId: 'family',
   displayName: 'Bé An',

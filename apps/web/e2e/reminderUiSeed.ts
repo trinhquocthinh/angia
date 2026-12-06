@@ -6,6 +6,10 @@ export const REMINDER_ID = '0199bc85-8918-7000-8000-000000000030';
 export const REMINDER_ACCOUNT_ID = '0199bc85-8918-7000-8000-000000000101';
 
 const profileSeed: components['schemas']['ProfileListItem'] = {
+  heightCm: null,
+  weightKg: null,
+  latestBloodPressure: null,
+  latestBloodGlucose: null,
   id: REMINDER_PROFILE_ID,
   familyId: '0199bc85-8918-7000-8000-000000000001',
   displayName: 'Mẹ Ngọc Lan',

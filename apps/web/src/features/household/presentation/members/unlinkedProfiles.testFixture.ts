@@ -2,6 +2,10 @@ import type { ProfileListItem } from '@src/features/profiles/application/ports';
 
 export const unlinkedProfiles: ProfileListItem[] = [
   {
+    heightCm: null,
+    weightKg: null,
+    latestBloodPressure: null,
+    latestBloodGlucose: null,
     id: 'unlinked',
     familyId: 'family',
     displayName: 'Bé An',

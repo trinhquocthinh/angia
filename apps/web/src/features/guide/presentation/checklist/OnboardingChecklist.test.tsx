@@ -27,6 +27,10 @@ const session: ProfileSession = {
 };
 
 const memberProfile: ProfileListItem = {
+  heightCm: null,
+  weightKg: null,
+  latestBloodPressure: null,
+  latestBloodGlucose: null,
   id: 'p-1',
   familyId: 'f-1',
   displayName: 'Bà ngoại',

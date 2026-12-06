@@ -1,3 +1,4 @@
+import type { Measurement, NewMeasurement } from '../../measurements/domain/Measurement.js';
 import type { ConsentReceipt } from '../domain/ConsentReceipt.js';
 import type { PurgeProfileObjectsJob } from '@angia/contracts';
 import type { HealthProfile, LinkableAccount, LinkCandidate, NewProfile } from '../domain/HealthProfile.js';
@@ -7,6 +8,8 @@ export interface ProfileStore {
   addCreatorGuardian(profileId: string, actorId: string): Promise<void>;
   clearProfileGuardians(profileId: string, actorId: string): Promise<void>;
   hasProfileGuardian(profileId: string): Promise<boolean>;
+  insertInitialMeasurements(input: NewMeasurement[]): Promise<void>;
+  listProfileMeasurements(profileIds: string[]): Promise<Measurement[]>;
   listProfiles(): Promise<HealthProfile[]>;
   listConsentAccounts(): Promise<{ id: string; displayName: string; healthProfileId: string | null }[]>;
   listLinkableAccounts(): Promise<LinkableAccount[]>;
@@ -16,7 +19,12 @@ export interface ProfileStore {
   lockProfile(id: string): Promise<HealthProfile | null>;
   updateProfile(
     id: string,
-    patch: { birthYear?: number; vitalsEnabled?: true | null },
+    patch: {
+      birthYear?: number;
+      vitalsEnabled?: true | null;
+      heightCm?: number | null;
+      weightKg?: number | null;
+    },
   ): Promise<HealthProfile>;
   findLinkedAccount(profileId: string): Promise<LinkableAccount | null>;
   saveConsentReceipt(profileId: string, receipt: ConsentReceipt): Promise<HealthProfile>;

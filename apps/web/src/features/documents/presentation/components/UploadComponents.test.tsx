@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import type { HealthProfile } from '@src/features/profiles/application/ports';
+import { uploadTestProfile as profile } from './uploadProfile.testFixture';
 import type { UploadItem } from '../../application/uploadQueue';
 import { RejectedFiles } from './RejectedFiles';
 import { UploadAddTile } from './UploadAddTile';
@@ -13,20 +13,7 @@ vi.mock('@tanstack/react-router', () => ({ Link: ({ children }: { children: unkn
 const { FamilyUsageCard } = await import('./FamilyUsageCard');
 const { ProfilePicker } = await import('./ProfilePicker');
 const { UploadActions } = await import('./UploadActions');
-const profile = (id: string, consentStatus: HealthProfile['consentStatus']): HealthProfile => ({
-  id,
-  familyId: 'f',
-  displayName: id === 'me' ? 'Mẹ' : 'Ba',
-  birthYear: null,
-  vitalsEnabled: null,
-  consentConfirmedAt: null,
-  consentConfirmedBy: null,
-  consentBasis: null,
-  consentStatus,
-  consentSource: consentStatus === 'confirmed' ? 'invitation' : null,
-  consentRespondentName: null,
-  createdAt: '2026-10-06T00:00:00Z',
-});
+
 const item = (name: string, patch: Partial<UploadItem> = {}): UploadItem => ({
   id: name,
   file: { name, type: 'image/heic', size: 24.2 * 1024 * 1024 } as File,

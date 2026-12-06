@@ -20,7 +20,7 @@ export function EditProfileForm({ pending, error, onSubmit, onClose, ...fields }
         Sửa hồ sơ
       </h2>
       <p id="edit-profile-description" className="mt-2 mb-6 text-caption text-text-secondary">
-        Cập nhật năm sinh và lựa chọn theo dõi huyết áp, đường huyết.
+        Cập nhật năm sinh, chỉ số cơ thể và lựa chọn theo dõi huyết áp, đường huyết.
       </p>
       <fieldset disabled={pending} className="space-y-6">
         <EditProfileFields {...fields} />

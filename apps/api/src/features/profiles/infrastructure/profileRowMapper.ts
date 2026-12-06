@@ -1,3 +1,4 @@
+import { openNullableNumeric, sealNullableNumeric } from '@src/shared/crypto/clinicalCryptoHelpers.js';
 import type { FamilyEnvelopeCrypto } from '@angia/crypto';
 import { and, eq } from 'drizzle-orm';
 import { healthProfiles } from '@src/shared/db/schema/index.js';
@@ -17,6 +18,24 @@ type ProfileRow = typeof healthProfiles.$inferSelect;
 export function toHealthProfile(row: ProfileRow, crypto: FamilyEnvelopeCrypto): HealthProfile {
   return {
     ...row,
+    heightCm: openNullableNumeric(
+      crypto,
+      row.familyId,
+      row.id,
+      'health_profiles',
+      row.id,
+      'height_cm',
+      row.heightCm,
+    ),
+    weightKg: openNullableNumeric(
+      crypto,
+      row.familyId,
+      row.id,
+      'health_profiles',
+      row.id,
+      'weight_kg',
+      row.weightKg,
+    ),
     displayName: openProfileText(crypto, row.familyId, row.id, 'display_name', row.displayName),
     birthYear: openProfileBirthYear(crypto, row.familyId, row.id, row.birthYear),
     consentRespondentName: openNullableProfileText(
@@ -33,7 +52,7 @@ export async function insertStoredProfile(
   tx: FamilyScopedTx,
   familyId: string,
   crypto: FamilyEnvelopeCrypto,
-  { displayName, birthYear }: Pick<NewProfile, 'displayName' | 'birthYear'>,
+  { displayName, birthYear, heightCm, weightKg }: NewProfile,
   receipt: ConsentReceipt | null,
 ): Promise<HealthProfile> {
   const id = newId();
@@ -56,6 +75,24 @@ export async function insertStoredProfile(
       familyId,
       displayName: sealProfileText(crypto, familyId, id, 'display_name', displayName),
       birthYear: sealProfileText(crypto, familyId, id, 'birth_year', String(birthYear)),
+      heightCm: sealNullableNumeric(
+        crypto,
+        familyId,
+        id,
+        'health_profiles',
+        id,
+        'height_cm',
+        heightCm ?? null,
+      ),
+      weightKg: sealNullableNumeric(
+        crypto,
+        familyId,
+        id,
+        'health_profiles',
+        id,
+        'weight_kg',
+        weightKg ?? null,
+      ),
       ...sealedReceipt,
     })
     .returning();
@@ -68,9 +105,40 @@ export async function updateStoredProfile(
   familyId: string,
   crypto: FamilyEnvelopeCrypto,
   id: string,
-  patch: { birthYear?: number; vitalsEnabled?: true | null },
+  patch: {
+    birthYear?: number;
+    vitalsEnabled?: true | null;
+    heightCm?: number | null;
+    weightKg?: number | null;
+  },
 ): Promise<HealthProfile> {
   const mapped = {
+    ...(patch.heightCm !== undefined
+      ? {
+          heightCm: sealNullableNumeric(
+            crypto,
+            familyId,
+            id,
+            'health_profiles',
+            id,
+            'height_cm',
+            patch.heightCm,
+          ),
+        }
+      : {}),
+    ...(patch.weightKg !== undefined
+      ? {
+          weightKg: sealNullableNumeric(
+            crypto,
+            familyId,
+            id,
+            'health_profiles',
+            id,
+            'weight_kg',
+            patch.weightKg,
+          ),
+        }
+      : {}),
     ...(patch.birthYear !== undefined
       ? { birthYear: sealProfileText(crypto, familyId, id, 'birth_year', String(patch.birthYear)) }
       : {}),

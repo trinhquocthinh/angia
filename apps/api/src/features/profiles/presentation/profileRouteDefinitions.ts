@@ -53,14 +53,14 @@ export const createProfileRoute = createRoute({
     ...guards,
     404: error('ERR_NOT_FOUND: tài khoản không thuộc nhóm'),
     409: error('ERR_PROFILE_ALREADY_LINKED'),
-    422: error('ERR_VALIDATION: tên/năm sinh/tài khoản không hợp lệ'),
+    422: error('ERR_VALIDATION | ERR_BP_INVALID | ERR_GLUCOSE_UNIT_REQUIRED | ERR_OUT_OF_RANGE_UNCONFIRMED'),
   },
 });
 export const updateProfileRoute = createRoute({
   method: 'patch',
   path: `${base}/{id}`,
   tags: ['profiles'],
-  summary: 'Sửa năm sinh và lựa chọn theo dõi huyết áp, đường huyết (SPEC-039)',
+  summary: 'Sửa năm sinh, chỉ số cơ thể và lựa chọn theo dõi huyết áp, đường huyết (SPEC-039)',
   request: {
     params: z.object({ id: z.uuid() }),
     body: { required: true, content: json(updateHealthProfileRequestSchema) },

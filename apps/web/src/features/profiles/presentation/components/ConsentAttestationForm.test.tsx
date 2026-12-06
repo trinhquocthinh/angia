@@ -5,6 +5,10 @@ import type { ConsentDraft } from '../../application/readConsentDraft';
 import { ConsentFields } from './ConsentFields';
 import { ConsentAttestationForm } from './ConsentAttestationForm';
 const profile: ProfileListItem = {
+  heightCm: null,
+  weightKg: null,
+  latestBloodPressure: null,
+  latestBloodGlucose: null,
   id: 'p',
   familyId: 'f',
   displayName: 'Bé',

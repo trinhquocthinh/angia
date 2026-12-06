@@ -37,7 +37,7 @@ export function registerProfileRoutes(
   });
   app.openapi(listProfilesRoute, async (c) =>
     c.json(
-      (await listProfiles(repository, c.get('session')!.family!.id, c.get('session')!.account.id)).map(
+      (await listProfiles(repository, c.get('session')!.family!.id, c.get('session')!.account.id, now)).map(
         toProfileListItem,
       ),
       200,

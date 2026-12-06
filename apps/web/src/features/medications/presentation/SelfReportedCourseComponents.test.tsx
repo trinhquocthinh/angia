@@ -4,6 +4,8 @@ import type { HealthProfile } from '@src/features/profiles/application/ports';
 import type { useSelfReportedCourse } from '../application/useSelfReportedCourse';
 import { SelfReportedCourseSheetBody } from './SelfReportedCourseSheetBody';
 const profile: HealthProfile = {
+  heightCm: null,
+  weightKg: null,
   id: 'p',
   familyId: 'f',
   displayName: 'Bà ngoại',

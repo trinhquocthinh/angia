@@ -3,6 +3,7 @@ export class ProfileRequestError extends Error {
     message: string,
     public readonly status: number,
     public readonly code?: string,
+    public readonly fields: string[] = [],
   ) {
     super(message);
     this.name = 'ProfileRequestError';

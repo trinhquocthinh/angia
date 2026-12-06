@@ -63,7 +63,7 @@ test('TC-852/855: main chuyển hồ sơ, rỗng, withdrawn và quay lại hồ 
   await page.getByRole('button', { name: 'Ba', exact: true }).click();
   await page.locator('.today-notice-link', { hasText: 'Hồ sơ gia đình' }).click();
   await expect(page).toHaveURL(/view=profiles/);
-  await expect(page.getByRole('main').getByRole('link', { name: 'Hôm nay', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hồ sơ gia đình', level: 1 })).toBeVisible();
 });
 
 test('TC-852: main chưa liên kết chọn hồ sơ, không tự chọn người khác', async ({ page }) => {

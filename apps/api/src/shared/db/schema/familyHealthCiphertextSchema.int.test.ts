@@ -11,7 +11,7 @@ import { startMigratedTestDatabase } from '@src/shared/test/startMigratedTestDat
 import type { TestDatabase } from '@src/shared/test/startTestDatabase.js';
 
 const EXPECTED_TEXT_COLUMNS: ReadonlyArray<[string, readonly string[]]> = [
-  ['health_profiles', ['display_name', 'birth_year', 'consent_respondent_name']],
+  ['health_profiles', ['display_name', 'birth_year', 'consent_respondent_name', 'height_cm', 'weight_kg']],
   ['consent_invitations', ['respondent_name']],
   ['prescriptions', ['facility', 'diagnosis']],
   [

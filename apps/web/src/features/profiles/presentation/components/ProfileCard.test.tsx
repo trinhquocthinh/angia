@@ -9,6 +9,10 @@ vi.mock('@tanstack/react-router', () => ({
   ),
 }));
 const profile: ProfileListItem = {
+  heightCm: null,
+  weightKg: null,
+  latestBloodPressure: null,
+  latestBloodGlucose: null,
   consentAction: 'attestation',
   consentConfirmedByName: null,
   hasLinkedAccount: false,

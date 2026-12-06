@@ -7,6 +7,8 @@ export function toProfileListItem(
 ): ProfileListItem {
   return {
     ...toProfileResponse(profile),
+    latestBloodPressure: profile.latestBloodPressure,
+    latestBloodGlucose: profile.latestBloodGlucose,
     consentAction: profile.consentAction,
     hasLinkedAccount: profile.hasLinkedAccount,
     consentConfirmedByName: profile.consentConfirmedByName,

@@ -16,6 +16,10 @@ const session: ProfileSession = {
   features: { redactionSuggestions: false, localEnrollmentEnabled: false },
 };
 const profile = {
+  heightCm: null,
+  weightKg: null,
+  latestBloodPressure: null,
+  latestBloodGlucose: null,
   consentAction: 'attestation' as const,
   consentConfirmedByName: null,
   hasLinkedAccount: false,

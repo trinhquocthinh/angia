@@ -44,6 +44,10 @@ const session: ProfileSession = {
 };
 
 const profile: ProfileListItem = {
+  heightCm: null,
+  weightKg: null,
+  latestBloodPressure: null,
+  latestBloodGlucose: null,
   id: 'prof-1',
   familyId: 'family',
   displayName: 'Mẹ',

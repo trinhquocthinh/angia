@@ -17,6 +17,10 @@ const session: ProfileSession = {
   features: { redactionSuggestions: false, localEnrollmentEnabled: false },
 };
 const profile: ProfileListItem = {
+  heightCm: null,
+  weightKg: null,
+  latestBloodPressure: null,
+  latestBloodGlucose: null,
   id: 'p',
   familyId: 'f',
   displayName: 'Bé',

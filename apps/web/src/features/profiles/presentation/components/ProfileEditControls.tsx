@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import type { HealthProfile, ProfileSession } from '../../application/ports';
 import { createProfilesRepository } from '../../infrastructure/createProfilesRepository';
 import { BirthYearReminder } from './BirthYearReminder';
@@ -22,14 +21,21 @@ export function ProfileEditControls({
   )
     return null;
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex flex-wrap items-center gap-2.5 max-sm:flex-1">
       {profile.birthYear === null && <BirthYearReminder onEdit={() => setOpened(true)} />}
       <button
         type="button"
         onClick={() => setOpened(true)}
-        className="inline-flex min-h-btn cursor-pointer items-center gap-2 rounded-2xl bg-accent-soft px-4 text-button-secondary font-semibold text-accent transition-colors hover:bg-choice-soft focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
+        className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[14px] border border-border/45 bg-accent-soft px-4 text-button-secondary font-bold text-accent transition-colors hover:bg-choice-soft max-sm:flex-1 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
       >
-        <AdminIcon name="edit" size={18} />
+        <img
+          src="/images/household/stitch/account-edit.svg"
+          alt=""
+          width={18}
+          height={18}
+          aria-hidden="true"
+          className="shrink-0"
+        />
         Sửa hồ sơ
       </button>
       {opened && (

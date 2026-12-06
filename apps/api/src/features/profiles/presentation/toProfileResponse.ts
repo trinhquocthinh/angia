@@ -8,6 +8,8 @@ export function toProfileResponse(profile: HealthProfile): ProfileResponse {
     familyId: profile.familyId,
     displayName: profile.displayName,
     birthYear: profile.birthYear,
+    heightCm: profile.heightCm,
+    weightKg: profile.weightKg,
     vitalsEnabled: profile.vitalsEnabled,
     consentConfirmedAt: profile.consentConfirmedAt?.toISOString() ?? null,
     consentConfirmedBy: profile.consentConfirmedBy,

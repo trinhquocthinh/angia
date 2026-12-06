@@ -36,7 +36,7 @@ export const HEALTH_SCHEMA_ENCRYPTION: Readonly<Record<string, TableEncryptionSp
   }),
   extractions: healthSpec('source_document_id', { enc1: ['payload'], plain: ['provider', 'model'] }),
   health_profiles: healthSpec('id', {
-    enc1: ['display_name', 'birth_year', 'consent_respondent_name'],
+    enc1: ['display_name', 'birth_year', 'consent_respondent_name', 'height_cm', 'weight_kg'],
     plain: ['consent_basis', 'consent_status', 'consent_source'],
   }),
   lab_results: healthSpec('health_profile_id', {

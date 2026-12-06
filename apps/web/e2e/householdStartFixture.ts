@@ -107,6 +107,10 @@ async function createHousehold(route: Route, state: State) {
   state.name = name;
   state.profiles = [
     {
+      heightCm: null,
+      weightKg: null,
+      latestBloodPressure: null,
+      latestBloodGlucose: null,
       id: 'profile',
       familyId: 'family',
       displayName: 'Lan',

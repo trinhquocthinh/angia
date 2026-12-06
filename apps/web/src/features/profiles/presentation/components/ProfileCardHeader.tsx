@@ -13,11 +13,11 @@ const TOP_PILL = {
 export function ProfileCardHeader({ profile }: { profile: ProfileListItem }) {
   const pill = TOP_PILL[profile.consentStatus];
   return (
-    <div className="mb-4 flex items-start justify-between gap-3">
+    <div className="flex items-center justify-between gap-2.5">
       <span className="profile-porcelain-avatar" aria-hidden="true">
-        <ProfileAgeAvatar displayName={profile.displayName} birthYear={profile.birthYear} size={56} />
+        <ProfileAgeAvatar displayName={profile.displayName} birthYear={profile.birthYear} size={46} />
       </span>
-      <div className="flex min-w-0 flex-col items-end gap-1.5">
+      <div className="flex min-w-0 flex-col items-end gap-1">
         <span className={`profile-consent-pill profile-consent-pill-${pill.tone}`}>
           <img
             src={pill.icon}

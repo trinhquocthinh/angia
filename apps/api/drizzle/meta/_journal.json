@@ -421,6 +421,13 @@
       "when": 1796210955885,
       "tag": "0059_family_health_ciphertext_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796525419991,
+      "tag": "0060_profile_body_metrics",
+      "breakpoints": true
     }
   ]
 }

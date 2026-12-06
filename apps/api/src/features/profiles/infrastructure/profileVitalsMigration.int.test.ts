@@ -43,6 +43,8 @@ it('TC-442: migration giữ hồ sơ cũ, không backfill năm sinh hoặc công
         ...profile,
         birth_year: profile.birth_year === null ? null : String(profile.birth_year),
         vitals_enabled: null,
+        height_cm: null,
+        weight_kg: null,
       })),
     );
     expect(await runMigrations(db.ownerUrl)).toBe(0);
