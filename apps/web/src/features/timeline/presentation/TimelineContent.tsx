@@ -1,5 +1,4 @@
 import { ProfileHealthHeader } from '@src/features/measurements/presentation/components/ProfileHealthHeader';
-import { ProfileSectionIcon } from '@src/features/profiles/presentation/components/ProfileSectionIcon';
 import type { ProfileListItem, ProfileSession } from '@src/features/profiles/application/ports';
 import { useProfileTimeline } from '../application/useProfileTimeline';
 import { createTimelineRepository } from '../infrastructure/createTimelineRepository';
@@ -13,7 +12,6 @@ export function TimelineContent({ profile, session }: { profile: ProfileListItem
     <div className="flex min-w-0 max-w-full flex-col gap-6">
       <ProfileHealthHeader profile={profile} session={session} active="timeline" />
       <section className="profile-bento-card flex items-start gap-4 p-5 sm:p-6">
-        <ProfileSectionIcon name="history" size={44} />
         <div className="min-w-0">
           <h2 className="auth-heading text-heading-2 font-semibold text-accent">Dòng thời gian</h2>
           <p className="mt-1 text-caption text-text-secondary">

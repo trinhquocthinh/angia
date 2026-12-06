@@ -98,9 +98,9 @@ describe('thanh tab gạch chân và nhóm Thêm', () => {
     expect(html).not.toContain('<img');
   });
 
-  it('hiện tên mục phụ đang mở trên nút Thêm và đánh dấu link trong menu', () => {
+  it('giữ nhãn Thêm khi mở mục phụ, gạch chân nút và đánh dấu link trong menu', () => {
     const html = renderToStaticMarkup(<ProfileTabs profileId="p" active="pain" />);
-    expect(html).toMatch(/<summary[^>]*data-active="true"[^>]*>Đau nhức</);
+    expect(html).toMatch(/<summary[^>]*data-active="true"[^>]*>Thêm</);
     expect(html).toMatch(/<a[^>]*aria-current="page"[^>]*>Đau nhức</);
   });
 

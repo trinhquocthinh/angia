@@ -1,5 +1,5 @@
 import createClient from 'openapi-fetch';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { paths } from '@src/shared/api/schema.gen';
 import { logoutSession } from './logoutSession';
 
@@ -41,5 +41,27 @@ describe('Đăng xuất bằng phiên bảo mật hiện tại', () => {
     });
     await expect(logoutSession('', client)).rejects.toThrow();
     expect(requests).toHaveLength(0);
+  });
+  it('giữ lại cỡ chữ lớn và nền sau khi máy chủ xóa storage (BR-089)', async () => {
+    const store = new Map([
+      ['angia-large-text', 'true'],
+      ['angia-theme', 'dark'],
+      ['khac', 'x'],
+    ]);
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      clear: () => store.clear(),
+    });
+    const client = createClient<paths>({
+      baseUrl: 'http://localhost',
+      fetch: async () => {
+        localStorage.clear(); // giả lập Clear-Site-Data: "storage"
+        return new Response(null, { status: 204 });
+      },
+    });
+    await logoutSession('csrf', client);
+    expect(Object.fromEntries(store)).toEqual({ 'angia-large-text': 'true', 'angia-theme': 'dark' });
+    vi.unstubAllGlobals();
   });
 });

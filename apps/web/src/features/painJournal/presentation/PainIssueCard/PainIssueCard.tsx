@@ -17,9 +17,9 @@ const cardClass =
 const levelClass =
   'shrink-0 rounded-2xl border border-border/30 bg-surface px-3.5 py-1.5 text-text-primary shadow-2xs';
 const secondaryBtn =
-  'inline-flex min-h-btn flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-border/45 bg-surface px-3.5 text-button-secondary font-semibold text-accent shadow-stitch-sm transition-colors hover:bg-accent-soft';
+  'inline-flex min-h-btn flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-border/45 bg-surface px-3.5 text-button-secondary font-semibold text-accent shadow-stitch-sm transition-colors hover:bg-accent-soft';
 const primaryBtn =
-  'inline-flex min-h-btn flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-accent px-3.5 text-button-primary font-semibold text-on-accent shadow-stitch-sm transition-colors hover:bg-accent-hover';
+  'inline-flex min-h-btn flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl bg-accent px-3.5 text-button-primary font-semibold text-on-accent shadow-stitch-sm transition-colors hover:bg-accent-hover';
 
 function formatRecorded(iso: string) {
   const parts = recordedFormatter.formatToParts(new Date(iso));

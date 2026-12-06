@@ -93,7 +93,8 @@ describe('ProfileConditionSearch — giao diện tìm bệnh trong chi tiết h�
       </QueryClientProvider>,
     );
     client.clear();
-    expect(html).toContain('Tìm bệnh trong hồ sơ');
+    expect(html).toContain('aria-label="Tìm bệnh trong hồ sơ"');
+    expect(html).not.toContain('Chẩn đoán · Thuốc · Sổ đau');
     expect(html).toContain('Nhập tên bệnh, chẩn đoán, thuốc hoặc vùng đau…');
     expect(html).toContain('Ghi nhận gần đây:');
     expect(html).toContain('Tăng huyết áp');

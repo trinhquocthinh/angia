@@ -1,6 +1,5 @@
 import { MedicationRequestError } from '@src/features/medications/application/MedicationRequestError';
 import type { PainIssueSummary } from '@angia/contracts';
-import { ProfileSectionIcon } from '@src/features/profiles/presentation/components/ProfileSectionIcon';
 import type { PainJournalActions } from './painJournalActions';
 import { PainIssueGroups } from './PainIssueGroups';
 import { PainJournalStatus } from './PainJournalStatus';
@@ -23,9 +22,6 @@ export function PainJournalTab({ issues, error, retry, consentConfirmed = true, 
     <section aria-label="Đau nhức" className="profile-bento-card flex min-w-0 flex-col gap-5 p-5 lg:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3.5">
-          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft">
-            <ProfileSectionIcon name="accessibility_new" size={32} />
-          </span>
           <div>
             <h2 className="auth-heading text-heading-2 font-semibold text-accent">Đau nhức</h2>
             <p className="text-caption text-text-secondary">

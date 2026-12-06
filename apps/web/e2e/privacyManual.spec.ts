@@ -91,7 +91,11 @@ test('SPEC-081 — trình che thông tin và nắn giấy dùng được ở 360
       await openRedactionStudio(page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.getByRole('button', { name: 'Xoay 90°', exact: true }).click();
-      await page.getByRole('button', { name: 'Thêm vùng che', exact: true }).click();
+      const box = (await page.getByLabel('Vùng chỉnh ảnh').boundingBox())!;
+      await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5, { steps: 5 });
+      await page.mouse.up();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.getByRole('button', { name: 'Nắn giấy', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Nắn 4 góc giấy tờ' })).toBeVisible();

@@ -12,7 +12,6 @@ import { DocumentEntryList } from './entries/DocumentEntryList';
 import { DocumentEntryPanel } from './entries/DocumentEntryPanel';
 import { DocumentTypeFilter } from './entries/DocumentTypeFilter';
 import { ReusePrescriptionSheet } from './entries/ReusePrescriptionSheet';
-import { DocumentsHeading } from './entries/DocumentsHeading';
 import './documents-bento.css';
 
 const reviewRepository = createReviewRepository();
@@ -41,7 +40,6 @@ function DocumentsContent({ profile, session }: { profile: ProfileListItem; sess
     <div className="flex flex-col gap-6">
       {deleted && <DeletedDocumentNotice />}
       <ProfileHealthHeader session={session} profile={profile} active="documents" />
-      <DocumentsHeading profile={profile} />
       {profile.consentStatus !== 'confirmed' ? (
         <p role="alert" className="rounded-[20px] bg-surface p-6 text-body">
           Hồ sơ chưa được đồng ý lưu dữ liệu.

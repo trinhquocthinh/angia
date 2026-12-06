@@ -382,7 +382,8 @@
   font-weight: 700;
 }
 
-.profile-tab-pill[data-active='true']::after {
+/* Dùng ::before vì ::after của nút Thêm là mũi tên menu. */
+.profile-tab-pill[data-active='true']::before {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -471,8 +472,13 @@
   }
 
   .profile-tab-pill {
-    padding: 10px 4px;
-    overflow-wrap: anywhere;
+    padding: 10px 2px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .profile-tabs-more > summary::after {
+    margin-left: 5px;
   }
 
   .profile-tabs-more {

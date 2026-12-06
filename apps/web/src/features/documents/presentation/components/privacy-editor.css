@@ -18,6 +18,29 @@
   background: var(--color-surface-container);
 }
 
+.privacy-tool-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.privacy-tool-group > .privacy-tool-btn {
+  padding-inline: 0.5rem;
+}
+
+/* Desktop: hai nhóm trên một hàng, chế độ bên trái, xoay/hoàn tác bên phải. */
+@media (min-width: 40rem) {
+  .privacy-tool-group {
+    display: flex;
+    width: auto;
+  }
+
+  .privacy-tool-group > .privacy-tool-btn {
+    padding-inline: 0.85rem;
+  }
+}
+
 .privacy-tool-btn {
   display: inline-flex;
   min-height: var(--size-button-height);

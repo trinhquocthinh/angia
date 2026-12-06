@@ -34,7 +34,6 @@ export function ProfileTabs({
   const secondary = SECONDARY_TABS.filter(
     (tab) => (tab.key !== 'temperatures' || showsVitals) && (tab.key !== 'guardians' || showsGuardians),
   );
-  const selected = secondary.find((tab) => tab.key === active);
   return (
     <nav aria-label="Các mục hồ sơ" className="profile-tabs-pillbar">
       {primary.map((tab) => (
@@ -52,7 +51,8 @@ export function ProfileTabs({
           <TabUnderline active={tab.key === active} />
         </Link>
       ))}
-      <ProfileTabsMore label={selected?.label ?? 'Thêm'} active={Boolean(selected)}>
+      {/* Giữ nhãn "Thêm" để người dùng biết vẫn mở menu chọn mục khác (owner 2026-12-06). */}
+      <ProfileTabsMore label="Thêm" active={secondary.some((tab) => tab.key === active)}>
         {secondary.map((tab) => (
           <Link
             key={tab.key}

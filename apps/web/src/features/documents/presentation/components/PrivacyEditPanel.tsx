@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import type { PrivacyEditorAction, PrivacyEditorState } from '../../application/privacyEditorState';
 import { PrivacyCanvas } from './PrivacyCanvas';
-import { PrivacyInspector } from './PrivacyInspector';
-import { PrivacyEditorControls } from './PrivacyEditorControls';
+import { PrivacyEditActions } from './PrivacyEditActions';
 import { PrivacyStudioHeading } from './PrivacyStudioHeading';
+import { PrivacyToolbar } from './PrivacyToolbar';
 import './privacy-editor.css';
 
 type Props = {
@@ -24,54 +24,33 @@ export function PrivacyEditPanel(props: Props) {
   const { state, dispatch, src, onImageError, onNext, onCancel, suggestion, historyLocked = false } = props;
   const [mode, setMode] = useState<'crop' | 'mask'>('mask');
   const [preview, setPreview] = useState(false);
-  const [inputPending, setInputPending] = useState(false);
   return (
-    <PrivacyEditorControls
-      state={state}
-      dispatch={dispatch}
-      mode={mode}
-      setMode={setMode}
-      disabled={!preview}
-      historyLocked={historyLocked}
-      onInputPending={setInputPending}
-    >
-      {(toolbar, fields) => (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_310px] xl:grid-cols-[minmax(0,1fr)_340px]">
-          <section className="doc-bento-card flex min-w-0 flex-col gap-4 p-4 lg:p-6">
-            <PrivacyStudioHeading />
-            <PrivacyCanvas
-              key={src}
-              src={src}
-              edits={state.edits}
-              mode={mode}
-              disabled={inputPending || (mode === 'mask' && state.edits.masks.length >= 32)}
-              onPreview={(loaded) => {
-                setPreview(loaded);
-                if (!loaded) onImageError();
-              }}
-              onBegin={() => setInputPending(false)}
-              onRectangle={(rectangle) => {
-                setInputPending(false);
-                dispatch({ type: mode, rectangle });
-              }}
-            />
-            {toolbar}
-            {preview && props.tools}
-            {preview && suggestion}
-            <p className="text-caption text-text-secondary">
-              Kéo trên ảnh để cắt hoặc che thông tin. Xoay ảnh sẽ đặt lại toàn bộ vùng cắt và vùng che. Bạn có
-              thể tinh chỉnh qua các ô số bên phải. Ảnh vẫn chỉ nằm trên máy của bạn cho tới khi tải lên.
-            </p>
-          </section>
-          <PrivacyInspector
-            preview={preview}
-            inputPending={inputPending}
-            fields={fields}
-            onNext={onNext}
-            onCancel={onCancel}
-          />
-        </div>
-      )}
-    </PrivacyEditorControls>
+    <section className="doc-bento-card flex min-w-0 flex-col gap-4 p-4 lg:p-6">
+      <PrivacyStudioHeading />
+      <PrivacyCanvas
+        key={src}
+        src={src}
+        edits={state.edits}
+        mode={mode}
+        disabled={mode === 'mask' && state.edits.masks.length >= 32}
+        onPreview={(loaded) => {
+          setPreview(loaded);
+          if (!loaded) onImageError();
+        }}
+        onBegin={() => undefined}
+        onRectangle={(rectangle) => dispatch({ type: mode, rectangle })}
+      />
+      <PrivacyToolbar
+        disabled={!preview}
+        historyLocked={historyLocked}
+        mode={mode}
+        state={state}
+        setMode={setMode}
+        dispatch={dispatch}
+      />
+      {preview && props.tools}
+      {preview && suggestion}
+      <PrivacyEditActions preview={preview} onNext={onNext} onCancel={onCancel} />
+    </section>
   );
 }
