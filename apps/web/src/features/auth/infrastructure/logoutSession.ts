@@ -25,13 +25,39 @@ function restoreAccessibilityPrefs(prefs: [string, string][]) {
   }
 }
 
+const LOGOUT_TIMEOUT_MS = 15_000;
+const PUSH_CLEANUP_TIMEOUT_MS = 2_000;
+const LOGOUT_ERROR = 'Không thể đăng xuất. Vui lòng thử lại.';
+
+// Clear-Site-Data "storage" gỡ service worker giữa chừng: promise push có thể không bao giờ settle.
+function withinTime(task: Promise<unknown>, ms: number): Promise<unknown> {
+  return Promise.race([task, new Promise((resolve) => setTimeout(resolve, ms))]);
+}
+
+async function postLogout(csrfToken: string, client: typeof apiClient) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), LOGOUT_TIMEOUT_MS);
+  try {
+    const { response } = await client.POST('/api/auth/logout', {
+      headers: { 'X-CSRF-Token': csrfToken },
+      signal: controller.signal,
+    });
+    return response;
+  } catch {
+    throw new Error(LOGOUT_ERROR);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function logoutSession(csrfToken: string, client = apiClient): Promise<void> {
-  if (!csrfToken) throw new Error('Không thể đăng xuất. Vui lòng thử lại.');
+  if (!csrfToken) throw new Error(LOGOUT_ERROR);
   const prefs = snapshotAccessibilityPrefs();
-  const { response } = await client.POST('/api/auth/logout', { headers: { 'X-CSRF-Token': csrfToken } });
-  if (response.status !== 401 && !response.ok) throw new Error('Không thể đăng xuất. Vui lòng thử lại.');
+  const response = await postLogout(csrfToken, client);
+  if (response.status !== 401 && !response.ok) throw new Error(LOGOUT_ERROR);
   restoreAccessibilityPrefs(prefs);
-  await import('@src/features/pushSubscriptions/infrastructure/clearBrowserPushNotifications')
-    .then(({ clearBrowserPushNotifications }) => clearBrowserPushNotifications())
-    .catch(() => undefined);
+  const cleanup = import('@src/features/pushSubscriptions/infrastructure/clearBrowserPushNotifications').then(
+    ({ clearBrowserPushNotifications }) => clearBrowserPushNotifications(),
+  );
+  await withinTime(cleanup, PUSH_CLEANUP_TIMEOUT_MS).catch(() => undefined);
 }
