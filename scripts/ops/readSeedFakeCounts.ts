@@ -23,6 +23,10 @@ type SeedFakeAfterCounts = {
   healthProfiles: number;
   profileGuardians: number;
   sourceDocuments: number;
+  uploadBatches: number;
+  extractions: number;
+  familyInvitations: number;
+  profileLinkInvitations: number;
   oidcAccounts: number;
   legalAcceptances: number;
   adminAuditEvents: number;
@@ -123,6 +127,10 @@ export async function readAfterCounts(tx: FamilyScopedTx): Promise<SeedFakeAfter
     (SELECT count(*)::int FROM public.health_profiles) AS "healthProfiles",
     (SELECT count(*)::int FROM public.profile_guardians) AS "profileGuardians",
     (SELECT count(*)::int FROM public.source_documents) AS "sourceDocuments",
+    (SELECT count(*)::int FROM public.upload_batches) AS "uploadBatches",
+    (SELECT count(*)::int FROM public.extractions) AS extractions,
+    (SELECT count(*)::int FROM public.family_invitations) AS "familyInvitations",
+    (SELECT count(*)::int FROM public.profile_link_invitations) AS "profileLinkInvitations",
     (SELECT count(*)::int FROM public.accounts WHERE oidc_subject IS NOT NULL) AS "oidcAccounts",
     (SELECT count(*)::int FROM public.legal_acceptances) AS "legalAcceptances",
     (SELECT count(*)::int FROM public.admin_audit_events) AS "adminAuditEvents",

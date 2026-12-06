@@ -20,7 +20,7 @@ function decodeSafely(value: string): string {
   }
 }
 
-function parseDatabaseOwnerUrl(rawUrl: string | undefined): string {
+export function parseDatabaseOwnerUrl(rawUrl: string | undefined): string {
   if (!rawUrl || !rawUrl.trim()) {
     throw new SeedFakeError('Thiếu biến môi trường DATABASE_OWNER_URL.');
   }
@@ -33,7 +33,7 @@ function parseDatabaseOwnerUrl(rawUrl: string | undefined): string {
   if (parsed.protocol !== 'postgres:' && parsed.protocol !== 'postgresql:') {
     throw new SeedFakeError('DATABASE_OWNER_URL phải dùng giao thức postgres:// hoặc postgresql://.');
   }
-  const suspiciousParts = [parsed.username, parsed.hostname, parsed.pathname].flatMap((part) => [
+  const suspiciousParts = [rawUrl, parsed.username, parsed.hostname, parsed.pathname].flatMap((part) => [
     part,
     decodeSafely(part),
   ]);
