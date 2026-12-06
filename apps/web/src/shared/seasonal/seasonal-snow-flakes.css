@@ -1,0 +1,179 @@
+/* Mẫu 5 Giáng sinh: Tuyết rơi xanh băng & bông tuyết đọng trên viền rồi mờ dần. */
+.seasonal-snow-layer {
+  overflow: hidden;
+}
+
+.seasonal-desktop-region-fall {
+  inset: -18px -24px auto;
+  height: 128px;
+  z-index: 3;
+  mask-image: linear-gradient(transparent, var(--color-shadow) 10% 84%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, var(--color-shadow) 10% 84%, transparent);
+}
+.seasonal-desktop-settle {
+  inset: -20px 0 auto;
+  height: 34px;
+  z-index: 5;
+}
+.seasonal-mobile-nav-fall {
+  inset: -66px 0 0;
+  z-index: 2;
+  mask-image: linear-gradient(transparent, var(--color-shadow) 14% 66%, transparent 94%);
+  -webkit-mask-image: linear-gradient(transparent, var(--color-shadow) 14% 66%, transparent 94%);
+}
+.seasonal-mobile-settle {
+  inset: -56px 0 auto;
+  height: 64px;
+  z-index: 5;
+}
+
+.seasonal-flake-fall {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: seasonal-snow-fall 7s linear infinite;
+}
+.seasonal-flake-fall.is-settle {
+  animation-name: seasonal-snow-settle;
+  animation-timing-function: ease-in-out;
+}
+.seasonal-flake-sway {
+  display: block;
+  width: var(--seasonal-size, 12px);
+  height: var(--seasonal-size, 12px);
+  color: var(--color-seasonal-flake-1);
+  will-change: transform;
+  animation: seasonal-snow-sway 3.5s ease-in-out infinite;
+}
+.seasonal-flake-fall.is-settle .seasonal-flake-sway {
+  animation-name: seasonal-snow-sway-settle;
+}
+.seasonal-flake-sway.tone-1 {
+  color: var(--color-seasonal-flake-1);
+}
+.seasonal-flake-sway.tone-2 {
+  color: var(--color-seasonal-flake-2);
+}
+.seasonal-flake-sway.tone-3 {
+  color: var(--color-seasonal-flake-3);
+}
+
+.seasonal-flake-halo,
+.seasonal-flake-shadow,
+.seasonal-flake-stroke {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.seasonal-flake-halo {
+  stroke: var(--color-seasonal-flake-halo);
+  stroke-width: 3.4;
+}
+.seasonal-flake-shadow {
+  stroke: var(--color-seasonal-flake-shadow);
+  stroke-width: 2.3;
+  transform: translateY(0.9px);
+}
+.seasonal-flake-stroke {
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+.seasonal-flake-center {
+  fill: currentColor;
+  stroke: var(--color-seasonal-flake-halo);
+  stroke-width: 0.7;
+}
+.seasonal-dot-shadow {
+  fill: var(--color-seasonal-flake-shadow);
+}
+.seasonal-dot-halo {
+  fill: var(--color-seasonal-flake-halo);
+}
+.seasonal-dot-body {
+  fill: currentColor;
+  stroke: var(--color-seasonal-dot-ring);
+  stroke-width: 1.15;
+}
+.seasonal-dot-glint {
+  fill: var(--color-seasonal-dot-core);
+  opacity: 0.88;
+}
+
+@keyframes seasonal-snow-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, var(--seasonal-start-y, -18px), 0);
+  }
+  12% {
+    opacity: var(--seasonal-op, 0.88);
+  }
+  84% {
+    opacity: var(--seasonal-op, 0.84);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, var(--seasonal-end-y, 128px), 0);
+  }
+}
+
+@keyframes seasonal-snow-settle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, var(--seasonal-start-y, -8px), 0) scale(0.84);
+  }
+  10% {
+    opacity: var(--seasonal-op, 0.94);
+    transform: translate3d(0, var(--seasonal-mid-y, -3px), 0) scale(1);
+  }
+  46% {
+    opacity: var(--seasonal-op, 0.94);
+    transform: translate3d(0, var(--seasonal-end-y, 14px), 0) scale(1);
+  }
+  78% {
+    opacity: var(--seasonal-op, 0.9);
+    transform: translate3d(0, var(--seasonal-end-y, 14px), 0) scale(0.98);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, var(--seasonal-fade-y, 16px), 0) scale(0.8);
+  }
+}
+
+@keyframes seasonal-snow-sway {
+  0%,
+  100% {
+    transform: translate3d(calc(var(--seasonal-sway, 10px) * -1), 0, 0)
+      rotate(calc(var(--seasonal-rot, 34deg) * -0.5));
+  }
+  50% {
+    transform: translate3d(var(--seasonal-sway, 10px), 0, 0) rotate(var(--seasonal-rot, 34deg));
+  }
+}
+
+@keyframes seasonal-snow-sway-settle {
+  0% {
+    transform: translate3d(calc(var(--seasonal-sway, 6px) * -1), 0, 0) rotate(-18deg);
+  }
+  22% {
+    transform: translate3d(var(--seasonal-sway, 6px), 0, 0) rotate(10deg);
+  }
+  46%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1180px) {
+  .seasonal-desktop-region-fall {
+    left: -16px;
+    right: -16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-snow-layer {
+    display: none;
+    animation: none;
+  }
+}

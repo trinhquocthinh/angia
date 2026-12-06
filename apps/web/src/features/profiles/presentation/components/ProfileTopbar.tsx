@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { SeasonalLogoHat } from '@src/shared/seasonal/SeasonalLogoHat';
+import { SeasonalSnowEdge } from '@src/shared/seasonal/SeasonalSnowEdge';
 import { NotificationLink } from '@src/shared/ui/NotificationLink';
 import type { HealthProfile } from '../../application/ports';
 import { DesktopQuickSearch } from './DesktopQuickSearch';
@@ -21,6 +22,7 @@ export function ProfileTopbar(props: Props) {
   return (
     <header className="profile-topbar sticky top-0 z-50 hidden shrink-0 lg:block">
       <div className="profile-topbar-shell">
+        <SeasonalSnowEdge variant="header" />
         <a href="/" className="profile-topbar-brand" title="Về trang chủ Liều hôm nay">
           <span className="relative inline-flex h-[42px] w-[42px] shrink-0">
             <img src="/logo.webp" alt="" className="profile-topbar-logo" />

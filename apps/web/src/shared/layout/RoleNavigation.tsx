@@ -1,5 +1,7 @@
 import { Fragment } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
+import { SeasonalSnowEdge } from '@src/shared/seasonal/SeasonalSnowEdge';
+import { SeasonalTabSnowCap } from '@src/shared/seasonal/SeasonalTabSnowCap';
 import { activeNavigation } from './activeNavigation';
 import { navigationItems } from './navigationItems';
 import { RoleNavigationAddLink } from './RoleNavigationAddLink';
@@ -25,6 +27,7 @@ export function RoleNavigation({ personal = false, showToday = true, pendingCoun
       aria-label="Điều hướng chính"
       className="role-navigation role-navigation-responsive mobile-bottom-nav"
     >
+      <SeasonalSnowEdge variant="bottom-nav" />
       {items.map((item) => {
         const isActive = active === item.id;
         return (
@@ -39,6 +42,7 @@ export function RoleNavigation({ personal = false, showToday = true, pendingCoun
               className="role-navigation-item"
             >
               <span className="role-navigation-icon-wrap" aria-hidden="true">
+                <SeasonalTabSnowCap />
                 <RoleNavigationIcon id={item.id} active={isActive} />
               </span>
               <span>{item.label}</span>

@@ -55,23 +55,13 @@ import { SeasonalLogoHat } from '@src/shared/seasonal/SeasonalLogoHat';
 - Mobile topbar (`apps/web/src/features/profiles/presentation/components/MobileTopbar.tsx`): thêm `relative` vào thẻ `<a>` bọc logo rồi đặt `<SeasonalLogoHat />` cạnh `<img src="/logo.webp" ... />`.
 - Màn hình đăng nhập (`apps/web/src/features/account/presentation/LoginBrand.tsx` và `apps/web/src/features/auth/presentation/components/AuthBrand.tsx`): đặt `relative inline-flex` ở khung bọc logo (`.login-logo-tile` đã có khung riêng) rồi thêm `<SeasonalLogoHat />`.
 
-## 3. Đặt `<Snowfall />` ở root layout
+## 3. Viền tuyết đọng, nhũ băng góc & tuyết rơi xanh băng (Mẫu 5)
 
-Trong `apps/web/src/app/routes/__root.tsx`:
+Chỉ áp dụng cho **header desktop** và **thanh menu dưới di động** (không rơi toàn màn hình), tất cả lớp trang trí đều `aria-hidden="true"`, `pointer-events: none`, chỉ animate `transform`/`opacity` và tự tắt hẳn tuyết rơi khi `@media (prefers-reduced-motion: reduce)`:
 
-```tsx
-import { Snowfall } from '@src/shared/seasonal/Snowfall';
-
-export const Route = createRootRoute({
-  component: () => (
-    <main className="min-h-dvh">
-      <Snowfall />
-      <SessionBoundary>
-        <Outlet />
-      </SessionBoundary>
-    </main>
-  ),
-});
-```
-
-Lớp tuyết dùng CSS thuần (`z-index: 35`, `pointer-events: none`, `aria-hidden="true"`), nằm trên nội dung nhưng dưới thanh điều hướng cố định và hộp thoại `<dialog>`, tự giảm một nửa số bông trên màn hình `< 768px` và tắt hoàn toàn khi bật `prefers-reduced-motion: reduce`.
+- `SeasonalSnowEdge` (`apps/web/src/shared/seasonal/SeasonalSnowEdge.tsx`):
+  - `variant="header"` gắn trong `.profile-topbar-shell` (`ProfileTopbar.tsx`): gồm dải tuyết đọng viền trên, nhũ băng hai góc, ánh sao băng và 24 bông tuyết cố định (18 bông rơi + 6 bông đọng trên viền rồi mờ dần).
+  - `variant="bottom-nav"` gắn trong `RoleNavigation.tsx`: gồm dải tuyết đọng hai bên chừa khoảng cho nút `+` giữa và 14 bông tuyết cố định (10 bông rơi + 4 bông đọng trên viền). Ẩn trên màn hình `≥ 768px` khi thanh điều hướng chuyển sang dạng cột dọc.
+- `SeasonalTabSnowCap` (`apps/web/src/shared/seasonal/SeasonalTabSnowCap.tsx`): gắn trong `.role-navigation-icon-wrap` của `RoleNavigation.tsx`, hiện mượt mũ tuyết nhỏ phía trên biểu tượng của tab đang chọn (`data-active="true"`).
+- Bảng màu khai báo qua CSS custom properties `--color-seasonal-*` tại `apps/web/src/shared/styles/tokens.css` (theme sáng xanh đậm `#3b8fb0`, `#5fb3c9`, `#2f7f73` kèm viền/bóng; theme tối `:root[data-theme='dark']` xanh sáng `#b1dcd1`, `#9fd8ec`, `#e6f7ff`).
+- Danh sách bông tuyết là mảng hằng số cố định tại `seasonalSnowFlakes.ts` (không dùng `Math.random`) để render nhất quán.

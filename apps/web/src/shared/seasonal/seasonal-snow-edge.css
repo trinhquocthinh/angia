@@ -1,0 +1,189 @@
+/* Mẫu 5 Giáng sinh: Viền tuyết đọng, nhũ băng góc và mũ tuyết tab đang chọn. */
+.seasonal-snow-edge,
+.seasonal-desktop-snow-top,
+.seasonal-desktop-glints,
+.seasonal-desktop-icicles-left,
+.seasonal-desktop-icicles-right,
+.seasonal-mobile-snow-bar,
+.seasonal-tab-snow-cap,
+.seasonal-snow-layer {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+
+.seasonal-snow-edge {
+  inset: 0;
+}
+
+.seasonal-snow-edge svg,
+.seasonal-tab-snow-cap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.seasonal-snow-stop-top {
+  stop-color: var(--color-seasonal-snow-top);
+}
+.seasonal-snow-stop-mid {
+  stop-color: var(--color-seasonal-snow-mid);
+}
+.seasonal-snow-stop-bot {
+  stop-color: var(--color-seasonal-snow-bot);
+}
+.seasonal-snow-shadow {
+  fill: var(--color-seasonal-snow-shadow);
+}
+
+.seasonal-snow-cap,
+.seasonal-icicle,
+.seasonal-tab-drift {
+  stroke-linejoin: round;
+}
+.seasonal-snow-cap {
+  stroke: var(--color-seasonal-snow-stroke);
+  stroke-width: 1.25;
+}
+.seasonal-icicle {
+  fill: var(--color-seasonal-icicle-fill);
+  stroke: var(--color-seasonal-icicle-stroke);
+  stroke-width: 1.05;
+}
+
+.seasonal-desktop-snow-top {
+  inset: -10px 0 auto;
+  height: 28px;
+  z-index: 4;
+}
+.seasonal-desktop-glints {
+  inset: -11px 0 auto;
+  height: 24px;
+  z-index: 5;
+}
+.seasonal-desktop-icicles-left,
+.seasonal-desktop-icicles-right {
+  top: calc(100% - 1px);
+  width: 110px;
+  height: 30px;
+  z-index: 4;
+}
+.seasonal-desktop-icicles-left {
+  left: 26px;
+}
+.seasonal-desktop-icicles-right {
+  right: 26px;
+}
+
+.seasonal-mobile-snow-bar {
+  inset: -11px 0 auto;
+  height: 22px;
+  z-index: 4;
+}
+.seasonal-mobile-snow-bar .seasonal-mobile-star {
+  position: absolute;
+  top: 1px;
+  width: 8px;
+  height: 8px;
+}
+.seasonal-mobile-star.is-left {
+  left: 9%;
+}
+.seasonal-mobile-star.is-right {
+  right: 9%;
+}
+
+.seasonal-frost-star {
+  fill: var(--color-seasonal-frost-star);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonal-frost-twinkle 4.2s ease-in-out infinite;
+}
+.seasonal-frost-star.is-s1 {
+  animation-delay: 0s;
+  animation-duration: 4s;
+}
+.seasonal-frost-star.is-s2 {
+  animation-delay: -1.4s;
+  animation-duration: 4.6s;
+}
+.seasonal-frost-star.is-s3 {
+  animation-delay: -2.6s;
+  animation-duration: 3.8s;
+}
+
+.seasonal-micro-flake {
+  fill: var(--color-seasonal-micro-flake);
+  animation: seasonal-micro-drift 4.8s ease-in-out infinite;
+}
+.seasonal-micro-flake.is-f2 {
+  animation-delay: -2.4s;
+  animation-duration: 5.4s;
+}
+
+.seasonal-tab-snow-cap {
+  top: -7px;
+  left: 50%;
+  width: 46px;
+  height: 14px;
+  opacity: 0;
+  transform: translate(-50%, -2px);
+  transition:
+    opacity 220ms ease-out,
+    transform 220ms ease-out;
+  z-index: 5;
+}
+.role-navigation-item[data-active='true'] .seasonal-tab-snow-cap {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.seasonal-tab-drift {
+  fill: var(--color-seasonal-snow-mid);
+  stroke: var(--color-seasonal-snow-stroke);
+  stroke-width: 1.1;
+}
+
+@keyframes seasonal-frost-twinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.75) rotate(0deg);
+  }
+  50% {
+    opacity: 0.96;
+    transform: scale(1.16) rotate(22deg);
+  }
+}
+
+@keyframes seasonal-micro-drift {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(11px);
+  }
+}
+
+@media (min-width: 768px) {
+  .seasonal-snow-edge-bottom-nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-frost-star,
+  .seasonal-micro-flake,
+  .seasonal-tab-snow-cap {
+    animation: none;
+    transition: none;
+  }
+}
