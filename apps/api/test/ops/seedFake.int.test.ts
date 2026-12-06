@@ -4,12 +4,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createArgon2PasswordHasher } from '@src/shared/identity/infrastructure/createArgon2PasswordHasher.js';
 import { startHouseholdDatabase } from '@src/shared/test/startHouseholdDatabase.js';
 
 const execute = promisify(execFile);
 const script = fileURLToPath(new URL('../../../../scripts/ops/seedFake.ts', import.meta.url));
+const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url));
 
 interface CredentialFilePayload {
   env: string;
@@ -23,10 +24,48 @@ interface CredentialFilePayload {
   }>;
 }
 
-describe('E33-S1-T1: lệnh ops:seed-fake nạp dữ liệu giả qua CLI thật', () => {
+describe('E33-S1-T1: lệnh ops:seed-fake nạp dữ liệu giả và từ chối CLI không hợp lệ', () => {
   let t: Awaited<ReturnType<typeof startHouseholdDatabase>>;
   let directory: string;
   const hasher = createArgon2PasswordHasher();
+  const objects = new Map<string, Buffer>();
+  const storage = {
+    put: async (key: string, bytes: Buffer) => {
+      objects.set(key, bytes);
+    },
+    delete: async (key: string) => {
+      objects.delete(key);
+    },
+  };
+
+  const runSeed = async (credentialsFile?: string) => {
+    // Import qua URL để test không kéo mã tooling ra ngoài rootDir của API.
+    const { runSeedFake } = await import(
+      new URL('../../../../scripts/ops/runSeedFake.ts', import.meta.url).href
+    );
+    const { writeSeedCredentialsFile } = await import(
+      new URL('../../../../scripts/ops/writeSeedCredentialsFile.ts', import.meta.url).href
+    );
+    const { report } = await runSeedFake(t.owner, {
+      env: 'test',
+      repoRoot,
+      storage,
+      ...(credentialsFile
+        ? {
+            beforeCommit: async ({
+              report: pending,
+              credentials,
+            }: {
+              report: { seededAt: string };
+              credentials: CredentialFilePayload['accounts'];
+            }) => {
+              await writeSeedCredentialsFile(credentialsFile, 'test', pending.seededAt, credentials);
+            },
+          }
+        : {}),
+    });
+    return { stdout: JSON.stringify(report) };
+  };
 
   const runCli = (args: string[], url?: string) =>
     execute(process.execPath, ['--import', 'tsx', script, ...args], {
@@ -35,24 +74,28 @@ describe('E33-S1-T1: lệnh ops:seed-fake nạp dữ liệu giả qua CLI thật
     });
 
   beforeAll(async () => {
+    // Lời mời mẫu được mã hóa bằng khóa này; giá trị chỉ dùng cho test.
+    vi.stubEnv('INVITATION_ENCRYPTION_KEY', 'seed-fake-test-invitation-key-0123456789');
     t = await startHouseholdDatabase();
     directory = await mkdtemp(join(tmpdir(), 'angia-seed-fake-'));
   });
 
   beforeEach(async () => {
+    objects.clear();
     await t.owner.query(
       'TRUNCATE families, accounts, admin_audit_events, deleted_usernames, legal_acceptances, legal_document_versions CASCADE',
     );
   });
 
   afterAll(async () => {
+    vi.unstubAllEnvs();
     await t?.stop();
     if (directory) await rm(directory, { recursive: true, force: true });
   });
 
   it('TC-879: nạp thành công trên DB rỗng, xác thực Argon2id, ghi file 0600, cô lập RLS và không lộ bí mật', async () => {
     const credentialsPath = join(directory, 'seed-creds.json');
-    const { stdout } = await runCli(['--env', 'test', '--credentials-file', credentialsPath]);
+    const { stdout } = await runSeed(credentialsPath);
     const report = JSON.parse(stdout);
 
     expect(report.env).toBe('test');
@@ -68,9 +111,9 @@ describe('E33-S1-T1: lệnh ops:seed-fake nạp dữ liệu giả qua CLI thật
     expect(report.afterCounts).toMatchObject({
       accounts: 6,
       families: 2,
-      healthProfiles: 8,
+      healthProfiles: 11,
       profileGuardians: 3,
-      sourceDocuments: 0,
+      sourceDocuments: 10,
       oidcAccounts: 0,
       legalAcceptances: 12,
       adminAuditEvents: 2,
@@ -81,6 +124,10 @@ describe('E33-S1-T1: lệnh ops:seed-fake nạp dữ liệu giả qua CLI thật
     expect(report.afterCounts.measurements).toBeGreaterThanOrEqual(24);
     expect(report.families).toHaveLength(2);
     expect(report.accounts).toHaveLength(6);
+    const documents = (await t.owner.query<{ image_key: string }>('SELECT image_key FROM source_documents'))
+      .rows;
+    expect(objects.size).toBe(report.afterCounts.sourceDocuments);
+    expect(documents.every(({ image_key: key }) => objects.has(key))).toBe(true);
 
     const fileStat = await stat(credentialsPath);
     expect(fileStat.mode & 0o777).toBe(0o600);
@@ -164,15 +211,12 @@ describe('E33-S1-T1: lệnh ops:seed-fake nạp dữ liệu giả qua CLI thật
   });
 
   it('TC-879: từ chối nạp khi DB đã có dữ liệu và không ghi thêm bản ghi nào', async () => {
-    await runCli(['--env', 'test']);
+    await runSeed();
     const beforeCount = (
       await t.owner.query<{ total: number }>('SELECT count(*)::int AS total FROM accounts')
     ).rows[0]!.total;
 
-    await expect(runCli(['--env', 'test'])).rejects.toMatchObject({
-      code: 1,
-      stderr: expect.stringContaining('không rỗng'),
-    });
+    await expect(runSeed()).rejects.toThrow('không rỗng');
 
     const afterCount = (await t.owner.query<{ total: number }>('SELECT count(*)::int AS total FROM accounts'))
       .rows[0]!.total;
@@ -193,9 +237,8 @@ describe('E33-S1-T1: lệnh ops:seed-fake nạp dữ liệu giả qua CLI thật
     const dirAsFile = join(directory, 'existing-dir');
     await mkdir(dirAsFile, { recursive: true });
 
-    await expect(runCli(['--env', 'test', '--credentials-file', dirAsFile])).rejects.toMatchObject({
-      code: 1,
-    });
+    await expect(runSeed(dirAsFile)).rejects.toThrow();
+    expect(objects.size).toBe(0);
 
     const counts = (
       await t.owner.query<{ accounts: number; families: number }>(

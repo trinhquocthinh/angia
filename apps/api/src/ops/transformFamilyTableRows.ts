@@ -64,7 +64,8 @@ function transformJsonCol(
   return envelope.sealJson(ctx, JSON.parse(raw));
 }
 
-function computeUpdatesForRow(
+/** @public Dùng chung với scripts/ops/sealSeedRow.ts (ngoài workspace api). */
+export function computeUpdatesForRow(
   envelope: FamilyEnvelopeCrypto,
   familyId: string,
   spec: HealthTableCryptoSpec,
