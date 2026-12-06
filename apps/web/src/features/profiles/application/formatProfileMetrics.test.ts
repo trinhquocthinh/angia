@@ -11,6 +11,10 @@ describe('BR-033 — định dạng trung tính chỉ số hồ sơ và lần đ
     expect(formatBodyMetricsText(null, null)).toBeNull();
   });
 
+  it('API cũ chưa trả trường chiều cao/cân nặng thì coi như trống, không hiện NaN', () => {
+    expect(formatBodyMetricsText(undefined as unknown as null, undefined as unknown as null)).toBeNull();
+  });
+
   it('định dạng thời điểm đo giữ ngày lịch, rút gọn năm hiện tại và hiện đủ năm cũ', () => {
     expect(formatMeasurementStamp('2026-12-06', '08:15', 2026)).toBe('08:15, 06/12');
     expect(formatMeasurementStamp('2026-12-06', null, 2026)).toBe('06/12');

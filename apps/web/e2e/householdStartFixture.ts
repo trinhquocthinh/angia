@@ -68,6 +68,8 @@ async function householdRoute(route: Route, state: State) {
     });
   }
   if (path === '/api/legal/current') return route.fulfill({ json: currentLegal });
+  // Cấu hình trình duyệt công khai, không phải dữ liệu gia đình.
+  if (path === '/api/browser-policy') return route.fulfill({ json: { blockInspect: false } });
   if (path === '/api/auth/register') {
     state.signedIn = true;
     return route.fulfill({

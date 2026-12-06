@@ -61,7 +61,7 @@ export function ProfileCardMetrics({ profile }: { profile: ProfileListItem }) {
           <Link
             to="/profiles/$profileId"
             params={{ profileId: profile.id }}
-            className="whitespace-nowrap font-bold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="inline-flex min-h-11 items-center whitespace-nowrap font-bold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             + Thêm
           </Link>

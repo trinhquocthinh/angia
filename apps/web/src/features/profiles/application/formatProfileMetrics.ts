@@ -7,8 +7,8 @@ export function formatMetricNumber(value: number): string {
 
 export function formatBodyMetricsText(heightCm: number | null, weightKg: number | null): string | null {
   const parts: string[] = [];
-  if (heightCm !== null) parts.push(`${formatMetricNumber(heightCm)} cm`);
-  if (weightKg !== null) parts.push(`${formatMetricNumber(weightKg)} kg`);
+  if (heightCm != null) parts.push(`${formatMetricNumber(heightCm)} cm`);
+  if (weightKg != null) parts.push(`${formatMetricNumber(weightKg)} kg`);
   return parts.length > 0 ? parts.join(' · ') : null;
 }
 

@@ -8,6 +8,7 @@ import { reviewFixtureRoute } from '../reviewFixtureRoute.js';
 import { householdHomeFixture } from '../householdHomeFixture.js';
 import { reminderUiSeed } from '../reminderUiSeed.js';
 import { enrollmentAdminResponse } from '../enrollmentAdminResponse.js';
+import { registrationChallengeFixture } from '../registrationChallengeFixture.js';
 import { createRouteSession } from './createRouteSession.js';
 import { commonRouteResponses } from './commonRouteResponses.js';
 import { healthRouteResponse } from './healthRouteResponse.js';
@@ -46,6 +47,8 @@ export async function allRoutesFixture(page: Page, access: RouteAccess) {
     if (path.startsWith('/api/me/profile/pain-issues')) return selfPainRoute(route, pain);
     if (path.startsWith('/api/me/reminders/')) return route.fulfill({ json: seed.reminder });
     if (path.startsWith('/api/me/revisit-reminders/')) return route.fulfill({ json: seed.revisit });
+    if (path === '/api/auth/register-challenge')
+      return route.fulfill({ json: await registrationChallengeFixture() });
     const response = commonRouteResponses[path] ?? enrollmentAdminResponse(path) ?? healthRouteResponse(url);
     if (response !== undefined) return route.fulfill({ json: response });
     unknownRequests.push(`${route.request().method()} ${path}`);

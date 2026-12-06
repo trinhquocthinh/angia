@@ -477,6 +477,13 @@
     white-space: nowrap;
   }
 
+  /* Chữ lớn: tối thiểu 16px; 5 tab không vừa một dòng ở 360px nên cho phép xuống dòng. */
+  :root[data-text-size='large'] .profile-tab-pill {
+    font-size: 16px;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
   .profile-tabs-more > summary::after {
     margin-left: 5px;
   }
@@ -804,7 +811,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 12px 0;
+  padding: 2px 0; /* link + Thêm cao 44px (vùng chạm) */
   color: var(--color-text-secondary);
   font-size: var(--font-caption);
 }

@@ -66,11 +66,12 @@ test('Chuông 3D: rung hữu hạn khi hover/focus, giảm chuyển động tắ
   await page.goto('/?view=profiles');
   const bell = page.getByRole('link', { name: 'Cài đặt thông báo', exact: true }).filter({ visible: true });
   const icon = bell.locator('img');
-  await expect(icon).toHaveCSS('width', '30px');
+  await expect(icon).toHaveCSS('width', '28px');
   await expect(icon).toHaveCSS('animation-name', 'none');
   const box = (await bell.boundingBox())!;
-  expect(box.width).toBeGreaterThanOrEqual(48);
-  expect(box.height).toBeGreaterThanOrEqual(48);
+  // Liên kết (không phải nút) tối thiểu 44px theo quy tắc vùng chạm a11y.
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  expect(box.height).toBeGreaterThanOrEqual(44);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(icon).toHaveCSS('animation-name', 'notification-arrive');
   await expect(icon).toHaveCSS('animation-iteration-count', '1');

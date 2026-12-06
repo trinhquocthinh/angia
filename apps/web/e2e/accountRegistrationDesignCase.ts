@@ -38,8 +38,20 @@ export function accountRegistrationDesignCase(theme: string) {
     await byLabel(page, 'Mật khẩu').fill('abcdefgh');
     await expect(page.getByRole('meter')).toHaveAttribute('aria-valuetext', 'Yếu');
     const submit = page.getByRole('button', { name: 'Tạo tài khoản', exact: true });
+    // Nút chỉ bật sau khi bằng chứng đăng ký tính xong (WebKit chậm hơn).
+    await expect(submit).toBeEnabled();
+    // Ripple chỉ tồn tại ~200ms; ghi nhận bằng MutationObserver để không lỡ khung hình.
+    await page.evaluate(() => {
+      const w = window as unknown as { rippleSeen: boolean };
+      w.rippleSeen = false;
+      new MutationObserver(() => {
+        if (document.querySelector('.login-button-ripple')) w.rippleSeen = true;
+      }).observe(document.body, { subtree: true, childList: true });
+    });
     await submit.dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 100, clientY: 100 });
-    await expect(page.locator('.login-button-ripple')).toHaveCount(1);
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { rippleSeen: boolean }).rippleSeen))
+      .toBe(true);
     await expect(page.locator('.login-button-ripple')).toHaveCount(0);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await submit.dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 100, clientY: 100 });
