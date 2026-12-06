@@ -116,7 +116,7 @@ describe('TC-961 (SPEC-088, BR-089): __Host-angia_session, Clear-Site-Data và t
       headers: { cookie: hostPair, 'x-csrf-token': csrfToken },
     });
     expect(logoutRes.status).toBe(204);
-    expect(logoutRes.headers.get('clear-site-data')).toBe('"cache", "storage"');
+    expect(logoutRes.headers.get('clear-site-data')).toBe('"storage"');
     expect(logoutRes.headers.get('cache-control')).toBe('no-store');
     expect(logoutRes.headers.getSetCookie().join('\n')).toMatch(
       /__Host-angia_session=; Max-Age=0; Path=\/.*Secure/,

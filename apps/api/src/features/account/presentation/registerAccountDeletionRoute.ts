@@ -33,7 +33,8 @@ export function registerAccountDeletionRoute(app: OpenAPIHono<AppEnv>, deps: Acc
     }
     clearSessionCookie(c, deps.cookies);
     clearPushDevice(c, deps.cookies);
-    c.header('Clear-Site-Data', '"cache", "storage"');
+    // Không dùng "cache": Chrome giữ response tới khi xoá xong HTTP cache (có khi vài phút); /api/* đã no-store.
+    c.header('Clear-Site-Data', '"storage"');
     return c.body(null, 204);
   });
 }
