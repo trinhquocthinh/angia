@@ -104,7 +104,8 @@ export function registerAuthRoutes(
     clearPushDevice(c, cookies);
     clearSessionCookie(c, cookies);
     c.header('Cache-Control', 'no-store');
-    c.header('Clear-Site-Data', '"cache", "storage"');
+    // Không dùng "cache": Chrome giữ response tới khi xoá xong HTTP cache (có khi vài phút); /api/* đã no-store.
+    c.header('Clear-Site-Data', '"storage"');
     return c.body(null, 204);
   });
 }
