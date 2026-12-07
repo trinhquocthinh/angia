@@ -24,7 +24,7 @@ export function PainIssueLifecycleDialog(props: Props) {
     >
       <h2
         id={id}
-        className="auth-heading border-b border-border/35 px-5 py-4 text-heading-2 font-semibold text-accent"
+        className="auth-heading border-b border-border px-5 py-4 text-heading-2 font-semibold text-accent"
       >
         {props.title}
       </h2>
@@ -43,12 +43,12 @@ export function PainIssueLifecycleDialog(props: Props) {
             </p>
           )}
         </div>
-        <footer className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-border/35 bg-surface p-4">
+        <footer className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-border bg-surface p-4">
           <button
             type="button"
             disabled={props.pending}
             onClick={props.onClose}
-            className="min-h-btn cursor-pointer rounded-2xl border border-border/45 bg-bg px-5 text-button-secondary font-semibold text-text-primary transition-colors hover:bg-accent-soft disabled:opacity-50"
+            className="min-h-btn cursor-pointer rounded-2xl border border-border bg-bg px-5 text-button-secondary font-semibold text-text-primary transition-colors hover:bg-accent-soft disabled:opacity-50"
           >
             {props.cancelLabel}
           </button>

@@ -33,9 +33,6 @@ export function ModalSurface({
         event.preventDefault();
         if (!pending) onClose();
       }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget && !pending) onClose();
-      }}
     >
       {children}
     </dialog>

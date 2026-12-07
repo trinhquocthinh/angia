@@ -26,7 +26,7 @@ export function PushActionButtons(props: Props) {
       </button>
       <button
         type="button"
-        className={`${base} min-h-12 border border-border/50 bg-surface text-accent shadow-2xs hover:bg-accent-soft`}
+        className={`${base} min-h-12 border border-border bg-surface text-accent shadow-2xs hover:bg-accent-soft`}
         disabled={props.busy || !props.enabled || !props.registered}
         onClick={props.onTest}
       >

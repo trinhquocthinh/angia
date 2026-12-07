@@ -21,7 +21,6 @@ export interface ScreenshotTarget {
   path: string;
   role: TourRole;
   waitForText: string;
-  clickButtonName?: string;
   dismissUploadReminder?: boolean;
 }
 
@@ -31,7 +30,6 @@ export const SCREENSHOT_TARGETS: readonly ScreenshotTarget[] = [
     path: '/',
     role: 'owner',
     waitForText: 'Amlodipin',
-    clickButtonName: 'Mẹ',
   },
   {
     slug: 'profiles',

@@ -13,7 +13,7 @@
   min-height: 52px;
   margin-top: 4px;
   border-radius: 16px;
-  border: 1.5px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
   background: var(--color-accent-soft);
   color: var(--color-accent);
   font-size: var(--font-body);
@@ -26,7 +26,7 @@
 }
 .member-reset-trigger:hover:not(:disabled) {
   background: var(--color-accent);
-  border-color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
   color: var(--color-on-accent);
 }
 .member-reset-dialog {
@@ -101,7 +101,8 @@
   gap: 10px;
   padding: 14px 16px;
   border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--color-danger) 30%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-danger) 30%, var(--color-surface)) 45%, transparent);
   background: var(--color-danger-soft);
   color: var(--color-danger);
   font-size: var(--font-caption);
@@ -115,7 +116,7 @@
   margin: 0;
   padding: 16px 18px 16px 32px;
   border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+  border: 1px solid var(--color-border);
   background: var(--color-accent-soft);
   display: flex;
   flex-direction: column;

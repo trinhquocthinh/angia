@@ -14,7 +14,7 @@ const primaryBtn =
   'inline-flex min-h-[50px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-3 text-center text-body font-bold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-default disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus';
 
 const secondaryBtn =
-  'inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border/50 bg-accent-soft px-4 py-3 text-center text-body font-semibold text-accent transition-colors hover:bg-choice-soft disabled:cursor-default disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus';
+  'inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border bg-accent-soft px-4 py-3 text-center text-body font-semibold text-accent transition-colors hover:bg-choice-soft disabled:cursor-default disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus';
 
 const AddIcon = () => (
   <img
@@ -38,7 +38,7 @@ export function NewProfileSubmit({
   onBack,
 }: Props) {
   return (
-    <footer className="sticky bottom-0 -mx-6 mt-2 border-t border-border/35 bg-surface px-6 pt-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-md:-mx-5 max-md:px-5">
+    <footer className="sticky bottom-0 -mx-6 mt-2 border-t border-border bg-surface px-6 pt-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-md:-mx-5 max-md:px-5">
       {step === 2 ? (
         <div className="flex items-center gap-2.5">
           <button type="button" disabled={pending} onClick={onBack} className={secondaryBtn}>

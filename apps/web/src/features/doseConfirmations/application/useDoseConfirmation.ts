@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { MedicationRequestError } from '@src/features/medications/application/MedicationRequestError';
 import type { ProfileSession } from '@src/features/profiles/application/ports';
+import { profileScopeKey } from '@src/features/profiles/application/profileScopeKey';
 import { selfProfileKey } from '@src/features/selfProfile/application/selfProfileKey';
 import type { DoseAction, DoseConfirmationRepository } from './ports';
 import { profileDayRemindersKey } from './profileDayRemindersKey';
@@ -22,6 +23,7 @@ export function useDoseConfirmation(
         ['my-reminder', reminderId],
         [...selfProfileKey(session), 'reminders'],
         profileDayRemindersKey(session),
+        [...profileScopeKey(session), 'dose-week'],
       ].map((queryKey) => client.invalidateQueries({ queryKey })),
     );
   const run = async (action: DoseAction) => {

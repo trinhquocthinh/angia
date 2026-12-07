@@ -8,7 +8,7 @@ export function PainStatusHistory({ events }: { events: PainIssueStatusEvent[] }
         {events.map((event, index) => (
           <li
             key={`${event.at}:${index}`}
-            className="rounded-2xl border border-border/30 bg-bg px-4 py-3 text-caption text-text-secondary tabular-nums"
+            className="rounded-2xl border border-border bg-bg px-4 py-3 text-caption text-text-secondary tabular-nums"
           >
             {`${event.kind === 'resolved' ? 'Đã khỏi' : 'Mở lại'} · ${event.on.split('-').reverse().join('/')} · Ghi bởi ${event.by?.displayName ?? 'Tài khoản đã xóa'}`}
           </li>

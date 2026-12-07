@@ -13,7 +13,7 @@ function DiffLineGroup({
   groups: PrescriptionDiff['added'];
 }) {
   return (
-    <section aria-label={title} className="rounded-2xl border border-border/35 bg-bg p-4 sm:p-5">
+    <section aria-label={title} className="rounded-2xl border border-border bg-bg p-4 sm:p-5">
       <div className="mb-3 flex items-center gap-2.5">
         <span
           aria-hidden="true"
@@ -46,7 +46,7 @@ export function PrescriptionComparison({ diff, previousDate, currentDate }: Prop
   const total = diff.added.length + diff.removed.length + diff.changed.length;
   return (
     <section aria-label="Thay đổi so với đơn trước" className="profile-bento-card min-w-0 p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/30 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
         <div>
           <h2 className="auth-heading text-heading-2 font-semibold text-accent">Thay đổi so với đơn trước</h2>
           <p className="mt-1 text-caption text-text-secondary tabular-nums">
@@ -65,7 +65,7 @@ export function PrescriptionComparison({ diff, previousDate, currentDate }: Prop
         <div className="mt-5 flex flex-col gap-4">
           <DiffLineGroup title="Thêm" symbol="+" groups={diff.added} />
           <DiffLineGroup title="Bỏ" symbol="−" groups={diff.removed} />
-          <section aria-label="Thay đổi" className="rounded-2xl border border-border/35 bg-bg p-4 sm:p-5">
+          <section aria-label="Thay đổi" className="rounded-2xl border border-border bg-bg p-4 sm:p-5">
             <div className="mb-3 flex items-center gap-2.5">
               <span
                 aria-hidden="true"
@@ -80,7 +80,7 @@ export function PrescriptionComparison({ diff, previousDate, currentDate }: Prop
                 {diff.changed.map((group, index) => (
                   <article
                     key={`${group.name}:${index}`}
-                    className="min-w-0 rounded-2xl border border-border/35 bg-surface p-4"
+                    className="min-w-0 rounded-2xl border border-border bg-surface p-4"
                   >
                     <h4 className="text-body font-semibold break-words text-accent">{group.name}</h4>
                     {group.changes.map((change, i) => (

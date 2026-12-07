@@ -30,7 +30,7 @@ export function DayReminderList({
         return (
           <li
             key={reminder.id}
-            className={`profile-bento-card flex flex-col gap-3.5 p-5 ${done ? 'border-secondary/40' : ''}`}
+            className={`profile-bento-card flex flex-col gap-3.5 p-5 ${done ? 'border-secondary/45' : ''}`}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2.5">

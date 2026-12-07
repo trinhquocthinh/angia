@@ -43,7 +43,7 @@ export function ProfileConsentStatus({ profile }: Props) {
       <div className="flex min-h-6 flex-wrap items-center justify-between gap-1.5">
         <span className={`text-caption font-bold ${toneClass}`}>{labels[profile.consentStatus]}</span>
         {confirmed && profile.consentBasis === 'guardian' && (
-          <span className="rounded-full border border-border/45 bg-surface px-2 py-0.5 text-caption font-semibold text-text-secondary">
+          <span className="rounded-full border border-border bg-surface px-2 py-0.5 text-caption font-semibold text-text-secondary">
             Giám hộ
           </span>
         )}

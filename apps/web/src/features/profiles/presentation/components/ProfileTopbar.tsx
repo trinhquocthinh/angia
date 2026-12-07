@@ -23,7 +23,12 @@ export function ProfileTopbar(props: Props) {
     <header className="profile-topbar sticky top-0 z-50 hidden shrink-0 lg:block">
       <div className="profile-topbar-shell">
         <SeasonalSnowEdge variant="header" />
-        <a href="/" className="profile-topbar-brand" title="Về trang chủ Liều hôm nay">
+        <a
+          href="/"
+          className="profile-topbar-brand"
+          title="Về trang chủ Liều trong tuần"
+          aria-label="Về trang chủ Liều trong tuần"
+        >
           <span className="relative inline-flex h-[42px] w-[42px] shrink-0">
             <img src="/logo.webp" alt="" className="profile-topbar-logo" />
             <SeasonalLogoHat />

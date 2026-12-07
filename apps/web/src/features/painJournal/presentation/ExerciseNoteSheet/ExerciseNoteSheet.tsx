@@ -7,7 +7,7 @@ export function ExerciseNoteSheet(props: ExerciseNoteSheetProps) {
   const state = useExerciseNoteSheet(props);
   return (
     <ModalDialog labelledBy={id} onCancel={props.onClose} pending={state.pending} width="lg">
-      <header className="flex items-center justify-between border-b border-border/35 px-5 py-4">
+      <header className="flex items-center justify-between border-b border-border px-5 py-4">
         <h2 id={id} className="auth-heading text-heading-2 font-semibold text-accent">
           {props.exercise ? 'Sửa bài tập' : 'Thêm bài tập'}
         </h2>
@@ -15,7 +15,7 @@ export function ExerciseNoteSheet(props: ExerciseNoteSheetProps) {
           type="button"
           disabled={state.pending}
           onClick={props.onClose}
-          className="inline-flex min-h-11 cursor-pointer items-center rounded-2xl border border-border/45 bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent disabled:opacity-50"
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-2xl border border-border bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent disabled:opacity-50"
         >
           Đóng
         </button>
@@ -41,12 +41,12 @@ export function ExerciseNoteSheet(props: ExerciseNoteSheetProps) {
             )}
           </fieldset>
         </div>
-        <footer className="flex shrink-0 justify-end gap-3 border-t border-border/35 bg-surface px-5 py-4">
+        <footer className="flex shrink-0 justify-end gap-3 border-t border-border bg-surface px-5 py-4">
           <button
             type="button"
             disabled={state.pending}
             onClick={props.onClose}
-            className="min-h-btn cursor-pointer rounded-2xl border border-border/45 bg-bg px-5 text-button-secondary font-semibold text-text-primary transition-colors hover:bg-accent-soft disabled:opacity-50"
+            className="min-h-btn cursor-pointer rounded-2xl border border-border bg-bg px-5 text-button-secondary font-semibold text-text-primary transition-colors hover:bg-accent-soft disabled:opacity-50"
           >
             Hủy
           </button>

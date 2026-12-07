@@ -24,7 +24,7 @@ export function TemperatureForm({ pending, error, onSave, onCancel }: Props) {
         {confirmation && (
           <p
             role="alert"
-            className="rounded-2xl border border-border/45 bg-accent-soft p-4 text-body text-text-primary"
+            className="rounded-2xl border border-border bg-accent-soft p-4 text-body text-text-primary"
           >
             Giá trị bạn nhập nằm ngoài khoảng kiểm tra nhập liệu 34,0–43,0 °C. Bạn có muốn lưu đúng giá trị
             này?

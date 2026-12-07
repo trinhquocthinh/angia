@@ -24,7 +24,7 @@ export function UploadIntro() {
           </p>
         </div>
       </div>
-      <section className="flex items-center gap-2.5 rounded-2xl border border-accent/18 bg-accent-soft px-3.5 py-2.5">
+      <section className="flex items-center gap-2.5 rounded-2xl border border-accent/45 bg-accent-soft px-3.5 py-2.5">
         <img
           src="/images/documents/doc-privacy-shield.svg"
           alt=""

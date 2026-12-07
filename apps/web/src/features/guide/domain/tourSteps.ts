@@ -25,8 +25,8 @@ const MAIN_CORE_STEPS: TourStep[] = [
   {
     route: 'today',
     anchor: 'today-workspace',
-    title: 'Liều hôm nay',
-    body: 'Xem lịch nhắc thuốc theo buổi trong ngày cho từng người thân và bấm xác nhận khi đã dùng.',
+    title: 'Liều trong tuần',
+    body: 'Chọn ngày trên dải tuần để xem các buổi thuốc của từng người thân; bấm Đã dùng cho các liều của hôm nay.',
   },
   {
     route: 'profiles',
@@ -99,8 +99,8 @@ const MEMBER_STEPS: TourStep[] = [
   {
     route: 'today',
     anchor: 'today-workspace',
-    title: 'Liều hôm nay',
-    body: 'Xem lịch nhắc thuốc theo buổi trong ngày của bạn và bấm xác nhận khi đã dùng.',
+    title: 'Liều trong tuần',
+    body: 'Chọn ngày trên dải tuần để xem các buổi thuốc của bạn; bấm Đã dùng cho các liều của hôm nay.',
   },
   {
     route: 'member-profile',

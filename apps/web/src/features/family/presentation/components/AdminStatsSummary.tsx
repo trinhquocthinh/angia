@@ -11,7 +11,7 @@ export function AdminStatsSummary({ week }: { week: AdminStatsWeek }) {
       {metrics.map(([label, value]) => (
         <div
           key={label}
-          className="flex min-w-0 flex-col items-center justify-center rounded-2xl border border-border/45 bg-bg p-4 text-center sm:p-5"
+          className="flex min-w-0 flex-col items-center justify-center rounded-2xl border border-border bg-bg p-4 text-center sm:p-5"
         >
           <dt className="order-2 mt-1 text-body text-text-secondary">{label}</dt>
           <dd className="m-0 max-w-full break-words text-4xl text-text-primary tabular-nums">

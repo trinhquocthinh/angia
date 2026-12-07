@@ -186,7 +186,7 @@ export type {
   ReminderRecipients,
   SetReminderRecipientsRequest,
 } from './reminders/reminderRecipientSchemas.js';
-export { myReminderSchema } from './reminders/myReminderSchemas.js';
+export { myReminderSchema, myReminderMedicationSchema } from './reminders/myReminderSchemas.js';
 export * from './reminders/doseConfirmationSchemas.js';
 export {
   selfProfileSchema,
@@ -194,7 +194,7 @@ export {
   selfReminderQuerySchema,
 } from './profiles/selfProfileSchemas.js';
 export type { SelfProfile, SelfReminder } from './profiles/selfProfileSchemas.js';
-export type { MyReminder } from './reminders/myReminderSchemas.js';
+export type { MyReminder, MyReminderMedication } from './reminders/myReminderSchemas.js';
 export {
   documentEntryPageSchema,
   documentEntryQuerySchema,
@@ -262,3 +262,5 @@ export * from './accountLock/accountLockSchemas.js';
 
 export * from './adminAudit/adminAuditSchemas.js';
 export * from './adminStats/adminStatsSchemas.js';
+
+export * from './reminders/doseWeekSchemas.js';

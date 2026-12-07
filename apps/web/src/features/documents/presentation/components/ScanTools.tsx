@@ -11,7 +11,7 @@ type Props = {
 // SPEC-084 P1/P5: "Nắn giấy" là tuỳ chọn trong trình che; đã nắn thì cho quay về ảnh gốc (đặt lại vùng che).
 export function ScanTools({ scanned, disabled, hasMasks, onScan, onUnscan }: Props) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/35 bg-bg p-3">
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-bg p-3">
       {scanned ? (
         <button
           type="button"

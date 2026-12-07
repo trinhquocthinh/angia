@@ -44,7 +44,7 @@
   flex-direction: column;
   gap: 10px;
   padding: 16px 8px;
-  border: 1px solid color-mix(in srgb, var(--color-login-border) 50%, transparent);
+  border: 1px solid var(--color-login-border);
   border-radius: 22px;
   background: var(--color-login-panel);
   text-align: center;

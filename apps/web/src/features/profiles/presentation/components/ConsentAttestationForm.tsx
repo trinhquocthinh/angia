@@ -62,7 +62,7 @@ export function ConsentAttestationForm({
           type="button"
           disabled={pending}
           onClick={onCancel}
-          className="min-h-12 rounded-xl border border-accent px-5 py-3 font-semibold text-accent disabled:opacity-55"
+          className="min-h-12 rounded-xl border border-accent/45 px-5 py-3 font-semibold text-accent disabled:opacity-55"
         >
           Hủy
         </button>

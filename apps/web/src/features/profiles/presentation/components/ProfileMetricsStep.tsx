@@ -27,7 +27,7 @@ function MemberBanner({
   age: number | null;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border/45 bg-accent-soft px-4 py-3">
+    <div className="flex items-center gap-3 rounded-2xl border border-border bg-accent-soft px-4 py-3">
       <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-surface" aria-hidden="true">
         <ProfileAgeAvatar displayName={displayName} birthYear={birthYear} size={40} />
       </span>

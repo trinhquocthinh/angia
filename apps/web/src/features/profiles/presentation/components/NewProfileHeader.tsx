@@ -18,11 +18,11 @@ export function NewProfileHeader({ titleId, step, familyName, showStepper, pendi
       ? `Thêm thông tin người thân vào sổ ${familyName ? `của ${familyName}` : 'sức khỏe gia đình'}`
       : 'Tất cả các ô bên dưới đều tùy chọn';
   return (
-    <header className="shrink-0 border-b border-border/35 bg-surface px-6 pt-5 pb-4 max-md:px-5 max-md:pt-4 max-md:pb-3.5">
+    <header className="shrink-0 border-b border-border bg-surface px-6 pt-5 pb-4 max-md:px-5 max-md:pt-4 max-md:pb-3.5">
       <div className="mb-3 flex items-center justify-between gap-3">
         <span
           aria-hidden="true"
-          className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[15px] border border-border/40 bg-accent-soft"
+          className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[15px] border border-border bg-accent-soft"
         >
           <img src="/images/profiles/profile-add.svg" alt="" width={24} height={24} />
         </span>

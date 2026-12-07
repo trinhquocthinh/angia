@@ -27,7 +27,7 @@ function TimelineRevisitDetails({
               <Link
                 to="/profiles/$profileId/prescriptions/$prescriptionId"
                 params={{ profileId, prescriptionId }}
-                className="inline-flex min-h-11 items-center rounded-xl border border-border/45 bg-bg px-3.5 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft"
+                className="inline-flex min-h-11 items-center rounded-xl border border-border bg-bg px-3.5 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft"
               >
                 Xem đơn thuốc {index + 1}
               </Link>

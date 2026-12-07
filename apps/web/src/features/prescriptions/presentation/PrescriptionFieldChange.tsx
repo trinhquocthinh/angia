@@ -12,7 +12,7 @@ export function PrescriptionFieldChange({ change }: { change: Change }) {
       </h5>
       <div className="mt-2 grid min-w-0 gap-3 md:grid-cols-2">
         {(['before', 'after'] as const).map((side) => (
-          <div key={side} className="min-w-0 rounded-2xl border border-border/35 bg-bg p-3.5 break-words">
+          <div key={side} className="min-w-0 rounded-2xl border border-border bg-bg p-3.5 break-words">
             <p className="mb-1.5 text-caption font-semibold text-text-secondary">
               {side === 'before' ? 'Trước' : 'Sau'}
             </p>

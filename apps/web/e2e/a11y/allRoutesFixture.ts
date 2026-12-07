@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { todayRoute } from '../todayRoute.js';
 import { todayState } from '../todayState.js';
 import { selfPainData } from '../selfPainData.js';
 import { selfPainRoute } from '../selfPainRoute.js';
@@ -30,6 +31,8 @@ export async function allRoutesFixture(page: Page, access: RouteAccess) {
   await page.route('**/api/**', async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname;
+    if (path === '/api/family/dose-week' || path === '/api/me/profile/dose-week')
+      return todayRoute(route, today);
     if (path === '/api/me')
       return route.fulfill({
         status: access === 'public' ? 401 : 200,

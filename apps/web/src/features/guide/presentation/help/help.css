@@ -4,7 +4,7 @@
   flex-direction: column;
   gap: 28px;
   width: 100%;
-  max-width: 1440px;
+  max-width: var(--app-max-width);
   margin-inline: auto;
   padding-bottom: 24px;
   color: var(--color-text-primary);
@@ -133,7 +133,7 @@
   color: var(--color-text-primary);
 }
 .help-role-tab-active {
-  border-color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
   background: var(--color-accent-soft);
   color: var(--color-accent);
 }
@@ -174,10 +174,10 @@
 }
 .help-boundary-note {
   padding: 20px 24px;
-  border-left: 4px solid var(--color-accent);
+  border-left: 4px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 :root[data-theme='dark'] .help-boundary-note {
-  border-left: 4px solid var(--color-accent);
+  border-left: 4px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 .help-boundary-title {
   font-size: var(--font-heading-2);

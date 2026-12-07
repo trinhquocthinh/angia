@@ -1,7 +1,7 @@
 import type { useAdminAuditEvents } from '../../application/useAdminAuditEvents';
 
 const BTN =
-  'min-h-11 rounded-2xl border border-border/45 bg-bg px-4 py-2 text-body text-text-primary transition-colors enabled:hover:bg-accent-soft disabled:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'min-h-11 rounded-2xl border border-border bg-bg px-4 py-2 text-body text-text-primary transition-colors enabled:hover:bg-accent-soft disabled:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 export function AdminAuditFooter({ events }: { events: ReturnType<typeof useAdminAuditEvents>['events'] }) {
   const busy = events.isFetching || events.isFetchingNextPage;

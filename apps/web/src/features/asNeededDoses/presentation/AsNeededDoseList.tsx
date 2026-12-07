@@ -10,7 +10,7 @@ export function AsNeededDoseList({ doses, pending, onRemove }: Props) {
       {doses.map((dose) => (
         <li
           key={dose.id}
-          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/35 bg-bg p-3.5"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-bg p-3.5"
         >
           <div className="min-w-0 text-caption">
             <p className="font-semibold text-text-primary tabular-nums">{formatDoseTime(dose.givenAt)}</p>

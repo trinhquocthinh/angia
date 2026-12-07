@@ -20,14 +20,29 @@ export async function todayRoute(route: Route, state: TodayState) {
   if (path === '/api/source-documents') return route.fulfill({ json: { items: [], nextCursor: null } });
   if (path === '/api/me/consent') return route.fulfill({ json: { profile: null } });
   if (path.endsWith('/dose-confirmation')) return todayMutation(route, state);
-  if (path.endsWith('/reminders')) {
+  if (path === '/api/family/dose-week' || path === '/api/me/profile/dose-week') {
     state.reads.push(path);
     if (state.readError)
       return route.fulfill({
         status: 503,
         json: { error: { code: 'ERR_INTERNAL', message: 'Không thể tải.' } },
       });
-    return route.fulfill({ json: path.includes(state.profiles[1]!.id) ? [] : state.rows });
+    if (state.session.role === 'member' && state.consentStatus === 'withdrawn')
+      return route.fulfill({
+        status: 409,
+        json: { error: { code: 'ERR_CONSENT_REQUIRED', message: 'Cần đồng thuận.' } },
+      });
+    const week = {
+      ...state.week,
+      days: state.week.days.map((day) => ({
+        ...day,
+        profiles:
+          path === '/api/family/dose-week'
+            ? day.profiles
+            : day.profiles.filter((profile) => profile.profileId === state.session.account.healthProfileId),
+      })),
+    };
+    return route.fulfill({ json: week });
   }
   return route.fulfill({
     status: 404,

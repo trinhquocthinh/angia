@@ -25,7 +25,7 @@ export function AiRoutingFormActions({
         <button
           type="button"
           onClick={onReload}
-          className="min-h-12 rounded-xl border border-accent bg-surface px-3 py-2 text-button-secondary font-semibold text-accent cursor-pointer"
+          className="min-h-12 rounded-xl border border-accent/45 bg-surface px-3 py-2 text-button-secondary font-semibold text-accent cursor-pointer"
         >
           Bỏ bản sửa và tải cấu hình mới
         </button>

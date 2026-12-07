@@ -69,7 +69,7 @@ function LinkedAccountField(props: ProfileFormFieldsProps) {
           name="linkedAccountId"
           value={props.linkedAccountId}
           onChange={(event) => props.onLinkedAccountChange(event.currentTarget.value)}
-          className="block min-h-[50px] w-full appearance-none rounded-[14px] border-[1.5px] border-border/75 bg-bg pr-10 pl-4 text-body text-text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
+          className="block min-h-[50px] w-full appearance-none rounded-[14px] border-[1.5px] border-border bg-bg pr-10 pl-4 text-body text-text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
           disabled={props.accountsLoading || props.accountsError}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? 'account-error' : undefined}

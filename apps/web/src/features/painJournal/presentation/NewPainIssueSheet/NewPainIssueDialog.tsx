@@ -24,7 +24,7 @@ function DialogHeader({
   return (
     <header
       data-new-pain-issue
-      className="flex shrink-0 items-center justify-between gap-3 border-b border-border/35 px-5 py-4"
+      className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-4"
     >
       <h2
         ref={heading}
@@ -38,7 +38,7 @@ function DialogHeader({
         type="button"
         disabled={pending}
         onClick={onClose}
-        className="inline-flex min-h-11 cursor-pointer items-center rounded-2xl border border-border/45 bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent disabled:opacity-50"
+        className="inline-flex min-h-11 cursor-pointer items-center rounded-2xl border border-border bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent disabled:opacity-50"
       >
         Đóng
       </button>

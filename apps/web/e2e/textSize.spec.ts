@@ -34,13 +34,13 @@ for (const theme of ['light', 'dark']) {
       await page.locator('.profile-topbar').getByRole('combobox', { name: 'Tìm hồ sơ thành viên' }).click();
       await page
         .getByRole('region', { name: 'Bảng đi nhanh và tìm kiếm' })
-        .getByRole('link', { name: /Liều hôm nay/ })
+        .getByRole('link', { name: /Liều trong tuần/ })
         .click();
     } else {
       const nav = page.getByRole('navigation', { name: 'Điều hướng chính' }).filter({ visible: true });
-      await nav.getByRole('link', { name: 'Hôm nay', exact: true }).click();
+      await nav.getByRole('link', { name: 'Liều tuần', exact: true }).click();
     }
-    await expect(page.getByRole('heading', { name: 'Liều hôm nay', exact: true })).toHaveCSS(
+    await expect(page.getByRole('heading', { name: 'Liều trong tuần', exact: true })).toHaveCSS(
       'font-size',
       '30px',
     );

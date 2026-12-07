@@ -25,8 +25,8 @@ export function TimelineFilterBar({ value, counts, onChange }: Props) {
             onClick={() => onChange(item.id)}
             className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-caption font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
               active
-                ? 'border-accent bg-accent text-on-accent shadow-stitch-sm'
-                : 'border-border/45 bg-surface text-text-secondary hover:border-accent/40 hover:text-accent'
+                ? 'border-accent/45 bg-accent text-on-accent shadow-stitch-sm'
+                : 'border-border bg-surface text-text-secondary hover:border-accent/45 hover:text-accent'
             }`}
           >
             <span>{item.label}</span>

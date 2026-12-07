@@ -13,7 +13,7 @@ type Props = {
 };
 
 const CARD =
-  'flex flex-col rounded-2xl border-2 border-border/35 bg-bg px-4 py-1.5 transition-colors has-[:checked]:border-accent has-[:checked]:bg-accent-soft';
+  'flex flex-col rounded-2xl border-2 border-border bg-bg px-4 py-1.5 transition-colors has-[:checked]:border-accent/45 has-[:checked]:bg-accent-soft';
 const RADIO = 'flex min-h-btn cursor-pointer items-center gap-3 text-caption font-semibold text-text-primary';
 
 // Gửi tự động nhận diện (BR-041 cần tick xác nhận) hoặc tự nhập; hàng chờ đủ thì khóa gửi AI (BR-043).
@@ -23,7 +23,7 @@ export function RedactionChoices(props: Props) {
     <>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-body font-semibold text-text-primary">Sau khi tải lên</legend>
-        <div className={`${CARD} ${aiBlockedReason ? '' : 'hover:border-accent'}`}>
+        <div className={`${CARD} ${aiBlockedReason ? '' : 'hover:border-accent/45'}`}>
           <label className={`${RADIO} ${aiBlockedReason ? 'opacity-55' : ''}`}>
             <input
               type="radio"
@@ -43,7 +43,7 @@ export function RedactionChoices(props: Props) {
             </div>
           )}
         </div>
-        <div className={`${CARD} hover:border-accent`}>
+        <div className={`${CARD} hover:border-accent/45`}>
           <label className={RADIO}>
             <input
               type="radio"
@@ -58,7 +58,7 @@ export function RedactionChoices(props: Props) {
         </div>
       </fieldset>
       <label
-        className={`flex items-start gap-3 rounded-2xl border border-border/35 bg-bg px-4 py-3 text-caption text-text-primary ${choice === 'ai' ? 'cursor-pointer' : 'opacity-55'}`}
+        className={`flex items-start gap-3 rounded-2xl border border-border bg-bg px-4 py-3 text-caption text-text-primary ${choice === 'ai' ? 'cursor-pointer' : 'opacity-55'}`}
       >
         <input
           type="checkbox"

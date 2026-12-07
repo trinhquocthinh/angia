@@ -22,7 +22,20 @@ export function healthRouteResponse(url: URL): unknown {
       asNeededDoses: [],
       courses: [],
     };
-  if (path.endsWith('/reminders')) return today.rows;
+  if (path.endsWith('/reminders'))
+    return today.week.days.flatMap((day) =>
+      day.profiles
+        .filter((profile) => profile.profileId === today.profiles[0]!.id)
+        .flatMap((profile) =>
+          profile.slots
+            .filter((slot) => slot.reminderId !== null)
+            .map((slot) => ({
+              ...slot,
+              id: slot.reminderId,
+              date: day.date,
+            })),
+        ),
+    );
   if (path.endsWith('/dose-slots')) return seed.slots;
   if (path.endsWith('/reminder-recipients')) return seed.recipients;
   if (path.endsWith('/guardians'))

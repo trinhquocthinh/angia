@@ -3,7 +3,7 @@ import { DocumentIcon } from './DocumentIcon';
 // Chỉ đếm vùng người dùng đã vẽ: hệ thống không tự kiểm được ảnh đã hết thông tin định danh hay chưa.
 export function RedactionConfirmHeading({ maskCount }: { maskCount: number }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-border/30 pb-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
         <span className="doc-clay-tile text-accent">
           <DocumentIcon name="shield" size={22} />

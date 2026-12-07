@@ -5,15 +5,17 @@
   color: var(--color-text-secondary);
 }
 .account-export-card-ready {
-  border: 2px solid color-mix(in srgb, var(--color-secondary) 40%, transparent);
+  border: 2px solid color-mix(in srgb, var(--color-secondary) 45%, transparent);
 }
 .account-export-card-rate-limited {
   background: color-mix(in srgb, var(--color-warning-soft) 45%, var(--color-surface));
-  border: 1px solid color-mix(in srgb, var(--color-warning) 28%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-warning) 28%, var(--color-surface)) 45%, transparent);
 }
 .account-export-card-failed {
   background: color-mix(in srgb, var(--color-danger-soft) 45%, var(--color-surface));
-  border: 1px solid color-mix(in srgb, var(--color-danger) 28%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-danger) 28%, var(--color-surface)) 45%, transparent);
 }
 .account-export-selector {
   display: flex;
@@ -47,7 +49,8 @@
   padding: 12px 14px;
   border-radius: 14px;
   background: var(--color-accent-soft);
-  border: 1px solid color-mix(in srgb, var(--color-secondary) 22%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-secondary) 22%, var(--color-surface)) 45%, transparent);
   color: var(--color-text-primary);
   font-size: var(--font-caption);
   line-height: var(--line-caption);
@@ -59,7 +62,8 @@
   padding: 14px 16px;
   border-radius: 16px;
   background: color-mix(in srgb, var(--color-secondary-container) 45%, var(--color-surface));
-  border: 1px solid color-mix(in srgb, var(--color-secondary) 32%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-secondary) 32%, var(--color-surface)) 45%, transparent);
 }
 .account-export-ready-title {
   margin: 0;
@@ -95,12 +99,14 @@
 }
 .account-export-warning-box {
   background: var(--color-warning-soft);
-  border: 1px solid color-mix(in srgb, var(--color-warning) 28%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-warning) 28%, var(--color-surface)) 45%, transparent);
   color: var(--color-warning);
 }
 .account-export-error-box {
   background: var(--color-danger-soft);
-  border: 1px solid color-mix(in srgb, var(--color-danger) 28%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-danger) 28%, var(--color-surface)) 45%, transparent);
   color: var(--color-danger);
 }
 .account-export-warning-box .account-mask-icon,

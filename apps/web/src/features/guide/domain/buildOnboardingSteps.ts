@@ -54,7 +54,7 @@ export function buildOnboardingSteps(input: OnboardingChecklistInput): Onboardin
       id: 'first-prescription',
       order: 4,
       title: 'Tạo đơn thuốc đầu tiên',
-      description: 'Chụp ảnh đơn thuốc hoặc nhập tay để bật mục Liều hôm nay và nhắc uống thuốc.',
+      description: 'Chụp ảnh đơn thuốc hoặc nhập tay để bật mục Liều trong tuần và nhắc uống thuốc.',
       done: input.hasMedicationData,
     },
   ];

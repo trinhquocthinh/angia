@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
+import { createTodayWeek } from '../todayWeek.js';
 import { todayState } from '../todayState.js';
 import { assertTodayPreview } from './assertTodayPreview.js';
 
@@ -18,7 +19,7 @@ const responses: Record<string, unknown> = {
     showsVitals: false,
     consentStatus: 'confirmed',
   },
-  '/api/me/profile/reminders': state.rows.map((row) => ({ ...row, date })),
+  '/api/me/profile/dose-week': createTodayWeek([state.profiles[0]!], date),
   '/api/health-profiles': state.profiles,
   '/api/source-documents': { items: [], nextCursor: null },
   '/api/me/consent': { profile: null },

@@ -19,7 +19,7 @@ export function AdminAuditFilters({ onApply }: { onApply: (query: AdminAuditQuer
     <form
       noValidate
       aria-label="Lọc nhật ký"
-      className="flex min-w-0 flex-col gap-3.5 rounded-2xl border border-border/35 bg-bg/70 p-4"
+      className="flex min-w-0 flex-col gap-3.5 rounded-2xl border border-border bg-bg/70 p-4"
       onSubmit={(event) => {
         event.preventDefault();
         const result = mapAdminAuditFilters(draft);
@@ -38,7 +38,7 @@ export function AdminAuditFilters({ onApply }: { onApply: (query: AdminAuditQuer
           </button>
           <button
             type="button"
-            className="min-h-11 rounded-2xl border border-border/45 bg-surface px-4 py-2 text-body text-text-primary transition-colors hover:bg-accent-soft disabled:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="min-h-11 rounded-2xl border border-border bg-surface px-4 py-2 text-body text-text-primary transition-colors hover:bg-accent-soft disabled:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             onClick={clear}
           >
             Xoá lọc

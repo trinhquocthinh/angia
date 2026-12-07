@@ -9,7 +9,7 @@ export function UploadManualLink({ profileId }: { profileId: string | null }) {
           to="/profiles/$profileId/manual"
           params={{ profileId }}
           search={{ type: 'prescription' }}
-          className="inline-flex min-h-11 items-center rounded-xl border border-accent px-4 font-semibold text-accent hover:bg-accent-soft focus-visible:outline-3 focus-visible:outline-focus"
+          className="inline-flex min-h-11 items-center rounded-xl border border-accent/45 px-4 font-semibold text-accent hover:bg-accent-soft focus-visible:outline-3 focus-visible:outline-focus"
         >
           Nhập tay đơn thuốc
         </Link>

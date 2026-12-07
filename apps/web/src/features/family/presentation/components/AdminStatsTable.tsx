@@ -3,7 +3,7 @@ import { formatAdminVietnamTime } from '../../application/formatAdminVietnamTime
 export function AdminStatsTable({ weeks }: { weeks: AdminStatsWeek[] }) {
   return (
     <div
-      className="min-w-0 overflow-x-auto rounded-2xl border border-border/45"
+      className="min-w-0 overflow-x-auto rounded-2xl border border-border"
       role="region"
       aria-label="Bảng thống kê 12 tuần"
       tabIndex={0}
@@ -23,7 +23,7 @@ export function AdminStatsTable({ weeks }: { weeks: AdminStatsWeek[] }) {
         </thead>
         <tbody>
           {weeks.map((week) => (
-            <tr key={week.weekStart} className="border-t border-border/30 text-text-primary">
+            <tr key={week.weekStart} className="border-t border-border text-text-primary">
               <th scope="row" className="px-3 py-3 font-normal whitespace-nowrap">
                 {formatAdminVietnamTime(week.weekStart)}
               </th>

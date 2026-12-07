@@ -1,7 +1,7 @@
 import { AdminClayIcon } from './AdminClayIcon';
 import { AdminIcon } from './AdminIcon';
 
-const TILE = 'flex flex-col gap-1.5 rounded-2xl border border-on-accent/20 bg-on-accent/10 p-4';
+const TILE = 'flex flex-col gap-1.5 rounded-2xl border border-on-accent/45 bg-on-accent/10 p-4';
 const TITLE = 'flex items-center gap-1.5 text-caption font-semibold text-on-accent';
 
 // BR-003, BR-007: chỉ nêu quy tắc đang được hệ thống cưỡng chế.

@@ -8,10 +8,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  max-width: 1440px;
+  max-width: var(--app-max-width);
   margin: 0 auto;
   padding: 10px 18px;
-  border: 0.5px solid var(--color-surface-variant);
+  border: 0.5px solid color-mix(in srgb, var(--color-surface-variant) 45%, transparent);
   border-radius: 22px;
   background: var(--color-surface);
   box-shadow: 0 4px 18px color-mix(in srgb, var(--color-accent) 6%, transparent);
@@ -132,7 +132,7 @@
 
 .profile-topbar .notification-link:hover {
   background: var(--color-accent-soft);
-  border-color: var(--color-surface-variant);
+  border-color: color-mix(in srgb, var(--color-surface-variant) 45%, transparent);
 }
 
 .profile-topbar-divider {
@@ -160,12 +160,12 @@
 
 .profile-topbar .account-menu-trigger:hover {
   background: var(--color-accent-soft);
-  border-color: var(--color-surface-variant);
+  border-color: color-mix(in srgb, var(--color-surface-variant) 45%, transparent);
 }
 
 .profile-topbar .account-menu-trigger[aria-expanded='true'] {
   background: var(--color-accent-soft);
-  border-color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
 .profile-topbar .account-menu-trigger-avatar,

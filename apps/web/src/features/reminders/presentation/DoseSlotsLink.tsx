@@ -6,7 +6,7 @@ export function DoseSlotsLink({ profileId }: { profileId: string }) {
     <Link
       to="/profiles/$profileId/reminders"
       params={{ profileId }}
-      className="inline-flex min-h-btn items-center rounded-2xl border border-border/45 bg-surface px-4 text-button-secondary font-semibold text-text-primary shadow-stitch-sm transition-colors hover:bg-accent-soft hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className="inline-flex min-h-btn items-center rounded-2xl border border-border bg-surface px-4 text-button-secondary font-semibold text-text-primary shadow-stitch-sm transition-colors hover:bg-accent-soft hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       Nhắc thuốc
     </Link>

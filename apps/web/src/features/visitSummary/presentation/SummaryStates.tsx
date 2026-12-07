@@ -7,7 +7,7 @@ export function SummaryStates({ loading, error, retry }: Props) {
       <div
         role="status"
         aria-label="Đang tạo bản tóm tắt"
-        className="flex justify-center rounded-3xl border border-border/35 bg-surface-container/60 p-4 sm:p-6"
+        className="flex justify-center rounded-3xl border border-border bg-surface-container/60 p-4 sm:p-6"
       >
         <div className="aspect-[210/297] w-full max-w-[794px] animate-pulse rounded-xl bg-surface shadow-stitch-sm motion-reduce:animate-none" />
       </div>
@@ -16,7 +16,7 @@ export function SummaryStates({ loading, error, retry }: Props) {
     return (
       <div
         role="alert"
-        className="profile-bento-card flex flex-col items-start gap-3 border border-danger/20 bg-danger-soft p-6 text-caption text-text-primary"
+        className="profile-bento-card flex flex-col items-start gap-3 border border-danger/45 bg-danger-soft p-6 text-caption text-text-primary"
       >
         <p className="text-body font-medium">Không tải được bản tóm tắt.</p>
         <button
@@ -29,7 +29,7 @@ export function SummaryStates({ loading, error, retry }: Props) {
       </div>
     );
   return (
-    <div className="profile-bento-card border border-dashed border-border/60 px-6 py-12 text-center">
+    <div className="profile-bento-card border border-dashed border-border px-6 py-12 text-center">
       <p className="text-body font-semibold text-text-primary">Chưa đủ dữ liệu để kết xuất tóm tắt.</p>
       <p className="mt-1.5 text-caption text-text-secondary">
         Khoảng này chưa có thuốc, số đo, xét nghiệm, giai đoạn dùng thuốc hay ghi nhận đau nhức.

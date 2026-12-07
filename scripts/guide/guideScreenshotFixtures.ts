@@ -8,6 +8,7 @@ import {
   SAMPLE_PROFILES,
   SAMPLE_SELF_COURSES,
 } from './guideScreenshotData.js';
+import { buildDoseWeek } from './buildDoseWeek.js';
 import { GUIDE_SAMPLE_PROFILE_IDS } from './screenshotTargets.js';
 
 function todayIsoInVietnam(): string {
@@ -35,6 +36,9 @@ function handleSelfRoutes(route: Route, path: string, today: string) {
   }
   if (path === '/api/me/profile/reminders') {
     return route.fulfill({ json: buildReminders(today, GUIDE_SAMPLE_PROFILE_IDS.mother) });
+  }
+  if (path === '/api/me/profile/dose-week') {
+    return route.fulfill({ json: buildDoseWeek(today, [GUIDE_SAMPLE_PROFILE_IDS.mother]) });
   }
   if (path === '/api/me/profile/medications/current') {
     return route.fulfill({ json: { today, courses: SAMPLE_SELF_COURSES } });
@@ -132,6 +136,7 @@ export async function attachGuideScreenshotFixtures(page: Page, role: TourRole):
       });
     }
     if (path === '/api/health-profiles') return route.fulfill({ json: SAMPLE_PROFILES });
+    if (path === '/api/family/dose-week') return route.fulfill({ json: buildDoseWeek(today) });
     const reminderMatch = /^\/api\/health-profiles\/([^/]+)\/reminders$/.exec(path);
     if (reminderMatch) return route.fulfill({ json: buildReminders(today, reminderMatch[1]!) });
     return (

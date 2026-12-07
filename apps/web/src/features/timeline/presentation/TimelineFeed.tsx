@@ -65,7 +65,7 @@ export function TimelineFeed({
     return (
       <div
         role="status"
-        className="profile-bento-card flex flex-col items-center gap-3 border border-dashed border-border/60 px-6 py-10 text-center"
+        className="profile-bento-card flex flex-col items-center gap-3 border border-dashed border-border px-6 py-10 text-center"
       >
         <ProfileSectionIcon name="history" size={52} />
         <p className="text-body font-medium text-text-secondary">Chưa có sự kiện sức khỏe đã ghi nhận.</p>

@@ -43,7 +43,7 @@ export function ScanQuotaGrantFields({
           value={draft.reason}
           maxLength={500}
           onChange={(event) => onChange({ ...draft, reason: event.target.value })}
-          className="min-h-11 w-full min-w-0 rounded-2xl border border-border/45 bg-bg px-3.5 py-2 text-body font-normal text-text-primary transition-colors focus:bg-surface"
+          className="min-h-11 w-full min-w-0 rounded-2xl border border-border bg-bg px-3.5 py-2 text-body font-normal text-text-primary transition-colors focus:bg-surface"
         />
       </label>
     </fieldset>

@@ -4,7 +4,7 @@
   gap: 8px;
   padding: 16px;
   border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  border: 1px solid var(--color-border);
   background: var(--color-accent-soft);
 }
 .member-reset-code-row {
@@ -36,7 +36,8 @@
   padding: 8px 14px;
   flex-shrink: 0;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-accent) 40%, var(--color-surface)) 45%, transparent);
   background: var(--color-accent-soft);
   color: var(--color-accent);
   font: inherit;

@@ -1,11 +1,11 @@
 import type { useQuickPainEntrySheet } from './useQuickPainEntrySheet';
 export function QuickPainEntryFooter({ state }: { state: ReturnType<typeof useQuickPainEntrySheet> }) {
   return (
-    <footer className="shrink-0 border-t border-border/35 bg-surface pt-4">
+    <footer className="shrink-0 border-t border-border bg-surface pt-4">
       {state.existingIssueId ? (
         <button
           type="button"
-          className="min-h-btn w-full cursor-pointer rounded-2xl border border-border/45 bg-bg px-5 text-button-secondary font-semibold text-accent transition-colors hover:bg-accent-soft"
+          className="min-h-btn w-full cursor-pointer rounded-2xl border border-border bg-bg px-5 text-button-secondary font-semibold text-accent transition-colors hover:bg-accent-soft"
           disabled={state.pending}
           onClick={state.continueExisting}
         >

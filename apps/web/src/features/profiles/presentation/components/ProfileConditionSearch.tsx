@@ -20,7 +20,7 @@ const painApi = createPainJournalApi();
 
 function ConditionMatchLink({ match, profileId }: { match: ProfileConditionMatch; profileId: string }) {
   const className =
-    'flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-border/45 bg-bg px-4 py-2.5 transition-colors hover:border-accent hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+    'flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-border bg-bg px-4 py-2.5 transition-colors hover:border-accent/45 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
   const body = (
     <>
       <span className="min-w-0 flex-1">
@@ -112,7 +112,7 @@ function RecentDiagnosisChips({
           key={label}
           type="button"
           onClick={() => onSelect(label)}
-          className="inline-flex min-h-9 cursor-pointer items-center rounded-full border border-border/50 bg-accent-soft/75 px-3 py-1 text-caption font-semibold text-accent transition-colors hover:bg-accent hover:text-on-accent"
+          className="inline-flex min-h-9 cursor-pointer items-center rounded-full border border-border bg-accent-soft/75 px-3 py-1 text-caption font-semibold text-accent transition-colors hover:bg-accent hover:text-on-accent"
         >
           {label}
         </button>
@@ -133,7 +133,7 @@ function ConditionSearchInput({ value, onChange }: { value: string; onChange: (n
         onChange={(event) => onChange(event.target.value)}
         aria-label="Tìm bệnh, chẩn đoán, tên thuốc hoặc vùng đau trong hồ sơ"
         placeholder="Nhập tên bệnh, chẩn đoán, thuốc hoặc vùng đau…"
-        className="min-h-12 w-full rounded-2xl border border-border/55 bg-bg py-2.5 pr-11 pl-10 text-body text-text-primary placeholder:text-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="min-h-12 w-full rounded-2xl border border-border bg-bg py-2.5 pr-11 pl-10 text-body text-text-primary placeholder:text-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       />
       {value && (
         <button

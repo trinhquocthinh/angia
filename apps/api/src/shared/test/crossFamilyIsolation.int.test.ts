@@ -3,7 +3,7 @@ import { createHealthDataProbes } from './createHealthDataProbes.js';
 import { seedPainJournal } from './seedPainJournal.js';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { HealthProfile } from '@angia/contracts';
+import type { DoseWeek, HealthProfile } from '@angia/contracts';
 import { expectCrossFamilyDenied } from './expectCrossFamilyDenied.js';
 import { MEMBER_BLOCKED_SESSION_ROUTES, type RouteOfKind } from './healthDataRoutes.js';
 import type { SeededSession } from './seedAuthFixtures.js';
@@ -82,6 +82,7 @@ describe('NFR-4: mọi route dữ liệu sức khỏe chặn truy cập chéo gi
     for (const name of ['A', 'B', 'C', 'D'])
       await t.call(main, 'POST', profiles, { birthYear: 1950, displayName: name });
     const listPaths: Record<RouteOfKind<'list'>, string> = {
+      'GET /api/family/dose-week': '/api/family/dose-week?from=2026-10-19',
       'GET /api/health-profiles': profiles,
       'GET /api/health-profiles/linkable-accounts': `${profiles}/linkable-accounts`,
       'GET /api/source-documents': `${documents}?status=pending_review`,
@@ -89,7 +90,8 @@ describe('NFR-4: mọi route dữ liệu sức khỏe chặn truy cập chéo gi
     type Item = { id: string; familyId?: string };
     // Danh sách chứng từ trả trang { items, nextCursor } (F09a), các danh sách khác trả mảng.
     const list = async (user: SeededSession, path: string) => {
-      const body = (await (await t.call(user, 'GET', path)).json()) as Item[] | { items: Item[] };
+      const body = (await (await t.call(user, 'GET', path)).json()) as Item[] | { items: Item[] } | DoseWeek;
+      if ('days' in body) return body.days.flatMap((day) => day.profiles.map((p) => ({ id: p.profileId })));
       return Array.isArray(body) ? body : body.items;
     };
     const own = (await list(victim.main, profiles)) as HealthProfile[];
@@ -100,6 +102,9 @@ describe('NFR-4: mọi route dữ liệu sức khỏe chặn truy cập chéo gi
     expect(await list(victim.main, listPaths['GET /api/source-documents'])).toEqual([
       expect.objectContaining({ id: victim.documentId }),
     ]);
+    expect(await list(victim.main, listPaths['GET /api/family/dose-week'])).toContainEqual({
+      id: victim.profile.id,
+    });
     const victimIds = [victim.profile.id, victim.documentId, victim.main.accountId, ...own.map((p) => p.id)];
     for (const path of Object.values(listPaths)) {
       const ids = (await list(main, path)).map((item) => item.id);

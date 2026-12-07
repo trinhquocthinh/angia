@@ -8,7 +8,7 @@ export function UploadStepper({ current }: { current: 1 | 2 | 3 }) {
   return (
     <ol
       aria-label="Các bước thêm giấy tờ"
-      className="angia-modal-reveal grid grid-cols-3 gap-1.5 rounded-2xl border border-border/35 bg-surface-container p-1.5"
+      className="angia-modal-reveal grid grid-cols-3 gap-1.5 rounded-2xl border border-border bg-surface-container p-1.5"
       style={revealStyle(4)}
     >
       {STEPS.map((label, index) => {

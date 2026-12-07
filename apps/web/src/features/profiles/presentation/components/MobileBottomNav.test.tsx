@@ -24,7 +24,7 @@ vi.mock('@tanstack/react-router', () => ({
 it('E30-S1-T1: main có bốn mục kèm nút dấu cộng thêm đơn thuốc ở chính giữa', () => {
   const html = renderToStaticMarkup(<MobileBottomNav pendingCount={7} />);
   expect(html.match(/<a /g)).toHaveLength(5);
-  for (const label of ['Hôm nay', 'Hồ sơ', 'Chờ duyệt', 'Nhà']) expect(html).toContain(label);
+  for (const label of ['Liều tuần', 'Hồ sơ', 'Chờ duyệt', 'Nhà']) expect(html).toContain(label);
   expect(html).toContain('href="/?view=profiles"');
   expect(html).toContain('href="/upload"');
   expect(html).toContain('aria-label="Thêm đơn thuốc"');
@@ -48,7 +48,7 @@ it('E30-S1-T1: thành viên có đúng ba mục và không lộ hàng chờ hay 
 });
 
 it.each([
-  ['/', undefined, 'Hôm nay'],
+  ['/', undefined, 'Liều tuần'],
   ['/', 'profiles', 'Hồ sơ'],
   ['/profiles/person/medications', undefined, 'Hồ sơ'],
   ['/upload', undefined, 'Thêm đơn thuốc'],
@@ -63,11 +63,11 @@ it.each([
   expect(html.match(/<a[^>]*aria-current="page"[^>]*>[\s\S]*?<\/a>/)?.[0]).toContain(label);
 });
 
-it('ẩn mục Hôm nay khi chưa có đơn thuốc, vẫn có nút thêm đơn và icon 3D đất sét đồng bộ', () => {
+it('ẩn mục Liều tuần khi chưa có đơn thuốc, vẫn có nút thêm đơn và icon 3D đất sét đồng bộ', () => {
   location.pathname = '/';
   location.search = {};
   const html = renderToStaticMarkup(<MobileBottomNav showToday={false} />);
-  expect(html).not.toContain('Hôm nay');
+  expect(html).not.toContain('Liều tuần');
   expect(html.match(/<a /g)).toHaveLength(4);
   expect(html).toContain('href="/upload"');
   expect(html).toContain('/icons/mobile-nav-profiles-3d.png');

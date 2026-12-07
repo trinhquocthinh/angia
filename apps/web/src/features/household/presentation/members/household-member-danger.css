@@ -27,7 +27,11 @@
   color: var(--color-text-secondary);
 }
 .household-member-danger-trigger {
-  border-color: color-mix(in srgb, var(--color-danger) 35%, var(--color-surface));
+  border-color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--color-danger) 35%, var(--color-surface)) 45%,
+    transparent
+  );
   color: var(--color-danger);
   background: var(--color-surface);
 }

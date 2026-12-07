@@ -14,7 +14,7 @@ export function ConsentFields({ mode, draft, profileName, onChange }: Props) {
   if (mode === 'invitation') return null;
   return (
     <section
-      className="rounded-[18px] border-[1.5px] border-border/45 bg-accent-soft p-4"
+      className="rounded-[18px] border-[1.5px] border-border bg-accent-soft p-4"
       aria-labelledby={`${id}-title`}
     >
       <h2 id={`${id}-title`} className="sr-only">

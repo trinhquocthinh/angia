@@ -4,7 +4,7 @@
 .review-page {
   display: flex;
   width: 100%;
-  max-width: 1440px;
+  max-width: var(--app-max-width);
   min-width: 0;
   margin: 0 auto;
   flex-direction: column;
@@ -12,7 +12,7 @@
 }
 
 .review-page-detail {
-  max-width: 1440px;
+  max-width: var(--app-max-width);
 }
 
 .review-page-heading {
@@ -66,7 +66,7 @@
 .review-page .review-image-panel,
 .review-form-column form > section,
 .review-form-column > div > section {
-  border: 1px solid color-mix(in srgb, var(--color-border) 38%, transparent);
+  border: 1px solid var(--color-border);
   border-radius: 1.5rem;
   background: var(--color-surface);
   box-shadow:
@@ -83,7 +83,7 @@
 }
 
 .review-page .review-queue-header {
-  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 30%, transparent);
+  border-bottom: 1px solid var(--color-border);
   background: color-mix(in srgb, var(--color-accent-soft) 55%, var(--color-surface));
   padding: 1.125rem 1.35rem;
 }
@@ -107,7 +107,7 @@
 .review-page .review-queue-item {
   min-width: 0;
   padding: 1rem 1.125rem;
-  border: 1.5px solid color-mix(in srgb, var(--color-border) 38%, transparent);
+  border: 1.5px solid var(--color-border);
   border-radius: 1.25rem;
   background: var(--color-bg);
 }
@@ -115,14 +115,14 @@
 @media (hover: hover) and (pointer: fine) {
   .review-page .review-queue-item:hover {
     transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--color-accent) 36%, transparent);
+    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
     background: var(--color-accent-soft);
     box-shadow: 0 10px 24px color-mix(in srgb, var(--color-household-shadow) 9%, transparent);
   }
 }
 
 .review-page .review-queue-item[aria-current='page'] {
-  border-color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
   background: var(--color-accent-soft);
   box-shadow: 0 4px 16px color-mix(in srgb, var(--color-household-shadow) 9%, transparent);
 }
@@ -145,7 +145,7 @@
 
 :root[data-theme='dark'] .review-page .review-queue-item:hover,
 :root[data-theme='dark'] .review-page .review-queue-item[aria-current='page'] {
-  border-color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
   background: var(--color-accent-soft);
   box-shadow: none;
 }
@@ -184,7 +184,7 @@
 
 .review-form-column li[id^='rx-item-'],
 .review-form-column li[id^='lab-item-'] {
-  border: 1px solid color-mix(in srgb, var(--color-border) 32%, transparent);
+  border: 1px solid var(--color-border);
   background: color-mix(in srgb, var(--color-accent-soft) 72%, var(--color-surface));
   box-shadow: none;
 }

@@ -28,7 +28,7 @@
   transform: translateY(-6px) scale(0.97);
 }
 :root[data-theme='dark'] .account-menu-surface {
-  border-color: var(--color-surface-variant);
+  border-color: color-mix(in srgb, var(--color-surface-variant) 45%, transparent);
   box-shadow: none;
 }
 .account-menu-handle {

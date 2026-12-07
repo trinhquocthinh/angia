@@ -28,7 +28,7 @@ async function expectMainTourWalkthrough(page: Page, expectedStep4Url: RegExp, i
   await expect(popover).toBeVisible();
   await expect(popover.locator('.driver-popover-progress-text')).toHaveText('1 / 7');
 
-  await advanceStep(popover, '2 / 7', 'Liều hôm nay');
+  await advanceStep(popover, '2 / 7', 'Liều trong tuần');
   await expect(page).toHaveURL(/\/(?:\?tour=1)?$/);
 
   await advanceStep(popover, '3 / 7', 'Tạo hồ sơ & đồng thuận');
@@ -146,7 +146,7 @@ test('TC-863: Đồng quản lý chỉ xem lại 7 bước không nêu quyền C
   await expect(memberPopover.locator('.driver-popover-title')).toHaveText('Chào mừng đến với AN GEN');
   await expect(memberPopover.locator('.driver-popover-progress-text')).toHaveText('1 / 4');
 
-  await advanceStep(memberPopover, '2 / 4', 'Liều hôm nay');
+  await advanceStep(memberPopover, '2 / 4', 'Liều trong tuần');
   await expect(linkedPage).toHaveURL(/\/$/);
   await advanceStep(memberPopover, '3 / 4', 'Các tính năng trong Hồ sơ của tôi');
   await expect(linkedPage).toHaveURL(/\/my-profile$/);
@@ -190,7 +190,7 @@ test('TC-865: bấm Bỏ qua không hiện lại trên trình duyệt mới; nh�
   await attachOnboardingTourRoutes(freshPage, sharedState);
   await freshPage.goto('/');
   // Thành viên không có ô tìm hồ sơ trên desktop; chờ trang Hôm nay dựng xong.
-  await expect(freshPage.getByRole('heading', { name: 'Liều hôm nay', exact: true })).toBeVisible();
+  await expect(freshPage.getByRole('heading', { name: 'Liều trong tuần', exact: true })).toBeVisible();
   await expect(freshPage.locator('.angia-tour-popover')).toHaveCount(0);
   await freshContext.close();
 

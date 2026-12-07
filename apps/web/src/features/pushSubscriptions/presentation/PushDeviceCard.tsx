@@ -35,7 +35,7 @@ export function PushDeviceCard({
           </p>
         </div>
       </div>
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/45 pt-3.5">
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3.5">
         <span className="flex min-w-0 items-center gap-2 text-caption text-text-primary">
           <PushClayIcon name="push-shield" size={20} />
           <span className="truncate">

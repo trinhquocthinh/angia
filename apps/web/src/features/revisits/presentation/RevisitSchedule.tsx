@@ -28,7 +28,7 @@ export function RevisitSchedule({ profile, session }: { profile: HealthProfile; 
       {revisits.isError ? (
         <div
           role="alert"
-          className="profile-bento-card flex flex-col items-start gap-3 border border-danger/20 bg-danger-soft p-6 text-caption text-text-primary"
+          className="profile-bento-card flex flex-col items-start gap-3 border border-danger/45 bg-danger-soft p-6 text-caption text-text-primary"
         >
           <p className="text-body font-medium">Không thể tải lịch tái khám. Vui lòng thử lại.</p>
           <button

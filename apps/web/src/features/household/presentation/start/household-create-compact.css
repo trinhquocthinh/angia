@@ -5,7 +5,7 @@
 .household-create-compact {
   position: relative;
   padding: 40px;
-  border: 1px solid color-mix(in srgb, var(--color-border) 40%, transparent);
+  border: 1px solid var(--color-border);
   border-radius: 28px;
   overflow: hidden;
   isolation: isolate;
@@ -75,11 +75,11 @@
 }
 .household-create-compact .household-name-input input {
   background: color-mix(in srgb, var(--color-accent-soft) 70%, var(--color-surface));
-  border: 1px solid color-mix(in srgb, var(--color-border) 40%, transparent);
+  border: 1px solid var(--color-border);
   box-shadow: none;
 }
 .household-create-compact .household-start-role {
-  border: 1px solid color-mix(in srgb, var(--color-border) 40%, transparent);
+  border: 1px solid var(--color-border);
   border-radius: 16px;
 }
 .household-create-compact .household-role-heading b {
@@ -107,7 +107,7 @@
   }
   .household-create-block {
     padding: 24px 20px;
-    border: 1px solid color-mix(in srgb, var(--color-border) 40%, transparent);
+    border: 1px solid var(--color-border);
     border-radius: 28px;
     background: var(--color-surface);
     box-shadow: var(--shadow-card);
@@ -132,7 +132,7 @@
   }
   .household-create-compact .household-create-heading {
     padding-bottom: 20px;
-    border-bottom: 1px solid var(--color-accent-soft);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-accent-soft) 45%, transparent);
   }
   .household-create-compact .household-name-input input {
     border-radius: 12px;

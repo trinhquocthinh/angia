@@ -9,7 +9,7 @@ export function UploadAddTile({ onFiles }: { onFiles: (files: File[]) => void })
     event.target.value = '';
   };
   return (
-    <div className="flex h-full min-h-44 flex-col items-center justify-center gap-2.5 rounded-3xl border-2 border-dashed border-border bg-accent-soft/65 p-4 text-center transition-colors duration-200 hover:border-secondary hover:bg-accent-soft motion-reduce:transition-none">
+    <div className="flex h-full min-h-44 flex-col items-center justify-center gap-2.5 rounded-3xl border-2 border-dashed border-border bg-accent-soft/65 p-4 text-center transition-colors duration-200 hover:border-secondary/45 hover:bg-accent-soft motion-reduce:transition-none">
       <label className="group flex cursor-pointer flex-col items-center justify-center gap-1.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
         <input type="file" multiple accept={ACCEPT} className="sr-only" onChange={handlePick} />
         <span className="doc-clay-tile-sm mb-0.5 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 motion-reduce:transition-none">

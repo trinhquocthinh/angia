@@ -10,7 +10,7 @@ export function PainIssueGroups({ issues, onCreate, onOpen, onRecord }: Props) {
   return (
     <>
       {issues.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border/60 bg-bg px-6 py-10 text-center text-caption text-text-secondary">
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-bg px-6 py-10 text-center text-caption text-text-secondary">
           <p className="text-body font-semibold text-text-primary">Chưa ghi nhận đau nhức nào.</p>
           <p className="max-w-md">Khi có chỗ đau muốn theo dõi, chọn vị trí trên hình rồi chấm mức.</p>
         </div>
@@ -45,7 +45,7 @@ export function PainIssueGroups({ issues, onCreate, onOpen, onRecord }: Props) {
         <details
           key={tracking.length === 0 ? 'expanded' : 'collapsed'}
           open={tracking.length === 0}
-          className="rounded-2xl border border-border/35 bg-bg p-4"
+          className="rounded-2xl border border-border bg-bg p-4"
         >
           <summary className="min-h-btn flex cursor-pointer items-center justify-between text-body font-semibold text-text-primary">
             <span>Đã khỏi</span>

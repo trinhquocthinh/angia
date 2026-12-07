@@ -76,7 +76,7 @@ describe('DesktopQuickSearch', () => {
     );
     expect(html).toContain('Đi nhanh tới 4 mục chính');
     expect(html).toContain('Chọn mục hoặc gõ từ khóa để lọc');
-    expect(html).toContain('Liều hôm nay');
+    expect(html).toContain('Liều trong tuần');
     expect(html).toContain('Đang mở');
     expect(html).toContain('Hồ sơ gia đình');
     expect(html).toContain('5 hồ sơ');

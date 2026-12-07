@@ -113,7 +113,7 @@ test('TC-866: mở /help từ ProfileFooter và /account, đổi 3 vai trò, m�
     .first()
     .boundingBox();
   expect(desktopBtnBox?.height ?? 0).toBeGreaterThanOrEqual(46);
-  await expect(page.getByText('Theo dõi lịch nhắc theo buổi', { exact: true })).toBeVisible();
+  await expect(page.getByText('Theo dõi lịch thuốc cả tuần', { exact: true })).toBeVisible();
   await expectAllVisibleImagesLoaded(page);
   await page.getByRole('button', { name: 'Điện thoại', exact: true }).first().click();
   await expectAllVisibleImagesLoaded(page);
@@ -193,7 +193,7 @@ test('TC-866: khi cuộn trang /help tới từng mục, mục lục bên trái 
   const toc = page.getByRole('navigation', { name: 'Mục lục hướng dẫn', exact: true });
   await expect(toc).toBeVisible();
 
-  const todayLink = toc.getByRole('link', { name: /Liều hôm nay/ });
+  const todayLink = toc.getByRole('link', { name: /Liều trong tuần/ });
   const docsLink = toc.getByRole('link', { name: /Chụp & tải ảnh giấy tờ/ });
   const accountLink = toc.getByRole('link', { name: /Thông báo & Quyền dữ liệu/ });
   await expect(todayLink).toHaveAttribute('aria-current', 'location');

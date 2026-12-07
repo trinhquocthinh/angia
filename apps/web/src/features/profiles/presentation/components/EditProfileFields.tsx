@@ -59,7 +59,7 @@ export function EditProfileFields(props: Props) {
           onChange={(event) => props.onBirthYearChange(event.currentTarget.value)}
           aria-invalid={Boolean(props.yearError)}
           aria-describedby={props.yearError ? 'edit-year-error' : undefined}
-          className="mt-2 block min-h-12 w-full rounded-xl border-[1.5px] border-border/75 bg-bg p-3 text-body tabular-nums"
+          className="mt-2 block min-h-12 w-full rounded-xl border-[1.5px] border-border bg-bg p-3 text-body tabular-nums"
         />
         {props.yearError && (
           <p id="edit-year-error" role="alert" className="mt-2 text-body text-danger">

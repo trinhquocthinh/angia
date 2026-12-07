@@ -10,7 +10,7 @@ type Props = {
 
 const inputClass = (hasError: boolean, filled: boolean) =>
   `block min-h-[50px] w-full rounded-[14px] border-[1.5px] px-4 text-body text-text-primary tabular-nums focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus ${
-    hasError ? 'border-danger bg-surface' : filled ? 'border-border bg-surface' : 'border-border/75 bg-bg'
+    hasError ? 'border-danger/45 bg-surface' : filled ? 'border-border bg-surface' : 'border-border bg-bg'
   }`;
 
 function BirthYearField({

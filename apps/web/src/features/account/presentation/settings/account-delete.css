@@ -3,7 +3,7 @@ body:has(.account-delete-dialog[open]) {
   overflow: hidden;
 }
 .account-delete-card {
-  border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 45%, transparent);
 }
 .account-delete-title {
   color: var(--color-danger);
@@ -16,7 +16,8 @@ body:has(.account-delete-dialog[open]) {
   min-height: 48px;
   padding: 10px 20px;
   border-radius: 14px;
-  border: 2px solid color-mix(in srgb, var(--color-danger) 42%, var(--color-surface));
+  border: 2px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-danger) 42%, var(--color-surface)) 45%, transparent);
   background: var(--color-surface);
   color: var(--color-danger);
   font-size: var(--font-body);
@@ -69,7 +70,8 @@ body:has(.account-delete-dialog[open]) {
   height: 40px;
   border-radius: 12px;
   background: var(--color-danger-soft);
-  border: 1px solid color-mix(in srgb, var(--color-danger) 25%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-danger) 25%, var(--color-surface)) 45%, transparent);
   color: var(--color-danger);
 }
 .account-delete-dialog-title {

@@ -36,7 +36,7 @@ export function PainIssueDetailView(props: Props) {
       {props.notice && (
         <p
           role="status"
-          className="rounded-2xl border border-accent/25 bg-accent-soft px-4 py-3 text-body font-medium text-accent"
+          className="rounded-2xl border border-accent/45 bg-accent-soft px-4 py-3 text-body font-medium text-accent"
         >
           {props.notice}
         </p>

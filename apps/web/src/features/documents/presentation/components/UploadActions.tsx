@@ -86,7 +86,7 @@ function UploadActionIcon({ sending }: { sending: boolean }) {
     return (
       <span
         aria-hidden="true"
-        className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-on-accent/30 border-t-on-accent motion-reduce:animate-none"
+        className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-on-accent/45 border-t-on-accent motion-reduce:animate-none"
       />
     );
   }

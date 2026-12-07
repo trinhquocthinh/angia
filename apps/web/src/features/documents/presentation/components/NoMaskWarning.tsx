@@ -54,7 +54,7 @@ export function NoMaskWarning({ busy, onBack, onSendAnyway }: NoMaskWarningProps
             type="button"
             disabled={busy}
             onClick={onSendAnyway}
-            className="min-h-12 rounded-xl border border-warning-soft bg-warning-soft px-4 text-button-secondary font-semibold text-warning transition-colors duration-200 hover:bg-warning-soft disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning motion-reduce:transition-none"
+            className="min-h-12 rounded-xl border border-warning-soft/45 bg-warning-soft px-4 text-button-secondary font-semibold text-warning transition-colors duration-200 hover:bg-warning-soft disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning motion-reduce:transition-none"
           >
             Ảnh không có thông tin cá nhân — vẫn tải lên
           </button>

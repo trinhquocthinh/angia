@@ -39,7 +39,7 @@ export function AccountsPanel({
             value={search}
             onChange={(event) => onSearch(event.target.value)}
             placeholder="Tìm theo tên..."
-            className="min-h-11 w-full rounded-2xl border border-border/45 bg-bg pr-3.5 pl-10 text-body text-text-primary transition-colors placeholder:text-text-secondary focus:bg-surface"
+            className="min-h-11 w-full rounded-2xl border border-border bg-bg pr-3.5 pl-10 text-body text-text-primary transition-colors placeholder:text-text-secondary focus:bg-surface"
           />
         </label>
       </div>

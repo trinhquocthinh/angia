@@ -26,9 +26,6 @@ export function RevokeInvitationDialog({ invitation, pending, error, onClose, on
         event.preventDefault();
         if (!pending) onClose();
       }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget && !pending) onClose();
-      }}
     >
       <div className="household-invite-revoke-content" aria-busy={pending}>
         <span className="household-invite-handle" aria-hidden="true" />

@@ -31,20 +31,20 @@ const TODAY_SECTION: GuideSection = {
   id: 'buoc-1-hom-nay',
   badge: 'Mục 1 · Thường ngày',
   meta: 'Màn hình mở đầu',
-  tocTitle: 'Liều hôm nay',
+  tocTitle: 'Liều trong tuần',
   tocSubtitle: 'Xem lịch & xác nhận Đã dùng',
-  title: 'Liều hôm nay & xác nhận Đã dùng',
+  title: 'Liều trong tuần & xác nhận Đã dùng',
   description:
-    'Mở mục Hôm nay để xem lịch nhắc thuốc theo từng buổi (Sáng, Trưa, Chiều, Tối) cho Mẹ, Ba, Bà ngoại và Bé An. Khi đã uống thuốc trong ngày, bấm Đã dùng để ghi nhận cả buổi kèm người xác nhận và thời điểm uống; nếu bấm nhầm có thể chọn Hủy xác nhận ngay trong ngày.',
+    'Mở mục Liều trong tuần để xem lịch thuốc cả tuần của Mẹ, Ba, Bà ngoại và Bé An; chọn một ngày trên dải tuần để xem các buổi (Sáng, Trưa, Chiều, Tối) của ngày đó. Khi đã uống thuốc hôm nay, bấm Đã dùng để ghi nhận cả buổi kèm người xác nhận và thời điểm uống; nếu bấm nhầm có thể chọn Hủy xác nhận ngay trong ngày.',
   steps: [
     {
       id: 'today-overview',
-      title: 'Theo dõi lịch nhắc theo buổi',
+      title: 'Theo dõi lịch thuốc cả tuần',
       summary:
-        'Các buổi thuốc trong ngày được gom theo từng hồ sơ để người chăm sóc chính theo dõi nhanh trên một màn hình. Hệ thống chỉ ghi nhận thực tế sử dụng, không chấm điểm mức tuân thủ.',
+        'Mỗi ngày chỉ hiện những người có liều trong ngày đó, các buổi được gom theo từng hồ sơ để người chăm sóc chính theo dõi nhanh trên một màn hình. Hệ thống chỉ ghi nhận thực tế sử dụng, không chấm điểm mức tuân thủ.',
       screenshotSlug: 'today',
-      screenshotLabel: 'Màn hình Hôm nay · Lịch nhắc thuốc trong ngày',
-      screenshotAlt: 'Ảnh chụp màn hình Hôm nay hiển thị lịch thuốc theo buổi của gia đình',
+      screenshotLabel: 'Màn hình Liều trong tuần · Lịch thuốc cả tuần',
+      screenshotAlt: 'Ảnh chụp màn hình Liều trong tuần hiển thị lịch thuốc theo buổi của gia đình',
       tip: 'Mẹo: Người thân dùng tài khoản riêng đã liên kết hồ sơ cũng tự bấm Đã dùng hoặc Hủy xác nhận trong ngày trên máy của mình.',
     },
   ],

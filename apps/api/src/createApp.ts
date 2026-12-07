@@ -1,3 +1,4 @@
+import type { DoseWeekRepository } from '@src/features/doseWeek/application/ports.js';
 import type { GuideDependencies } from '@src/features/guide/application/ports.js';
 import type { AdminAuditDependencies } from '@src/features/adminAudit/application/ports.js';
 import type { AdminStatsDependencies } from '@src/features/adminStats/application/ports.js';
@@ -145,6 +146,7 @@ export type AppDependencies = {
   reminderRecipients: ReminderRecipientRepository;
   myReminders: MyReminderRepository;
   doseConfirmations: DoseConfirmationRepository;
+  doseWeek: DoseWeekRepository;
   myRevisitReminders: MyRevisitReminderRepository;
   myConsent: MyConsentRepository;
   visitSummary: VisitSummaryRepository;

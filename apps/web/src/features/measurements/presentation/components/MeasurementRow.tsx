@@ -5,7 +5,7 @@ const cell = 'px-4 py-3 text-right tabular-nums';
 
 export function MeasurementRow({ kind, measurement }: { kind: MeasurementKind; measurement: Measurement }) {
   return (
-    <tr className="border-b border-border/30 last:border-0">
+    <tr className="border-b border-border last:border-0">
       <th scope="row" className="px-4 py-3.5 text-left font-medium tabular-nums">
         {formatDay(measurement.measuredOn)}
         {measurement.measuredTime && (

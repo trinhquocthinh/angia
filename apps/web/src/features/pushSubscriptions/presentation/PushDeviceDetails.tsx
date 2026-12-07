@@ -59,7 +59,7 @@ export function PushDeviceDetails({
       <h2 className="mb-3 font-['Newsreader',Georgia,serif] text-button-primary font-semibold text-accent">
         Thông số thiết bị
       </h2>
-      <dl className="divide-y divide-border/35">
+      <dl className="divide-y divide-border">
         {rows.map((row) => (
           <div key={row.label} className="flex items-center gap-3 py-3 first:pt-1 last:pb-1">
             <span className="push-clay-tile" aria-hidden="true">

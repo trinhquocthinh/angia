@@ -17,7 +17,7 @@ function QuickProfileOption({ profile, onPick }: { profile: HealthProfile; onPic
     <button
       type="button"
       onClick={() => onPick(profile.id)}
-      className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-border/55 bg-bg px-4 py-3 text-left transition-colors hover:border-accent hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-border bg-bg px-4 py-3 text-left transition-colors hover:border-accent/45 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       <span className="flex min-w-0 items-center gap-3">
         <span
@@ -73,7 +73,7 @@ export function QuickProfilePickDialog({ profiles, readyCount, onChooseAndSubmit
             <p className="font-semibold text-accent">Chưa có hồ sơ nào đã xác nhận đồng ý.</p>
             <p className="mt-1 text-caption text-text-secondary">
               Hãy tạo hồ sơ hoặc xác nhận đồng ý ở{' '}
-              <Link to="/" className="font-semibold text-accent underline">
+              <Link to="/" search={{ view: 'profiles' }} className="font-semibold text-accent underline">
                 Hồ sơ gia đình
               </Link>{' '}
               trước khi gửi ảnh.
@@ -83,7 +83,7 @@ export function QuickProfilePickDialog({ profiles, readyCount, onChooseAndSubmit
         {waiting.length > 0 && confirmed.length > 0 && (
           <p className="mt-3 text-caption text-text-secondary">
             {waiting.length} hồ sơ chưa xác nhận đồng ý đang ẩn; xác nhận ở{' '}
-            <Link to="/" className="font-semibold text-accent underline">
+            <Link to="/" search={{ view: 'profiles' }} className="font-semibold text-accent underline">
               Hồ sơ gia đình
             </Link>
             .

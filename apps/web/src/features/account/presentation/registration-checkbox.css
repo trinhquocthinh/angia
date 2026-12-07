@@ -6,7 +6,11 @@
   cursor: pointer;
 }
 .registration-agreement input[type='checkbox']:checked {
-  border-color: color-mix(in srgb, var(--color-accent) 75%, var(--color-overlay));
+  border-color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--color-accent) 75%, var(--color-overlay)) 45%,
+    transparent
+  );
   background-color: color-mix(in srgb, var(--color-accent) 75%, var(--color-overlay));
   background-image: url('/images/register/check.svg');
 }

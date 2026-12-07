@@ -77,16 +77,6 @@ async function captureTarget(
         await understood.waitFor({ state: 'hidden', timeout: 3_000 }).catch(() => undefined);
       }
     }
-    if (target.clickButtonName) {
-      const targetBtn = page
-        .locator('main')
-        .getByText(target.clickButtonName, { exact: true })
-        .filter({ visible: true })
-        .first();
-      if (await targetBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
-        await targetBtn.click();
-      }
-    }
     await page
       .locator('main')
       .getByText(target.waitForText, { exact: false })

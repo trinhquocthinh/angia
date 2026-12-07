@@ -15,7 +15,7 @@ type Props = {
 export function ProfileOutOfRangeConfirm({ fields, confirmed, onConfirm }: Props) {
   const names = fields.map((field) => FIELD_LABELS[field] ?? field).join(', ');
   return (
-    <div role="alert" className="rounded-2xl border border-warning/30 bg-warning-soft p-4 text-warning">
+    <div role="alert" className="rounded-2xl border border-warning/45 bg-warning-soft p-4 text-warning">
       <p className="text-caption leading-relaxed">
         Số <strong>{names}</strong> nằm ngoài khoảng giá trị máy đo thường ghi nhận. Vui lòng kiểm tra lại để
         tránh gõ nhầm chữ số.

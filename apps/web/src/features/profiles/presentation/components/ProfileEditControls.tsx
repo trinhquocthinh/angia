@@ -29,7 +29,7 @@ export function ProfileEditControls({
       <button
         type="button"
         onClick={() => setOpened(true)}
-        className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[14px] border border-border/45 bg-accent-soft px-4 text-button-secondary font-bold text-accent transition-colors hover:bg-choice-soft max-sm:flex-1 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
+        className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[14px] border border-border bg-accent-soft px-4 text-button-secondary font-bold text-accent transition-colors hover:bg-choice-soft max-sm:flex-1 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
       >
         <img
           src="/images/household/stitch/account-edit.svg"

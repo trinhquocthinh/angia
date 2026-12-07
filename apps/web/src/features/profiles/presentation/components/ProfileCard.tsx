@@ -36,7 +36,7 @@ function ProfileCardTitle({ profile, isOwn }: { profile: ProfileListItem; isOwn:
           {profile.displayName}
         </h2>
         {isOwn && (
-          <span className="shrink-0 rounded-full border border-border/50 bg-accent-soft px-2 py-0.5 text-caption font-bold text-accent">
+          <span className="shrink-0 rounded-full border border-border bg-accent-soft px-2 py-0.5 text-caption font-bold text-accent">
             Của bạn
           </span>
         )}
@@ -72,7 +72,7 @@ export function ProfileCard({
       <div className="flex flex-1 flex-col">
         <ProfileConsentStatus profile={profile} />
       </div>
-      <div className="flex flex-col gap-2 border-t border-border/25 pt-2.5">
+      <div className="flex flex-col gap-2 border-t border-border pt-2.5">
         {(action === 'attestation' || action === 'self') && (
           <button type="button" className={primaryBtn} onClick={() => onConsent(profile)}>
             <img

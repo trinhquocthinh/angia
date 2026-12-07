@@ -43,7 +43,7 @@ export function AiBillingCard({ state }: { state: ReturnType<typeof useAiBilling
         type="button"
         onClick={() => void state.refetch()}
         disabled={state.isFetching}
-        className="relative z-10 min-h-btn w-full cursor-pointer rounded-2xl border border-border/45 bg-bg px-4 text-button-secondary font-semibold text-accent transition-colors enabled:hover:bg-accent-soft disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="relative z-10 min-h-btn w-full cursor-pointer rounded-2xl border border-border bg-bg px-4 text-button-secondary font-semibold text-accent transition-colors enabled:hover:bg-accent-soft disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         {state.isFetching ? 'Đang tải…' : 'Làm mới số liệu'}
       </button>

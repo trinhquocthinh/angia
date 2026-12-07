@@ -13,7 +13,7 @@
   min-height: 68px;
   padding: 12px 14px;
   border-radius: 16px;
-  border: 0.5px solid var(--color-surface-variant);
+  border: 0.5px solid color-mix(in srgb, var(--color-surface-variant) 45%, transparent);
   background: color-mix(in srgb, var(--color-accent-soft) 30%, var(--color-surface));
   text-decoration: none;
   color: var(--color-text-primary);
@@ -24,7 +24,7 @@
 
 .quick-search-card:hover {
   background: var(--color-accent-soft);
-  border-color: var(--color-accent-hover);
+  border-color: color-mix(in srgb, var(--color-accent-hover) 45%, transparent);
 }
 
 .quick-search-card:focus-visible {
@@ -34,17 +34,21 @@
 
 .quick-search-card[data-attention='true'] {
   background: var(--color-warning-soft);
-  border-color: color-mix(in srgb, var(--color-warning) 35%, var(--color-surface));
+  border-color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--color-warning) 35%, var(--color-surface)) 45%,
+    transparent
+  );
 }
 
 .quick-search-card[data-attention='true']:hover {
-  border-color: var(--color-warning);
+  border-color: color-mix(in srgb, var(--color-warning) 45%, transparent);
   background: color-mix(in srgb, var(--color-warning) 18%, var(--color-surface));
 }
 
 .quick-search-card[data-active='true'] {
   background: var(--color-accent-soft);
-  border-color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
 .quick-search-card-icon {
@@ -127,5 +131,5 @@
 }
 
 :where(:root[data-theme='dark']) .quick-search-badge-soft {
-  border-color: var(--color-surface-variant);
+  border-color: color-mix(in srgb, var(--color-surface-variant) 45%, transparent);
 }

@@ -8,7 +8,7 @@ const labels: Record<Exclude<RangeFlag, null>, string> = {
 // Chip trung tính hoàn toàn (BR-033, E30-S3-T2 không màu đánh giá): chỉ nói vị trí so với khoảng in trên phiếu.
 export function LabRangeFlag({ flag }: { flag: Exclude<RangeFlag, null> }) {
   return (
-    <span className="inline-flex self-end rounded-full border border-border/55 bg-surface px-3 py-0.5 text-caption font-semibold text-text-secondary">
+    <span className="inline-flex self-end rounded-full border border-border bg-surface px-3 py-0.5 text-caption font-semibold text-text-secondary">
       {labels[flag]}
     </span>
   );

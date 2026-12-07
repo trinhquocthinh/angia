@@ -29,6 +29,13 @@ export const ChartSkeleton = () => (
   />
 );
 
+const REFERENCE_NOTE = {
+  blood_pressure:
+    'Vạch ngang “Mốc BYT”: 135/85 mmHg, ngưỡng huyết áp tự đo tại nhà theo QĐ 3192/QĐ-BYT, chỉ để đối chiếu.',
+  glucose:
+    'Vạch ngang “Mốc BYT”: 3,9 và 10,0 mmol/L, đường huyết mao mạch theo QĐ 5481/QĐ-BYT, chỉ để đối chiếu.',
+} as const;
+
 // Rỗng → câu nhắc; < 4 điểm → thẻ thống kê; đủ điểm → biểu đồ (aria-hidden) + bảng số liệu ẩn.
 export function MeasurementTrend({ kind, weeks, range, series, bands }: Props) {
   const { points } = series;
@@ -48,6 +55,7 @@ export function MeasurementTrend({ kind, weeks, range, series, bands }: Props) {
           <MeasurementTrendChart lines={lines} range={range} bands={bands} />
         </Suspense>
       </div>
+      <p className="text-caption text-text-secondary">{REFERENCE_NOTE[kind]}</p>
       {lines.some((line) => line.bridges.length > 0) && (
         <p className="text-caption text-text-secondary">Nét chấm mảnh: đoạn nối qua tuần chưa đo.</p>
       )}

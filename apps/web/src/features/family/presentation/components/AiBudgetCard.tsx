@@ -30,7 +30,7 @@ function AiBudgetToggle({
         aria-expanded={editing}
         aria-controls="ai-budget-form"
         onClick={onToggle}
-        className="inline-flex min-h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border/45 bg-bg px-4 text-button-secondary font-semibold text-accent transition-colors duration-150 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="inline-flex min-h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border bg-bg px-4 text-button-secondary font-semibold text-accent transition-colors duration-150 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <BudgetIcon name="tune" size={18} />
         {editing ? 'Đóng điều chỉnh' : 'Điều chỉnh trần chi phí'}

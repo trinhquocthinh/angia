@@ -13,7 +13,7 @@
   scroll-margin-top: 96px;
 }
 .help-section-warning {
-  border: 2px solid color-mix(in srgb, var(--color-warning) 35%, transparent);
+  border: 2px solid color-mix(in srgb, var(--color-warning) 45%, transparent);
 }
 .help-section-top {
   display: flex;
@@ -92,7 +92,7 @@
   background: var(--color-accent-soft);
 }
 .help-callout-warning {
-  border-color: var(--color-warning);
+  border-color: color-mix(in srgb, var(--color-warning) 45%, transparent);
   background: var(--color-warning-soft);
 }
 .help-callout-icon {

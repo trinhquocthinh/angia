@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -9,6 +10,9 @@ import { AccountHelpCard } from '@src/features/account/presentation/settings/Acc
 import { GUIDE_ROLE_OPTIONS, guideSectionsForRole } from '../../content/guideSections';
 import type { GuideScreenshotSlug, GuideViewport } from '../../domain/guideTypes';
 import type { TourRole } from '../../domain/tourRole';
+
+// Neo theo vị trí tệp test để chạy được cả từ gốc repo lẫn từ apps/web.
+const webRoot = fileURLToPath(new URL('../../../../../', import.meta.url));
 import { tourStepsForRole } from '../../domain/tourSteps';
 import { HelpPageView } from './HelpPageView';
 
@@ -163,7 +167,7 @@ describe('Tuân thủ BR-033, BR-041 & NFR-9 cho trang Hướng dẫn và Tour',
   });
 
   it('TC-866 / 16 PNG minh họa: tồn tại đầy đủ, >10KB, chữ ký PNG chuẩn và IHDR 2x khớp 2560×1600 / 780×1688', () => {
-    const guideDir = resolve(process.cwd(), 'apps/web/public/images/guide');
+    const guideDir = resolve(webRoot, 'public/images/guide');
     const guideSlugs = new Set(
       ROLES.flatMap((role) =>
         guideSectionsForRole(role).flatMap((section) => section.steps.map((step) => step.screenshotSlug)),
@@ -189,10 +193,7 @@ describe('Tuân thủ BR-033, BR-041 & NFR-9 cho trang Hướng dẫn và Tour',
   });
 
   it('TC-866 / NFR-9: liên kết trong ProfileFooter đảm bảo chiều cao vùng chạm tối thiểu var(--size-button-height)', () => {
-    const cssPath = resolve(
-      process.cwd(),
-      'apps/web/src/features/profiles/presentation/components/profile-footer.css',
-    );
+    const cssPath = resolve(webRoot, 'src/features/profiles/presentation/components/profile-footer.css');
     const css = readFileSync(cssPath, 'utf8');
     const blocks = [...css.matchAll(/([^{}]+)\{([^{}]+)\}/g)];
     const hasTouchTargetHeight = blocks.some(([, selector, body]) => {

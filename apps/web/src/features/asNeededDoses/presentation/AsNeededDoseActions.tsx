@@ -7,7 +7,7 @@ type Props = { course: CurrentMedicationCourse; session: ProfileSession; readOnl
 const primaryButton =
   'inline-flex min-h-btn items-center rounded-2xl bg-accent px-4 text-button-secondary font-semibold text-on-accent shadow-stitch-sm transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 const buttonClass =
-  'inline-flex min-h-btn items-center rounded-2xl border border-border/45 bg-surface px-4 text-button-secondary font-semibold text-accent shadow-stitch-sm transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'inline-flex min-h-btn items-center rounded-2xl border border-border bg-surface px-4 text-button-secondary font-semibold text-accent shadow-stitch-sm transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 export function AsNeededDoseActions({ course, session, readOnly = false }: Props) {
   const [mode, setMode] = useState<DoseSheetMode | null>(null);
   if (

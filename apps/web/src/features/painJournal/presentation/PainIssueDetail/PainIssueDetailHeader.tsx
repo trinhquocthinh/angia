@@ -14,7 +14,7 @@ export function PainIssueDetailHeader({ issue, onBack, actions }: Props) {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full border border-border/45 bg-bg px-4 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full border border-border bg-bg px-4 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft"
         >
           ‹ Đau nhức
         </button>

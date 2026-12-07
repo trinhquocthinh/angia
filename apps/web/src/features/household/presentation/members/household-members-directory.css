@@ -8,14 +8,14 @@
   min-width: 0;
   overflow: hidden;
   border-radius: 24px;
-  border: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+  border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: 0 10px 32px color-mix(in srgb, var(--color-household-shadow) 6%, transparent);
   font-size: 16px;
 }
 .household-members-rail-head {
   padding: 28px 32px 22px;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
+  border-bottom: 1px solid var(--color-border);
 }
 .household-members-rail-head h2 {
   margin: 0;
@@ -60,7 +60,7 @@
   padding: 0;
 }
 .household-members-list > li + li {
-  border-top: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
+  border-top: 1px solid var(--color-border);
 }
 .household-members-empty {
   padding: 20px;

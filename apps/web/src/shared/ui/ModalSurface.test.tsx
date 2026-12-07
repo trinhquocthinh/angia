@@ -19,7 +19,6 @@ it.each([false, true])('Escape và backdrop chỉ đóng khi không đang gửi:
   const preventDefault = vi.fn();
   dialog.props.onCancel({ target: surface, currentTarget: surface, preventDefault });
   expect(preventDefault).toHaveBeenCalledOnce();
-  dialog.props.onClick({ target: {}, currentTarget: surface });
-  dialog.props.onClick({ target: surface, currentTarget: surface });
-  expect(onClose).toHaveBeenCalledTimes(pending ? 0 : 2);
+  // Bấm nền phát cùng sự kiện `cancel` (closeDialogOnBackdrop) nên đi đúng nhánh này.
+  expect(onClose).toHaveBeenCalledTimes(pending ? 0 : 1);
 });
