@@ -17,8 +17,8 @@ export function navigationItems(
       ? [
           {
             id: 'today',
-            label: 'Hôm nay',
-            desktopLabel: 'Liều hôm nay',
+            label: 'Liều tuần',
+            desktopLabel: 'Liều trong tuần',
             to: '/',
           } as const,
         ]

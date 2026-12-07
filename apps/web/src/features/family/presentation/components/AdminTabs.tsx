@@ -11,8 +11,8 @@ type AdminTabsProps = {
 
 const BASE =
   'relative flex min-h-btn min-w-0 items-center gap-3 rounded-2xl border px-3.5 py-3 text-left no-underline shadow-stitch-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:gap-3.5 sm:px-4 sm:py-3.5';
-const ACTIVE = 'border-accent bg-accent-soft text-accent';
-const IDLE = 'border-border/45 bg-surface text-text-primary hover:border-accent hover:bg-accent-soft';
+const ACTIVE = 'border-accent/45 bg-accent-soft text-accent';
+const IDLE = 'border-border bg-surface text-text-primary hover:border-accent/45 hover:bg-accent-soft';
 
 export function AdminTabs({ active, familiesCount, accountsCount }: AdminTabsProps) {
   return (

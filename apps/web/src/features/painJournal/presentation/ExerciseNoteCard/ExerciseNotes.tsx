@@ -19,7 +19,7 @@ export function ExerciseNotes(props: Props) {
         {props.allowed && (
           <button
             type="button"
-            className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-2xl border border-border/45 bg-bg px-4 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-2xl border border-border bg-bg px-4 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft"
             onClick={(event) => {
               event.currentTarget.focus();
               setEditing('new');
@@ -30,7 +30,7 @@ export function ExerciseNotes(props: Props) {
         )}
       </div>
       {props.issue.exercises.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border/55 bg-bg p-4 text-caption text-text-secondary">
+        <p className="rounded-2xl border border-dashed border-border bg-bg p-4 text-caption text-text-secondary">
           Chưa ghi bài tập nào.
         </p>
       ) : (

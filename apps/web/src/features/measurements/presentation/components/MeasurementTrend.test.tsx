@@ -62,6 +62,9 @@ describe('TC-255 biểu đồ diễn biến: thẻ thống kê khi thưa, bảng
     expect(html).toContain('Huyết áp từ 14/09/2026 đến 11/10/2026: 4 lần đo, 2 tuần chưa đo.');
     expect(html).toContain('<td>152/90 mmHg</td>');
     expect(html).toContain('Nét chấm mảnh: đoạn nối qua tuần chưa đo.');
+    expect(html).toContain(
+      '135/85 mmHg, ngưỡng huyết áp tự đo tại nhà theo QĐ 3192/QĐ-BYT, chỉ để đối chiếu.',
+    );
     expect(html).not.toMatch(/tăng|giảm|cao|thấp|bất thường/i);
   });
 });
@@ -90,6 +93,34 @@ describe('Cấu hình ECharts theo Design §2.2', () => {
       ['Tâm trương — qua tuần chưa đo', 'dotted', null],
     ]);
     expect(option.series[1]!.silent).toBe(true);
+  });
+});
+
+describe('Mốc tham chiếu Bộ Y tế cố định (BR-033)', () => {
+  type RefOption = {
+    yAxis: { min: (v: { min: number }) => number; max: (v: { max: number }) => number };
+    series: { name: string; markLine?: { silent: boolean; data: { yAxis: number }[] } }[];
+  };
+  it('huyết áp: vạch 135/85 mmHg, trục cố định 40–200 và nới theo số đo vượt khung', () => {
+    const lines = buildTrendLines('blood_pressure', [point('2026-09-15', 140), point('2026-10-06', 150)]);
+    const option = trendChartOption(lines, range, false) as unknown as RefOption;
+    expect(
+      option.series.filter((s) => s.markLine).map((s) => [s.name, s.markLine!.data.map((d) => d.yAxis)]),
+    ).toEqual([
+      ['Tâm thu', [135]],
+      ['Tâm trương', [85]],
+    ]);
+    expect(option.series[0]!.markLine!.silent).toBe(true);
+    expect([option.yAxis.min({ min: 60 }), option.yAxis.max({ max: 150 })]).toEqual([40, 200]);
+    expect([option.yAxis.min({ min: 30 }), option.yAxis.max({ max: 230 })]).toEqual([30, 230]);
+  });
+  it('đường huyết: vạch 3,9 và 10,0 mmol/L, trục cố định 2–20', () => {
+    const lines = [
+      { ...buildTrendLines('glucose', [])[0]!, data: [['2026-09-15T07:00', 6] as [string, number]] },
+    ];
+    const option = trendChartOption(lines, range, false) as unknown as RefOption;
+    expect(option.series[0]!.markLine!.data.map((d) => d.yAxis)).toEqual([3.9, 10]);
+    expect([option.yAxis.min({ min: 5 }), option.yAxis.max({ max: 9 })]).toEqual([2, 20]);
   });
 });
 

@@ -27,7 +27,7 @@ function CornerActions({
   const working = status === 'working';
   return (
     <>
-      <label className="flex min-h-btn cursor-pointer items-center gap-2.5 rounded-2xl border border-border/35 bg-bg px-3.5 text-caption font-semibold text-text-primary">
+      <label className="flex min-h-btn cursor-pointer items-center gap-2.5 rounded-2xl border border-border bg-bg px-3.5 text-caption font-semibold text-text-primary">
         <input
           type="checkbox"
           checked={clean}

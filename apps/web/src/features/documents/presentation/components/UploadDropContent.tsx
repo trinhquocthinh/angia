@@ -51,7 +51,7 @@ function UploadDropActions({
       <label
         htmlFor={libraryInputId}
         aria-disabled={disabled}
-        className={`inline-flex min-h-btn w-full items-center justify-center gap-2 rounded-2xl border border-accent/20 bg-accent-soft px-6 text-button-secondary font-semibold text-accent shadow-stitch-sm transition-colors duration-200 hover:bg-accent hover:text-on-accent motion-reduce:transition-none sm:w-auto ${lockedStyle}`}
+        className={`inline-flex min-h-btn w-full items-center justify-center gap-2 rounded-2xl border border-accent/45 bg-accent-soft px-6 text-button-secondary font-semibold text-accent shadow-stitch-sm transition-colors duration-200 hover:bg-accent hover:text-on-accent motion-reduce:transition-none sm:w-auto ${lockedStyle}`}
       >
         <img
           src="/images/documents/doc-photo.svg"

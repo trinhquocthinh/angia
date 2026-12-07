@@ -14,7 +14,7 @@ export function ReadingKindPicker({ register }: { register: UseFormRegisterRetur
         {KINDS.map((kind) => (
           <label
             key={kind.value}
-            className="flex min-h-btn cursor-pointer items-center gap-2 rounded-2xl border border-border/35 bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+            className="flex min-h-btn cursor-pointer items-center gap-2 rounded-2xl border border-border bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors has-checked:border-accent/45 has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
           >
             <input type="radio" value={kind.value} className="sr-only" {...register} />
             {kind.label}

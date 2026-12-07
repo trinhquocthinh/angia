@@ -1,7 +1,7 @@
 import { AdminClayIcon } from './AdminClayIcon';
 
 const PILL =
-  'inline-flex items-center gap-1.5 rounded-full border border-border/35 bg-bg px-3.5 py-1.5 text-caption font-medium text-text-primary tabular-nums';
+  'inline-flex items-center gap-1.5 rounded-full border border-border bg-bg px-3.5 py-1.5 text-caption font-medium text-text-primary tabular-nums';
 
 export function AdminHeading({
   families,

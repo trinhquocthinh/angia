@@ -18,7 +18,7 @@ export function ProfileCardActions({
       <Link
         to="/profiles/$profileId"
         params={{ profileId }}
-        className="flex min-h-11 items-center justify-center gap-1.5 rounded-[14px] border border-border/45 bg-accent-soft px-3.5 text-button-primary font-bold text-accent transition-all duration-200 hover:bg-accent hover:text-on-accent group-hover:bg-accent group-hover:text-on-accent active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
+        className="flex min-h-11 items-center justify-center gap-1.5 rounded-[14px] border border-border bg-accent-soft px-3.5 text-button-primary font-bold text-accent transition-all duration-200 hover:bg-accent hover:text-on-accent group-hover:bg-accent group-hover:text-on-accent active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus"
       >
         Xem hồ sơ ↗
       </Link>
@@ -26,7 +26,7 @@ export function ProfileCardActions({
         {onWithdraw && (
           <button
             type="button"
-            className={`${utilityBtn} border border-border/40 bg-bg text-text-secondary hover:bg-accent-soft hover:text-accent`}
+            className={`${utilityBtn} border border-border bg-bg text-text-secondary hover:bg-accent-soft hover:text-accent`}
             onClick={onWithdraw}
           >
             <img
@@ -43,7 +43,7 @@ export function ProfileCardActions({
         )}
         <button
           type="button"
-          className={`${utilityBtn} border border-danger/25 bg-danger-soft text-danger hover:bg-danger-soft/80`}
+          className={`${utilityBtn} border border-danger/45 bg-danger-soft text-danger hover:bg-danger-soft/80`}
           onClick={onDelete}
         >
           <img

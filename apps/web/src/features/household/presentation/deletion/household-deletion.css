@@ -1,6 +1,10 @@
 .household-delete-block {
   background: var(--color-danger-soft);
-  border-color: color-mix(in srgb, var(--color-danger) 28%, var(--color-surface));
+  border-color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--color-danger) 28%, var(--color-surface)) 45%,
+    transparent
+  );
 }
 .household-delete-title-wrap {
   display: flex;
@@ -42,7 +46,8 @@
   padding: 16px;
   border-radius: 16px;
   background: color-mix(in srgb, var(--color-danger) 5%, var(--color-surface));
-  border: 1px solid color-mix(in srgb, var(--color-danger) 20%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-danger) 20%, var(--color-surface)) 45%, transparent);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -98,7 +103,7 @@
   font-family: var(--font-sans);
 }
 .household-delete-confirm-field input:focus {
-  border-color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, transparent);
 }
 .household-delete-confirm-hint {
   font-size: var(--font-caption);

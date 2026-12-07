@@ -19,7 +19,7 @@ export function ConsentIdentityFields({ id, draft, profileName, onChange }: Prop
             const basis = event.target.value as ConsentDraft['basis'];
             onChange({ ...draft, basis, respondentName: basis === 'self' ? profileName : '' });
           }}
-          className="mt-1.5 block h-11 w-full rounded-xl border border-border/40 bg-surface px-3.5 text-body"
+          className="mt-1.5 block h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-body"
         >
           <option value="">Chọn người đồng ý</option>
           <option value="self">Chính người này</option>
@@ -36,7 +36,7 @@ export function ConsentIdentityFields({ id, draft, profileName, onChange }: Prop
           onChange={(event) => onChange({ ...draft, respondentName: event.target.value })}
           maxLength={60}
           autoComplete="off"
-          className="mt-1.5 block h-11 w-full rounded-xl border border-border/40 bg-surface px-3.5 text-body"
+          className="mt-1.5 block h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-body"
         />
       </div>
     </fieldset>

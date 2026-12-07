@@ -9,8 +9,8 @@ type Props = {
 
 export function PrivacyEditActions({ preview, onNext, onCancel }: Props) {
   return (
-    <div className="flex flex-col gap-3 border-t border-border/35 pt-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-      <div className="flex shrink-0 flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <div className="flex flex-col gap-3 border-t border-border pt-4">
+      <div className="flex shrink-0 flex-col-reverse gap-3 sm:flex-row sm:justify-end lg:flex-col-reverse">
         <button
           type="button"
           onClick={onCancel}

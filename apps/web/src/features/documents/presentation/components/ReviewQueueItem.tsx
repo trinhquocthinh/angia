@@ -56,7 +56,7 @@ export function ReviewQueueItem({ document, profileName, active }: ReviewQueueIt
         </span>
         <ReviewItemChip state={reviewItemState(document)} />
       </span>
-      <span className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border/30 pt-2.5 text-caption text-text-secondary">
+      <span className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-caption text-text-secondary">
         <span className="tabular-nums">Tải lên · {time(document.createdAt)}</span>
         <span className="review-queue-cta inline-flex items-center gap-1 font-semibold text-accent">
           {active ? 'Đang xem' : 'Xem & duyệt'}

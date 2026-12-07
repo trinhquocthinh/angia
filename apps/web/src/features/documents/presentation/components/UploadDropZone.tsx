@@ -7,9 +7,9 @@ export const ACCEPT =
 
 const ZONE_STATE = {
   disabled: 'cursor-not-allowed border-border bg-surface opacity-70',
-  idle: 'border-border/80 bg-surface hover:border-secondary hover:bg-surface',
+  idle: 'border-border bg-surface hover:border-secondary/45 hover:bg-surface',
   // Con không nhận sự kiện kéo để dragleave không nháy khi lướt qua chữ/biểu tượng.
-  over: 'scale-[1.01] cursor-copy border-accent bg-accent-soft/50 shadow-stitch-md *:pointer-events-none',
+  over: 'scale-[1.01] cursor-copy border-accent/45 bg-accent-soft/50 shadow-stitch-md *:pointer-events-none',
 };
 
 function UploadFileInputs({

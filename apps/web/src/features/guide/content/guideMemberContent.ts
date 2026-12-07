@@ -19,11 +19,11 @@ export const MEMBER_SECTIONS: readonly GuideSection[] = [
     id: 'member-today',
     badge: 'Mục 1 · Thường ngày',
     meta: 'Lịch cá nhân',
-    tocTitle: 'Liều hôm nay & thông báo',
+    tocTitle: 'Liều trong tuần & thông báo',
     tocSubtitle: 'Xác nhận Đã dùng & bật chuông nhắc',
-    title: 'Liều hôm nay & thông báo nhắc thuốc',
+    title: 'Liều trong tuần & thông báo nhắc thuốc',
     description:
-      'Mở Hôm nay để xem các buổi uống thuốc trong ngày của riêng bạn và bấm Đã dùng sau khi uống (nếu bấm nhầm, chọn Hủy xác nhận ngay trong ngày). Bấm biểu tượng chuông Cài đặt thông báo ở góc trên để bật thông báo nhắc thuốc; thông báo trên màn hình khóa chỉ hiện chung từ AN GEN, không lộ tên người, tên thuốc hay dữ liệu sức khỏe.',
+      'Mở Liều trong tuần để xem lịch thuốc cả tuần của riêng bạn và bấm Đã dùng sau khi uống (nếu bấm nhầm, chọn Hủy xác nhận ngay trong ngày). Bấm biểu tượng chuông Cài đặt thông báo ở góc trên để bật thông báo nhắc thuốc; thông báo trên màn hình khóa chỉ hiện chung từ AN GEN, không lộ tên người, tên thuốc hay dữ liệu sức khỏe.',
     steps: [
       {
         id: 'member-today-step',
@@ -31,8 +31,8 @@ export const MEMBER_SECTIONS: readonly GuideSection[] = [
         summary:
           'Mỗi buổi thuốc hiển thị rõ tên thuốc và liều dùng đã lưu của riêng bạn để đối chiếu và bấm Đã dùng ngay trên màn hình chính.',
         screenshotSlug: 'today',
-        screenshotLabel: 'Màn hình Hôm nay · Lịch nhắc thuốc theo buổi',
-        screenshotAlt: 'Ảnh chụp màn hình Hôm nay hiển thị các buổi thuốc trong ngày',
+        screenshotLabel: 'Màn hình Liều trong tuần · Lịch thuốc theo buổi',
+        screenshotAlt: 'Ảnh chụp màn hình Liều trong tuần hiển thị các buổi thuốc',
         tip: 'Mẹo: Nếu bấm nhầm Đã dùng, bạn có thể bấm Hủy xác nhận ngay trong ngày trên thẻ buổi thuốc đó.',
       },
     ],
@@ -67,7 +67,7 @@ export const MEMBER_SECTIONS: readonly GuideSection[] = [
     tocSubtitle: 'Rút đồng thuận, Chữ lớn, xuất dữ liệu & Rời nhà',
     title: 'Quản lý đồng thuận, Tài khoản & rời nhà',
     description:
-      'Tại mục Hôm nay, bấm Quản lý liên kết hồ sơ để mở thẻ Đồng thuận lưu thông tin sức khỏe, chọn Rút đồng thuận hoặc Gỡ liên kết (khi muốn đồng ý lại, nhờ Chủ hộ hoặc Đồng quản lý tạo đường dẫn liên kết mới). Tại Tài khoản, bật Chữ lớn, đổi nền Sáng / Tối / Theo máy, Xác minh email, dùng Tải dữ liệu của tôi (gồm trong 7 ngày sau khi bị gỡ khỏi nhà) hoặc Xoá tài khoản. Tại Nhà của tôi, bạn xem thành viên và bấm Rời nhà (chọn để lại hồ sơ cho gia đình hoặc xoá vĩnh viễn hồ sơ liên kết).',
+      'Tại mục Liều trong tuần, bấm Quản lý liên kết hồ sơ để mở thẻ Đồng thuận lưu thông tin sức khỏe, chọn Rút đồng thuận hoặc Gỡ liên kết (khi muốn đồng ý lại, nhờ Chủ hộ hoặc Đồng quản lý tạo đường dẫn liên kết mới). Tại Tài khoản, bật Chữ lớn, đổi nền Sáng / Tối / Theo máy, Xác minh email, dùng Tải dữ liệu của tôi (gồm trong 7 ngày sau khi bị gỡ khỏi nhà) hoặc Xoá tài khoản. Tại Nhà của tôi, bạn xem thành viên và bấm Rời nhà (chọn để lại hồ sơ cho gia đình hoặc xoá vĩnh viễn hồ sơ liên kết).',
     steps: [
       {
         id: 'member-account-step',

@@ -60,7 +60,7 @@ export function RedactionSuggestionControl({ suggestions, choices, onChooseProfi
   const loading = status.kind === 'loading';
   const text = message(status);
   return (
-    <div className="flex flex-col gap-2.5 rounded-2xl border border-border/35 bg-bg p-3.5">
+    <div className="flex flex-col gap-2.5 rounded-2xl border border-border bg-bg p-3.5">
       <div className="flex flex-wrap items-center gap-2">
         {choices && <ProfilePicker choices={choices} onChoose={onChooseProfile} />}
         <button type="button" className={button} disabled={loading || Boolean(choices)} onClick={onRun}>

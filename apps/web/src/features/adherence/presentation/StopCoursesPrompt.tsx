@@ -30,7 +30,7 @@ export function StopCoursesPrompt({
       </p>
     );
   return (
-    <section className="mx-6 mt-4 flex flex-col gap-3 rounded-xl border border-warning-soft bg-warning-soft p-4 text-caption text-warning">
+    <section className="mx-6 mt-4 flex flex-col gap-3 rounded-xl border border-warning-soft/45 bg-warning-soft p-4 text-caption text-warning">
       <p className="font-semibold">Danh mục thuốc điều trị vẫn còn:</p>
       <MatchingCourseList courses={courses} />
       <p>
@@ -56,7 +56,7 @@ export function StopCoursesPrompt({
           type="button"
           disabled={pending}
           onClick={onDismiss}
-          className="min-h-11 rounded-xl border border-warning px-4 font-semibold"
+          className="min-h-11 rounded-xl border border-warning/45 px-4 font-semibold"
         >
           Giữ nguyên danh mục
         </button>

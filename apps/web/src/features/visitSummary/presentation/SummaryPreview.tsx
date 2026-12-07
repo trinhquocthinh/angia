@@ -11,7 +11,7 @@ export function SummaryPreview({ summary }: { summary: VisitSummary }) {
   const { frame, page, scale, height } = useFitScale(A4_WIDTH);
   return (
     <>
-      <div className="rounded-3xl border border-border/35 bg-surface-container/60 p-3 sm:p-6">
+      <div className="rounded-3xl border border-border bg-surface-container/60 p-3 sm:p-6">
         <div ref={frame} className="flex items-start justify-center overflow-hidden" style={{ height }}>
           <div
             ref={page}

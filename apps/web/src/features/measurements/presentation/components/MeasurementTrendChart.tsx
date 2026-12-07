@@ -2,7 +2,7 @@ import { useDocumentTextSize } from '@src/shared/accessibility/useDocumentTextSi
 import { useDocumentTheme } from '@src/shared/theme/useDocumentTheme';
 import ReactEChartsCore from 'echarts-for-react/esm/core';
 import { LineChart } from 'echarts/charts';
-import { GridComponent, MarkAreaComponent, TooltipComponent } from 'echarts/components';
+import { GridComponent, MarkAreaComponent, MarkLineComponent, TooltipComponent } from 'echarts/components';
 import * as echarts from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
 import type { PeriodBand } from '@src/features/adherence/application/periodBands';
@@ -10,7 +10,7 @@ import type { TrendLine } from '../../application/buildTrendLines';
 import { trendChartOption } from './trendChartOption';
 
 // Import theo mô-đun (tree-shaking, Tech spec §2): Line + Grid + Tooltip + MarkArea + SVG renderer.
-echarts.use([LineChart, GridComponent, TooltipComponent, MarkAreaComponent, SVGRenderer]);
+echarts.use([LineChart, GridComponent, TooltipComponent, MarkAreaComponent, MarkLineComponent, SVGRenderer]);
 
 type Props = { lines: TrendLine[]; range: { from: string; to: string }; bands: PeriodBand[] };
 

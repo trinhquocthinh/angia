@@ -52,13 +52,13 @@ function PrescriptionSketch({ masked }: { masked: boolean }) {
 export function PrivacyExampleIllustration() {
   return (
     <div className="grid grid-cols-2 gap-3">
-      <figure className="m-0 flex flex-col gap-2 rounded-xl border-2 border-warning bg-warning-soft p-3">
+      <figure className="m-0 flex flex-col gap-2 rounded-xl border-2 border-warning/45 bg-warning-soft p-3">
         <PrescriptionSketch masked={false} />
         <figcaption className="text-center text-caption font-semibold text-warning">
           ✗ Không nên — còn họ tên, mã bệnh nhân
         </figcaption>
       </figure>
-      <figure className="m-0 flex flex-col gap-2 rounded-xl border-2 border-accent bg-accent-soft p-3">
+      <figure className="m-0 flex flex-col gap-2 rounded-xl border-2 border-accent/45 bg-accent-soft p-3">
         <PrescriptionSketch masked />
         <figcaption className="text-center text-caption font-semibold text-accent">
           ✓ Nên — đã che, chỉ còn thuốc, liều, ngày

@@ -29,7 +29,7 @@
   --color-bg: #f0fcfb;
   --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
-  --color-border: #bfc9c4;
+  --color-border: rgb(191 201 196 / 0.45);
   --color-text-primary: #131d1d;
   --color-text-secondary: #404945;
   --color-accent: #004135;
@@ -48,7 +48,7 @@
   --color-surface-container: #e4f0f0;
   --color-surface-container-high: #deebea;
   --color-surface-variant: #d9e5e4;
-  --color-design-border: #e4e0da;
+  --color-design-border: rgb(228 224 218 / 0.45);
   --color-household-shadow: #145042;
   --color-menu-shadow: #1f2a2a;
   --color-choice-soft: #e3efea;
@@ -89,7 +89,7 @@
   --color-login-ink: #0a3c30;
   --color-login-muted: #507266;
   --color-login-input: #eef5f3;
-  --color-login-border: #ccded6;
+  --color-login-border: rgb(204 222 214 / 0.45);
   --color-login-accent: #0a3c30;
   --color-login-accent-hover: #072e25;
   --color-login-on-accent: #ffffff;
@@ -128,7 +128,7 @@
   --color-surface-container: #222b29;
   --color-surface-container-high: #2c3533;
   --color-surface-variant: #35413d;
-  --color-design-border: #2c3533;
+  --color-design-border: rgb(44 53 51 / 0.45);
   --color-choice-soft: #1e3530;
   --color-legal-accent: var(--color-login-accent);
   --color-legal-ambient-a: var(--color-accent-soft);
@@ -139,7 +139,7 @@
   --color-bg: #121716;
   --color-surface: #1a2120;
   --color-surface-raised: #222b29;
-  --color-border: #2c3533;
+  --color-border: rgb(44 53 51 / 0.45);
   --color-text-primary: #edefee;
   --color-text-secondary: #a8b3b0;
   --color-accent: #6fbfa6;
@@ -162,7 +162,7 @@
   --color-login-ink: #e5f4ed;
   --color-login-muted: #b1cbbf;
   --color-login-input: #223b30;
-  --color-login-border: #476555;
+  --color-login-border: rgb(71 101 85 / 0.45);
   --color-login-accent: #a7dcc2;
   --color-login-accent-hover: #bee8d3;
   --color-login-on-accent: #123024;

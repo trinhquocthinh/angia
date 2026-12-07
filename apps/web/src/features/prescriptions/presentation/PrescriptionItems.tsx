@@ -10,13 +10,13 @@ export function PrescriptionItems({ items }: { items: Prescription['items'] }) {
       {items.map((item, index) => (
         <li
           key={`${item.id}:${index}`}
-          className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-border/35 bg-bg p-4 break-words"
+          className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-border bg-bg p-4 break-words"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-start gap-3">
               <span
                 aria-hidden="true"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border/35 bg-surface text-caption font-bold text-accent"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-caption font-bold text-accent"
               >
                 {monogram(item.name)}
               </span>
@@ -31,7 +31,7 @@ export function PrescriptionItems({ items }: { items: Prescription['items'] }) {
               </div>
             </div>
             {item.totalQuantity !== null && (
-              <span className="shrink-0 rounded-xl border border-border/35 bg-surface px-3 py-1 text-caption font-semibold text-accent tabular-nums">
+              <span className="shrink-0 rounded-xl border border-border bg-surface px-3 py-1 text-caption font-semibold text-accent tabular-nums">
                 Tổng số lượng: {item.totalQuantity.toLocaleString('vi-VN')}
                 {item.doseUnit ? ` ${item.doseUnit}` : ''}
               </span>
@@ -55,7 +55,7 @@ export function PrescriptionItems({ items }: { items: Prescription['items'] }) {
             )}
           </div>
           {item.note && (
-            <p className="rounded-xl border border-border/25 bg-surface px-3 py-2 whitespace-pre-wrap text-text-secondary">
+            <p className="rounded-xl border border-border bg-surface px-3 py-2 whitespace-pre-wrap text-text-secondary">
               Ghi chú trên đơn: {item.note}
             </p>
           )}

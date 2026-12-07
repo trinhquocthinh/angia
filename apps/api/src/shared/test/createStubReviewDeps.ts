@@ -40,6 +40,7 @@ type StubbedDeps = Pick<
   | 'reminderRecipients'
   | 'myReminders'
   | 'doseConfirmations'
+  | 'doseWeek'
   | 'myRevisitReminders'
   | 'myConsent'
   | 'visitSummary'
@@ -114,6 +115,7 @@ export function createStubReviewDeps(): StubbedDeps {
     },
     reminderRecipients: { withFamily: notConfigured },
     myReminders: { load: notConfigured },
+    doseWeek: { withFamily: notConfigured },
     doseConfirmations: { withFamily: notConfigured, withProfileDay: notConfigured },
     myRevisitReminders: { load: notConfigured },
     myConsent: { withFamily: notConfigured },

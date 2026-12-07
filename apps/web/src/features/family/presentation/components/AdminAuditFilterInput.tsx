@@ -25,7 +25,7 @@ export function AdminAuditFilterInput({
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? id : describedBy}
-        className="min-h-11 w-full min-w-0 max-w-full rounded-2xl border border-border/45 bg-surface px-3 text-body text-text-primary transition-colors focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="min-h-11 w-full min-w-0 max-w-full rounded-2xl border border-border bg-surface px-3 text-body text-text-primary transition-colors focus:border-accent/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       />
       {error && (
         <span id={id} role="status" className="text-caption text-danger">

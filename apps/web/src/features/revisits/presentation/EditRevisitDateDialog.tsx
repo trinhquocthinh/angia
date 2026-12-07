@@ -17,7 +17,7 @@ type Props = {
 };
 function EditRevisitHeader({ saving, onClose }: { saving: boolean; onClose: () => void }) {
   return (
-    <header className="flex items-center justify-between gap-3 border-b border-border/35 px-5 py-4">
+    <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
       <h2 id="edit-revisit-title" className="auth-heading text-heading-2 font-semibold text-accent">
         Sửa ngày hẹn tái khám
       </h2>
@@ -25,7 +25,7 @@ function EditRevisitHeader({ saving, onClose }: { saving: boolean; onClose: () =
         type="button"
         disabled={saving}
         onClick={onClose}
-        className="inline-flex min-h-11 cursor-pointer items-center rounded-2xl border border-border/45 bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent disabled:opacity-50"
+        className="inline-flex min-h-11 cursor-pointer items-center rounded-2xl border border-border bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent disabled:opacity-50"
       >
         Đóng
       </button>
@@ -51,7 +51,7 @@ export function EditRevisitDateDialog({ profile, session, prescription, revisitD
         className="flex min-h-0 flex-col"
       >
         <div className="overflow-y-auto p-5 sm:p-6">
-          <p className="mb-5 rounded-2xl border border-border/35 bg-bg px-4 py-3 text-caption text-text-secondary tabular-nums">
+          <p className="mb-5 rounded-2xl border border-border bg-bg px-4 py-3 text-caption text-text-secondary tabular-nums">
             Đơn ngày {formatDay(prescription.issuedDate)}. Để trống ngày hẹn rồi lưu để xóa lịch hẹn của đơn
             này.
           </p>
@@ -70,12 +70,12 @@ export function EditRevisitDateDialog({ profile, session, prescription, revisitD
             )}
           </fieldset>
         </div>
-        <footer className="flex flex-wrap justify-end gap-3 border-t border-border/35 bg-surface px-5 py-4">
+        <footer className="flex flex-wrap justify-end gap-3 border-t border-border bg-surface px-5 py-4">
           <button
             type="button"
             disabled={edit.saving}
             onClick={onClose}
-            className="min-h-btn cursor-pointer rounded-2xl border border-border/45 bg-bg px-5 text-button-secondary font-semibold text-text-primary transition-colors hover:bg-accent-soft disabled:opacity-50"
+            className="min-h-btn cursor-pointer rounded-2xl border border-border bg-bg px-5 text-button-secondary font-semibold text-text-primary transition-colors hover:bg-accent-soft disabled:opacity-50"
           >
             Hủy
           </button>

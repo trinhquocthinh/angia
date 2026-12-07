@@ -16,7 +16,7 @@
 }
 .legal-reader-card {
   padding: 28px 32px;
-  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  border: 1px solid var(--color-border);
   border-radius: 20px;
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -93,7 +93,7 @@
 }
 .legal-reader-tab-active,
 .legal-reader-btn-primary {
-  border: 1px solid var(--color-legal-accent);
+  border: 1px solid color-mix(in srgb, var(--color-legal-accent) 45%, transparent);
   background: var(--color-legal-accent);
   color: var(--color-on-accent);
 }
@@ -138,7 +138,7 @@
   color: var(--color-text-primary);
 }
 .legal-reader-draft {
-  border: 1px solid var(--color-warning);
+  border: 1px solid color-mix(in srgb, var(--color-warning) 45%, transparent);
   background: var(--color-warning-soft);
   font-weight: 600;
 }
@@ -147,7 +147,7 @@
   justify-items: start;
   gap: 12px;
   margin-top: 20px;
-  border: 1px solid var(--color-danger);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 45%, transparent);
   background: var(--color-danger-soft);
 }
 .legal-reader-status,

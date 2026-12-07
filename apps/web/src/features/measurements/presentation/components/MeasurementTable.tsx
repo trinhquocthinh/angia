@@ -42,7 +42,7 @@ export function MeasurementTable({ kind, measurements, loading, error, retry }: 
     );
   if (measurements.length === 0)
     return (
-      <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border/60 bg-bg px-6 py-10 text-center">
+      <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border bg-bg px-6 py-10 text-center">
         <p className="text-caption text-text-secondary">Chưa có số đo. Chụp màn hình máy đo để bắt đầu.</p>
         <Link
           to="/upload"
@@ -53,10 +53,10 @@ export function MeasurementTable({ kind, measurements, loading, error, retry }: 
       </div>
     );
   return (
-    <div className="w-full max-w-full overflow-x-auto rounded-2xl border border-border/35 bg-bg">
+    <div className="w-full max-w-full overflow-x-auto rounded-2xl border border-border bg-bg">
       <table className="w-full min-w-[480px] text-body">
         <caption className="sr-only">Bảng số đo đã duyệt, mới nhất trước</caption>
-        <thead className="border-b border-border/35 bg-surface-container text-caption uppercase tracking-wider text-text-secondary">
+        <thead className="border-b border-border bg-surface-container text-caption uppercase tracking-wider text-text-secondary">
           <tr>
             {HEADERS[kind].map((header, index) => (
               <th

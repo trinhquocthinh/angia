@@ -18,8 +18,10 @@ import './styles.css';
 import { fetchBrowserPolicy } from '@src/shared/security/fetchBrowserPolicy';
 import { initGoogleAnalytics } from '@src/shared/analytics/googleAnalytics';
 import { blockInspectShortcuts } from './blockInspectShortcuts';
+import { closeDialogOnBackdrop } from './closeDialogOnBackdrop';
 
 capturePendingInvitation(window.location, window.history);
+closeDialogOnBackdrop(document);
 const queryClient = new QueryClient();
 // Design §11.4.1: chuyển trang mờ dần qua View Transitions; trình duyệt không hỗ trợ thì đổi trang tức thì.
 ignoreSkippedViewTransitions();

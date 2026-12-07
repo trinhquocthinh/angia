@@ -40,7 +40,7 @@ export function RedactionConfirmStep({ previewUrl, maskCount, onBack, onConfirm,
       className="doc-bento-card flex flex-col gap-5 rounded-3xl p-4 sm:p-6 lg:p-8"
     >
       <RedactionConfirmHeading maskCount={maskCount} />
-      <div className="flex justify-center overflow-hidden rounded-2xl border border-border/30 bg-overlay p-3 shadow-inner sm:p-6">
+      <div className="flex justify-center overflow-hidden rounded-2xl border border-border bg-overlay p-3 shadow-inner sm:p-6">
         <img
           src={previewUrl}
           alt="Bản đã che sẽ được tải lên"
@@ -57,11 +57,11 @@ export function RedactionConfirmStep({ previewUrl, maskCount, onBack, onConfirm,
       {asking && (
         <NoMaskWarning busy={false} onBack={onBack} onSendAnyway={() => onConfirm(choice === 'ai')} />
       )}
-      <div className="flex flex-col-reverse gap-2.5 border-t border-border/30 pt-4 sm:flex-row sm:justify-end">
+      <div className="flex flex-col-reverse gap-2.5 border-t border-border pt-4 sm:flex-row sm:justify-end">
         <button
           type="button"
           onClick={onBack}
-          className="min-h-btn rounded-2xl border border-border/40 bg-bg px-5 text-button-secondary font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-text-primary"
+          className="min-h-btn rounded-2xl border border-border bg-bg px-5 text-button-secondary font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-text-primary"
         >
           Quay lại che
         </button>

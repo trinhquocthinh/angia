@@ -17,7 +17,7 @@ export function FamilyCard({
   const members = accounts.filter((account) => account.familyId === family.id);
   const mains = members.filter((account) => account.role === 'main');
   return (
-    <article className="flex flex-col gap-3 rounded-2xl border border-border/35 bg-bg p-4">
+    <article className="flex flex-col gap-3 rounded-2xl border border-border bg-bg p-4">
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-on-accent shadow-stitch-sm">
           <AdminIcon name="home_health" size={24} />
@@ -40,7 +40,7 @@ export function FamilyCard({
         </div>
       </div>
       <dl className="m-0 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        <div className="min-w-0 rounded-xl border border-border/30 bg-surface p-3.5">
+        <div className="min-w-0 rounded-xl border border-border bg-surface p-3.5">
           <dt className="flex items-center gap-1 text-caption text-text-secondary tabular-nums">
             <AdminIcon name="group" size={14} /> {members.length} tài khoản
           </dt>
@@ -48,7 +48,7 @@ export function FamilyCard({
             {names(members, 'Chưa có thành viên')}
           </dd>
         </div>
-        <div className="min-w-0 rounded-xl border border-border/30 bg-surface p-3.5">
+        <div className="min-w-0 rounded-xl border border-border bg-surface p-3.5">
           <dt className="flex items-center gap-1 text-caption text-text-secondary tabular-nums">
             <AdminIcon name="verified_user" size={14} /> {mains.length} Quản trị chính
           </dt>

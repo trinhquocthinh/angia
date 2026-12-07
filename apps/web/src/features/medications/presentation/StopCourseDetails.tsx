@@ -8,7 +8,7 @@ import { doseLabel } from '../application/doseLabel';
 export function StopCourseDetails({ course }: { course: MedicationCourse }) {
   const slots = sortDoseSlots(course.slots).map(doseSlotLabel);
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-border/45 bg-bg p-4">
+    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-bg p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-body font-bold text-text-primary">
@@ -19,7 +19,7 @@ export function StopCourseDetails({ course }: { course: MedicationCourse }) {
             {doseLabel(course.quantityPerDose, course.doseUnit)} · {slots.join(', ')}
           </p>
         </div>
-        <span className="shrink-0 rounded-full border border-accent/20 bg-accent-soft px-2.5 py-1 text-caption font-semibold text-accent">
+        <span className="shrink-0 rounded-full border border-accent/45 bg-accent-soft px-2.5 py-1 text-caption font-semibold text-accent">
           Đang dùng
         </span>
       </div>

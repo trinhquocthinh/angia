@@ -1,7 +1,7 @@
 import type { useEditPainEntrySheet } from './useEditPainEntrySheet';
 export function EditPainEntryFooter({ state }: { state: ReturnType<typeof useEditPainEntrySheet> }) {
   return (
-    <footer className="space-y-3 border-t border-border/35 p-4">
+    <footer className="space-y-3 border-t border-border p-4">
       <button
         type="submit"
         disabled={state.pending || !state.enabled || state.values.level === null}

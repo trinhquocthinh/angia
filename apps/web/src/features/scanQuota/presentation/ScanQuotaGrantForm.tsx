@@ -27,7 +27,7 @@ export function ScanQuotaGrantForm({ initial, pending, onSave }: ScanQuotaGrantF
         <legend className="mb-2 text-caption font-semibold text-text-primary">
           Duyệt lượt tháng {initial.month}
         </legend>
-        <p className="m-0 rounded-2xl border border-border/35 bg-bg px-3.5 py-2.5 text-caption text-text-secondary">
+        <p className="m-0 rounded-2xl border border-border bg-bg px-3.5 py-2.5 text-caption text-text-secondary">
           Mọi gia đình tự có lượt mặc định mỗi tháng, không cần duyệt. Chỉ chọn gia đình cần nhiều lượt hơn,
           tối đa 100 gia đình. Nhập tổng lượt sau khi duyệt, không phải số tăng thêm; không giảm tổng đã cấp.
           Lượt riêng không tự gia hạn sang tháng sau.

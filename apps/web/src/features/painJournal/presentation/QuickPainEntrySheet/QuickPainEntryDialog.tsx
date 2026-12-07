@@ -12,7 +12,7 @@ export function QuickPainEntryDialog(props: QuickPainEntryProps) {
   const state = useQuickPainEntrySheet(props);
   return (
     <ModalDialog labelledBy={id} onCancel={props.onClose} pending={state.pending} width="lg">
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border/35 px-5 py-4">
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-4">
         <h2
           id={id}
           className="auth-heading flex min-w-0 items-center gap-2.5 text-heading-2 font-semibold text-accent"
@@ -24,7 +24,7 @@ export function QuickPainEntryDialog(props: QuickPainEntryProps) {
           type="button"
           disabled={state.pending}
           onClick={props.onClose}
-          className="inline-flex min-h-11 cursor-pointer items-center rounded-2xl border border-border/45 bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent disabled:opacity-50"
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-2xl border border-border bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent disabled:opacity-50"
         >
           Đóng
         </button>

@@ -27,7 +27,7 @@ const turn = (size: { width: number; height: number }, rotation: number) =>
 
 function ScanPanelHeading({ previewing }: { previewing: boolean }) {
   return (
-    <div className="flex items-start gap-3 border-b border-border/30 pb-4">
+    <div className="flex items-start gap-3 border-b border-border pb-4">
       <span className="doc-clay-tile text-accent">
         <DocumentIcon name="expand" size={22} />
       </span>
@@ -69,7 +69,7 @@ export function DocumentScanPanel({ src, file, rotation, hasMasks, codec, scanne
       className="doc-bento-card flex min-w-0 flex-col gap-5 rounded-3xl p-4 sm:p-5 lg:p-6"
     >
       <ScanPanelHeading previewing={Boolean(previewUrl)} />
-      <div className="flex h-[clamp(260px,48dvh,520px)] items-center justify-center rounded-2xl border border-border/30 bg-overlay p-2 shadow-inner">
+      <div className="flex h-[clamp(260px,48dvh,520px)] items-center justify-center rounded-2xl border border-border bg-overlay p-2 shadow-inner">
         {previewUrl ? (
           <img
             src={previewUrl}
@@ -90,7 +90,7 @@ export function DocumentScanPanel({ src, file, rotation, hasMasks, codec, scanne
           {problem}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2.5 border-t border-border/30 pt-4">
+      <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-4">
         <ScanPanelActions
           step={state.step === 'done' ? 'preview' : state.step}
           {...{ status: scan.status, valid, clean, onClean: setClean, onStep: step, onCancel }}

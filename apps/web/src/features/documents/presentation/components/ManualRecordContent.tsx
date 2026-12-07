@@ -50,7 +50,7 @@ function ManualSavedCard({
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap gap-3 border-t border-border/30 pt-4">
+      <div className="flex flex-wrap gap-3 border-t border-border pt-4">
         <button
           type="button"
           onClick={onAgain}
@@ -110,7 +110,7 @@ export function ManualRecordContent({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border/40 bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent"
         >
           <span className="-scale-x-100">
             <DocumentIcon name="arrow" size={16} />

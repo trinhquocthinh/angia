@@ -1,3 +1,4 @@
+import { createDoseWeekRepository } from '@src/features/doseWeek/infrastructure/createDoseWeekRepository.js';
 import { createAccountServerDependencies } from './createAccountServerDependencies.js';
 import { createAdminAccountDependencies } from './createAdminAccountDependencies.js';
 import { createAccountDeletionDependencies } from '@src/features/account/infrastructure/createAccountDeletionDependencies.js';
@@ -220,6 +221,7 @@ const app = createApp({
   painJournal: createPainJournalDependencies(db, config.healthDataMasterKeys),
   reminderRecipients: createReminderRecipientRepository(db, config.healthDataMasterKeys),
   myReminders: createMyReminderRepository(db, config.healthDataMasterKeys),
+  doseWeek: createDoseWeekRepository(db, config.healthDataMasterKeys),
   doseConfirmations: createDoseConfirmationRepository(db, config.healthDataMasterKeys),
   myRevisitReminders: createMyRevisitReminderRepository(db, config.healthDataMasterKeys),
   myConsent: createMyConsentRepository(db, config.healthDataMasterKeys),

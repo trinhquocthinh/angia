@@ -27,30 +27,35 @@ export function PrivacyEditPanel(props: Props) {
   return (
     <section className="doc-bento-card flex min-w-0 flex-col gap-4 p-4 lg:p-6">
       <PrivacyStudioHeading />
-      <PrivacyCanvas
-        key={src}
-        src={src}
-        edits={state.edits}
-        mode={mode}
-        disabled={mode === 'mask' && state.edits.masks.length >= 32}
-        onPreview={(loaded) => {
-          setPreview(loaded);
-          if (!loaded) onImageError();
-        }}
-        onBegin={() => undefined}
-        onRectangle={(rectangle) => dispatch({ type: mode, rectangle })}
-      />
-      <PrivacyToolbar
-        disabled={!preview}
-        historyLocked={historyLocked}
-        mode={mode}
-        state={state}
-        setMode={setMode}
-        dispatch={dispatch}
-      />
-      {preview && props.tools}
-      {preview && suggestion}
-      <PrivacyEditActions preview={preview} onNext={onNext} onCancel={onCancel} />
+      {/* Desktop: ảnh bên trái, công cụ và nút bên phải trên cùng một hàng để không dư khoảng tối quanh ảnh. */}
+      <div className="flex min-w-0 flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
+        <PrivacyCanvas
+          key={src}
+          src={src}
+          edits={state.edits}
+          mode={mode}
+          disabled={mode === 'mask' && state.edits.masks.length >= 32}
+          onPreview={(loaded) => {
+            setPreview(loaded);
+            if (!loaded) onImageError();
+          }}
+          onBegin={() => undefined}
+          onRectangle={(rectangle) => dispatch({ type: mode, rectangle })}
+        />
+        <div className="flex min-w-0 flex-col gap-4">
+          <PrivacyToolbar
+            disabled={!preview}
+            historyLocked={historyLocked}
+            mode={mode}
+            state={state}
+            setMode={setMode}
+            dispatch={dispatch}
+          />
+          {preview && props.tools}
+          {preview && suggestion}
+          <PrivacyEditActions preview={preview} onNext={onNext} onCancel={onCancel} />
+        </div>
+      </div>
     </section>
   );
 }

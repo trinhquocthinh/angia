@@ -32,7 +32,7 @@ export function RedactionPreviewStep({ file, edits, codec, onBack, onConfirm, ..
     return (
       <div
         role="alert"
-        className="flex flex-col gap-3 rounded-3xl border border-danger/30 bg-danger-soft/60 p-5 text-caption text-danger"
+        className="flex flex-col gap-3 rounded-3xl border border-danger/45 bg-danger-soft/60 p-5 text-caption text-danger"
       >
         {PROBLEMS[exported.problem]}
         <button type="button" onClick={onBack} className="min-h-11 self-start font-semibold underline">

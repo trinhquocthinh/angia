@@ -27,7 +27,7 @@ export function CourseConflictFooter({ canSave, pending, cancelLabel, onSave, on
         {pending && (
           <span
             aria-hidden="true"
-            className="h-4 w-4 animate-spin rounded-full border-2 border-on-accent/40 border-t-on-accent motion-reduce:animate-none"
+            className="h-4 w-4 animate-spin rounded-full border-2 border-on-accent/45 border-t-on-accent motion-reduce:animate-none"
           />
         )}
         {pending ? 'Đang lưu…' : 'Lưu với lựa chọn này'}

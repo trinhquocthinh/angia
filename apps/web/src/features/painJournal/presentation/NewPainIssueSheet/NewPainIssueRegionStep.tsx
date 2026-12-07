@@ -46,7 +46,7 @@ export function NewPainIssueRegionStep({ selected, onSelect, issues }: RegionSte
         ))}
       </div>
       {failed3d && (
-        <p role="status" className="rounded-2xl border border-border/35 bg-accent-soft p-3.5 text-body">
+        <p role="status" className="rounded-2xl border border-border bg-accent-soft p-3.5 text-body">
           Không mở được chế độ 3D trên thiết bị này.
         </p>
       )}

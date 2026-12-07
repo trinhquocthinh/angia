@@ -31,7 +31,7 @@ export function RegionList({ selected, onSelect }: RegionListProps) {
           key={group.label}
           role="group"
           aria-label={group.label}
-          className="space-y-2.5 rounded-2xl border border-border/35 bg-bg p-3.5"
+          className="space-y-2.5 rounded-2xl border border-border bg-bg p-3.5"
         >
           <h3 className="text-caption font-semibold text-text-secondary">{group.label}</h3>
           <div className="grid gap-2 sm:grid-cols-2">

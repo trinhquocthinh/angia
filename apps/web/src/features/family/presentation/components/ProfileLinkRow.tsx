@@ -21,7 +21,7 @@ export function ProfileLinkRow({
   const [confirming, setConfirming] = useState(false);
   const target = candidates.find((account) => account.id === selected)?.displayName;
   return (
-    <li className="flex flex-col gap-2.5 rounded-2xl border border-border/35 bg-bg p-4">
+    <li className="flex flex-col gap-2.5 rounded-2xl border border-border bg-bg p-4">
       <p className="m-0 text-body font-semibold text-text-primary [overflow-wrap:anywhere]">
         {profile.displayName}
       </p>

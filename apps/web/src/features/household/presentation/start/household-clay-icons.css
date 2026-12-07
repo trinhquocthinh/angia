@@ -19,7 +19,7 @@
   width: 32px;
   height: 32px;
   border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--color-nav-icon-porcelain) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-nav-icon-porcelain) 45%, transparent);
   background: linear-gradient(135deg, var(--color-clay-porcelain), var(--color-clay-family));
   box-shadow:
     0 2px 6px color-mix(in srgb, var(--color-household-shadow) 10%, transparent),

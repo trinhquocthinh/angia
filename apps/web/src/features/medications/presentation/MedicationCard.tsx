@@ -18,12 +18,12 @@ export function MedicationCard({
   const longTerm = course.endDate === null;
   const dose = doseLabel(course.quantityPerDose, course.doseUnit);
   return (
-    <article className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-border/35 bg-bg p-4">
+    <article className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-border bg-bg p-4">
       <div className="min-w-0">
         <h4 className="flex flex-wrap items-center gap-1.5 break-words text-body font-semibold text-text-primary">
           <span className="break-words">{course.name}</span>
           {course.strength && (
-            <span className="rounded-lg border border-border/30 bg-surface px-2 py-0.5 text-caption font-semibold text-accent">
+            <span className="rounded-lg border border-border bg-surface px-2 py-0.5 text-caption font-semibold text-accent">
               {course.strength}
             </span>
           )}
@@ -31,7 +31,7 @@ export function MedicationCard({
         <p className="mt-0.5 text-caption text-text-secondary">{medicationSourceLabel(course)}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="max-w-full rounded-xl border border-border/30 bg-surface px-2.5 py-1 text-caption font-semibold break-words text-accent tabular-nums">
+        <span className="max-w-full rounded-xl border border-border bg-surface px-2.5 py-1 text-caption font-semibold break-words text-accent tabular-nums">
           {dose}
         </span>
         <span

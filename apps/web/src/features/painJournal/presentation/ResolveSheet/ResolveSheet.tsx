@@ -43,7 +43,7 @@ export function ResolveSheet(props: PainIssueLifecycleProps) {
         max={dates.max}
         value={date}
         disabled={state.pending || !state.enabled}
-        className="min-h-12 w-full rounded-2xl border border-border/55 bg-bg px-3.5 text-body text-text-primary focus:border-accent focus:bg-surface focus:outline-none"
+        className="min-h-12 w-full rounded-2xl border border-border bg-bg px-3.5 text-body text-text-primary focus:border-accent/45 focus:bg-surface focus:outline-none"
         onChange={(event) => {
           setDate(event.target.value);
           setValidation(null);

@@ -5,7 +5,7 @@ import { LabGroupIcon } from './LabGroupIcon';
 export function LabGroupChips({ groups }: { groups: LabGroup[] }) {
   return (
     <nav aria-label="Nhóm chỉ số" className="min-w-0 max-w-full overflow-x-auto pb-1">
-      <ul className="inline-flex gap-1.5 rounded-[18px] border border-border/35 bg-surface-container-high/85 p-1.5">
+      <ul className="inline-flex gap-1.5 rounded-[18px] border border-border bg-surface-container-high/85 p-1.5">
         {groups.map((group) => (
           <li key={group.id}>
             <a

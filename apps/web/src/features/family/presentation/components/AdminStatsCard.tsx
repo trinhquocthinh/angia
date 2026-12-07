@@ -16,7 +16,7 @@ export function AdminStatsCard({ state }: { state: ReturnType<typeof useAdminSta
           <p className="m-0 text-body text-text-secondary">Không tải được thống kê. Thử lại.</p>
           <button
             type="button"
-            className="mt-3 min-h-11 rounded-2xl border border-border/45 bg-bg px-4 py-2 text-body text-text-primary disabled:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="mt-3 min-h-11 rounded-2xl border border-border bg-bg px-4 py-2 text-body text-text-primary disabled:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             onClick={() => void state.refetch()}
           >
             Thử lại

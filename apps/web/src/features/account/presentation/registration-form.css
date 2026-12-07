@@ -57,11 +57,11 @@
 }
 .registration-control input:focus-visible {
   background: var(--color-surface);
-  border-color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 .registration-control input[aria-invalid='true'],
 .registration-control input:user-invalid {
-  border-color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, transparent);
   background: var(--color-surface);
 }
 .registration-control input[aria-invalid='true'] {

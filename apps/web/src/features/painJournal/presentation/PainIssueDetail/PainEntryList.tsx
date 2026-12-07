@@ -20,7 +20,7 @@ export function PainEntryList({
       </div>
       <ul className="space-y-2.5">
         {sorted.map((entry) => (
-          <li key={entry.id} className="min-w-0 space-y-1.5 rounded-2xl border border-border/35 bg-bg p-4">
+          <li key={entry.id} className="min-w-0 space-y-1.5 rounded-2xl border border-border bg-bg p-4">
             {onEdit ? (
               <button
                 type="button"
@@ -28,7 +28,7 @@ export function PainEntryList({
                 className="flex min-h-11 w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-xl text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <span className="sr-only">Sửa lần ghi </span>
-                <span className="rounded-xl border border-border/30 bg-surface px-3 py-1 text-heading-3 font-bold text-text-primary tabular-nums">
+                <span className="rounded-xl border border-border bg-surface px-3 py-1 text-heading-3 font-bold text-text-primary tabular-nums">
                   {entry.level}/10
                 </span>
                 <span className="text-caption font-medium text-text-secondary tabular-nums">
@@ -37,7 +37,7 @@ export function PainEntryList({
               </button>
             ) : (
               <p className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-xl border border-border/30 bg-surface px-3 py-1 text-heading-3 font-bold text-text-primary tabular-nums">
+                <span className="rounded-xl border border-border bg-surface px-3 py-1 text-heading-3 font-bold text-text-primary tabular-nums">
                   {entry.level}/10
                 </span>
                 <span className="text-caption font-medium text-text-secondary tabular-nums">

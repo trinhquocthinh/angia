@@ -60,7 +60,7 @@ export function ProfileHealthHeader({ profile, session, latest, active = 'health
               {showsVitals && latest !== undefined && <LatestReading latest={latest} />}
             </div>
           </div>
-          <div className="flex w-full flex-nowrap items-center gap-2 overflow-x-auto border-t border-border/35 pt-2.5 pb-0.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pt-3 sm:pb-0 @5xl:w-auto @5xl:shrink-0 @5xl:flex-nowrap @5xl:self-center @5xl:border-t-0 @5xl:pt-0 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 [&_a]:whitespace-nowrap [&_button]:whitespace-nowrap">
+          <div className="flex w-full flex-nowrap items-center gap-2 overflow-x-auto border-t border-border pt-2.5 pb-0.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pt-3 sm:pb-0 @5xl:w-auto @5xl:shrink-0 @5xl:flex-nowrap @5xl:self-center @5xl:border-t-0 @5xl:pt-0 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 [&_a]:whitespace-nowrap [&_button]:whitespace-nowrap">
             <ProfileEditControls profile={profile} session={session} />
             {actions}
             <VisitSummaryLink profileId={profile.id} />

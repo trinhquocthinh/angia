@@ -40,17 +40,6 @@ export function AccountMenuSurface({
         event.preventDefault();
         close();
       }}
-      onClick={(event) => {
-        const box = event.currentTarget.getBoundingClientRect();
-        if (
-          event.target === event.currentTarget &&
-          (event.clientX < box.left ||
-            event.clientX > box.right ||
-            event.clientY < box.top ||
-            event.clientY > box.bottom)
-        )
-          close();
-      }}
     >
       <div className="account-menu-handle" aria-hidden="true">
         <span />

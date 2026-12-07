@@ -28,7 +28,7 @@ export function SummaryToolbar({ profileId, displayName, range, months, onMonths
         <Link
           to="/profiles/$profileId"
           params={{ profileId }}
-          className="inline-flex min-h-11 items-center rounded-2xl border border-border/45 bg-bg px-4 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft"
+          className="inline-flex min-h-11 items-center rounded-2xl border border-border bg-bg px-4 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft"
         >
           ‹ {displayName}
         </Link>

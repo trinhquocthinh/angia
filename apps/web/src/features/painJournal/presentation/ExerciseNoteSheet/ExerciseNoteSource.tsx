@@ -19,7 +19,7 @@ export function ExerciseNoteSource({
       ).map(([source, label]) => (
         <label
           key={source}
-          className="flex min-h-btn cursor-pointer items-center gap-3 rounded-2xl border border-border/45 bg-bg px-4 py-2.5 transition-colors has-[:checked]:border-accent has-[:checked]:bg-accent-soft"
+          className="flex min-h-btn cursor-pointer items-center gap-3 rounded-2xl border border-border bg-bg px-4 py-2.5 transition-colors has-[:checked]:border-accent/45 has-[:checked]:bg-accent-soft"
         >
           <input
             type="radio"
@@ -37,7 +37,7 @@ export function ExerciseNoteSource({
         <label className="block text-caption font-semibold text-text-secondary">
           Người chỉ định (tùy chọn)
           <input
-            className="mt-1.5 min-h-12 w-full rounded-2xl border border-border/55 bg-bg px-3.5 text-body font-normal text-text-primary focus:border-accent focus:bg-surface focus:outline-none"
+            className="mt-1.5 min-h-12 w-full rounded-2xl border border-border bg-bg px-3.5 text-body font-normal text-text-primary focus:border-accent/45 focus:bg-surface focus:outline-none"
             value={values.prescriber}
             maxLength={100}
             onChange={(event) => onChange({ prescriber: event.target.value })}

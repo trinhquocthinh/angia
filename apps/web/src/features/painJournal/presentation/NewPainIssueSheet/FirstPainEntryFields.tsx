@@ -20,7 +20,7 @@ export function FirstPainEntryFields({ values, onChange }: FirstEntryFieldsProps
           value={values.note}
           onChange={(event) => onChange({ note: event.target.value })}
           aria-describedby={`${id}-count`}
-          className="rounded-2xl border border-border/55 bg-bg p-3.5 text-body font-normal text-text-primary focus:border-accent focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/20"
+          className="rounded-2xl border border-border bg-bg p-3.5 text-body font-normal text-text-primary focus:border-accent/45 focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/20"
         />
       </label>
       <p id={`${id}-count`} className="text-right text-caption text-text-secondary tabular-nums">

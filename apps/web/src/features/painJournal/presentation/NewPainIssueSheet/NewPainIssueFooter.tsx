@@ -1,7 +1,7 @@
 import type { useNewPainIssueSheet } from './useNewPainIssueSheet';
 export function NewPainIssueFooter({ state }: { state: ReturnType<typeof useNewPainIssueSheet> }) {
   return (
-    <footer className="shrink-0 border-t border-border/35 bg-surface p-4">
+    <footer className="shrink-0 border-t border-border bg-surface p-4">
       {state.step === 1 ? (
         <button
           type="button"

@@ -1,6 +1,6 @@
 .household-unlinked-profiles {
   padding: 24px 32px 16px;
-  border-top: 8px solid var(--color-bg);
+  border-top: 8px solid color-mix(in srgb, var(--color-bg) 45%, transparent);
   font-size: 16px;
 }
 .household-unlinked-profile {
@@ -39,7 +39,7 @@
   text-decoration-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 .household-unlinked-profile-actions button {
-  border: 1px solid var(--color-accent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
   background: var(--color-surface);
 }
 .household-unlinked-profile-actions :is(a, button):focus-visible {

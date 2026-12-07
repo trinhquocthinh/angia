@@ -9,7 +9,7 @@ export function PushHero() {
       <div className="flex items-center justify-between gap-3">
         <Link
           to="/"
-          className="hidden min-h-11 items-center gap-1.5 rounded-full border border-border/45 bg-surface px-4 text-caption font-semibold text-accent shadow-2xs transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-focus lg:inline-flex"
+          className="hidden min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-caption font-semibold text-accent shadow-2xs transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-focus lg:inline-flex"
         >
           <PushIcon name="back" size={16} /> Về AN GEN
         </Link>
@@ -17,7 +17,7 @@ export function PushHero() {
           <span className="h-2.5 w-2.5 rounded-full bg-accent" aria-hidden="true" />
           Cấu hình an tâm
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/18 bg-accent-soft px-3.5 py-1 text-caption font-semibold text-accent">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/45 bg-accent-soft px-3.5 py-1 text-caption font-semibold text-accent">
           <span className="h-2 w-2 rounded-full bg-secondary" aria-hidden="true" />
           Thiết bị hiện tại
         </span>

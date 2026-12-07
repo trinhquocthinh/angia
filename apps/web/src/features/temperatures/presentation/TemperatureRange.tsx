@@ -21,7 +21,7 @@ export function TemperatureRange({ initial, pending, onChange }: Props) {
         setError(!parsed.success);
         if (parsed.success && !pending) onChange(parsed.data);
       }}
-      className="flex flex-col gap-3 rounded-2xl border border-border/35 bg-bg p-3.5 md:flex-row md:items-end"
+      className="flex flex-col gap-3 rounded-2xl border border-border bg-bg p-3.5 md:flex-row md:items-end"
     >
       <fieldset
         disabled={pending}
@@ -40,7 +40,7 @@ export function TemperatureRange({ initial, pending, onChange }: Props) {
               required
               value={range[field]}
               onChange={(event) => setRange({ ...range, [field]: event.target.value })}
-              className="min-h-btn w-full min-w-0 rounded-2xl border border-border/60 bg-surface px-3 text-caption text-text-primary focus-visible:outline-2 focus-visible:outline-focus"
+              className="min-h-btn w-full min-w-0 rounded-2xl border border-border bg-surface px-3 text-caption text-text-primary focus-visible:outline-2 focus-visible:outline-focus"
             />
           </label>
         ))}

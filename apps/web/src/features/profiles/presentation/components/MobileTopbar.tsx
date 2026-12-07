@@ -12,7 +12,7 @@ type Props = {
 };
 export function MobileTopbar({ title, hasFamily, account }: Props) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/35 bg-bg/88 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden">
+    <header className="sticky top-0 z-40 border-b border-border bg-bg/88 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden">
       <div className="flex h-14 items-center justify-between gap-2 px-3.5">
         <div className="flex min-w-0 items-center gap-2">
           {title && (

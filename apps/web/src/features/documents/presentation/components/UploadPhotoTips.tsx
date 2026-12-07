@@ -12,7 +12,7 @@ export function UploadPhotoTips() {
   return (
     <section
       aria-labelledby="upload-tips-title"
-      className="angia-modal-reveal flex flex-col gap-2.5 rounded-2xl border border-border/35 bg-surface/85 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-5"
+      className="angia-modal-reveal flex flex-col gap-2.5 rounded-2xl border border-border bg-surface/85 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-5"
       style={revealStyle(6)}
     >
       <h2

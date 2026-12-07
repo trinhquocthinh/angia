@@ -78,8 +78,8 @@ export function OnboardingStepItem({
   const tone = current
     ? 'border-accent/45 bg-accent-soft/55'
     : step.done
-      ? 'border-border/25 bg-bg/60 opacity-80'
-      : 'border-border/30 bg-bg';
+      ? 'border-border bg-bg/60 opacity-80'
+      : 'border-border bg-bg';
   const badgeTone = step.done
     ? 'bg-accent text-on-accent'
     : current

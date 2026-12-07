@@ -10,7 +10,7 @@ export function LockScreenPreview() {
           <PushClayIcon name="push-phone-lock" size={28} />
           <span>Mô phỏng màn hình khóa</span>
         </h2>
-        <span className="shrink-0 rounded-full border border-accent/18 bg-accent-soft px-2.5 py-0.5 text-caption font-semibold whitespace-nowrap text-accent">
+        <span className="shrink-0 rounded-full border border-accent/45 bg-accent-soft px-2.5 py-0.5 text-caption font-semibold whitespace-nowrap text-accent">
           Bảo vệ riêng tư
         </span>
       </div>

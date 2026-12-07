@@ -33,7 +33,7 @@ export function TemperatureResults({ readings, error, retry, pending, onRemove }
           <div
             key={key}
             aria-hidden="true"
-            className="h-16 animate-pulse rounded-2xl border border-border/35 bg-surface-container motion-reduce:animate-none"
+            className="h-16 animate-pulse rounded-2xl border border-border bg-surface-container motion-reduce:animate-none"
           />
         ))}
       </div>

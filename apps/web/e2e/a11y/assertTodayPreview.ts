@@ -12,8 +12,7 @@ export async function assertTodayPreview(origin: string) {
     });
     for (const theme of ['light', 'dark']) {
       await page.goto(`${origin}/?a11yTheme=${theme}`);
-      await expect(page.getByRole('heading', { name: 'Liều hôm nay', exact: true })).toBeVisible();
-      await expect(page.getByRole('article')).toHaveCount(2);
+      await expect(page.getByRole('heading', { name: 'Liều trong tuần', exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Đã dùng', exact: true })).toHaveCount(2);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     }

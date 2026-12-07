@@ -1,6 +1,6 @@
 import type { NavigationItemId } from './navigationItems';
 
-// Màn con giữ mục cha được chọn; hai màn ở / phân biệt bằng search.view hoặc trạng thái ẩn Liều hôm nay.
+// Màn con giữ mục cha được chọn; hai màn ở / phân biệt bằng search.view hoặc trạng thái ẩn Liều trong tuần.
 export function activeNavigation(
   pathname: string,
   view: unknown,

@@ -78,8 +78,8 @@ describe('guideSectionsForRole', () => {
 
     const today = owner[0]!;
     expect(today.id).toBe('buoc-1-hom-nay');
-    expect(today.tocTitle).toBe('Liều hôm nay');
-    expect(today.steps[0]?.title).toBe('Theo dõi lịch nhắc theo buổi');
+    expect(today.tocTitle).toBe('Liều trong tuần');
+    expect(today.steps[0]?.title).toBe('Theo dõi lịch thuốc cả tuần');
     expect(collectOneSectionText(today)).toContain('Hủy xác nhận');
     expect(collectOneSectionText(today)).toContain('chấm điểm');
 

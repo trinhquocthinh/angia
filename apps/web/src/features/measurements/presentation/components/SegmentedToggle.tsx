@@ -38,7 +38,7 @@ export function SegmentedToggle<T extends string | number>({
       ref={groupRef}
       role="group"
       aria-label={label}
-      className="relative grid w-full min-w-0 max-w-full auto-cols-fr grid-flow-col overflow-hidden rounded-[18px] border border-border/35 bg-surface-container-high/85 p-1.5 md:inline-flex md:w-auto"
+      className="relative grid w-full min-w-0 max-w-full auto-cols-fr grid-flow-col overflow-hidden rounded-[18px] border border-border bg-surface-container-high/85 p-1.5 md:inline-flex md:w-auto"
     >
       <span
         aria-hidden="true"

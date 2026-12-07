@@ -8,7 +8,7 @@ export function TimelineLabResults({ data }: { data: Data }) {
       {data.facility && <p className="font-medium text-text-secondary">Nơi xét nghiệm: {data.facility}</p>}
       <ul className="space-y-2">
         {data.results.map((result) => (
-          <li key={result.id} className="rounded-xl border border-border/30 bg-bg px-3.5 py-2.5">
+          <li key={result.id} className="rounded-xl border border-border bg-bg px-3.5 py-2.5">
             <p className="text-body text-text-primary tabular-nums">
               <span className="font-semibold">{result.testName}</span>: {result.value}
               {result.unit ? ` ${result.unit}` : ''}

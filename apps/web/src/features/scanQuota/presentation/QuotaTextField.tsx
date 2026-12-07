@@ -27,7 +27,7 @@ export function QuotaTextField({
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="min-h-11 w-full min-w-0 rounded-2xl border border-border/45 bg-bg px-3.5 py-2 text-body font-normal text-text-primary tabular-nums transition-colors focus:bg-surface"
+        className="min-h-11 w-full min-w-0 rounded-2xl border border-border bg-bg px-3.5 py-2 text-body font-normal text-text-primary tabular-nums transition-colors focus:bg-surface"
       />
       {error && (
         <span id={`${id}-error`} role="alert" className="text-danger">

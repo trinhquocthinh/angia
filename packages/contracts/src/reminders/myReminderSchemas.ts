@@ -3,7 +3,7 @@ import { dailyDoseSlotSchema } from '../prescriptions/prescriptionSchema.js';
 import { reminderConfirmationStateShape } from './doseConfirmationSchemas.js';
 
 // SPEC-035: thuốc của buổi theo ảnh chụp lúc sinh lời nhắc; không lộ courseId ra ngoài.
-const myReminderMedicationSchema = z
+export const myReminderMedicationSchema = z
   .object({
     name: z.string(),
     strength: z.string().nullable(),
@@ -25,3 +25,5 @@ export const myReminderSchema = z
   })
   .meta({ id: 'MyReminder' });
 export type MyReminder = z.infer<typeof myReminderSchema>;
+
+export type MyReminderMedication = z.infer<typeof myReminderMedicationSchema>;

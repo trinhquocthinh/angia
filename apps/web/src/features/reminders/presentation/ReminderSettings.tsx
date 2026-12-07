@@ -25,7 +25,7 @@ export function ReminderSettings({
   const showGuardians = canManageProfileGuardians(profile, session);
   const activeSlotCount = slots.query.data ? slots.query.data.length : null;
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 pb-6 lg:gap-6">
+    <div className="mx-auto flex w-full max-w-(--app-max-width) flex-col gap-5 pb-6 lg:gap-6">
       <ReminderSettingsHeader
         profileId={profile.id}
         displayName={profile.displayName}

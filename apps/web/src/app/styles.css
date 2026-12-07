@@ -4,6 +4,16 @@
 @import '../shared/styles/typography.css';
 @import '../shared/ui/motion.css';
 
+/* Bề rộng nội dung tối đa: xl 1120px, 2xl (≥1536px) 1400px. */
+:root {
+  --app-max-width: 1120px;
+}
+@media (min-width: 1536px) {
+  :root {
+    --app-max-width: 1400px;
+  }
+}
+
 button,
 [role='button'] {
   cursor: pointer !important;

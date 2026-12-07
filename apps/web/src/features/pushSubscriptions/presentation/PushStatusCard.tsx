@@ -31,7 +31,7 @@ export function PushStatusCard({
         type="button"
         onClick={onRefresh}
         disabled={refreshing}
-        className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl border border-border/45 bg-bg px-3.5 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-focus"
+        className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl border border-border bg-bg px-3.5 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-focus"
       >
         <PushIcon name="refresh" size={16} /> Làm mới
       </button>

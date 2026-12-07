@@ -6,7 +6,7 @@ const formatTime = new Intl.DateTimeFormat('vi-VN', {
   timeStyle: 'short',
   timeZone: 'Asia/Ho_Chi_Minh',
 });
-const ROW = 'rounded-2xl border border-border/35 bg-bg px-3.5 py-3';
+const ROW = 'rounded-2xl border border-border bg-bg px-3.5 py-3';
 export function AiRoutingSummary({
   view,
   updatedByName,

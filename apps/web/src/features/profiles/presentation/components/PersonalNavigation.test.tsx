@@ -10,7 +10,7 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 
 describe('Design §11.5: điều hướng theo quyền', () => {
-  it('di động: khung cá nhân có Hôm nay, Hồ sơ của tôi và Nhà', () => {
+  it('di động: khung cá nhân có Liều tuần, Hồ sơ của tôi và Nhà', () => {
     const html = renderToStaticMarkup(<MobileBottomNav personal />);
     expect(html).toContain('/my-profile');
     expect(html).toContain('/family/home');
@@ -31,13 +31,13 @@ describe('Design §11.5: điều hướng theo quyền', () => {
 
   it('nhãn desktop của bốn mục gia đình và ba mục cá nhân rõ nghĩa', () => {
     expect(navigationItems(false).map((item) => item.desktopLabel)).toEqual([
-      'Liều hôm nay',
+      'Liều trong tuần',
       'Hồ sơ gia đình',
       'Giấy tờ chờ duyệt',
       'Nhà của tôi',
     ]);
     expect(navigationItems(true).map((item) => item.desktopLabel)).toEqual([
-      'Liều hôm nay',
+      'Liều trong tuần',
       'Hồ sơ của tôi',
       'Nhà của tôi',
     ]);

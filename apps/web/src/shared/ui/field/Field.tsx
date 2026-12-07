@@ -26,7 +26,7 @@ export function Field({ label, hint, error, id, className = '', ...props }: Prop
         id={inputId}
         aria-invalid={error ? true : props['aria-invalid']}
         aria-describedby={describedBy}
-        className={`min-h-12 w-full min-w-0 rounded-xl border border-border bg-surface px-3 py-2 text-body text-text-primary placeholder:text-text-secondary aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${className}`}
+        className={`min-h-12 w-full min-w-0 rounded-xl border border-border bg-surface px-3 py-2 text-body text-text-primary placeholder:text-text-secondary aria-invalid:border-danger/45 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${className}`}
       />
       {hint && (
         <p id={`${inputId}-hint`} className="mt-2 text-caption text-text-secondary">

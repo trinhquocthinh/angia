@@ -16,7 +16,7 @@ export function ScanQuotaGrantRow({
   return (
     <div
       className={`grid min-w-0 gap-2 rounded-xl border p-3 transition-colors ${
-        draft.selected ? 'border-accent bg-accent-soft/40' : 'border-border'
+        draft.selected ? 'border-accent/45 bg-accent-soft/40' : 'border-border'
       }`}
     >
       <label title={family.familyId} className="flex min-h-6 items-center gap-2 text-caption font-semibold">

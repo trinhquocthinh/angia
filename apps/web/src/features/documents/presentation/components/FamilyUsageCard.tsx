@@ -120,7 +120,7 @@ function UsageToggleButton({ open, onToggle }: { open: boolean; onToggle: () => 
       aria-expanded={open}
       aria-controls="family-usage-details"
       onClick={onToggle}
-      className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border/55 bg-bg px-4 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-bg px-4 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       <span>{open ? 'Thu gọn' : 'Xem hạn mức'}</span>
       <span className={`inline-flex transition-transform duration-200 ${open ? 'rotate-180' : ''}`}>
@@ -151,7 +151,7 @@ function FamilyUsageBody({
         </div>
       )}
       {children && (
-        <div className="border-t border-border/50 pt-3 text-caption text-text-secondary">{children}</div>
+        <div className="border-t border-border pt-3 text-caption text-text-secondary">{children}</div>
       )}
       {reason && (
         <p role="status" className="rounded-2xl bg-danger-soft/75 p-3.5 text-body font-medium text-danger">

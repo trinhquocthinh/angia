@@ -27,7 +27,7 @@ export function DoseHistoryRange({ initial, pending, onChange }: Props) {
               required
               value={range[field]}
               onChange={(event) => setRange({ ...range, [field]: event.target.value })}
-              className="min-h-btn w-full min-w-0 rounded-2xl border border-border/55 bg-bg px-3 text-caption text-text-primary focus:border-accent focus:bg-surface focus-visible:outline-2 focus-visible:outline-focus"
+              className="min-h-btn w-full min-w-0 rounded-2xl border border-border bg-bg px-3 text-caption text-text-primary focus:border-accent/45 focus:bg-surface focus-visible:outline-2 focus-visible:outline-focus"
             />
           </label>
         ))}

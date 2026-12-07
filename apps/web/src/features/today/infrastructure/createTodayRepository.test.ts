@@ -1,29 +1,33 @@
 import createClient from 'openapi-fetch';
 import { describe, expect, it } from 'vitest';
 import type { paths } from '@src/shared/api/schema.gen';
-import { reminder } from '../application/todayTestFixture.test-helper';
+import { confirmedMorningSlot, sampleDoseWeek } from '../application/todayTestFixture.test-helper';
 import { createTodayRepository } from './createTodayRepository';
 
-describe('Adapter liều hôm nay (SPEC-079)', () => {
-  it('TC-852: tự xem và main đọc đúng route, giữ snapshot và quyền máy chủ', async () => {
+describe('Adapter liều trong tuần (SPEC-089)', () => {
+  it('SPEC-089: main và tài khoản liên kết đọc đúng route với from tùy chọn và cache no-store', async () => {
     const calls: Request[] = [];
     const client = createClient<paths>({
       baseUrl: 'https://test.local',
       fetch: async (request) => {
         calls.push(request);
-        return Response.json([reminder]);
+        return Response.json(sampleDoseWeek);
       },
     });
     const repository = createTodayRepository(client);
-    expect(await repository.listForSelf()).toEqual([reminder]);
-    expect(await repository.listForProfile('p')).toEqual([reminder]);
+    expect(await repository.getFamilyWeek()).toEqual(sampleDoseWeek);
+    expect(await repository.getFamilyWeek('2026-12-14')).toEqual(sampleDoseWeek);
+    expect(await repository.getSelfWeek()).toEqual(sampleDoseWeek);
+    expect(await repository.getSelfWeek('2026-12-14')).toEqual(sampleDoseWeek);
     expect(calls.map((request) => [request.url, request.method, request.cache])).toEqual([
-      ['https://test.local/api/me/profile/reminders', 'GET', 'no-store'],
-      ['https://test.local/api/health-profiles/p/reminders', 'GET', 'no-store'],
+      ['https://test.local/api/family/dose-week', 'GET', 'no-store'],
+      ['https://test.local/api/family/dose-week?from=2026-12-14', 'GET', 'no-store'],
+      ['https://test.local/api/me/profile/dose-week', 'GET', 'no-store'],
+      ['https://test.local/api/me/profile/dose-week?from=2026-12-14', 'GET', 'no-store'],
     ]);
   });
 
-  it('TC-852: truyền hủy request tới transport', async () => {
+  it('SPEC-089: truyền tín hiệu hủy request tới transport', async () => {
     const controller = new AbortController();
     const repository = createTodayRepository(
       createClient<paths>({
@@ -34,13 +38,13 @@ describe('Adapter liều hôm nay (SPEC-079)', () => {
           }),
       }),
     );
-    const pending = repository.listForSelf(controller.signal);
+    const pending = repository.getFamilyWeek(undefined, controller.signal);
     controller.abort();
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
   });
 
-  it('TC-852: giữ lỗi đồng thuận và từ chối payload sai schema', async () => {
-    const repository = (status: number, body: unknown) =>
+  it('SPEC-089: giữ mã lỗi đồng thuận 409 và từ chối payload sai schema', async () => {
+    const repoFor = (status: number, body: unknown) =>
       createTodayRepository(
         createClient<paths>({
           baseUrl: 'https://test.local',
@@ -48,12 +52,12 @@ describe('Adapter liều hôm nay (SPEC-079)', () => {
         }),
       );
     await expect(
-      repository(409, { error: { code: 'ERR_CONSENT_REQUIRED', message: 'Nội bộ' } }).listForSelf(),
+      repoFor(409, { error: { code: 'ERR_CONSENT_REQUIRED', message: 'Nội bộ' } }).getSelfWeek(),
     ).rejects.toMatchObject({ status: 409, code: 'ERR_CONSENT_REQUIRED' });
-    await expect(repository(200, [{ ...reminder, canConfirm: 'yes' }]).listForSelf()).rejects.toThrow();
+    await expect(repoFor(200, { ...sampleDoseWeek, days: [] }).getFamilyWeek()).rejects.toThrow();
   });
 
-  it('TC-853: tái sử dụng ghi SPEC-046 với body rỗng và CSRF', async () => {
+  it('SPEC-089: tái sử dụng xác nhận và hủy xác nhận SPEC-046 với CSRF', async () => {
     const calls: { method: string; url: string; body: string; csrf: string | null }[] = [];
     const repository = createTodayRepository(
       createClient<paths>({
@@ -69,18 +73,19 @@ describe('Adapter liều hôm nay (SPEC-079)', () => {
         },
       }),
     );
-    await repository.confirm(reminder.id, 'csrf');
-    await repository.undo(reminder.id, 'csrf');
+    const id = confirmedMorningSlot.reminderId!;
+    await repository.confirm(id, 'csrf');
+    await repository.undo(id, 'csrf');
     expect(calls).toEqual([
       {
         method: 'POST',
-        url: `https://test.local/api/reminders/${reminder.id}/dose-confirmation`,
+        url: `https://test.local/api/reminders/${id}/dose-confirmation`,
         body: '{}',
         csrf: 'csrf',
       },
       {
         method: 'DELETE',
-        url: `https://test.local/api/reminders/${reminder.id}/dose-confirmation`,
+        url: `https://test.local/api/reminders/${id}/dose-confirmation`,
         body: '',
         csrf: 'csrf',
       },

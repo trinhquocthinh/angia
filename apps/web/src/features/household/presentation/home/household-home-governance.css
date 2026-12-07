@@ -1,7 +1,7 @@
 .household-governance-bento {
   padding: 26px 30px;
   border-radius: 28px;
-  border: 1px solid color-mix(in srgb, var(--color-border) 38%, transparent);
+  border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: 0 10px 32px color-mix(in srgb, var(--color-household-shadow) 6%, transparent);
   display: flex;
@@ -93,15 +93,17 @@
 }
 .household-home-badge-crown {
   background: linear-gradient(180deg, var(--color-clay-key-start), var(--color-clay-key-end));
-  border: 1px solid color-mix(in srgb, var(--color-warning) 28%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-warning) 28%, var(--color-surface)) 45%, transparent);
 }
 .household-home-badge-door {
   background: linear-gradient(180deg, var(--color-clay-icon-start), var(--color-clay-icon-end));
-  border: 1px solid var(--color-clay-jade);
+  border: 1px solid color-mix(in srgb, var(--color-clay-jade) 45%, transparent);
 }
 .household-home-badge-shield {
   background: linear-gradient(180deg, var(--color-clay-revoke-start), var(--color-clay-revoke-end));
-  border: 1px solid color-mix(in srgb, var(--color-danger) 28%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-danger) 28%, var(--color-surface)) 45%, transparent);
 }
 .household-home-block-copy {
   flex: 1;

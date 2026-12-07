@@ -31,7 +31,7 @@ export function PainLevelPicker({ value, onChange, disabled = false }: Props) {
         {Array.from({ length: 10 }, (_, index) => index + 1).map((level) => (
           <label
             key={level}
-            className={`pain-level-option ${value === level ? 'border-accent bg-accent text-on-accent shadow-stitch-sm' : 'border-border/55 bg-surface text-text-primary hover:border-accent/55 hover:bg-accent-soft'}`}
+            className={`pain-level-option ${value === level ? 'border-accent/45 bg-accent text-on-accent shadow-stitch-sm' : 'border-border bg-surface text-text-primary hover:border-accent/45 hover:bg-accent-soft'}`}
           >
             <input
               type="radio"

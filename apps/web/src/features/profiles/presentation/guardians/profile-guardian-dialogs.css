@@ -84,7 +84,7 @@
 }
 
 .profile-guardian-candidate-selected {
-  border-color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
   background: var(--color-surface-container);
 }
 
@@ -124,7 +124,8 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--color-warning) 35%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-warning) 35%, var(--color-surface)) 45%, transparent);
   border-radius: 14px;
   background: var(--color-warning-soft);
   color: var(--color-warning);

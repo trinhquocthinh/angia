@@ -73,7 +73,7 @@ export function ProfilePicker({
       {waiting.length > 0 && (
         <p className="w-full text-caption text-text-secondary">
           Hồ sơ chưa có xác nhận cần gửi link mời ở{' '}
-          <Link to="/" className="font-semibold text-accent underline">
+          <Link to="/" search={{ view: 'profiles' }} className="font-semibold text-accent underline">
             Trang chủ
           </Link>{' '}
           trước khi tải ảnh.

@@ -14,7 +14,7 @@ export function TimelinePainEvent({ event }: Props) {
       return (
         <>
           {location}
-          <p className="inline-flex rounded-xl border border-border/35 bg-bg px-2.5 py-0.5 text-caption font-semibold text-text-primary tabular-nums">
+          <p className="inline-flex rounded-xl border border-border bg-bg px-2.5 py-0.5 text-caption font-semibold text-text-primary tabular-nums">
             Mức {event.data.level}/10
           </p>
           {event.data.note && <p className="whitespace-pre-wrap text-text-secondary">{event.data.note}</p>}

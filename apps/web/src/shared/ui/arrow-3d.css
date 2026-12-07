@@ -7,7 +7,7 @@
   box-sizing: border-box;
   vertical-align: middle;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--color-nav-icon-porcelain) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-nav-icon-porcelain) 45%, transparent);
   background: linear-gradient(
     to bottom,
     var(--color-clay-porcelain),

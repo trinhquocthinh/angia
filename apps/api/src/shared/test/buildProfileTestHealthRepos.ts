@@ -1,3 +1,4 @@
+import { createDoseWeekRepository } from '@src/features/doseWeek/infrastructure/createDoseWeekRepository.js';
 import type { HealthMasterKeyRing } from '@angia/crypto';
 import { createAdherenceRepository } from '@src/features/adherence/infrastructure/createAdherenceRepository.js';
 import { createAsNeededDoseRepository } from '@src/features/asNeededDoses/infrastructure/createAsNeededDoseRepository.js';
@@ -37,6 +38,7 @@ export const buildProfileTestHealthRepos = (database: Database, masterKeys: Heal
   painJournal: createPainJournalDependencies(database, masterKeys),
   reminderRecipients: createReminderRecipientRepository(database, masterKeys),
   myReminders: createMyReminderRepository(database, masterKeys),
+  doseWeek: createDoseWeekRepository(database, masterKeys),
   doseConfirmations: createDoseConfirmationRepository(database, masterKeys),
   myRevisitReminders: createMyRevisitReminderRepository(database, masterKeys),
   myConsent: createMyConsentRepository(database, masterKeys),

@@ -37,7 +37,7 @@ describe('HelpPageView', () => {
     expect(html).toContain('Xem lại hướng dẫn nhanh');
     expect(html).toContain('href="/?tour=1"');
     expect(html).toContain('Bước 1');
-    expect(html).toContain('Theo dõi lịch nhắc theo buổi');
+    expect(html).toContain('Theo dõi lịch thuốc cả tuần');
     expect(html).toContain('Bước 2');
     expect(html).toContain('aria-label="Các điểm chính mục Hồ sơ &amp; 12 mục"');
     expect(html).toContain('12. Người giám hộ');

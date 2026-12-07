@@ -17,7 +17,7 @@ export function MedicationPeriodChips({ groups, selected, onSelect }: Props) {
           type="button"
           aria-pressed={group.key === selected}
           onClick={() => onSelect(group.key)}
-          className="min-h-9 rounded-full border border-border bg-surface px-3 text-body font-medium text-text-secondary hover:bg-accent-soft aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="min-h-9 rounded-full border border-border bg-surface px-3 text-body font-medium text-text-secondary hover:bg-accent-soft aria-pressed:border-accent/45 aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {group.name}
         </button>

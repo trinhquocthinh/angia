@@ -28,7 +28,7 @@ export function TimelineEventCard({ event, profileId }: Props) {
           {event.time && (
             <time
               dateTime={`${event.date}T${event.time}`}
-              className="rounded-full border border-border/35 bg-bg px-2.5 py-0.5 text-caption font-medium text-text-secondary tabular-nums"
+              className="rounded-full border border-border bg-bg px-2.5 py-0.5 text-caption font-medium text-text-secondary tabular-nums"
             >
               {event.time}
             </time>

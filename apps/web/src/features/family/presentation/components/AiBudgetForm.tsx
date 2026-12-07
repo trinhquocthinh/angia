@@ -36,7 +36,7 @@ export function AiBudgetForm({
             inputMode="decimal"
             defaultValue={capUsd.toFixed(2)}
             aria-invalid={invalid}
-            className="min-h-11 w-full min-w-0 rounded-2xl border border-border/45 bg-bg px-3.5 py-2 text-body font-normal text-text-primary tabular-nums focus:bg-surface"
+            className="min-h-11 w-full min-w-0 rounded-2xl border border-border bg-bg px-3.5 py-2 text-body font-normal text-text-primary tabular-nums focus:bg-surface"
           />
         </label>
         <p className="m-0 text-caption text-text-secondary">

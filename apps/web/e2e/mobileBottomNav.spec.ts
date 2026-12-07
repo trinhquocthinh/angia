@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { householdStartFixture } from './householdStartFixture.js';
 
-const mobileMainLabels = ['Hôm nay', 'Hồ sơ', 'Chờ duyệt', 'Nhà'] as const;
-const desktopMainLabels = ['Liều hôm nay', 'Hồ sơ gia đình', 'Giấy tờ chờ duyệt', 'Nhà của tôi'] as const;
+const mobileMainLabels = ['Liều tuần', 'Hồ sơ', 'Chờ duyệt', 'Nhà'] as const;
+const desktopMainLabels = ['Liều trong tuần', 'Hồ sơ gia đình', 'Giấy tờ chờ duyệt', 'Nhà của tôi'] as const;
 const visibleNav = (page: Page) =>
   page.getByRole('navigation', { name: 'Điều hướng chính' }).filter({ visible: true });
 const quickSearchBox = (page: Page) =>
@@ -100,7 +100,7 @@ for (const theme of ['light', 'dark']) {
           return;
         }
         const nav = visibleNav(page);
-        await expect(nav.getByRole('link')).toHaveText(['Hôm nay', 'Hồ sơ của tôi', 'Nhà']);
+        await expect(nav.getByRole('link')).toHaveText(['Liều tuần', 'Hồ sơ của tôi', 'Nhà']);
         await nav.getByRole('link', { name: 'Hồ sơ của tôi', exact: true }).click();
         await expect(page).toHaveURL(/\/my-profile$/);
         await expect(nav.locator('[aria-current="page"]')).toHaveText('Hồ sơ của tôi');

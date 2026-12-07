@@ -15,7 +15,7 @@
 
 .household-home-shell {
   width: 100%;
-  max-width: 1440px;
+  max-width: var(--app-max-width);
   margin: 20px auto 48px;
   padding: 0 24px;
   font-family: var(--font-sans);
@@ -32,7 +32,7 @@
   gap: 20px;
   padding: 26px 30px;
   border-radius: 28px;
-  border: 1px solid color-mix(in srgb, var(--color-border) 38%, transparent);
+  border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: 0 10px 32px color-mix(in srgb, var(--color-household-shadow) 6%, transparent);
 }
@@ -94,7 +94,8 @@
 }
 .household-home-status-warning {
   background: var(--color-warning-soft);
-  border: 1px solid color-mix(in srgb, var(--color-warning) 35%, var(--color-surface));
+  border: 1px solid
+    color-mix(in srgb, color-mix(in srgb, var(--color-warning) 35%, var(--color-surface)) 45%, transparent);
   color: var(--color-warning);
 }
 .household-home-status-warning .household-home-status-dot {

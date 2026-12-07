@@ -68,6 +68,35 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char] ?? char);
 }
 
+// Mốc tham chiếu công khai của Bộ Y tế, chỉ để đối chiếu, không đánh giá điểm đo (BR-033).
+// Huyết áp: ngưỡng tự đo tại nhà, QĐ 3192/QĐ-BYT. Đường huyết mao mạch: 3,9 và 10,0 mmol/L, QĐ 5481/QĐ-BYT.
+const REFERENCES: Record<TrendLine['key'], number[]> = {
+  systolic: [135],
+  diastolic: [85],
+  glucose: [3.9, 10],
+};
+// Khung trục cố định để các lần xem so được với nhau; nới ra khi có số đo vượt khung.
+const AXIS_RANGE: Record<TrendLine['key'], [number, number, number]> = {
+  systolic: [40, 200, 20],
+  diastolic: [40, 200, 20],
+  glucose: [2, 20, 2],
+};
+
+function referenceMarkLine(line: TrendLine, color: string) {
+  return {
+    silent: true,
+    symbol: 'none',
+    lineStyle: { color, width: 1, type: 'dashed', opacity: 0.7 },
+    label: {
+      position: 'insideStartTop',
+      formatter: ({ value }: { value: number }) => `Mốc BYT ${formatValue(value)}`,
+      color,
+      fontSize: readTextSize('caption'),
+    },
+    data: REFERENCES[line.key].map((yAxis) => ({ yAxis })),
+  };
+}
+
 function lineSeries(line: TrendLine) {
   const color = readThemeColor(
     { systolic: 'accent', diastolic: 'series-diastolic', glucose: 'series-glucose' }[line.key],
@@ -90,6 +119,7 @@ function lineSeries(line: TrendLine) {
         fontWeight: 600,
         fontSize: readTextSize('caption'),
       },
+      markLine: referenceMarkLine(line, color),
       tooltip: {
         formatter: ({ value }: { value: TrendPoint }) =>
           `${escapeHtml(pointTime(value))}<br/>${escapeHtml(line.label)}: <b>${escapeHtml(formatValue(value[1]))}</b> ${escapeHtml(line.unit)}`,
@@ -106,6 +136,8 @@ function lineSeries(line: TrendLine) {
     },
   ];
 }
+
+const axisRange = (lines: TrendLine[]) => AXIS_RANGE[lines[0]?.key ?? 'systolic'];
 
 export function trendChartOption(
   lines: TrendLine[],
@@ -133,7 +165,9 @@ export function trendChartOption(
     },
     yAxis: {
       type: 'value',
-      scale: true,
+      min: ({ min }: { min: number }) => Math.min(min, axisRange(lines)[0]),
+      max: ({ max }: { max: number }) => Math.max(max, axisRange(lines)[1]),
+      interval: axisRange(lines)[2],
       name: lines[0]?.unit ?? '',
       nameTextStyle: {
         fontSize: readTextSize('caption'),

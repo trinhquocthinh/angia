@@ -18,7 +18,7 @@ function RevisitPrescriptionItem({
   onEdit?: Props['onEdit'];
 }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/35 bg-bg p-4">
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-bg p-4">
       <div className="min-w-0 text-caption">
         <p className="text-body font-semibold break-words text-text-primary">
           {prescription.facility || 'Đơn không ghi nơi khám'}
@@ -32,7 +32,7 @@ function RevisitPrescriptionItem({
           id={`revisit-edit-${prescription.id}`}
           type="button"
           onClick={() => onEdit(prescription, revisitDate)}
-          className="inline-flex min-h-btn cursor-pointer items-center gap-1.5 rounded-2xl border border-border/45 bg-surface px-4 text-button-secondary font-semibold text-accent shadow-2xs transition-colors hover:bg-accent-soft"
+          className="inline-flex min-h-btn cursor-pointer items-center gap-1.5 rounded-2xl border border-border bg-surface px-4 text-button-secondary font-semibold text-accent shadow-2xs transition-colors hover:bg-accent-soft"
         >
           Sửa ngày hẹn
         </button>
@@ -44,7 +44,7 @@ function RevisitPrescriptionItem({
 export function RevisitList({ data, onEdit }: Props) {
   if (!data.length)
     return (
-      <div className="profile-bento-card flex flex-col items-center gap-3 border border-dashed border-border/60 px-6 py-10 text-center">
+      <div className="profile-bento-card flex flex-col items-center gap-3 border border-dashed border-border px-6 py-10 text-center">
         <p className="text-body font-medium text-text-secondary">Chưa có lịch tái khám từ hôm nay.</p>
       </div>
     );

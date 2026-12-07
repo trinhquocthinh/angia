@@ -18,7 +18,7 @@ export function BodyMapRegionButton({ item, active, tracking, onSelect }: Props)
       aria-pressed={active}
       title={label}
       style={{ left: `${((mirrored ? 320 - x : x) / 320) * 100}%`, top: y }}
-      className={`absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xl border p-0.5 text-caption font-semibold shadow-2xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${active ? 'border-accent bg-accent-soft text-accent shadow-stitch-sm' : 'border-border/60 bg-surface text-text-primary hover:border-accent hover:bg-accent-soft hover:text-accent'}`}
+      className={`absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xl border p-0.5 text-caption font-semibold shadow-2xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${active ? 'border-accent/45 bg-accent-soft text-accent shadow-stitch-sm' : 'border-border bg-surface text-text-primary hover:border-accent/45 hover:bg-accent-soft hover:text-accent'}`}
       onClick={() => onSelect({ region, side })}
     >
       <span aria-hidden="true">{bodyRegions[region].label.split(',')[0]}</span>

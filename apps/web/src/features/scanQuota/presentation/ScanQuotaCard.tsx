@@ -51,7 +51,7 @@ export function ScanQuotaCard({ state }: { state: ReturnType<typeof useAdminScan
       <button
         type="button"
         disabled={pending}
-        className="min-h-btn w-full cursor-pointer rounded-2xl border border-border/45 bg-bg px-4 py-2 text-button-secondary font-semibold text-accent transition-colors enabled:hover:bg-accent-soft disabled:cursor-wait disabled:opacity-60"
+        className="min-h-btn w-full cursor-pointer rounded-2xl border border-border bg-bg px-4 py-2 text-button-secondary font-semibold text-accent transition-colors enabled:hover:bg-accent-soft disabled:cursor-wait disabled:opacity-60"
         onClick={() => void reload()}
       >
         Bỏ bản sửa và tải số liệu mới

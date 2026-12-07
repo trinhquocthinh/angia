@@ -14,8 +14,8 @@ const DOT_TONE: Record<AdminAuditCategoryTone, string> = {
 const BADGE_TONE: Record<AdminAuditCategoryTone, string> = {
   security: 'bg-secondary-container text-on-secondary-container',
   family: 'bg-accent-soft text-accent',
-  account: 'border border-border/40 bg-surface text-text-secondary',
-  system: 'border border-border/40 bg-surface text-text-secondary',
+  account: 'border border-border bg-surface text-text-secondary',
+  system: 'border border-border bg-surface text-text-secondary',
 };
 
 export function AdminAuditEventRow({ event }: { event: AdminAuditEvent }) {
@@ -26,7 +26,7 @@ export function AdminAuditEventRow({ event }: { event: AdminAuditEvent }) {
     ...(event.targetProfileId ? [{ label: 'hồ sơ', id: event.targetProfileId }] : []),
   ];
   return (
-    <li className="flex min-w-0 flex-col gap-1.5 border-t border-border/30 px-3.5 py-2.5 break-words transition-colors first:border-t-0 hover:bg-accent-soft/40 md:flex-row md:items-center md:justify-between md:gap-4">
+    <li className="flex min-w-0 flex-col gap-1.5 border-t border-border px-3.5 py-2.5 break-words transition-colors first:border-t-0 hover:bg-accent-soft/40 md:flex-row md:items-center md:justify-between md:gap-4">
       <div className="flex min-w-0 items-start gap-2.5 md:items-center">
         <span
           aria-hidden="true"
@@ -60,7 +60,7 @@ export function AdminAuditEventRow({ event }: { event: AdminAuditEvent }) {
             <span
               key={target.label}
               title={target.id}
-              className="rounded-xl border border-border/35 bg-surface px-2 py-0.5 tabular-nums"
+              className="rounded-xl border border-border bg-surface px-2 py-0.5 tabular-nums"
             >
               {target.label} {shortenAdminId(target.id)}
             </span>

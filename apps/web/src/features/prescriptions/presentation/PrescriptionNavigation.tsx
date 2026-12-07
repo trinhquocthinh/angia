@@ -9,7 +9,7 @@ export function PrescriptionNavigation({ profileId, previousId, nextId }: Props)
         <Link
           to="/profiles/$profileId/prescriptions/$prescriptionId"
           params={{ profileId, prescriptionId: previousId }}
-          className="inline-flex min-h-btn items-center gap-1.5 rounded-full border border-border/45 bg-surface px-5 text-button-secondary font-semibold text-accent shadow-stitch-sm transition-colors hover:bg-accent-soft"
+          className="inline-flex min-h-btn items-center gap-1.5 rounded-full border border-border bg-surface px-5 text-button-secondary font-semibold text-accent shadow-stitch-sm transition-colors hover:bg-accent-soft"
         >
           <span aria-hidden="true">‹</span>
           <span>Đơn trước</span>
@@ -21,7 +21,7 @@ export function PrescriptionNavigation({ profileId, previousId, nextId }: Props)
         <Link
           to="/profiles/$profileId/prescriptions/$prescriptionId"
           params={{ profileId, prescriptionId: nextId }}
-          className="inline-flex min-h-btn items-center gap-1.5 rounded-full border border-border/45 bg-surface px-5 text-button-secondary font-semibold text-accent shadow-stitch-sm transition-colors hover:bg-accent-soft"
+          className="inline-flex min-h-btn items-center gap-1.5 rounded-full border border-border bg-surface px-5 text-button-secondary font-semibold text-accent shadow-stitch-sm transition-colors hover:bg-accent-soft"
         >
           <span>Đơn sau</span>
           <span aria-hidden="true">›</span>

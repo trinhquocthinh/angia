@@ -10,25 +10,26 @@ export async function todayMutation(route: Route, state: TodayState) {
       status: 503,
       json: { error: { code: 'ERR_INTERNAL', message: 'Không thể cập nhật.' } },
     });
-  state.rows = state.rows.map((row) =>
-    path.includes(row.id)
-      ? {
-          ...row,
-          canConfirm: request.method() === 'DELETE',
-          canUndo: request.method() === 'POST',
-          confirmation:
-            request.method() === 'POST'
-              ? {
-                  reminderId: row.id,
-                  profileId: state.profiles[0]!.id,
-                  date: row.date,
-                  slot: row.slot,
-                  confirmedBy: { accountId: state.session.account.id, displayName: 'Mẹ' },
-                  confirmedAt: '2026-11-11T00:32:00Z',
-                }
-              : null,
-        }
-      : row,
-  );
+  const reminderId = path.split('/').at(-2);
+  const confirmed = request.method() === 'POST';
+  for (const day of state.week.days) {
+    for (const profile of day.profiles) {
+      for (const slot of profile.slots) {
+        if (slot.reminderId !== reminderId) continue;
+        slot.canConfirm = !confirmed;
+        slot.canUndo = confirmed;
+        slot.confirmation = confirmed
+          ? {
+              reminderId,
+              profileId: profile.profileId,
+              date: day.date,
+              slot: slot.slot,
+              confirmedBy: { accountId: state.session.account.id, displayName: 'Mẹ' },
+              confirmedAt: '2026-11-11T00:32:00Z',
+            }
+          : null;
+      }
+    }
+  }
   return route.fulfill({ status: 204 });
 }

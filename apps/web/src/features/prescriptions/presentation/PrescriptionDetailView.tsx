@@ -37,7 +37,7 @@ function PrescriptionHeroCard({ prescription }: { prescription: Prescription }) 
         )}
       </div>
       {(prescription.facility || prescription.diagnosis) && (
-        <div className="flex flex-col gap-1.5 rounded-2xl border border-border/35 bg-bg p-4 text-body">
+        <div className="flex flex-col gap-1.5 rounded-2xl border border-border bg-bg p-4 text-body">
           {prescription.facility && <p>Nơi khám: {prescription.facility}</p>}
           {prescription.diagnosis && (
             <p className="whitespace-pre-wrap text-text-secondary">
@@ -77,7 +77,7 @@ function PrescriptionChainStrip({
             className={`inline-flex min-h-11 items-center rounded-2xl px-3.5 text-caption font-semibold tabular-nums transition-colors ${
               current
                 ? 'bg-accent text-on-accent shadow-stitch-sm'
-                : 'border border-border/45 bg-bg text-text-primary hover:bg-accent-soft hover:text-accent'
+                : 'border border-border bg-bg text-text-primary hover:bg-accent-soft hover:text-accent'
             }`}
           >
             {formatDay(entry.issuedDate)} ({entry.itemCount})
@@ -112,7 +112,7 @@ export function PrescriptionDetailView({
         currentDate={prescription.issuedDate}
       />
       <section className="profile-bento-card min-w-0 p-5 break-words sm:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border/30 pb-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <h3 className="auth-heading text-heading-2 font-semibold text-accent">
             Nội dung trên đơn · {prescription.items.length} dòng thuốc
           </h3>

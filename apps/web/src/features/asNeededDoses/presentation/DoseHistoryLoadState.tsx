@@ -4,7 +4,7 @@ export function DoseHistoryLoadState({ loading, error, retry }: Props) {
     return (
       <p
         role="status"
-        className="rounded-2xl border border-border/35 bg-bg p-4 text-caption text-text-secondary"
+        className="rounded-2xl border border-border bg-bg p-4 text-caption text-text-secondary"
       >
         Đang tải nhật ký liều…
       </p>

@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--color-border) 38%, transparent);
+  border: 1px solid var(--color-border);
   border-radius: 1.25rem;
   padding: 0.5rem;
   background: var(--color-surface-container);
@@ -47,7 +47,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  border: 1px solid color-mix(in srgb, var(--color-border) 42%, transparent);
+  border: 1px solid var(--color-border);
   border-radius: 0.875rem;
   padding: 0.5rem 0.85rem;
   background: var(--color-surface);
@@ -63,13 +63,13 @@
 }
 
 .privacy-tool-btn:enabled:hover {
-  border-color: color-mix(in srgb, var(--color-accent) 36%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
   background: var(--color-accent-soft);
   color: var(--color-accent);
 }
 
 .privacy-tool-btn[aria-pressed='true'] {
-  border-color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }

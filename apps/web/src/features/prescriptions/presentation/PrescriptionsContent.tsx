@@ -27,7 +27,7 @@ export function PrescriptionsContent({ profile, session, prescriptionId }: Props
         <Link
           to={prescriptionId ? '/profiles/$profileId/prescriptions' : '/profiles/$profileId/documents'}
           params={{ profileId: profile.id }}
-          className="inline-flex min-h-btn items-center gap-1.5 rounded-full border border-border/45 bg-bg px-4 text-button-secondary font-semibold text-accent transition-colors hover:bg-accent-soft"
+          className="inline-flex min-h-btn items-center gap-1.5 rounded-full border border-border bg-bg px-4 text-button-secondary font-semibold text-accent transition-colors hover:bg-accent-soft"
         >
           <span aria-hidden="true">←</span>
           <span>{prescriptionId ? 'Về chuỗi đơn thuốc' : 'Về Hồ sơ & Giấy tờ khám'}</span>
