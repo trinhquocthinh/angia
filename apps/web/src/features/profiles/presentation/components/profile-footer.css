@@ -78,7 +78,7 @@
 }
 
 .profile-footer-label {
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   font-weight: 600;
   color: var(--color-accent);
@@ -95,7 +95,7 @@
 
 .profile-footer-copyright {
   min-width: 0;
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   color: var(--color-text-secondary);
   overflow-wrap: anywhere;
@@ -117,7 +117,7 @@
 }
 
 :root[data-text-size='large'] .profile-footer-copyright {
-  font-size: 15px;
+  font-size: max(15px, var(--font-caption));
   line-height: 22px;
 }
 

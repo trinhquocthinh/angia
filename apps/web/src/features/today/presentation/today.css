@@ -104,7 +104,7 @@
   border: 0.5px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
   background: var(--color-accent-soft);
   color: var(--color-accent);
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -174,7 +174,7 @@
 }
 
 .week-day-dow {
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 18px;
   font-weight: 500;
   color: var(--color-text-secondary);
@@ -187,7 +187,7 @@
 }
 
 .week-day-meta {
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 16px;
   color: var(--color-text-secondary);
   display: inline-flex;
@@ -304,7 +304,7 @@
 
 .week-summary-members-label {
   display: none;
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   font-weight: 600;
   color: var(--color-text-secondary);
@@ -344,14 +344,14 @@
 }
 
 .week-summary-member-name {
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   font-weight: 600;
   color: var(--color-text-primary);
 }
 
 .week-summary-member-count {
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 18px;
   font-weight: 500;
   color: var(--color-text-secondary);
@@ -450,7 +450,7 @@
 }
 
 .week-slot-time-meta {
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   color: var(--color-text-secondary);
 }
@@ -460,7 +460,7 @@
   border-radius: 999px;
   background: var(--color-surface-container);
   border: 0.5px solid var(--color-design-border);
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 18px;
   font-weight: 500;
   color: var(--color-text-secondary);
@@ -517,7 +517,7 @@
   background: var(--color-accent-soft);
   color: var(--color-accent);
   border: 0.5px solid var(--color-design-border);
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   font-weight: 600;
 }
 
@@ -539,7 +539,7 @@
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
 }
 
@@ -574,7 +574,7 @@
 }
 
 .week-med-detail {
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   color: var(--color-text-secondary);
 }
@@ -605,7 +605,7 @@
   min-width: 96px;
   padding: 0 16px;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   font-weight: 500;
 }
@@ -674,7 +674,7 @@
 }
 
 .week-empty-desc {
-  font-size: 15px;
+  font-size: max(15px, var(--font-caption));
   line-height: 24px;
   color: var(--color-text-secondary);
   max-width: 420px;
@@ -687,7 +687,7 @@
   border: 0.5px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
   background: var(--color-accent-soft);
   color: var(--color-accent);
-  font-size: 15px;
+  font-size: max(15px, var(--font-caption));
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -708,7 +708,7 @@
   border: 0.5px solid var(--color-design-border);
   background: var(--color-surface);
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -741,7 +741,7 @@
   }
 
   .week-day-dow {
-    font-size: 14px;
+    font-size: max(14px, var(--font-caption));
   }
 
   .week-day-num {
@@ -749,7 +749,7 @@
   }
 
   .week-day-meta {
-    font-size: 13px;
+    font-size: max(13px, var(--font-caption));
   }
 
   .week-summary-bar {

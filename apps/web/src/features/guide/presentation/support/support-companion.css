@@ -53,7 +53,7 @@
 
 .support-companion-card p {
   margin-top: 4px;
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 22px;
   color: var(--color-text-secondary);
 }
@@ -69,7 +69,7 @@
   border-radius: 12px;
   background: var(--color-accent);
   color: var(--color-on-accent);
-  font-size: 15px;
+  font-size: max(15px, var(--font-caption));
   line-height: 22px;
   font-weight: 600;
   text-decoration: none;
@@ -108,14 +108,14 @@
 }
 
 .support-contact-label {
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   font-weight: 600;
   color: var(--color-text-secondary);
 }
 
 .support-contact-value {
-  font-size: 15px;
+  font-size: max(15px, var(--font-caption));
   line-height: 22px;
   font-weight: 700;
   color: var(--color-accent);
@@ -155,7 +155,7 @@
   }
 
   .support-companion-card p {
-    font-size: 15px;
+    font-size: max(15px, var(--font-caption));
     line-height: 23px;
   }
 

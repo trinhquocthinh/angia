@@ -9,7 +9,7 @@
   border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-accent);
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   font-weight: 600;
   cursor: pointer;
@@ -96,7 +96,7 @@
 .support-topic-title {
   grid-column: 2;
   grid-row: 1;
-  font-size: 15px;
+  font-size: max(15px, var(--font-caption));
   line-height: 21px;
   font-weight: 600;
   color: var(--color-text-primary);
@@ -110,7 +110,7 @@
   border-radius: 999px;
   background: var(--color-clay-porcelain);
   color: var(--color-text-secondary);
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -125,7 +125,7 @@
 
 .support-topic-hint {
   display: none;
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   color: var(--color-text-secondary);
 }
