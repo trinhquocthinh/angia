@@ -1,0 +1,71 @@
+.support-boundary-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--color-print-border);
+  border-radius: 16px;
+  background: var(--color-clay-porcelain);
+}
+
+.support-boundary-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-print-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.support-boundary-icon img {
+  width: 17px;
+  height: 17px;
+}
+
+.support-boundary-title {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.support-boundary-body {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--color-text-secondary);
+}
+
+:root[data-theme='dark'] .support-boundary-notice {
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+}
+
+:root[data-theme='dark'] .support-boundary-icon {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+@media (min-width: 768px) {
+  .support-boundary-notice {
+    padding: 16px 20px;
+  }
+
+  .support-boundary-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .support-boundary-icon img {
+    width: 19px;
+    height: 19px;
+  }
+
+  .support-boundary-title {
+    font-size: 15px;
+  }
+}

@@ -27,6 +27,7 @@ export const routes = [
   { path: '/legal-view', access: 'public', suffix: '?file=terms-v1-1.md' },
   { path: '/legal-view', access: 'public', suffix: '?file=privacy-v1-1.md' },
   { path: '/help', access: 'main' },
+  { path: '/support', access: 'main' },
   { path: '/link-invite', access: 'public', expectedPath: '/login' },
   { path: '/invite', access: 'public', expectedPath: '/login' },
   { path: '/login', access: 'public' },
@@ -73,6 +74,8 @@ export const routes = [
   { path: '/link-invite', access: 'main', suffix: '#token=v1.a11y_synthetic' },
   { path: '/help', access: 'member' },
   { path: '/help', access: 'noFamily' },
+  { path: '/support', access: 'member' },
+  { path: '/support', access: 'noFamily' },
 ] as const satisfies readonly AccessibilityRoute[];
 
 type MissingRoute = Exclude<FileRouteTypes['fullPaths'], (typeof routes)[number]['path']>;
