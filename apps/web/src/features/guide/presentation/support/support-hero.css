@@ -19,7 +19,7 @@
   border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-accent);
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   font-weight: 600;
 }
@@ -33,7 +33,7 @@
 
 .support-hero-desc {
   max-width: 680px;
-  font-size: 15px;
+  font-size: max(15px, var(--font-caption));
   line-height: 22px;
   color: var(--color-text-secondary);
 }
@@ -66,7 +66,7 @@
   border-radius: 14px;
   background: var(--color-surface);
   color: var(--color-text-primary);
-  font-size: 15px;
+  font-size: max(15px, var(--font-caption));
   line-height: 22px;
   transition: border-color 120ms ease;
 }
@@ -118,7 +118,7 @@
 
 .support-quick-tags-label {
   margin-right: 2px;
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   color: var(--color-text-secondary);
 }
@@ -130,7 +130,7 @@
   border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-accent);
-  font-size: 14px;
+  font-size: max(14px, var(--font-caption));
   line-height: 20px;
   font-weight: 500;
   cursor: pointer;
