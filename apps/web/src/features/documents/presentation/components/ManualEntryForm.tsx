@@ -11,6 +11,8 @@ import { RecordTypePicker } from './RecordTypePicker';
 type ManualEntryFormProps = {
   initialType: DocumentType | null;
   allowReading?: boolean;
+  hasImage?: boolean;
+  defaultGlucoseUnit?: 'mmol/L' | 'mg/dL' | '';
   intro: string;
   pending: boolean;
   error: ReviewRequestError | null;
@@ -22,6 +24,8 @@ type ManualEntryFormProps = {
 export function ManualEntryForm({
   initialType,
   allowReading = true,
+  hasImage = true,
+  defaultGlucoseUnit = '',
   intro,
   pending,
   error,
@@ -46,7 +50,9 @@ export function ManualEntryForm({
       </section>
       {type === 'prescription' && <PrescriptionForm key={type} {...formProps} />}
       {type === 'lab_result' && <LabResultForm key={type} {...formProps} />}
-      {type === 'device_reading' && <ReadingForm key={type} {...formProps} />}
+      {type === 'device_reading' && (
+        <ReadingForm key={type} {...formProps} hasImage={hasImage} defaultGlucoseUnit={defaultGlucoseUnit} />
+      )}
     </div>
   );
 }

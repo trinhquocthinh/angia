@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useTemperatureForm } from './useTemperatureForm';
 
 function setup(pending = false) {
@@ -15,6 +15,23 @@ function setup(pending = false) {
   return { state: state!, save };
 }
 describe('Điều khiển form nhiệt độ', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('TC-500: mặc định điền sẵn giờ Việt Nam Bây giờ và cho phép sửa', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-03T17:30:00.000Z'));
+    const { state, save } = setup();
+    expect(state.form.getValues('measuredAt')).toBe('2026-11-04T00:30');
+    state.form.setValue('celsius', '37,2');
+    state.form.setValue('measuredAt', '2026-11-03T20:15');
+    await state.submit();
+    expect(save).toHaveBeenCalledWith({
+      celsius: 37.2,
+      measuredAt: '2026-11-03T13:15:00.000Z',
+      confirmOutOfRange: false,
+    });
+  });
+
   it('TC-500: nhập dấu phẩy, gửi giờ Việt Nam và chưa xác nhận mặc định', async () => {
     const { state, save } = setup();
     state.form.setValue('celsius', '38,46');

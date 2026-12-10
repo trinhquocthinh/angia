@@ -22,6 +22,7 @@ export function AsNeededDoseFields({ form }: { form: UseFormReturn<DoseFormValue
             <input
               id={id}
               type={type}
+              defaultValue={form.getValues(name)}
               {...form.register(name)}
               required={name === 'givenAt'}
               inputMode={name === 'quantity' ? 'decimal' : undefined}

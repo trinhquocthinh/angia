@@ -56,6 +56,45 @@ describe('Form đối soát số đo máy (SPEC-010, SPEC-019)', () => {
     );
   });
 
+  it('BR-015 / SPEC-011: prefillNow chỉ điền sẵn giờ Việt Nam và đơn vị đã nhớ khi bật rõ ràng, không đè dữ liệu sẵn có', () => {
+    const now = new Date('2026-11-03T17:30:00.000Z');
+    expect(toReadingFormValues(null, { prefillNow: true, defaultGlucoseUnit: 'mg/dL', now })).toEqual(
+      values({
+        measuredAt: '2026-11-04',
+        measuredTime: '00:30',
+        systolic: '',
+        diastolic: '',
+        glucoseUnit: 'mg/dL',
+      }),
+    );
+    expect(
+      toReadingFormValues(
+        {
+          type: 'device_reading',
+          measuredAt: '2026-10-01',
+          measuredTime: null,
+          kind: 'glucose',
+          systolic: null,
+          diastolic: null,
+          pulse: null,
+          glucoseValue: 6.4,
+          glucoseUnit: 'mmol/L',
+        },
+        { prefillNow: true, defaultGlucoseUnit: 'mg/dL', now },
+      ),
+    ).toEqual(
+      values({
+        measuredAt: '2026-10-01',
+        measuredTime: '',
+        kind: 'glucose',
+        systolic: '',
+        diastolic: '',
+        glucoseValue: '6.4',
+        glucoseUnit: 'mmol/L',
+      }),
+    );
+  });
+
   it('SPEC-010: thiếu ngày đo báo ngay tại trường ngày', () => {
     expect(errorsOf(values({ measuredAt: '' }))).toEqual({ measuredAt: 'Nhập ngày đo ghi trên máy.' });
   });

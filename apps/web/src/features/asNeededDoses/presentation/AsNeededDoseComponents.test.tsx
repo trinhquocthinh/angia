@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CurrentMedicationCourse } from '@angia/contracts';
 import type { ProfileSession } from '@src/features/profiles/application/ports';
 import { AsNeededDoseActions } from './AsNeededDoseActions';
@@ -37,6 +37,7 @@ const session: ProfileSession = {
 };
 const noop = () => undefined;
 describe('Giao diện Khi cần', () => {
+  afterEach(() => vi.useRealTimers());
   it('TC-495/496: main ghi liều và nhập khoảng cách; nguồn đơn chỉ đọc', () => {
     const html = renderToStaticMarkup(<AsNeededDoseActions course={course} session={session} />);
     expect(html).toContain('Ghi liều');
@@ -69,12 +70,15 @@ describe('Giao diện Khi cần', () => {
       renderToStaticMarkup(<AsNeededDoseActions course={course} session={{ ...session, role: 'member' }} />),
     ).not.toContain('Ghi liều');
   });
-  it('TC-498: form số lượng/đơn vị trống, giờ Việt Nam rõ ràng; khóa Lưu khi gửi', () => {
+  it('TC-498: form điền sẵn thời điểm Bây giờ (giờ Việt Nam), số lượng/đơn vị trống; khóa Lưu khi gửi', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-03T17:30:00.000Z'));
     const html = renderToStaticMarkup(
       <AsNeededDoseForm course={course} pending error={null} onSubmit={noop} onCancel={noop} />,
     );
     expect(html).toContain('giờ Việt Nam');
     expect(html).toContain('fieldset disabled');
+    expect(html).toContain('value="2026-11-04T00:30"');
     expect(html).not.toContain('value="2"');
     expect(html).not.toContain('value="viên"');
   });

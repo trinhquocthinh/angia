@@ -29,6 +29,7 @@ export function TemperatureFields({ form }: { form: UseFormReturn<TemperatureFor
         <input
           id={`${id}-measuredAt`}
           type="datetime-local"
+          defaultValue={form.getValues('measuredAt')}
           {...form.register('measuredAt')}
           aria-invalid={Boolean(form.formState.errors.measuredAt)}
           aria-describedby={form.formState.errors.measuredAt ? `${id}-time-error` : undefined}
