@@ -26,6 +26,8 @@ const paths = {
   hospital: 'M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16 M2 21h20 M12 7v6 M9 10h6 M10 21v-4h4v4',
   stethoscope: 'M5 3H4v6a5 5 0 0 0 10 0V3h-1 M9 14v2a5 5 0 0 0 10 0v-2 M19 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
   expand: 'M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5',
+  chevronUp: 'M6 15l6-6 6 6',
+  chevronDown: 'M6 9l6 6 6-6',
   rotate: 'M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7',
   trash: 'M4 7h16 M9 7V4h6v3 M6 7l1 14h10l1-14 M10 11v6 M14 11v6',
 } as const;

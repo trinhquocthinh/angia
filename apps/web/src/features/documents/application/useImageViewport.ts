@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { clampScale, fitScale, imageBox, zoomAt } from './imageViewport';
+import { clampScale, fitScale, imageBox, nextViewportSize, zoomAt } from './imageViewport';
 
 type Size = { width: number; height: number };
 export type ViewMode = 'fit' | 'width' | 'custom';
@@ -16,7 +16,12 @@ export function useImageViewport(turns: number) {
   useEffect(() => {
     const element = containerRef.current;
     if (!element) return;
-    const measure = () => setContainer({ width: element.clientWidth, height: element.clientHeight });
+    const measure = () => {
+      if (element.clientWidth <= 0 || element.clientHeight <= 0) return;
+      setContainer((previous) =>
+        nextViewportSize(previous, { width: element.clientWidth, height: element.clientHeight }),
+      );
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
