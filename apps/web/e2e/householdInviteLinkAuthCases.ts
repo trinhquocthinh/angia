@@ -17,6 +17,10 @@ export const householdInviteLinkAuthCases = [
       await page.goto(invitationPath);
       await expect(page).toHaveURL(/\/login$/);
       await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để nhận lời mời.')).toBeVisible();
+      await expect(
+        page.getByText('Sau khi đăng nhập Google, hãy mở lại link lời mời — không bấm Tạo nhà mới.'),
+      ).toBeVisible();
+      await expect(page.getByText(/Hệ thống đang tắt mở đăng ký tự do/)).toHaveCount(0);
       expect(state.inspections).toHaveLength(0);
       await fillLogin(page);
       await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
@@ -62,6 +66,30 @@ export const householdInviteLinkAuthCases = [
         { body: { birthYear: 1985, name: 'Nhà Hoa', invitationToken }, csrf: 'csrf' },
       ]);
       expect(state.accepts).toHaveLength(0);
+    });
+  },
+  () => {
+    test('TC-832 / SPEC-074: lưu ý SSO lời mời trên /login chỉ hiện khi có token và khuyên dùng mật khẩu khi tắt mở đăng ký', async ({
+      page,
+    }) => {
+      const state = await householdInviteLinkFixture(page);
+      state.household.signedIn = false;
+      state.household.registrationOpen = false;
+      await page.goto('/login');
+      await expect(page.getByRole('heading', { name: 'Đăng nhập', exact: true })).toBeVisible();
+      await expect(page.getByText(/Sau khi đăng nhập Google/)).toHaveCount(0);
+
+      await page.goto(invitationPath);
+      await expect(page).toHaveURL(/\/login$/);
+      await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để nhận lời mời.')).toBeVisible();
+      await expect(
+        page.getByText('Sau khi đăng nhập Google, hãy mở lại link lời mời — không bấm Tạo nhà mới.'),
+      ).toBeVisible();
+      await expect(
+        page.getByText(
+          'Hệ thống đang tắt mở đăng ký tự do. Nếu chưa có tài khoản, hãy dùng mật khẩu hoặc bấm "Tạo tài khoản" để nhận lời mời.',
+        ),
+      ).toBeVisible();
     });
   },
 ];
