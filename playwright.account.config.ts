@@ -25,6 +25,7 @@ export default defineConfig({
     '**/profileGuardians.spec.ts',
     '**/profileDirectory.spec.ts',
     '**/newProfileCreation.spec.ts',
+    '**/reusePrescription.spec.ts',
     '**/reminders.spec.ts',
     '**/accountDataDeletion.spec.ts',
     '**/onboardingTour.spec.ts',

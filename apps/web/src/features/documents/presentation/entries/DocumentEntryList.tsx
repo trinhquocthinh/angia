@@ -15,6 +15,7 @@ type Props = {
   loadingMore: boolean;
   loadMore: () => void;
   onOpen: (entry: DocumentEntry) => void;
+  onReuse?: ((entry: DocumentEntry) => void) | undefined;
 };
 
 // Dòng thời gian theo tháng (Stitch 10424d70) + nút "Xem thêm" khi còn trang.
@@ -29,6 +30,7 @@ export function DocumentEntryList({
   loadingMore,
   loadMore,
   onOpen,
+  onReuse,
 }: Props) {
   if (loading) return <EntryListPlaceholder state="loading" retry={retry} />;
   if (error || !items) return <EntryListPlaceholder state="error" retry={retry} />;
@@ -49,7 +51,7 @@ export function DocumentEntryList({
             <span className="text-caption text-text-secondary">{month.items.length} mục</span>
           </div>
           {month.items.map((entry) => (
-            <DocumentEntryCard key={entry.id} entry={entry} onOpen={onOpen} />
+            <DocumentEntryCard key={entry.id} entry={entry} onOpen={onOpen} onReuse={onReuse} />
           ))}
         </section>
       ))}

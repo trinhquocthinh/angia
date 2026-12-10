@@ -26,16 +26,55 @@ export function DocumentsPage({ profileId }: { profileId: string }) {
   );
 }
 
+function DocumentsPanels({
+  profileId,
+  session,
+  opened,
+  reusing,
+  onDeleted,
+  onReuse,
+  onCloseOpened,
+  onCloseReuse,
+}: {
+  profileId: string;
+  session: ProfileSession;
+  opened: DocumentEntry | null;
+  reusing: DocumentEntry | null;
+  onDeleted: () => void;
+  onReuse: (entry: DocumentEntry) => void;
+  onCloseOpened: () => void;
+  onCloseReuse: () => void;
+}) {
+  return (
+    <>
+      {opened && !reusing && (
+        <DocumentEntryPanel
+          entry={opened}
+          deletion={{ repository: reviewRepository, session, profileId, onDeleted }}
+          canReuse={session.role === 'main'}
+          onReuse={() => onReuse(opened)}
+          onClose={onCloseOpened}
+        />
+      )}
+      {reusing?.records.prescription && (
+        <ReusePrescriptionSheet
+          key={reusing.records.prescription.id}
+          prescription={reusing.records.prescription}
+          session={session}
+          repository={entriesRepository}
+          onClose={onCloseReuse}
+        />
+      )}
+    </>
+  );
+}
+
 function DocumentsContent({ profile, session }: { profile: ProfileListItem; session: ProfileSession }) {
   const [deleted, setDeleted] = useState(false);
   const [type, setType] = useState<EntryTypeFilter | undefined>();
   const [opened, setOpened] = useState<DocumentEntry | null>(null);
   const [reusing, setReusing] = useState<DocumentEntry | null>(null);
   const entries = useDocumentEntries(entriesRepository, session, profile, type);
-  const onDeleted = () => {
-    setOpened(null);
-    setDeleted(true);
-  };
   return (
     <div className="flex flex-col gap-6">
       {deleted && <DeletedDocumentNotice />}
@@ -58,31 +97,23 @@ function DocumentsContent({ profile, session }: { profile: ProfileListItem; sess
             loadingMore={entries.isFetchingNextPage}
             loadMore={() => void entries.fetchNextPage()}
             onOpen={setOpened}
+            onReuse={session.role === 'main' ? setReusing : undefined}
           />
         </>
       )}
-      {opened && !reusing && (
-        <DocumentEntryPanel
-          entry={opened}
-          deletion={{
-            repository: reviewRepository,
-            session,
-            profileId: profile.id,
-            onDeleted,
-          }}
-          canReuse={session.role === 'main'}
-          onReuse={() => setReusing(opened)}
-          onClose={() => setOpened(null)}
-        />
-      )}
-      {reusing?.records.prescription && (
-        <ReusePrescriptionSheet
-          prescription={reusing.records.prescription}
-          session={session}
-          repository={entriesRepository}
-          onClose={() => setReusing(null)}
-        />
-      )}
+      <DocumentsPanels
+        profileId={profile.id}
+        session={session}
+        opened={opened}
+        reusing={reusing}
+        onDeleted={() => {
+          setOpened(null);
+          setDeleted(true);
+        }}
+        onReuse={setReusing}
+        onCloseOpened={() => setOpened(null)}
+        onCloseReuse={() => setReusing(null)}
+      />
     </div>
   );
 }

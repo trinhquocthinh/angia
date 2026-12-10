@@ -150,4 +150,22 @@ describe('TC-481/482/483 — trình bày chuỗi và so sánh trung tính', () =
       'role="status"',
     );
   });
+
+  it('TC-285 / TC-484: nút Dùng lại đơn này hiện trên PrescriptionChain và PrescriptionDetailView khi có onReuse, ẩn khi không có', () => {
+    const chainWithReuse = renderToStaticMarkup(
+      <PrescriptionChain data={chain} profileId={profileId} onReuse={() => undefined} />,
+    );
+    expect(chainWithReuse.match(/Dùng lại đơn này/g)).toHaveLength(chain.length);
+    const chainWithoutReuse = renderToStaticMarkup(<PrescriptionChain data={chain} profileId={profileId} />);
+    expect(chainWithoutReuse).not.toContain('Dùng lại đơn này');
+
+    const detailWithReuse = renderToStaticMarkup(
+      <PrescriptionDetailView data={detail} previousDate="2026-10-01" onReuse={() => undefined} />,
+    );
+    expect(detailWithReuse).toContain('Dùng lại đơn này');
+    const detailWithoutReuse = renderToStaticMarkup(
+      <PrescriptionDetailView data={detail} previousDate="2026-10-01" />,
+    );
+    expect(detailWithoutReuse).not.toContain('Dùng lại đơn này');
+  });
 });

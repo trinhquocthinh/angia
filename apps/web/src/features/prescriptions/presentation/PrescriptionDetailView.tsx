@@ -6,7 +6,46 @@ import { PrescriptionItems } from './PrescriptionItems';
 import { PrescriptionComparison } from './PrescriptionComparison';
 import { PrescriptionNavigation } from './PrescriptionNavigation';
 
-function PrescriptionHeroCard({ prescription }: { prescription: Prescription }) {
+function PrescriptionHeroActions({
+  sourceDocumentId,
+  onReuse,
+}: {
+  sourceDocumentId: string | null;
+  onReuse?: (() => void) | undefined;
+}) {
+  if (!onReuse && !sourceDocumentId) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2.5">
+      {onReuse && (
+        <button
+          type="button"
+          onClick={onReuse}
+          className="inline-flex min-h-btn shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-accent px-5 text-button-secondary font-semibold text-on-accent shadow-stitch-sm transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          Dùng lại đơn này
+        </button>
+      )}
+      {sourceDocumentId && (
+        <a
+          href={documentImageUrl(sourceDocumentId)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-btn shrink-0 items-center justify-center rounded-2xl border border-border bg-accent-soft px-5 text-button-secondary font-semibold text-accent transition-colors hover:bg-choice-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          Xem ảnh giấy tờ (mở tab mới)
+        </a>
+      )}
+    </div>
+  );
+}
+
+function PrescriptionHeroCard({
+  prescription,
+  onReuse,
+}: {
+  prescription: Prescription;
+  onReuse?: (() => void) | undefined;
+}) {
   return (
     <section className="profile-bento-card flex min-w-0 flex-col gap-4 p-5 break-words sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -25,16 +64,7 @@ function PrescriptionHeroCard({ prescription }: { prescription: Prescription }) 
             )}
           </div>
         </div>
-        {prescription.sourceDocumentId && (
-          <a
-            href={documentImageUrl(prescription.sourceDocumentId)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-btn shrink-0 items-center justify-center rounded-2xl bg-accent px-5 text-button-secondary font-semibold text-on-accent shadow-stitch-sm transition-colors hover:bg-accent-hover"
-          >
-            Xem ảnh giấy tờ (mở tab mới)
-          </a>
-        )}
+        <PrescriptionHeroActions sourceDocumentId={prescription.sourceDocumentId} onReuse={onReuse} />
       </div>
       {(prescription.facility || prescription.diagnosis) && (
         <div className="flex flex-col gap-1.5 rounded-2xl border border-border bg-bg p-4 text-body">
@@ -92,10 +122,12 @@ export function PrescriptionDetailView({
   data,
   previousDate,
   chain = [],
+  onReuse,
 }: {
   data: PrescriptionDetail;
   previousDate: string | null;
   chain?: PrescriptionListItem[];
+  onReuse?: (() => void) | undefined;
 }) {
   const { prescription, previousId, nextId } = data;
   return (
@@ -105,7 +137,7 @@ export function PrescriptionDetailView({
         previousId={previousId}
         nextId={nextId}
       />
-      <PrescriptionHeroCard prescription={prescription} />
+      <PrescriptionHeroCard prescription={prescription} onReuse={onReuse} />
       <PrescriptionComparison
         diff={data.diff}
         previousDate={previousDate}

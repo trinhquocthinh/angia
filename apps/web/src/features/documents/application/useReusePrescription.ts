@@ -35,6 +35,7 @@ export function useReusePrescription(
       await Promise.all([
         client.invalidateQueries({ queryKey: ['medications', ...scope] }),
         client.invalidateQueries({ queryKey: ['documents', ...scope] }),
+        client.invalidateQueries({ queryKey: ['prescriptions', ...scope] }),
       ]);
       setState({ pending: false, saved, error: null, request: snapshot });
       return true;

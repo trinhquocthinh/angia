@@ -17,6 +17,22 @@ describe('TC-283 form Dùng lại đơn', () => {
     expect(reuseDateBounds('2026-10-01', '2026-10-13')).toEqual({ min: '2026-10-02', max: '2026-11-12' });
   });
 
+  it('TC-283: đơn kê cùng ngày hôm nay mặc định chọn ngày mai hợp lệ ngay và vẫn chặn nếu sửa về <= ngày kê', () => {
+    const form = initialReuseForm(savedPrescription, savedPrescription.issuedDate);
+    expect(form.startDate).toBe('2026-10-02');
+    expect(validateReuseForm(form, savedPrescription.issuedDate, savedPrescription.issuedDate)).toBeNull();
+    expect(
+      validateReuseForm(
+        { ...form, startDate: savedPrescription.issuedDate },
+        savedPrescription.issuedDate,
+        savedPrescription.issuedDate,
+      ),
+    ).toBe('Ngày bắt đầu phải sau ngày kê đơn và không quá 30 ngày tới.');
+
+    const futureIssued = { ...savedPrescription, issuedDate: '2026-10-05' };
+    expect(initialReuseForm(futureIssued, '2026-10-01').startDate).toBe('2026-10-06');
+  });
+
   it('chặn khi không chọn dòng nào, ngày ngoài khoảng, hoặc thiếu số ngày khi tắt Dài hạn', () => {
     const form = initialReuseForm(savedPrescription, '2026-10-13');
     const check = (changes: Partial<typeof form>) =>

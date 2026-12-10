@@ -47,6 +47,7 @@ describe('TC-284 lưu Dùng lại đơn', () => {
     const keys = [
       ['medications', 'a', 'f', 'p', 'current'],
       ['documents', 'a', 'f', 'p', 'entries', 'all'],
+      ['prescriptions', 'a', 'f', 'p', 'list'],
       ['medications', 'a', 'f', 'khác'],
     ];
     for (const key of keys) client.setQueryData(key, {});
@@ -57,7 +58,7 @@ describe('TC-284 lưu Dùng lại đơn', () => {
     });
     expect(await state.submit(request)).toBe(true);
     expect(sent).toEqual([['p', 'rx', request, 'csrf']]);
-    expect(keys.map((key) => client.getQueryState(key)?.isInvalidated)).toEqual([true, true, false]);
+    expect(keys.map((key) => client.getQueryState(key)?.isInvalidated)).toEqual([true, true, true, false]);
   });
 
   it('lỗi API (kể cả 409 xung đột) và lỗi mạng → báo thất bại', async () => {

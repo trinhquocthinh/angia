@@ -15,7 +15,7 @@ describe('TC-483/485 — chuỗi thay đổi và lối vào theo đồng thuận
     client.setQueryData(['prescriptions', 'a', 'f', profile.id, 'detail', secondId], detail, {
       updatedAt: Date.now() + 60_000,
     });
-    const render = (entries: typeof chain) =>
+    const render = (entries: typeof chain, onReuse?: () => void) =>
       renderToStaticMarkup(
         <QueryClientProvider client={client}>
           <PrescriptionDetailContent
@@ -24,13 +24,17 @@ describe('TC-483/485 — chuỗi thay đổi và lối vào theo đồng thuận
             prescriptionId={secondId}
             chain={entries}
             refreshChain={() => undefined}
+            onReuse={onReuse}
           />
         </QueryClientProvider>,
       );
     const missing = render([]);
     expect(missing).toContain('role="alert"');
     expect(missing).not.toContain('Thay đổi so với đơn trước');
-    expect(render(chain)).toContain('Trước: 01/10/2026');
+    const withoutReuse = render(chain);
+    expect(withoutReuse).toContain('Trước: 01/10/2026');
+    expect(withoutReuse).not.toContain('Dùng lại đơn này');
+    expect(render(chain, () => undefined)).toContain('Dùng lại đơn này');
     client.clear();
   });
 });

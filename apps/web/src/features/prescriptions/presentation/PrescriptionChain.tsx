@@ -2,14 +2,48 @@ import { Link } from '@tanstack/react-router';
 import type { PrescriptionListItem } from '@angia/contracts';
 import { formatDay } from '@src/features/measurements/application/formatMeasurement';
 
+function PrescriptionChainActions({
+  profileId,
+  prescriptionId,
+  onReuse,
+}: {
+  profileId: string;
+  prescriptionId: string;
+  onReuse?: ((prescriptionId: string) => void) | undefined;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {onReuse && (
+        <button
+          type="button"
+          onClick={() => onReuse(prescriptionId)}
+          className="inline-flex min-h-btn shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-accent px-4 text-button-secondary font-semibold text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          Dùng lại đơn này
+        </button>
+      )}
+      <Link
+        to="/profiles/$profileId/prescriptions/$prescriptionId"
+        params={{ profileId, prescriptionId }}
+        className="inline-flex min-h-btn shrink-0 items-center gap-1.5 rounded-2xl bg-accent-soft px-4 text-button-secondary font-semibold text-accent transition-colors hover:bg-accent hover:text-on-accent"
+      >
+        <span>Xem chi tiết</span>
+        <span aria-hidden="true">→</span>
+      </Link>
+    </div>
+  );
+}
+
 function PrescriptionChainRow({
   entry,
   index,
   profileId,
+  onReuse,
 }: {
   entry: PrescriptionListItem;
   index: number;
   profileId: string;
+  onReuse?: ((prescriptionId: string) => void) | undefined;
 }) {
   return (
     <li className="profile-member-card flex min-w-0 flex-wrap items-center justify-between gap-4 p-5 break-words">
@@ -46,19 +80,20 @@ function PrescriptionChainRow({
           )}
         </div>
       </div>
-      <Link
-        to="/profiles/$profileId/prescriptions/$prescriptionId"
-        params={{ profileId, prescriptionId: entry.id }}
-        className="inline-flex min-h-btn shrink-0 items-center gap-1.5 rounded-2xl bg-accent-soft px-4 text-button-secondary font-semibold text-accent transition-colors hover:bg-accent hover:text-on-accent"
-      >
-        <span>Xem chi tiết</span>
-        <span aria-hidden="true">→</span>
-      </Link>
+      <PrescriptionChainActions profileId={profileId} prescriptionId={entry.id} onReuse={onReuse} />
     </li>
   );
 }
 
-export function PrescriptionChain({ data, profileId }: { data: PrescriptionListItem[]; profileId: string }) {
+export function PrescriptionChain({
+  data,
+  profileId,
+  onReuse,
+}: {
+  data: PrescriptionListItem[];
+  profileId: string;
+  onReuse?: ((prescriptionId: string) => void) | undefined;
+}) {
   if (!data.length)
     return (
       <div className="profile-bento-card flex flex-col items-center gap-3 border-dashed px-6 py-10 text-center">
@@ -68,7 +103,13 @@ export function PrescriptionChain({ data, profileId }: { data: PrescriptionListI
   return (
     <ol aria-label="Chuỗi đơn thuốc theo thời gian" className="flex flex-col gap-3.5">
       {data.map((entry, index) => (
-        <PrescriptionChainRow key={entry.id} entry={entry} index={index} profileId={profileId} />
+        <PrescriptionChainRow
+          key={entry.id}
+          entry={entry}
+          index={index}
+          profileId={profileId}
+          onReuse={onReuse}
+        />
       ))}
     </ol>
   );
