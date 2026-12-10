@@ -30,6 +30,7 @@ export default defineConfig({
     '**/measurementEntryDefaults.spec.ts',
     '**/reminders.spec.ts',
     '**/postSaveReminderSheet.spec.ts',
+    '**/emptyWeekProfilePicker.spec.ts',
     '**/accountDataDeletion.spec.ts',
     '**/onboardingTour.spec.ts',
     '**/onboardingTourMember.spec.ts',

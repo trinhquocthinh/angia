@@ -38,13 +38,12 @@ export function TodayPage() {
   }
   const main = session.role === 'main';
   const profiles = main && workspace.profiles.isSuccess ? workspace.profiles.data : [];
-  const singleProfileId = main && profiles.length === 1 ? (profiles[0]?.id ?? null) : null;
   const scopeKey = `${session.account.id}:${session.family?.id ?? ''}:${session.account.healthProfileId}`;
   return (
     <ProfileFrame session={session} profiles={profiles} logout={workspace.logout}>
       <div className="today-shell flex flex-col gap-5 font-sans text-body">
         <TodayHeader main={main} />
-        <WeeklyDosesBoard key={scopeKey} session={session} singleProfileId={singleProfileId} />
+        <WeeklyDosesBoard key={scopeKey} session={session} profiles={profiles} />
       </div>
       {(!main || !workspace.profiles.isPending) && (
         <OnboardingTour session={session} firstProfileId={profiles[0]?.id ?? null} />

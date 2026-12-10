@@ -187,10 +187,17 @@ for (const role of ['main', 'member'] as const) {
     await expect(empty.getByRole('heading')).toHaveText(
       role === 'main' ? 'Tuần này cả nhà không có liều thuốc nào' : 'Tuần này bạn không có liều thuốc nào',
     );
-    await expect(empty.getByRole('link', { name: 'Cài đặt nhắc thuốc' })).toHaveAttribute(
-      'href',
-      role === 'main' ? '/?view=profiles' : '/my-profile',
-    );
+    if (role === 'main') {
+      const trigger = empty.getByRole('button', { name: 'Cài đặt nhắc thuốc' });
+      await expect(trigger).toBeVisible();
+      await trigger.click();
+      await expect(page.getByRole('dialog', { name: 'Chọn hồ sơ cài đặt nhắc thuốc' })).toBeVisible();
+    } else {
+      await expect(empty.getByRole('link', { name: 'Cài đặt nhắc thuốc' })).toHaveAttribute(
+        'href',
+        '/my-profile',
+      );
+    }
     await expect(page.getByRole('button', { name: 'Đã dùng', exact: true })).toHaveCount(0);
   });
 }
