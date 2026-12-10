@@ -21,7 +21,11 @@ export function ProfileDayReminders({
       {reminders.isError ? (
         <SelfLoadError label="lời nhắc" retry={() => void reminders.refetch()} />
       ) : reminders.data ? (
-        <DayReminderList reminders={reminders.data} session={session} />
+        <DayReminderList
+          reminders={reminders.data}
+          session={session}
+          setupRemindersProfileId={session.role === 'main' ? profile.id : undefined}
+        />
       ) : (
         <SelfSkeleton label="lời nhắc" />
       )}

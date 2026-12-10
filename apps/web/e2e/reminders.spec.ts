@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { fillLogin } from './accountChecks.js';
 import { reminderFixture } from './reminderFixture.js';
 import { REMINDER_ACCOUNT_ID, REMINDER_ID, REMINDER_PROFILE_ID } from './reminderUiSeed.js';
 import { reminderLayoutCases } from './reminderLayoutCases.js';
@@ -55,14 +56,17 @@ test('TC-816 — hồ sơ liên kết chỉ hiện người nhận cố định;
   await expect(page.getByRole('checkbox')).toHaveCount(0);
 });
 
-test('TC-486 — xác nhận cả buổi và hủy xác nhận đọc lại trạng thái từ API', async ({ page }) => {
+test('TC-486 — xác nhận cả buổi có khóa hủy 1,2 giây rồi hủy xác nhận đọc lại từ API', async ({ page }) => {
   const state = await reminderFixture(page);
   await page.goto(`/reminders/${REMINDER_ID}`);
   await expect(page.getByRole('list', { name: 'Thuốc trong buổi' }).getByRole('listitem')).toHaveCount(2);
   await page.getByRole('button', { name: 'Đã dùng', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Hủy xác nhận', exact: true })).toBeVisible();
+  const undo = page.getByRole('button', { name: 'Hủy xác nhận', exact: true });
+  await expect(undo).toBeVisible();
+  await expect(undo).toBeDisabled();
   await expect(page.getByText(/Đã dùng.*Lan/)).toBeVisible();
-  await page.getByRole('button', { name: 'Hủy xác nhận', exact: true }).click();
+  await expect(undo).toBeEnabled();
+  await undo.click();
   await expect(page.getByRole('button', { name: 'Đã dùng', exact: true })).toBeVisible();
   expect(state.writes.map(({ method, csrf }) => ({ method, csrf }))).toEqual([
     { method: 'POST', csrf: 'csrf' },
@@ -91,4 +95,76 @@ test('SPEC-035 — từ chối truy cập không lộ nội dung và không cho 
     await expect(page.getByText('Vitamin mẫu A', { exact: false })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Đã dùng', exact: true })).toHaveCount(0);
   }
+});
+
+test('TC-346 — mở lời nhắc khi chưa đăng nhập thì đăng nhập xong quay thẳng về lời nhắc', async ({
+  page,
+}) => {
+  const state = await reminderFixture(page);
+  state.household.signedIn = false;
+  await page.route('**/api/auth/password-login', async (route) => {
+    state.household.signedIn = true;
+    await route.fulfill({
+      json: {
+        account: { id: 'account' },
+        session: {
+          csrfToken: 'csrf',
+          expiresAt: '2027-01-01T00:00:00Z',
+          passwordChangeRequired: false,
+          passwordResetBy: null,
+        },
+      },
+    });
+  });
+  await page.goto(`/reminders/${REMINDER_ID}`);
+  await expect(page).toHaveURL(/\/login$/);
+  await fillLogin(page);
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/reminders/${REMINDER_ID}$`));
+  await expect(page.getByText('Vitamin mẫu A', { exact: false })).toBeVisible();
+});
+
+test('TC-069 — nút "Tắt thông báo trên thiết bị này" khóa khi chưa đăng ký và mở khi đã đăng ký', async ({
+  page,
+}, testInfo) => {
+  await reminderFixture(page);
+  let registered = false;
+  await page.route('**/api/me/push-config', (route) =>
+    route.fulfill({ json: { enabled: true, publicKey: 'test-vapid-key', registered } }),
+  );
+  await page.goto('/notifications');
+  const disable = page.getByRole('button', { name: 'Tắt thông báo trên thiết bị này' });
+  await expect(disable).toBeVisible();
+  await expect(disable).toBeDisabled();
+  registered = true;
+  await page.reload();
+  if (testInfo.project.name === 'webkit-touch') {
+    await expect(disable).toBeDisabled();
+  } else {
+    await expect(disable).toBeEnabled();
+  }
+});
+
+test('TC-488 — lời nhắc hôm nay ở tab Thuốc hiện liên kết Cài đặt nhắc thuốc khi main không có quyền xác nhận', async ({
+  page,
+}) => {
+  const state = await reminderFixture(page);
+  await page.route(`**/api/health-profiles/${REMINDER_PROFILE_ID}/medication-courses/current`, (route) =>
+    route.fulfill({ json: { courses: [] } }),
+  );
+  await page.route(`**/api/health-profiles/${REMINDER_PROFILE_ID}/reminders*`, (route) =>
+    route.fulfill({
+      json: [{ ...state.reminder, canConfirm: false, canUndo: false, confirmation: null }],
+    }),
+  );
+  await page.goto(`/profiles/${REMINDER_PROFILE_ID}/medications`);
+  const section = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Lời nhắc hôm nay', exact: true }),
+  });
+  await expect(section.getByText('Vitamin mẫu A', { exact: false })).toBeVisible();
+  await expect(section.getByRole('button', { name: 'Đã dùng', exact: true })).toHaveCount(0);
+  await expect(section.getByRole('link', { name: 'Cài đặt nhắc thuốc', exact: true })).toHaveAttribute(
+    'href',
+    settingsPath,
+  );
 });

@@ -28,6 +28,7 @@ for (const theme of ['light', 'dark']) {
     await expect(buttons).toHaveCount(1);
     expect(state.writes).toEqual([{ method: 'POST', csrf: 'csrf' }]);
     const undo = page.getByRole('button', { name: 'Hủy xác nhận' });
+    await expect(undo).toBeDisabled();
     const undoSize = await undo.evaluate((element) => ({
       width: element.getBoundingClientRect().width,
       height: element.getBoundingClientRect().height,
@@ -36,6 +37,7 @@ for (const theme of ['light', 'dark']) {
     expect(undoSize.width).toBeGreaterThanOrEqual(46);
     expect(undoSize.height).toBeGreaterThanOrEqual(46);
     expect(undoSize.font).toBeGreaterThanOrEqual(14);
+    await expect(undo).toBeEnabled();
     await undo.click();
     await expect(buttons).toHaveCount(2);
     await expect(page.getByText(takenLabel, { exact: true })).toHaveCount(0);

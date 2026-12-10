@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { IosInstallGuide } from './IosInstallGuide';
 import { LockScreenPreview } from './LockScreenPreview';
+import { PushActionButtons } from './PushActionButtons';
 import { PushDeviceCard } from './PushDeviceCard';
 import { PushDeviceDetails } from './PushDeviceDetails';
 
@@ -46,5 +47,36 @@ describe('Giao diện thông báo trên thiết bị', () => {
     expect(html).toContain('Chưa hỗ trợ');
     expect(html).not.toContain('Đã đăng ký');
     expect(html).not.toContain('Đang bật');
+  });
+  it('TC-069: chưa đăng ký trên thiết bị thì khóa nút "Tắt thông báo trên thiết bị này", đã đăng ký mới bật', () => {
+    const noop = () => undefined;
+    const findDisableButton = (html: string) =>
+      html.split('</button>').find((part) => part.includes('Tắt thông báo trên thiết bị này')) ?? '';
+    const unregistered = renderToStaticMarkup(
+      <PushActionButtons
+        busy={false}
+        supported
+        enabled
+        registered={false}
+        loaded
+        onEnable={noop}
+        onTest={noop}
+        onDisable={noop}
+      />,
+    );
+    expect(findDisableButton(unregistered)).toContain('disabled=""');
+    const registered = renderToStaticMarkup(
+      <PushActionButtons
+        busy={false}
+        supported
+        enabled
+        registered
+        loaded
+        onEnable={noop}
+        onTest={noop}
+        onDisable={noop}
+      />,
+    );
+    expect(findDisableButton(registered)).not.toContain('disabled=""');
   });
 });

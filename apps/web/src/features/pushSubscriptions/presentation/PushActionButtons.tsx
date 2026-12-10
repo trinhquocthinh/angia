@@ -35,7 +35,7 @@ export function PushActionButtons(props: Props) {
       <button
         type="button"
         className={`${base} min-h-11 font-medium text-text-secondary hover:bg-danger-soft/50 hover:text-danger lg:min-h-12`}
-        disabled={props.busy || !props.loaded || !props.supported}
+        disabled={props.busy || !props.loaded || !props.supported || !props.registered}
         onClick={props.onDisable}
       >
         <PushIcon name="bellOff" size={18} /> Tắt thông báo trên thiết bị này

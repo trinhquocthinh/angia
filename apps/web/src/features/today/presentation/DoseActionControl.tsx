@@ -28,7 +28,7 @@ export function DoseActionControl({ slot, session }: { slot: WeeklyDoseSlot; ses
           <Button
             variant="secondary"
             className="week-btn-undo"
-            disabled={locked}
+            disabled={locked || dose.undoCooldown}
             onClick={() => void dose.undo()}
           >
             {dose.pending === 'undo' ? 'Đang hủy…' : 'Hủy xác nhận'}

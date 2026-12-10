@@ -7,14 +7,14 @@ import { ProfileSectionIcon } from '@src/features/profiles/presentation/componen
 import type { ProfileSession } from '@src/features/profiles/application/ports';
 import { DoseConfirmationControl } from './DoseConfirmationControl';
 
-// Lời nhắc của ngày theo Stitch 8bafc41f / 1c851b03: lưới thẻ buổi Bento 3D, giàu icon, ít chữ (BR-033).
-export function DayReminderList({
-  reminders,
-  session,
-}: {
+type Props = {
   reminders: SelfReminder[];
   session: ProfileSession;
-}) {
+  setupRemindersProfileId?: string | undefined;
+};
+
+// Lời nhắc của ngày theo Stitch 8bafc41f / 1c851b03: lưới thẻ buổi Bento 3D, giàu icon, ít chữ (BR-033).
+export function DayReminderList({ reminders, session, setupRemindersProfileId }: Props) {
   if (reminders.length === 0)
     return (
       <div className="profile-bento-card flex items-center gap-3 p-5 text-body text-text-secondary">
@@ -57,7 +57,11 @@ export function DayReminderList({
                 </li>
               ))}
             </ul>
-            <DoseConfirmationControl reminder={reminder} session={session} />
+            <DoseConfirmationControl
+              reminder={reminder}
+              session={session}
+              setupRemindersProfileId={setupRemindersProfileId}
+            />
           </li>
         );
       })}

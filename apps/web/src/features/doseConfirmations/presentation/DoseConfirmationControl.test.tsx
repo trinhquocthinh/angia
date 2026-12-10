@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MedicationRequestError } from '@src/features/medications/application/MedicationRequestError';
@@ -5,9 +6,31 @@ import type { ProfileSession } from '@src/features/profiles/application/ports';
 import type { useDoseConfirmation } from '../application/useDoseConfirmation';
 import { DoseConfirmationControl } from './DoseConfirmationControl';
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    children,
+    to,
+    params,
+    className,
+  }: {
+    children: ReactNode;
+    to: string;
+    params?: { profileId?: string };
+    className?: string;
+  }) => {
+    const href = params?.profileId ? to.replace('$profileId', params.profileId) : to;
+    return (
+      <a href={href} className={className}>
+        {children}
+      </a>
+    );
+  },
+}));
+
 type DoseState = ReturnType<typeof useDoseConfirmation>;
 const idle: DoseState = {
   pending: null,
+  undoCooldown: false,
   failure: null,
   confirm: async () => undefined,
   undo: async () => undefined,
@@ -15,7 +38,8 @@ const idle: DoseState = {
 let dose = idle;
 vi.mock('../application/useDoseConfirmation', () => ({ useDoseConfirmation: () => dose }));
 
-const session = { csrfToken: 'csrf' } as ProfileSession;
+const session = { csrfToken: 'csrf', role: 'main' } as ProfileSession;
+const memberSession = { csrfToken: 'csrf', role: 'member' } as ProfileSession;
 const confirmation = {
   reminderId: 'r',
   profileId: 'p',
@@ -26,8 +50,17 @@ const confirmation = {
 };
 const open = { id: 'r', confirmation: null, canConfirm: true, canUndo: false };
 const done = { id: 'r', confirmation, canConfirm: false, canUndo: true };
-const render = (reminder: typeof open | typeof done) =>
-  renderToStaticMarkup(<DoseConfirmationControl reminder={reminder} session={session} />);
+const render = (
+  reminder: typeof open | typeof done,
+  options?: { session?: ProfileSession; setupRemindersProfileId?: string },
+) =>
+  renderToStaticMarkup(
+    <DoseConfirmationControl
+      reminder={reminder}
+      session={options?.session ?? session}
+      setupRemindersProfileId={options?.setupRemindersProfileId}
+    />,
+  );
 
 beforeEach(() => {
   dose = idle;
@@ -88,5 +121,24 @@ describe('Nút "Đã dùng" theo quyền API (Design §9.6)', () => {
     const html = [render(open), render(done), render({ ...open, canConfirm: false })].join('');
     for (const text of ['Chưa uống', 'Bỏ thuốc', 'Quên', 'tuân thủ', '%', 'Tốt', 'Xấu', 'Bất thường'])
       expect(html).not.toContain(text);
+  });
+  it('TC-486: đang trong thời gian chờ sau xác nhận thì khóa nút "Hủy xác nhận"', () => {
+    dose = { ...idle, undoCooldown: true };
+    const html = render(done);
+    expect(html).toContain('Hủy xác nhận');
+    expect(html).toContain('disabled=""');
+  });
+  it('TC-488: không có quyền và có setupRemindersProfileId cho main thì hiện liên kết "Cài đặt nhắc thuốc", không có nút ghi', () => {
+    const html = render({ ...open, canConfirm: false }, { setupRemindersProfileId: 'p' });
+    expect(html).toContain('href="/profiles/p/reminders"');
+    expect(html).toContain('Cài đặt nhắc thuốc');
+    expect(html).not.toContain('<button');
+  });
+  it('TC-488: vai trò member không hiện liên kết "Cài đặt nhắc thuốc" dù có setupRemindersProfileId', () => {
+    const html = render(
+      { ...open, canConfirm: false },
+      { session: memberSession, setupRemindersProfileId: 'p' },
+    );
+    expect(html).toBe('');
   });
 });
