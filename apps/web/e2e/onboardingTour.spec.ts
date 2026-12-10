@@ -71,6 +71,14 @@ test('TC-863: tạo nhà từ /waiting không tự chạy tour; Chủ hộ xem l
   await expect(popover).toHaveCount(0);
   expect(state.completions).toEqual([]);
 
+  await page.goto('/?view=profiles');
+  const checklist = page.getByRole('region', { name: 'Hướng dẫn bắt đầu từng bước' });
+  await expect(checklist).toContainText('1/4 bước');
+  await expect(checklist.getByRole('link', { name: 'Thêm thành viên' })).toHaveAttribute(
+    'href',
+    '/profiles/new',
+  );
+
   await page.goto('/?tour=1');
   await expect(popover).toBeVisible();
   await expect(popover.locator('.driver-popover-title')).toHaveText('Chào mừng Chủ hộ đến với AN GEN');

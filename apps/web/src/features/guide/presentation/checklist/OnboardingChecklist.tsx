@@ -90,18 +90,21 @@ export function OnboardingChecklist({ session, profiles, onLinkProfile }: Props)
   const [linkSkipped, setLinkSkipped] = useState(() => (familyId ? readSkipLink(familyId) : false));
   if (session.role !== 'main' || !session.family || dismissed) return null;
 
+  // Loại hồ sơ tự thân (SPEC-064) để nhà mới lập không tự xong bước Thêm/Liên kết thành viên hay trỏ Nhập tay nhầm.
+  const ownProfileId = session.account.healthProfileId;
+  const memberProfiles = ownProfileId ? profiles.filter((item) => item.id !== ownProfileId) : profiles;
+
   const state = buildOnboardingSteps({
     hasFamily: true,
-    profilesCount: Math.max(profiles.length, session.account.healthProfileId ? 1 : 0),
-    hasLinkedMember:
-      Boolean(session.account.healthProfileId) || profiles.some((item) => item.hasLinkedAccount),
+    profilesCount: memberProfiles.length,
+    hasLinkedMember: memberProfiles.some((item) => item.hasLinkedAccount),
     linkSkipped,
     hasMedicationData: session.hasMedicationData === true,
   });
   if (state.allDone) return null;
 
-  const unlinkedProfile = profiles.find((item) => !item.hasLinkedAccount) ?? null;
-  const firstConfirmed = profiles.find((item) => item.consentStatus === 'confirmed') ?? null;
+  const unlinkedProfile = memberProfiles.find((item) => !item.hasLinkedAccount) ?? null;
+  const firstConfirmed = memberProfiles.find((item) => item.consentStatus === 'confirmed') ?? null;
   return (
     <section
       aria-label="Hướng dẫn bắt đầu từng bước"
