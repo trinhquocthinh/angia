@@ -40,7 +40,7 @@ export function NewProfileSubmit({
   return (
     <footer className="sticky bottom-0 -mx-6 mt-2 border-t border-border bg-surface px-6 pt-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-md:-mx-5 max-md:px-5">
       {step === 2 ? (
-        <div className="flex items-center gap-2.5">
+        <div key="step-2" className="flex items-center gap-2.5">
           <button type="button" disabled={pending} onClick={onBack} className={secondaryBtn}>
             <img
               src="/images/household/stitch/forgot-arrow_back.svg"
@@ -57,17 +57,18 @@ export function NewProfileSubmit({
           </button>
         </div>
       ) : showMetricsStep ? (
-        <div className="flex flex-col gap-2.5">
+        <div key="step-1-metrics" className="flex flex-col gap-2.5">
+          <button type="submit" disabled={submitDisabled} className={`${primaryBtn} w-full`}>
+            <AddIcon />
+            <span>{pending ? 'Đang lưu…' : 'Tạo hồ sơ ngay'}</span>
+          </button>
           <button
             type="button"
             disabled={!canContinue || pending}
             onClick={onContinue}
-            className={`${primaryBtn} w-full`}
+            className={`${secondaryBtn} w-full`}
           >
-            <span>Tiếp tục: Thêm chỉ số</span>
-          </button>
-          <button type="submit" disabled={submitDisabled} className={`${secondaryBtn} w-full`}>
-            <span>{pending ? 'Đang lưu…' : 'Bỏ qua bước chỉ số, tạo hồ sơ ngay'}</span>
+            <span>Thêm chỉ số (tùy chọn)</span>
           </button>
         </div>
       ) : (

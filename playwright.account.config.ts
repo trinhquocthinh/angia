@@ -24,6 +24,7 @@ export default defineConfig({
     '**/householdHome.spec.ts',
     '**/profileGuardians.spec.ts',
     '**/profileDirectory.spec.ts',
+    '**/newProfileCreation.spec.ts',
     '**/reminders.spec.ts',
     '**/accountDataDeletion.spec.ts',
     '**/onboardingTour.spec.ts',
