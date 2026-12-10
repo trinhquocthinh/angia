@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
@@ -43,4 +44,32 @@ it('mùa Noel (01/12 đến 26/12) đổi sang bộ icon Noel, thêm mũ tuyết
   }
   expect(html).toContain('seasonal-tab-snow-cap');
   expect(html).not.toContain('>Thêm đơn</span>');
+});
+
+it('TC-876 / TC-978 / SPEC-080: role-navigation.css cho phép xuống dòng trên thanh đáy, dùng rem ở Chữ lớn và reset flex ở rail 768px', () => {
+  const css = readFileSync(new URL('./role-navigation.css', import.meta.url), 'utf8');
+  const responsiveItemMatch = css.match(
+    /\.role-navigation-responsive\s+\.role-navigation-item\s*\{([^}]*)\}/,
+  );
+  expect(responsiveItemMatch?.[1]).toBeDefined();
+  expect(responsiveItemMatch![1]).not.toMatch(/white-space\s*:\s*nowrap/);
+  expect(responsiveItemMatch![1]).toMatch(/white-space\s*:\s*normal/);
+
+  const largeItemMatch = css.match(
+    /:root\[data-text-size='large'\]\s+\.role-navigation-responsive\s+\.role-navigation-item\s*\{([^}]*)\}/,
+  );
+  expect(largeItemMatch?.[1]).toBeDefined();
+  expect(largeItemMatch![1]).toMatch(/font-size\s*:\s*1rem/);
+  expect(largeItemMatch![1]).not.toMatch(/font-weight\s*:\s*700/);
+
+  const tabletBlockMatch = css.match(
+    /@media\s*\(min-width:\s*768px\)\s+and\s+\(max-width:\s*1023px\)\s*\{([\s\S]*?)\n\}/,
+  );
+  expect(tabletBlockMatch?.[1]).toBeDefined();
+  expect(tabletBlockMatch![1]).toMatch(
+    /\.role-navigation-responsive\s+\.role-navigation-item\s*\{[^}]*flex\s*:\s*0\s+0\s+auto/,
+  );
+  expect(tabletBlockMatch![1]).toMatch(
+    /\.role-navigation-responsive\s+\.role-navigation-add\s*\{[^}]*flex\s*:\s*0\s+0\s+auto/,
+  );
 });

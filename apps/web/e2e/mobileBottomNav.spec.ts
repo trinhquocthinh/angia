@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { householdStartFixture } from './householdStartFixture.js';
+import { assertResponsiveNavLayout } from './mobileBottomNavHelpers.js';
 
 const mobileMainLabels = ['Liều tuần', 'Hồ sơ', 'Chờ duyệt', 'Nhà'] as const;
 const desktopMainLabels = ['Liều trong tuần', 'Hồ sơ gia đình', 'Giấy tờ chờ duyệt', 'Nhà của tôi'] as const;
@@ -152,24 +153,72 @@ for (const width of [360, 768, 1024, 1440]) {
     }
     const nav = visibleNav(page);
     await expect(nav.getByRole('link')).toHaveCount(5);
-    if (width === 768) expect((await nav.boundingBox())!.width).toBe(88);
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';
     });
     await page.evaluate(() => document.fonts.ready);
-    for (const control of await nav.getByRole('link').all()) {
-      const box = (await control.boundingBox())!;
-      expect(box.width).toBeGreaterThanOrEqual(48);
-      expect(box.height).toBeGreaterThanOrEqual(48);
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(width);
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.evaluate(() =>
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
-    );
-    const footer = (await page.locator('.profile-footer-links').boundingBox())!;
-    const dock = (await nav.boundingBox())!;
-    if (width < 768) expect(footer.y + footer.height).toBeLessThanOrEqual(dock.y);
+    await assertResponsiveNavLayout(page, nav, {
+      viewportWidth: width,
+      expectedLinkCount: 5,
+      minFontPx: 28,
+    });
+  });
+}
+
+for (const role of ['main', 'member'] as const) {
+  const expectedLinkCount = role === 'main' ? 5 : 3;
+
+  test(`TC-876 / TC-978 / SPEC-080: thanh điều hướng ${role} ở 360px Chuẩn, Chữ lớn và 200% không tràn nhãn`, async ({
+    page,
+  }) => {
+    const state = await householdStartFixture(page);
+    Object.assign(state, { family: true, role, linked: role === 'member' });
+    await page.setViewportSize({ width: 360, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const nav = visibleNav(page);
+    await assertResponsiveNavLayout(page, nav, { viewportWidth: 360, expectedLinkCount, minFontPx: 14 });
+
+    await page.addInitScript(() => localStorage.setItem('angia-large-text', 'true'));
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+    await page.evaluate(() => document.fonts.ready);
+    await assertResponsiveNavLayout(page, nav, { viewportWidth: 360, expectedLinkCount, minFontPx: 16 });
+
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
+    await page.evaluate(() => document.fonts.ready);
+    await assertResponsiveNavLayout(page, nav, { viewportWidth: 360, expectedLinkCount, minFontPx: 28 });
+  });
+
+  test(`TC-876 / TC-978 / SPEC-080: rail trái 768px của ${role} ở Chữ lớn và 200% không tràn hay đè mục`, async ({
+    page,
+  }) => {
+    const state = await householdStartFixture(page);
+    Object.assign(state, { family: true, role, linked: role === 'member' });
+    await page.addInitScript(() => localStorage.setItem('angia-large-text', 'true'));
+    await page.setViewportSize({ width: 768, height: 900 });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+    await page.evaluate(() => document.fonts.ready);
+    const nav = visibleNav(page);
+    await assertResponsiveNavLayout(page, nav, {
+      viewportWidth: 768,
+      expectedLinkCount,
+      minFontPx: 16,
+      checkFooter: false,
+    });
+
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
+    await page.evaluate(() => document.fonts.ready);
+    await assertResponsiveNavLayout(page, nav, {
+      viewportWidth: 768,
+      expectedLinkCount,
+      minFontPx: 28,
+      checkFooter: false,
+    });
   });
 }
