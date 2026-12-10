@@ -4,12 +4,13 @@ import type { useProfileMeasurements } from '../../application/useProfileMeasure
 import { MeasurementTable } from './MeasurementTable';
 
 type MeasurementTableSectionProps = {
+  profileId?: string | undefined;
   kind: MeasurementKind;
   measurements: ReturnType<typeof useProfileMeasurements>;
 };
 
 // Khung "Bảng số đo chi tiết"; F09a: còn trang sau thì hiện "Xem thêm" dưới bảng.
-export function MeasurementTableSection({ kind, measurements }: MeasurementTableSectionProps) {
+export function MeasurementTableSection({ profileId, kind, measurements }: MeasurementTableSectionProps) {
   const rows = measurements.data?.pages.flatMap((page) => page.items) ?? [];
   const settled = !measurements.isPending && !measurements.isError;
   return (
@@ -21,6 +22,7 @@ export function MeasurementTableSection({ kind, measurements }: MeasurementTable
         Bảng số đo chi tiết
       </h2>
       <MeasurementTable
+        profileId={profileId}
         kind={kind}
         measurements={rows}
         loading={measurements.isPending}

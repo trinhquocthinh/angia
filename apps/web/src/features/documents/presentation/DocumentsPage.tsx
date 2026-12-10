@@ -48,6 +48,8 @@ function DocumentsContent({ profile, session }: { profile: ProfileListItem; sess
         <>
           <DocumentTypeFilter value={type} onChange={setType} />
           <DocumentEntryList
+            profileId={profile.id}
+            type={type}
             items={entries.data?.pages.flatMap((page) => page.items)}
             loading={entries.isPending}
             error={entries.isError}

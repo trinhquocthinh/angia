@@ -3,7 +3,7 @@ import '@src/shared/ui/modal-motion.css';
 import { useState } from 'react';
 import type { FamilyUsage } from '@angia/contracts';
 import type { HealthProfile } from '@src/features/profiles/application/ports';
-import type { DocumentUploader } from '../../application/ports';
+import type { DocumentType, DocumentUploader } from '../../application/ports';
 import type { RedactionSuggester } from '../../application/redactionSuggestionPorts';
 import { useLeaveWarning } from '../../application/useLeaveWarning';
 import { useUploadQueue } from '../../application/useUploadQueue';
@@ -29,6 +29,8 @@ type UploadWorkspaceProps = {
   loading: boolean;
   error: boolean;
   retry: () => void;
+  initialProfileId?: string | undefined;
+  initialType?: DocumentType | undefined;
 };
 
 // Che xong một ảnh thì mở tiếp ảnh chưa che kế tiếp (KH-2 §3 bước 2: lần lượt từng ảnh).
@@ -80,6 +82,7 @@ function UploadLimitNotice({
         <Link
           to="/profiles/$profileId/manual"
           params={{ profileId: manualProfileId }}
+          search={{ type: 'prescription' }}
           className="font-semibold text-accent underline"
         >
           Nhập tay
@@ -150,18 +153,22 @@ function UploadWorkspaceStage({
 }
 
 export function UploadWorkspace(props: UploadWorkspaceProps) {
-  const { uploader, suggester, csrfToken, profiles, usage, ...status } = props;
+  const { uploader, suggester, csrfToken, profiles, usage, initialProfileId, initialType, ...status } = props;
   const queue = useUploadQueue(uploader, csrfToken);
-  const { ready, chooseProfile, selectedType, setDeclaredType } = useUploadProfileChoice(profiles);
+  const { ready, chooseProfile, selectedType, setDeclaredType } = useUploadProfileChoice(
+    profiles,
+    initialProfileId,
+    initialType,
+  );
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pickingProfile, setPickingProfile] = useState(false);
   useLeaveWarning(shouldWarnOnLeave(queue.summary));
   useOpenUploadedDocument(queue.summary);
   const editing = queue.items.find((item) => item.id === editingId);
   const submitForProfile = (profileId: string) => {
-    chooseProfile(profileId);
+    const effectiveType = chooseProfile(profileId);
     setPickingProfile(false);
-    queue.submit(profileId, selectedType);
+    queue.submit(profileId, effectiveType);
   };
   return (
     <>

@@ -69,7 +69,6 @@ async function openRedactionStudio(page: Page) {
     mimeType: 'image/png',
     buffer: samplePng(),
   });
-  await page.getByRole('button', { name: /Che thông tin/ }).click();
   await expect(page.getByRole('heading', { name: 'Cắt và che thông tin định danh' })).toBeVisible();
 }
 
@@ -154,3 +153,72 @@ for (const width of [360, 1440]) {
     }
   });
 }
+
+async function setupMultiProfileUploadFixture(page: Page) {
+  const state = await setupPrivacyFixture(page);
+  const child = {
+    ...state.profile,
+    id: '0199bc85-8918-7000-8000-000000000091',
+    displayName: 'Bé Nam',
+    birthYear: new Date().getFullYear() - 5,
+    vitalsEnabled: null,
+  };
+  const pending = {
+    ...state.profile,
+    id: '0199bc85-8918-7000-8000-000000000092',
+    displayName: 'Ông Nội',
+    consentStatus: 'pending' as const,
+  };
+  await page.route('**/api/health-profiles', (route) =>
+    route.fulfill({ json: [state.profile, child, pending] }),
+  );
+  return { adult: state.profile, child, pending };
+}
+
+test('SPEC-008 / BR-041 / BR-049 / KH-2 §3 — ngữ cảnh /upload, tự mở Studio, giữ NoMaskWarning và CTA Nhập tay', async ({
+  page,
+}) => {
+  const { adult, child, pending } = await setupMultiProfileUploadFixture(page);
+  await page.goto(`/upload?profileId=${adult.id}&type=prescription`);
+  await page.getByRole('button', { name: 'Tôi đã hiểu', exact: true }).click();
+  await expect(page.getByRole('button', { name: adult.displayName })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Đơn thuốc' })).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'don-thuoc.png',
+    mimeType: 'image/png',
+    buffer: samplePng(),
+  });
+  await expect(page.getByRole('heading', { name: 'Cắt và che thông tin định danh' })).toBeVisible();
+  await page.getByRole('button', { name: 'Xem bản sẽ tải lên', exact: true }).click();
+  await page.getByLabel('Tôi tự nhập').check();
+  await page.getByRole('button', { name: 'Xác nhận', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Ảnh chưa có vùng che nào' })).toBeVisible();
+  await page.getByRole('button', { name: 'Quay lại che', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Để sau', exact: true }).click();
+  await page.getByRole('button', { name: /Che thông tin/ }).click();
+  await expect(page.getByRole('heading', { name: 'Cắt và che thông tin định danh' })).toBeVisible();
+  await page.getByRole('button', { name: 'Để sau', exact: true }).click();
+
+  await page.goto(`/upload?profileId=${child.id}&type=device_reading`);
+  await page.getByRole('button', { name: 'Tôi đã hiểu', exact: true }).click();
+  await expect(page.getByRole('button', { name: child.displayName })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Máy đo cá nhân' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Tự động nhận diện' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+
+  await page.goto(`/upload?profileId=${pending.id}&type=lab_result`);
+  await page.getByRole('button', { name: 'Tôi đã hiểu', exact: true }).click();
+  await expect(page.getByRole('button', { name: adult.displayName })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await expect(page.getByRole('button', { name: 'Xét nghiệm' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto(`/upload?profileId=${adult.id}`);
+  await page.getByRole('button', { name: 'Tôi đã hiểu', exact: true }).click();
+  await page.getByRole('link', { name: 'Nhập tay đơn thuốc' }).click();
+  await expect(page).toHaveURL(new RegExp(`/profiles/${adult.id}/manual\\?type=prescription$`));
+  await expect(page.getByLabel('Tên thuốc *', { exact: true })).toBeVisible();
+});

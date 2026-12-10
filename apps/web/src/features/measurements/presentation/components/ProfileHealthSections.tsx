@@ -27,7 +27,7 @@ export function ProfileHealthSections({ profile, measurements, ...trend }: Props
   return (
     <>
       <MeasurementTrendSection {...trend} />
-      <MeasurementTableSection kind={trend.kind} measurements={measurements} />
+      <MeasurementTableSection profileId={profile?.id} kind={trend.kind} measurements={measurements} />
     </>
   );
 }

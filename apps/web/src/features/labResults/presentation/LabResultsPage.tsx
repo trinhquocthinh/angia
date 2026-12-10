@@ -37,6 +37,7 @@ function LabResultsContent({ profile, session }: { profile: ProfileListItem; ses
         </p>
       ) : (
         <LabSeriesList
+          profileId={profile.id}
           data={series.data}
           loading={series.isPending}
           error={series.isError}

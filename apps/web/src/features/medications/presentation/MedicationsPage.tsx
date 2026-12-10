@@ -57,6 +57,7 @@ function MedicationsContent({ profile, session }: { profile: ProfileListItem; se
       ) : (
         <>
           <MedicationCatalog
+            profileId={profile.id}
             data={medications.data}
             loading={medications.isPending}
             error={medications.isError}

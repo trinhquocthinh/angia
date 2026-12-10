@@ -7,6 +7,7 @@ import { ProfileFrame } from '@src/features/profiles/presentation/components/Pro
 import { RecipientNotice } from '@src/features/profiles/presentation/components/RecipientNotice';
 import '@src/features/profiles/presentation/profiles.css';
 import './documents-bento.css';
+import type { DocumentType } from '../application/ports';
 import { useFamilyUsage } from '../application/useFamilyUsage';
 import { createFamilyUsageRepository } from '../infrastructure/createFamilyUsageRepository';
 import { createXhrDocumentUploader } from '../infrastructure/createXhrDocumentUploader';
@@ -20,7 +21,13 @@ const uploader = createXhrDocumentUploader();
 const suggester = createRedactionSuggester();
 const usageRepository = createFamilyUsageRepository();
 
-export function UploadPage() {
+export function UploadPage({
+  initialProfileId,
+  initialType,
+}: {
+  initialProfileId?: string | undefined;
+  initialType?: DocumentType | undefined;
+}) {
   const session = useCurrentSession(fetchCurrentSession);
   const workspace = useProfilesWorkspace(profilesRepository, session.data);
   // BR-041 bổ sung: nhắc không chụp thông tin cá nhân mỗi lần mở trang, trừ khi đã chọn "Không nhắc lại".
@@ -50,6 +57,8 @@ export function UploadPage() {
             loading={workspace.profiles.isPending}
             error={workspace.profiles.isError}
             retry={() => void workspace.profiles.refetch()}
+            initialProfileId={initialProfileId}
+            initialType={initialType}
           />
         ) : (
           <RecipientNotice />

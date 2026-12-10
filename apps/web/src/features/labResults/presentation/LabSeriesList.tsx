@@ -6,6 +6,7 @@ import { LabGroupChips } from './LabGroupChips';
 import { LabGroupSection } from './LabGroupSection';
 
 type Props = {
+  profileId?: string | undefined;
   data: LabSeries[] | undefined;
   loading: boolean;
   error: boolean;
@@ -15,7 +16,7 @@ type Props = {
 };
 
 // Design §6 "Kết quả cận lâm sàng" + LG-01 theo 3D Bento v2.0.
-export function LabSeriesList({ data, loading, error, retry, readOnly = false }: Props) {
+export function LabSeriesList({ profileId, data, loading, error, retry, readOnly = false }: Props) {
   if (loading)
     return (
       <div role="status" aria-label="Đang tải kết quả xét nghiệm" className="grid gap-4 md:grid-cols-2">
@@ -51,6 +52,7 @@ export function LabSeriesList({ data, loading, error, retry, readOnly = false }:
         {!readOnly && (
           <Link
             to="/upload"
+            search={{ ...(profileId ? { profileId } : {}), type: 'lab_result' }}
             className="inline-flex min-h-btn items-center rounded-2xl bg-accent px-5 text-button-primary font-semibold text-on-accent"
           >
             Tải ảnh phiếu xét nghiệm

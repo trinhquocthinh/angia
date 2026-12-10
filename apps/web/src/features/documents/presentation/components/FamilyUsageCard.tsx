@@ -98,6 +98,7 @@ function ManualEntryShortcut({ profileId }: { profileId: string }) {
     <Link
       to="/profiles/$profileId/manual"
       params={{ profileId }}
+      search={{ type: 'prescription' }}
       className="inline-flex min-h-btn items-center gap-2 rounded-2xl bg-accent-soft px-4 text-button-secondary font-semibold text-accent transition-colors hover:bg-choice-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       <AdminIcon name="edit" size={18} />
