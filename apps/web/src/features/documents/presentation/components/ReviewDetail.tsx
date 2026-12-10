@@ -73,7 +73,7 @@ export function ReviewDetail({
       <div className="review-detail-grid">
         <div className="review-document-column">
           <div className="review-detail-queue">{queuePanel}</div>
-          <DocumentImagePanel key={`${document.id}:${document.status}`} document={document} />
+          <DocumentImagePanel key={document.id} document={document} />
         </div>
         <div className="review-form-column">
           <ReviewFormColumn
