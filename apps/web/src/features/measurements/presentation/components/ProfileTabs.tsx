@@ -34,6 +34,7 @@ export function ProfileTabs({
   const secondary = SECONDARY_TABS.filter(
     (tab) => (tab.key !== 'temperatures' || showsVitals) && (tab.key !== 'guardians' || showsGuardians),
   );
+  const activeSecondary = secondary.find((tab) => tab.key === active);
   return (
     <nav aria-label="Các mục hồ sơ" className="profile-tabs-pillbar">
       {primary.map((tab) => (
@@ -51,8 +52,8 @@ export function ProfileTabs({
           <TabUnderline active={tab.key === active} />
         </Link>
       ))}
-      {/* Giữ nhãn "Thêm" để người dùng biết vẫn mở menu chọn mục khác (owner 2026-12-06). */}
-      <ProfileTabsMore label="Thêm" active={secondary.some((tab) => tab.key === active)}>
+      {/* Hiện tên tab phụ đang mở (đồng nhất SelfTabs, quyết định owner 2026-12-10 E37-S2-T8). */}
+      <ProfileTabsMore label={activeSecondary?.label ?? 'Thêm'} active={Boolean(activeSecondary)}>
         {secondary.map((tab) => (
           <Link
             key={tab.key}

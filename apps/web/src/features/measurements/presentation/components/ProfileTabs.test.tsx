@@ -6,9 +6,29 @@ import { ProfileTabs } from './ProfileTabs';
 import type { ProfileListItem, ProfileSession } from '@src/features/profiles/application/ports';
 
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({ children, 'aria-current': ariaCurrent }: { children: ReactNode; 'aria-current'?: 'page' }) => (
-    <a aria-current={ariaCurrent}>{children}</a>
-  ),
+  Link: ({
+    children,
+    to,
+    params,
+    search,
+    className,
+    'aria-current': ariaCurrent,
+  }: {
+    children: ReactNode;
+    to?: string;
+    params?: { profileId?: string };
+    search?: { section?: string };
+    className?: string;
+    'aria-current'?: 'page';
+  }) => {
+    const base = to && params?.profileId ? to.replace('$profileId', params.profileId) : (to ?? '');
+    const query = search?.section ? `?section=${search.section}` : '';
+    return (
+      <a href={base ? `${base}${query}` : undefined} className={className} aria-current={ariaCurrent}>
+        {children}
+      </a>
+    );
+  },
 }));
 
 const profile = {
@@ -98,10 +118,31 @@ describe('thanh tab gạch chân và nhóm Thêm', () => {
     expect(html).not.toContain('<img');
   });
 
-  it('giữ nhãn Thêm khi mở mục phụ, gạch chân nút và đánh dấu link trong menu', () => {
-    const html = renderToStaticMarkup(<ProfileTabs profileId="p" active="pain" />);
-    expect(html).toMatch(/<summary[^>]*data-active="true"[^>]*>Thêm</);
-    expect(html).toMatch(/<a[^>]*aria-current="page"[^>]*>Đau nhức</);
+  it('SPEC-081: đổi nhãn nút Thêm thành tên tab phụ đang mở, giữ Thêm khi ở tab chính', () => {
+    const pain = renderToStaticMarkup(<ProfileTabs profileId="p" active="pain" />);
+    expect(pain).toMatch(/<summary[^>]*data-active="true"[^>]*>Đau nhức</);
+    expect(pain).toMatch(/<a[^>]*aria-current="page"[^>]*>Đau nhức</);
+
+    const timeline = renderToStaticMarkup(<ProfileTabs profileId="p" active="timeline" />);
+    expect(timeline).toMatch(/<summary[^>]*data-active="true"[^>]*>Dòng thời gian</);
+
+    const guardians = renderToStaticMarkup(<ProfileTabs profileId="p" active="guardians" showsGuardians />);
+    expect(guardians).toMatch(/<summary[^>]*data-active="true"[^>]*>Người giám hộ</);
+
+    const meds = renderToStaticMarkup(<ProfileTabs profileId="p" active="medications" />);
+    expect(meds).toMatch(/<summary[^>]*data-active="false"[^>]*>Thêm</);
+  });
+
+  it('SPEC-081: tên hồ sơ trong h1 liên kết về Tổng quan /profiles/:id và cụm nút đầu hồ sơ xuống dòng không cắt ẩn', () => {
+    const html = renderToStaticMarkup(
+      <ProfileHealthHeader
+        session={{ role: 'main' } as ProfileSession}
+        profile={{ ...profile, displayName: 'Mẹ Ngọc Lan' }}
+        active="medications"
+      />,
+    );
+    expect(html).toMatch(/<h1[^>]*><a href="\/profiles\/p"[^>]*>Mẹ Ngọc Lan<\/a><\/h1>/);
+    expect(html).not.toContain('overflow-x-auto');
   });
 
   it('đưa Nhiệt độ lên đầu khi ẩn Sức khỏe, không lặp lại trong menu', () => {

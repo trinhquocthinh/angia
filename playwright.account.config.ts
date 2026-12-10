@@ -24,6 +24,7 @@ export default defineConfig({
     '**/householdHome.spec.ts',
     '**/profileGuardians.spec.ts',
     '**/profileDirectory.spec.ts',
+    '**/profileHeaderNav.spec.ts',
     '**/newProfileCreation.spec.ts',
     '**/reusePrescription.spec.ts',
     '**/measurementEntryDefaults.spec.ts',

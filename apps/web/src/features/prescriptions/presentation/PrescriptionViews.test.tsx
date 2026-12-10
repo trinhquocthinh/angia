@@ -1,14 +1,19 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import type { ProfileListItem, ProfileSession } from '@src/features/profiles/application/ports';
 import { chain, detail, item, profileId, firstId } from '../test/fixtures.test-helper';
 import { PrescriptionChain } from './PrescriptionChain';
 import { PrescriptionComparison } from './PrescriptionComparison';
 import { PrescriptionDetailView } from './PrescriptionDetailView';
 import { PrescriptionLoadState } from './PrescriptionLoadState';
+import { PrescriptionsContent } from './PrescriptionsContent';
 
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
+  Link: ({ children, 'aria-current': ariaCurrent }: { children: ReactNode; 'aria-current'?: 'page' }) => (
+    <a aria-current={ariaCurrent}>{children}</a>
+  ),
 }));
 describe('TC-481/482/483 — trình bày chuỗi và so sánh trung tính', () => {
   it('giữ thứ tự chuỗi API và mô tả hai nguồn, ngày hẹn, số dòng', () => {
@@ -167,5 +172,31 @@ describe('TC-481/482/483 — trình bày chuỗi và so sánh trung tính', () =
       <PrescriptionDetailView data={detail} previousDate="2026-10-01" />,
     );
     expect(detailWithoutReuse).not.toContain('Dùng lại đơn này');
+  });
+
+  it('SPEC-081: PrescriptionsContent đánh dấu tab Thuốc đang mở, không đánh dấu tab Giấy tờ', () => {
+    const client = new QueryClient();
+    const profile = {
+      id: profileId,
+      displayName: 'Mẹ Ngọc Lan',
+      consentStatus: 'confirmed',
+      birthYear: 1965,
+      vitalsEnabled: null,
+      hasLinkedAccount: false,
+    } as ProfileListItem;
+    const session = {
+      account: { id: 'a', displayName: 'Lan', isSystemAdmin: false, healthProfileId: null },
+      family: { id: 'f', name: 'Nhà', isOwner: true },
+      role: 'main',
+      csrfToken: 'csrf',
+    } as ProfileSession;
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={client}>
+        <PrescriptionsContent profile={profile} session={session} />
+      </QueryClientProvider>,
+    );
+    client.clear();
+    expect(html).toMatch(/<a[^>]*aria-current="page"[^>]*>Thuốc/);
+    expect(html).not.toMatch(/<a[^>]*aria-current="page"[^>]*>Giấy tờ/);
   });
 });

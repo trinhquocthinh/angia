@@ -42,7 +42,7 @@ export function PrescriptionsContent({ profile, session, prescriptionId }: Props
   };
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <ProfileHealthHeader profile={profile} session={session} active="documents" />
+      <ProfileHealthHeader profile={profile} session={session} active="medications" />
       <PrescriptionsHeading profileId={profile.id} hasDetail={Boolean(prescriptionId)} />
       {profile.consentStatus !== 'confirmed' ? (
         <p role="alert" className="profile-bento-card p-6 text-body">

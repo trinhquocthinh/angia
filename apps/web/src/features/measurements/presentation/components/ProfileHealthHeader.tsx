@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import { ProfileAgeAvatar } from '@src/features/profiles/presentation/components/ProfileAgeAvatar';
@@ -22,6 +23,11 @@ type Props = {
   actions?: ReactNode;
 };
 
+const NAME_LINK_CLASS =
+  'inline-flex min-h-11 items-center rounded-lg text-inherit no-underline transition-colors hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const ACTIONS_CLASS =
+  'flex w-full flex-wrap items-center gap-2 overflow-visible border-t border-border pt-2.5 sm:pt-3 @5xl:w-auto @5xl:shrink-0 @5xl:flex-nowrap @5xl:self-center @5xl:border-t-0 @5xl:pt-0 [&>*]:max-w-full sm:[&>*]:shrink-0 sm:[&_a]:whitespace-nowrap sm:[&_button]:whitespace-nowrap';
+
 // Đầu trang các mục con hồ sơ theo chuẩn 3D Bento v2.0 (Stitch c5e09b60).
 export function ProfileHealthHeader({ profile, session, latest, active = 'health', actions }: Props) {
   const showsVitals = profileShowsVitals(profile);
@@ -33,23 +39,18 @@ export function ProfileHealthHeader({ profile, session, latest, active = 'health
       <section className="@container profile-bento-card min-w-0 max-w-full p-3.5 sm:p-5 lg:p-6">
         <div className="flex flex-col justify-between gap-3 sm:gap-4 @5xl:flex-row @5xl:items-center">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-            <span className="profile-ceramic-avatar h-13 w-13 sm:h-[68px] sm:w-[68px]" aria-hidden="true">
-              <ProfileAgeAvatar
-                displayName={profile.displayName}
-                birthYear={profile.birthYear}
-                size={68}
-                eager
-              />
-              {confirmed && (
-                <span className="profile-ceramic-badge">
-                  <AdminIcon name="verified_user" size={14} />
-                </span>
-              )}
-            </span>
+            <ProfileHeaderAvatar profile={profile} confirmed={confirmed} />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="auth-heading break-words text-heading-2 font-semibold tracking-tight text-text-primary sm:text-heading-1">
-                  {profile.displayName}
+                  <Link
+                    to="/profiles/$profileId"
+                    params={{ profileId: profile.id }}
+                    search={{}}
+                    className={NAME_LINK_CLASS}
+                  >
+                    {profile.displayName}
+                  </Link>
                 </h1>
                 {age !== null && (
                   <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-caption font-semibold text-accent">
@@ -60,7 +61,7 @@ export function ProfileHealthHeader({ profile, session, latest, active = 'health
               {showsVitals && latest !== undefined && <LatestReading latest={latest} />}
             </div>
           </div>
-          <div className="flex w-full flex-nowrap items-center gap-2 overflow-x-auto border-t border-border pt-2.5 pb-0.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pt-3 sm:pb-0 @5xl:w-auto @5xl:shrink-0 @5xl:flex-nowrap @5xl:self-center @5xl:border-t-0 @5xl:pt-0 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 [&_a]:whitespace-nowrap [&_button]:whitespace-nowrap">
+          <div className={ACTIONS_CLASS}>
             <ProfileEditControls profile={profile} session={session} />
             {actions}
             <VisitSummaryLink profileId={profile.id} />
@@ -75,6 +76,19 @@ export function ProfileHealthHeader({ profile, session, latest, active = 'health
         showsGuardians={showsGuardians}
       />
     </div>
+  );
+}
+
+function ProfileHeaderAvatar({ profile, confirmed }: { profile: ProfileListItem; confirmed: boolean }) {
+  return (
+    <span className="profile-ceramic-avatar h-13 w-13 sm:h-[68px] sm:w-[68px]" aria-hidden="true">
+      <ProfileAgeAvatar displayName={profile.displayName} birthYear={profile.birthYear} size={68} eager />
+      {confirmed && (
+        <span className="profile-ceramic-badge">
+          <AdminIcon name="verified_user" size={14} />
+        </span>
+      )}
+    </span>
   );
 }
 
