@@ -52,8 +52,8 @@ export function resolveStepDestination(
         };
       }
       return {
-        target: { to: '/my-profile' },
-        selectorOverride: '.profile-bento-card',
+        target: { to: '/', search: { view: 'profiles' } },
+        selectorOverride: 'section[aria-labelledby="recipient-notice-title"], .profile-home-shell',
       };
   }
 }

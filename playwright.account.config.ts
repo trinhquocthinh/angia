@@ -27,6 +27,7 @@ export default defineConfig({
     '**/reminders.spec.ts',
     '**/accountDataDeletion.spec.ts',
     '**/onboardingTour.spec.ts',
+    '**/onboardingTourMember.spec.ts',
     '**/helpPage.spec.ts',
     '**/gioiThieu.spec.ts',
   ],

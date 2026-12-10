@@ -30,7 +30,7 @@ describe('resolveStepDestination', () => {
     });
   });
 
-  it('TC-863: thành viên đã liên kết và chưa liên kết hồ sơ đều điều hướng tới /my-profile với selector phù hợp', () => {
+  it('TC-863: thành viên đã liên kết đi tới /my-profile; chưa liên kết giữ tại /?view=profiles với neo RecipientNotice', () => {
     const memberProfileStep = tourStepsForRole('member')[2]!;
     expect(
       resolveStepDestination(memberProfileStep, { firstProfileId: null, memberProfileId: 'self-1' }),
@@ -41,8 +41,8 @@ describe('resolveStepDestination', () => {
     expect(
       resolveStepDestination(memberProfileStep, { firstProfileId: null, memberProfileId: null }),
     ).toEqual({
-      target: { to: '/my-profile' },
-      selectorOverride: '.profile-bento-card',
+      target: { to: '/', search: { view: 'profiles' } },
+      selectorOverride: 'section[aria-labelledby="recipient-notice-title"], .profile-home-shell',
     });
   });
 

@@ -1,39 +1,14 @@
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { useLocation, useRouter } from '@tanstack/react-router';
 import type { ProfileSession } from '@src/features/profiles/application/ports';
-import {
-  isAtStepDestination,
-  isTourAbortedPath,
-  resolveStepDestination,
-  type TourDestinationTarget,
-  type TourRouteContext,
-} from '../../application/resolveStepDestination';
+import type { TourDestinationTarget, TourRouteContext } from '../../application/resolveStepDestination';
+import { resolveTourSteps } from '../../application/resolveTourSteps';
 import { useOnboardingTour } from '../../application/useOnboardingTour';
-import { tourStepsForRole, type TourStep } from '../../domain/tourSteps';
+import type { TourStep } from '../../domain/tourSteps';
 import { createGuideTourRepository } from '../../infrastructure/createGuideTourRepository';
-import { findVisibleTourAnchor } from './findVisibleTourAnchor';
-import { waitForTourAnchor } from './waitForTourAnchor';
+import { createPrepareStep, type TourStepRouter } from './createPrepareStep';
 
 const guideTourRepository = createGuideTourRepository();
-
-function waitForNextFrame(signal: AbortSignal): Promise<void> {
-  if (signal.aborted || typeof requestAnimationFrame !== 'function') return Promise.resolve();
-  return new Promise((resolve) => {
-    let secondFrame = 0;
-    const onAbort = () => {
-      cancelAnimationFrame(firstFrame);
-      cancelAnimationFrame(secondFrame);
-      resolve();
-    };
-    const firstFrame = requestAnimationFrame(() => {
-      secondFrame = requestAnimationFrame(() => {
-        signal.removeEventListener('abort', onAbort);
-        resolve();
-      });
-    });
-    signal.addEventListener('abort', onAbort, { once: true });
-  });
-}
 
 async function navigateToTarget(
   router: ReturnType<typeof useRouter>,
@@ -58,26 +33,12 @@ async function navigateToTarget(
   }
 }
 
-function createPrepareStep(
-  router: ReturnType<typeof useRouter>,
-  routeContextRef: RefObject<TourRouteContext>,
-) {
-  return async (step: TourStep, signal: AbortSignal): Promise<Element | null> => {
-    const destination = resolveStepDestination(step, routeContextRef.current);
-    const currentLocation = router.state.location;
-    const currentSearch = currentLocation.search as { view?: unknown } | undefined;
-    if (!isAtStepDestination(currentLocation.pathname, currentSearch, destination)) {
-      await navigateToTarget(router, destination.target);
-      await waitForNextFrame(signal);
-    }
-    if (signal.aborted || isTourAbortedPath(router.state.location.pathname)) return null;
-    if (step.route === 'today' && step.anchor !== null) {
-      await waitForTourAnchor(() => findVisibleTourAnchor('today-workspace'), { signal });
-    }
-    if (signal.aborted || step.anchor === null) return null;
-    return waitForTourAnchor(() => findVisibleTourAnchor(step.anchor, destination.selectorOverride), {
-      signal,
-    });
+function createTourStepRouter(router: ReturnType<typeof useRouter>): TourStepRouter {
+  return {
+    get state() {
+      return router.state;
+    },
+    navigate: (target) => navigateToTarget(router, target),
   };
 }
 
@@ -95,7 +56,7 @@ function launchTourEffect(
         if (cancelled || isTourSessionActive()) return;
         const stop = await runDriverTour({
           steps,
-          prepareStep: createPrepareStep(router, routeContextRef),
+          prepareStep: createPrepareStep(createTourStepRouter(router), routeContextRef),
           onFinish,
           subscribeLocation: (listener) =>
             router.subscribe('onResolved', () => listener(router.state.location.pathname)),
@@ -146,12 +107,14 @@ export function OnboardingTour({
     routeContextRef.current = { firstProfileId, memberProfileId: session.account.healthProfileId };
   }, [finish, firstProfileId, session.account.healthProfileId]);
 
+  const hasTodayShell = session.hasMedicationData !== false && Boolean(session.account.healthProfileId);
+
   useEffect(() => {
     if (!mode || !role) return;
-    return launchTourEffect(tourStepsForRole(role), router, routeContextRef, () => {
+    return launchTourEffect(resolveTourSteps(role, { hasTodayShell }), router, routeContextRef, () => {
       void finishRef.current(mode);
     });
-  }, [mode, role, router]);
+  }, [hasTodayShell, mode, role, router]);
 
   return null;
 }
