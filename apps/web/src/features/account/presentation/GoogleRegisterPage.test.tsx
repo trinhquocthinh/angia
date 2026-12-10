@@ -25,6 +25,9 @@ it('hiển thị màn hoàn tất đăng ký Google khi có pending và cảnh b
   expect(html).toContain('lan@gmail.com');
   expect(html).toContain('Tên của bạn');
   expect(html).toContain('Tôi trên 18 tuổi');
+  expect(html).toMatch(
+    /<input[^>]*name="ageConfirmed"[^>]*required=""|<input[^>]*required=""[^>]*name="ageConfirmed"/,
+  );
   expect(html).toContain('Điều khoản sử dụng');
   expect(html).toContain('Chính sách quyền riêng tư');
   expect(html).not.toContain('checked=""');

@@ -26,6 +26,9 @@ it('đang tải legal: chưa có URL tự tạo, nút gửi vô hiệu và check
   expect(html).toContain('Ít nhất 8 ký tự, khác tên đăng nhập.');
   expect(html).toContain('type="email"');
   expect(html).not.toContain('checked=""');
+  expect(html).toMatch(
+    /<input[^>]*name="ageConfirmed"[^>]*required=""|<input[^>]*required=""[^>]*name="ageConfirmed"/,
+  );
   expect(html).toMatch(/<button[^>]*(disabled=""[^>]*type="submit"|type="submit"[^>]*disabled="")/);
   expect(html).not.toContain('href="/legal/');
   expect(html).not.toContain('href="/legal-view');
