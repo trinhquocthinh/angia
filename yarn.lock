@@ -3655,13 +3655,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/heic-convert@npm:2.1.1":
-  version: 2.1.1
-  resolution: "@types/heic-convert@npm:2.1.1"
-  checksum: 10c0/7d937ae85e034e30254fa241d3c6bf5136f2a4a9e813556e2ddad67ba07d85a9796c5fc0b18db09b3767314a8635ee73185ed6f8548a8d1417ec42b66b135d29
-  languageName: node
-  linkType: hard
-
 "@types/json-schema@npm:^7.0.15":
   version: 7.0.15
   resolution: "@types/json-schema@npm:7.0.15"
@@ -4431,7 +4424,6 @@ __metadata:
     "@gltf-transform/cli": "npm:4.5.1"
     "@lhci/cli": "npm:0.16.0"
     "@playwright/test": "npm:1.64.1"
-    "@types/heic-convert": "npm:2.1.1"
     "@types/node": "npm:22.20.4"
     "@types/pg": "npm:8.23.1"
     "@vitest/coverage-v8": "npm:5.0.1"
@@ -4443,8 +4435,6 @@ __metadata:
     eslint-plugin-import: "npm:2.32.0"
     eslint-plugin-react-hooks: "npm:7.1.1"
     globals: "npm:17.12.0"
-    heic-convert: "npm:2.1.0"
-    heic-decode: "npm:2.1.0"
     husky: "npm:9.1.7"
     jscpd: "npm:5.3.2"
     knip: "npm:6.38.0"
@@ -7639,26 +7629,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"heic-convert@npm:2.1.0":
-  version: 2.1.0
-  resolution: "heic-convert@npm:2.1.0"
-  dependencies:
-    heic-decode: "npm:^2.0.0"
-    jpeg-js: "npm:^0.4.4"
-    pngjs: "npm:^6.0.0"
-  checksum: 10c0/78fe882b2fc5d76d9d2b577979cd234cbeab80c95d4cd4e7b46b949eb0a1ee80d73a87901190db855a3546a8109c289d8c81b0f5d2ab29774409627f8d19c698
-  languageName: node
-  linkType: hard
-
-"heic-decode@npm:2.1.0, heic-decode@npm:^2.0.0":
-  version: 2.1.0
-  resolution: "heic-decode@npm:2.1.0"
-  dependencies:
-    libheif-js: "npm:^1.19.8"
-  checksum: 10c0/3d5bd31f64346337dd33b57d9a7a54064a45921f35d92c32c23f541235d13e7497cb754dc1e4ef92c85367d25f40b6b17680f33448ddf0298399cc3d19d323c0
-  languageName: node
-  linkType: hard
-
 "heic-to@npm:1.6.6":
   version: 1.6.6
   resolution: "heic-to@npm:1.6.6"
@@ -8393,7 +8363,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jpeg-js@npm:^0.4.1, jpeg-js@npm:^0.4.4":
+"jpeg-js@npm:^0.4.1":
   version: 0.4.4
   resolution: "jpeg-js@npm:0.4.4"
   checksum: 10c0/4d0d5097f8e55d8bbce6f1dc32ffaf3f43f321f6222e4e6490734fdc6d005322e3bd6fb992c2df7f5b587343b1441a1c333281dc3285bc9116e369fd2a2b43a7
@@ -8703,13 +8673,6 @@ __metadata:
     prelude-ls: "npm:^1.2.1"
     type-check: "npm:~0.4.0"
   checksum: 10c0/effb03cad7c89dfa5bd4f6989364bfc79994c2042ec5966cb9b95990e2edee5cd8969ddf42616a0373ac49fac1403437deaf6e9050fbbaa3546093a59b9ac94e
-  languageName: node
-  linkType: hard
-
-"libheif-js@npm:^1.19.8":
-  version: 1.23.2
-  resolution: "libheif-js@npm:1.23.2"
-  checksum: 10c0/6368d604c823bf8ce29cf82b51541abced136736092b5cdde9efcdc968921c7fab4025daac494a2059348c110f6cdc873e59867e7e641b4f3e8ef51b306c239d
   languageName: node
   linkType: hard
 
@@ -10599,13 +10562,6 @@ __metadata:
   version: 8.0.0
   resolution: "pluralize@npm:8.0.0"
   checksum: 10c0/2044cfc34b2e8c88b73379ea4a36fc577db04f651c2909041b054c981cd863dd5373ebd030123ab058d194ae615d3a97cfdac653991e499d10caf592e8b3dc33
-  languageName: node
-  linkType: hard
-
-"pngjs@npm:^6.0.0":
-  version: 6.0.0
-  resolution: "pngjs@npm:6.0.0"
-  checksum: 10c0/ac23ea329b1881d1a10575aff58116dc27b894ec3f5b84ba15c7f527d21e609fbce7ba16d48f8ccb86c7ce45ceed622472765476ab2875949d4bec55e153f87a
   languageName: node
   linkType: hard
 

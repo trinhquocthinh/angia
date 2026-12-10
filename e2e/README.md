@@ -58,14 +58,14 @@ Chuẩn bị ở `homelab-deploy` trước lượt push đầu tiên:
 
 1. Thêm fixture không định danh `fixtures/angia-e2e/reading.jpg` và đáp án `expected.json` vào repo **private**. Job lấy fixture từ đúng commit control-plane đang chạy; không đưa ảnh vào repo public.
 2. Đặt repository variable `ANGIA_E2E_FAMILY_ID` bằng UUID gia đình thử riêng.
-3. Đặt repository secret `ANGIA_E2E_STORAGE_STATE_BASE64` bằng base64 của storage state còn hạn. Chỉ giữ cookie của hostname `angia-sit.toniboy.io.vn` và origin SIT; không dùng phiên cá nhân/phiên IdP cho CI. Ví dụ truyền trực tiếp vào GitHub, không in ra terminal:
+3. Đặt repository secret `ANGIA_E2E_STORAGE_STATE_BASE64` bằng base64 của storage state còn hạn. Chỉ giữ cookie của hostname của `E2E_BASE_URL` và origin SIT; không dùng phiên cá nhân/phiên IdP cho CI. Ví dụ truyền trực tiếp vào GitHub, không in ra terminal:
 
 ```bash
 # Chạy tại checkout homelab-deploy; đường dẫn auth phải trỏ tới tệp riêng còn hạn.
 node --input-type=module <<'JS' | gh secret set ANGIA_E2E_STORAGE_STATE_BASE64
 import { readFileSync } from 'node:fs';
 const state = JSON.parse(readFileSync('/absolute/path/sit.json', 'utf8'));
-const origin = 'https://angia-sit.toniboy.io.vn';
+const origin = process.env.E2E_BASE_URL;
 state.cookies = state.cookies.filter((c) => c.domain.replace(/^\./, '') === new URL(origin).hostname);
 state.origins = state.origins.filter((o) => o.origin === origin);
 if (!state.cookies.length) throw new Error('Không có cookie SIT');

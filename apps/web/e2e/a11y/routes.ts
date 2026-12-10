@@ -51,8 +51,6 @@ export const routes = [
   { path: '/review/', access: 'main' },
   { path: '/review/$documentId', access: 'main' },
   { path: '/revisit-reminders/$reminderId', access: 'member' },
-  // Route spike vẫn được đăng ký trong bản build, không có guard dev-only.
-  { path: '/spike/body-3d', access: 'main' },
   { path: '/my-profile/pain/$issueId', access: 'member' },
   { path: '/profiles/$profileId/documents', access: 'main' },
   { path: '/profiles/$profileId/guardians', access: 'main' },

@@ -39,7 +39,6 @@ import { Route as RemindersReminderIdRouteImport } from './routes/reminders.$rem
 import { Route as ReviewIndexRouteImport } from './routes/review.index'
 import { Route as ReviewDocumentIdRouteImport } from './routes/review.$documentId'
 import { Route as RevisitRemindersReminderIdRouteImport } from './routes/revisit-reminders.$reminderId'
-import { Route as SpikeBody3dRouteImport } from './routes/spike.body-3d'
 import { Route as MyProfilePainIssueIdRouteImport } from './routes/my-profile_.pain.$issueId'
 import { Route as ProfilesProfileIdDocumentsRouteImport } from './routes/profiles.$profileId_.documents'
 import { Route as ProfilesProfileIdGuardiansRouteImport } from './routes/profiles.$profileId_.guardians'
@@ -207,11 +206,6 @@ const RevisitRemindersReminderIdRoute =
     path: '/revisit-reminders/$reminderId',
     getParentRoute: () => rootRouteImport,
   } as any)
-const SpikeBody3dRoute = SpikeBody3dRouteImport.update({
-  id: '/spike/body-3d',
-  path: '/spike/body-3d',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MyProfilePainIssueIdRoute = MyProfilePainIssueIdRouteImport.update({
   id: '/my-profile_/pain/$issueId',
   path: '/my-profile/pain/$issueId',
@@ -329,7 +323,6 @@ export interface FileRoutesByFullPath {
   '/reminders/$reminderId': typeof RemindersReminderIdRoute
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/revisit-reminders/$reminderId': typeof RevisitRemindersReminderIdRoute
-  '/spike/body-3d': typeof SpikeBody3dRoute
   '/account/': typeof AccountIndexRoute
   '/review/': typeof ReviewIndexRoute
   '/my-profile/pain/$issueId': typeof MyProfilePainIssueIdRoute
@@ -377,7 +370,6 @@ export interface FileRoutesByTo {
   '/reminders/$reminderId': typeof RemindersReminderIdRoute
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/revisit-reminders/$reminderId': typeof RevisitRemindersReminderIdRoute
-  '/spike/body-3d': typeof SpikeBody3dRoute
   '/account': typeof AccountIndexRoute
   '/review': typeof ReviewIndexRoute
   '/my-profile/pain/$issueId': typeof MyProfilePainIssueIdRoute
@@ -426,7 +418,6 @@ export interface FileRoutesById {
   '/reminders/$reminderId': typeof RemindersReminderIdRoute
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/revisit-reminders/$reminderId': typeof RevisitRemindersReminderIdRoute
-  '/spike/body-3d': typeof SpikeBody3dRoute
   '/account/': typeof AccountIndexRoute
   '/review/': typeof ReviewIndexRoute
   '/my-profile_/pain/$issueId': typeof MyProfilePainIssueIdRoute
@@ -476,7 +467,6 @@ export interface FileRouteTypes {
     | '/reminders/$reminderId'
     | '/review/$documentId'
     | '/revisit-reminders/$reminderId'
-    | '/spike/body-3d'
     | '/account/'
     | '/review/'
     | '/my-profile/pain/$issueId'
@@ -524,7 +514,6 @@ export interface FileRouteTypes {
     | '/reminders/$reminderId'
     | '/review/$documentId'
     | '/revisit-reminders/$reminderId'
-    | '/spike/body-3d'
     | '/account'
     | '/review'
     | '/my-profile/pain/$issueId'
@@ -572,7 +561,6 @@ export interface FileRouteTypes {
     | '/reminders/$reminderId'
     | '/review/$documentId'
     | '/revisit-reminders/$reminderId'
-    | '/spike/body-3d'
     | '/account/'
     | '/review/'
     | '/my-profile_/pain/$issueId'
@@ -621,7 +609,6 @@ export interface RootRouteChildren {
   RemindersReminderIdRoute: typeof RemindersReminderIdRoute
   ReviewDocumentIdRoute: typeof ReviewDocumentIdRoute
   RevisitRemindersReminderIdRoute: typeof RevisitRemindersReminderIdRoute
-  SpikeBody3dRoute: typeof SpikeBody3dRoute
   AccountIndexRoute: typeof AccountIndexRoute
   ReviewIndexRoute: typeof ReviewIndexRoute
   MyProfilePainIssueIdRoute: typeof MyProfilePainIssueIdRoute
@@ -853,13 +840,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RevisitRemindersReminderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/spike/body-3d': {
-      id: '/spike/body-3d'
-      path: '/spike/body-3d'
-      fullPath: '/spike/body-3d'
-      preLoaderRoute: typeof SpikeBody3dRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/my-profile_/pain/$issueId': {
       id: '/my-profile_/pain/$issueId'
       path: '/my-profile/pain/$issueId'
@@ -997,7 +977,6 @@ const rootRouteChildren: RootRouteChildren = {
   RemindersReminderIdRoute: RemindersReminderIdRoute,
   ReviewDocumentIdRoute: ReviewDocumentIdRoute,
   RevisitRemindersReminderIdRoute: RevisitRemindersReminderIdRoute,
-  SpikeBody3dRoute: SpikeBody3dRoute,
   AccountIndexRoute: AccountIndexRoute,
   ReviewIndexRoute: ReviewIndexRoute,
   MyProfilePainIssueIdRoute: MyProfilePainIssueIdRoute,

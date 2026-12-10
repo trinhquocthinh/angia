@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Kịch bản precheck / offline cutover / rollback đồng thời DB + S3 cho AN GEN v1.2 trên Production (`toni`).
+# Kịch bản precheck / offline cutover / rollback đồng thời DB + S3 cho AN GEN v1.2 trên Production.
 # Không nhúng bí mật; nạp env từ `.env` qua `.` (thay vì `docker --env-file` để tránh dính dấu nháy đơn).
 
-PROJECT_DIR="${PROJECT_DIR:-/home/toni/homelab/project/angia/angia-prod}"
+PROJECT_DIR="${PROJECT_DIR:-}"
 BACKUP_DIR="${BACKUP_DIR:-/var/backups/angia-prod}"
 DB_NETWORK="${DB_NETWORK:-db-prod}"
 STORAGE_NETWORK="${STORAGE_NETWORK:-storage}"
@@ -36,6 +36,7 @@ require_cmd() {
 }
 
 load_project_env() {
+  [[ -n "$PROJECT_DIR" ]] || { echo "Cần đặt PROJECT_DIR trỏ tới thư mục compose Production" >&2; exit 1; }
   [[ -f "$PROJECT_DIR/.env" ]] || { echo "Không thấy tệp env tại $PROJECT_DIR/.env" >&2; exit 1; }
   set -a
   # shellcheck disable=SC1091

@@ -1,7 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { SIT_ORIGIN } from './scripts/e2e/readSitConfig.js';
 
 // Volume ngoài trên macOS sinh AppleDouble khiến bước dọn kết quả bị ENOTEMPTY.
 const artifacts =
@@ -21,7 +20,7 @@ export default defineConfig({
   outputDir: join(artifacts, 'results'),
   reporter: [['list'], ['html', { outputFolder: join(artifacts, 'report'), open: 'never' }]],
   use: {
-    baseURL: SIT_ORIGIN,
+    baseURL: process.env.E2E_BASE_URL,
     ...(process.env.E2E_STORAGE_STATE ? { storageState: process.env.E2E_STORAGE_STATE } : {}),
     locale: 'vi-VN',
     timezoneId: 'Asia/Ho_Chi_Minh',
