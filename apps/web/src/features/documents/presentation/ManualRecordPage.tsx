@@ -1,6 +1,9 @@
 import { useCourseConflictPrompt } from '@src/features/medications/application/useCourseConflictPrompt';
 import { CourseConflictNotice } from '@src/features/medications/presentation/CourseConflictNotice';
+import { LazyPostSaveReminderSheet } from '@src/features/reminders/presentation/postSave/LazyPostSaveReminderSheet';
+import type { components } from '@src/shared/api/schema.gen';
 import { useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useCurrentSession } from '@src/features/auth/application/useCurrentSession';
 import { fetchCurrentSession } from '@src/features/auth/infrastructure/fetchCurrentSession';
 import { useProfileSessionRecovery } from '@src/features/profiles/application/useProfileSessionRecovery';
@@ -25,6 +28,9 @@ import { ReviewLoading } from './components/ReviewLoading';
 
 const profilesRepository = createProfilesRepository();
 const reviewRepository = createReviewRepository();
+type SavedPrescriptionItems = NonNullable<components['schemas']['Prescription']>['items'];
+const hasDailySlot = (items?: SavedPrescriptionItems | null): items is SavedPrescriptionItems =>
+  Boolean(items?.some((item) => item.slots.some((slot) => slot !== 'as_needed')));
 
 type Props = {
   profileId: string;
@@ -81,27 +87,44 @@ function ManualRecordNotices({
   );
 }
 
+function useManualSubmission(
+  session: components['schemas']['MeContextResponse'] | null | undefined,
+  profileId: string,
+) {
+  const [reminderItems, setReminderItems] = useState<SavedPrescriptionItems | null>(null);
+  const create = useCreateManualRecords(reviewRepository, session, profileId);
+  const familyId = session?.family?.id ?? '';
+  const save = (request: ApproveDocumentRequest) =>
+    create.mutate(request, {
+      onSuccess: (result) => {
+        saveRememberedGlucoseUnit(familyId, profileId, request);
+        const items = result?.prescription?.items;
+        if (hasDailySlot(items)) setReminderItems(items);
+      },
+    });
+  const courses = useCourseConflictPrompt(
+    save,
+    create.error instanceof ReviewRequestError ? create.error : null,
+  );
+  const duplicate = useDuplicatePrompt(courses.submit, courses.formError);
+  return { create, courses, duplicate, reminderItems, clearReminder: () => setReminderItems(null) };
+}
+
 // `/profiles/:id/manual` (SPEC-011): nhập số đo, đơn thuốc hoặc phiếu xét nghiệm không kèm ảnh.
 export function ManualRecordPage({ profileId, initialType }: Props) {
   const navigate = useNavigate();
   const session = useCurrentSession(fetchCurrentSession);
   const workspace = useProfilesWorkspace(profilesRepository, session.data);
-  const create = useCreateManualRecords(reviewRepository, session.data, profileId);
-  const error = create.error instanceof ReviewRequestError ? create.error : null;
-  const familyId = session.data?.family?.id ?? '';
-  const courses = useCourseConflictPrompt(
-    (request) =>
-      create.mutate(request, {
-        onSuccess: () => saveRememberedGlucoseUnit(familyId, profileId, request),
-      }),
-    error,
+  const { create, courses, duplicate, reminderItems, clearReminder } = useManualSubmission(
+    session.data,
+    profileId,
   );
-  const duplicate = useDuplicatePrompt(courses.submit, courses.formError);
   useProfileSessionRecovery(workspace.profiles.error);
   if (!session.data) return null;
   const main = session.data.role === 'main';
   const profiles = workspace.profiles.data ?? [];
-  const defaultGlucoseUnit = main ? readGlucoseUnitPreference(familyId, profileId) : '';
+  const activeProfile = profiles.find((item) => item.id === profileId) ?? null;
+  const familyId = session.data.family?.id ?? '';
   return (
     <ProfileFrame session={session.data} profiles={main ? profiles : []} logout={workspace.logout}>
       {!main ? (
@@ -109,27 +132,35 @@ export function ManualRecordPage({ profileId, initialType }: Props) {
       ) : workspace.profiles.isPending ? (
         <ReviewLoading />
       ) : (
-        <ManualRecordContent
-          initialType={initialType}
-          defaultGlucoseUnit={defaultGlucoseUnit}
-          profile={profiles.find((item) => item.id === profileId) ?? null}
-          saved={create.isSuccess}
-          pending={create.isPending}
-          error={duplicate.formError}
-          formDisabled={create.isPending || Boolean(courses.prompt)}
-          onSubmit={duplicate.submit}
-          notice={
-            <ManualRecordNotices
-              coursesPrompt={courses.prompt}
-              duplicatePrompt={duplicate.prompt}
-              pending={create.isPending}
-              onSubmit={duplicate.submit}
-              onCancelConflict={() => create.reset()}
-            />
-          }
-          onAgain={() => create.reset()}
-          onBack={() => void navigate({ to: '/profiles/$profileId', params: { profileId } })}
-        />
+        <>
+          <ManualRecordContent
+            initialType={initialType}
+            defaultGlucoseUnit={main ? readGlucoseUnitPreference(familyId, profileId) : ''}
+            profile={activeProfile}
+            saved={create.isSuccess}
+            pending={create.isPending}
+            error={duplicate.formError}
+            formDisabled={create.isPending || Boolean(courses.prompt)}
+            onSubmit={duplicate.submit}
+            notice={
+              <ManualRecordNotices
+                coursesPrompt={courses.prompt}
+                duplicatePrompt={duplicate.prompt}
+                pending={create.isPending}
+                onSubmit={duplicate.submit}
+                onCancelConflict={() => create.reset()}
+              />
+            }
+            onAgain={() => (clearReminder(), create.reset())}
+            onBack={() => void navigate({ to: '/profiles/$profileId', params: { profileId } })}
+          />
+          <LazyPostSaveReminderSheet
+            profile={activeProfile}
+            session={session.data}
+            items={reminderItems}
+            onDone={clearReminder}
+          />
+        </>
       )}
     </ProfileFrame>
   );

@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import type { ProfileListItem } from '@src/features/profiles/application/ports';
 import type { components } from '@src/shared/api/schema.gen';
 import '@src/shared/ui/modal-motion.css';
 import { nextDocumentId } from '../../application/reviewQueue';
@@ -17,6 +18,7 @@ type ReviewDetailProps = {
   session: components['schemas']['MeContextResponse'];
   documentId: string;
   queue: SourceDocument[];
+  profiles?: ProfileListItem[];
   profileNames: Map<string, string>;
   queuePanel: ReactNode;
 };
@@ -38,6 +40,7 @@ export function ReviewDetail({
   session,
   documentId,
   queue,
+  profiles = [],
   profileNames,
   queuePanel,
 }: ReviewDetailProps) {
@@ -61,7 +64,8 @@ export function ReviewDetail({
       </div>
     );
   const { document, extraction } = review.data;
-  const profileName = profileNames.get(document.healthProfileId) ?? 'Hồ sơ';
+  const profile = profiles.find((item) => item.id === document.healthProfileId) ?? null;
+  const profileName = profile?.displayName ?? profileNames.get(document.healthProfileId) ?? 'Hồ sơ';
   const position = queue.findIndex((item) => item.id === document.id);
   return (
     <div key={document.id} className="angia-modal-reveal flex flex-col gap-4">
@@ -78,7 +82,7 @@ export function ReviewDetail({
         <div className="review-form-column">
           <ReviewFormColumn
             key={document.id}
-            {...{ repository, session, document, extraction }}
+            {...{ repository, session, profile, document, extraction }}
             onDone={goNext}
           />
         </div>

@@ -29,6 +29,7 @@ export default defineConfig({
     '**/reusePrescription.spec.ts',
     '**/measurementEntryDefaults.spec.ts',
     '**/reminders.spec.ts',
+    '**/postSaveReminderSheet.spec.ts',
     '**/accountDataDeletion.spec.ts',
     '**/onboardingTour.spec.ts',
     '**/onboardingTourMember.spec.ts',

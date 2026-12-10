@@ -1,5 +1,5 @@
 import type { components } from '@src/shared/api/schema.gen';
-import type { HealthProfile } from '@src/features/profiles/application/ports';
+import type { ProfileListItem } from '@src/features/profiles/application/ports';
 import type { ReviewRepository } from '../../application/reviewPorts';
 import type { useReviewQueue } from '../../application/useReviewWorkspace';
 import { DocumentUploadLink } from './DocumentUploadLink';
@@ -10,7 +10,7 @@ import { ReviewQueue } from './ReviewQueue';
 type Props = {
   repository: ReviewRepository;
   session: components['schemas']['MeContextResponse'];
-  profiles: HealthProfile[];
+  profiles: ProfileListItem[];
   documentId: string | null;
   queue: ReturnType<typeof useReviewQueue>;
 };
@@ -57,6 +57,7 @@ export function ReviewWorkspace({ repository, session, profiles, documentId, que
           session={session}
           documentId={documentId}
           queue={documents}
+          profiles={profiles}
           profileNames={names}
           queuePanel={queuePanel}
         />

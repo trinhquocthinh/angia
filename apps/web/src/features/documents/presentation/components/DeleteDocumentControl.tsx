@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import type { ProfileSession } from '@src/features/profiles/application/ports';
 import type { ReviewRepository } from '../../application/reviewPorts';
 import { useDeleteDocument } from '../../application/useDeleteDocument';
 import { isDeleteDocumentConfirmation } from '../../domain/isDeleteDocumentConfirmation';
-import { DeleteDocumentDialog } from './DeleteDocumentDialog';
+
+const LazyDeleteDocumentDialog = lazy(() =>
+  import('./DeleteDocumentDialog').then((module) => ({ default: module.DeleteDocumentDialog })),
+);
 
 type Props = {
   repository: ReviewRepository;
@@ -42,26 +45,28 @@ export function DeleteDocumentControl({
         <AdminIcon name="delete_outline" size={20} /> Xóa chứng từ
       </button>
       {open && (
-        <DeleteDocumentDialog
-          impact={deletion.impact}
-          value={value}
-          busy={deletion.pending}
-          error={deletion.error}
-          onChange={setValue}
-          onRetry={deletion.retry}
-          onCancel={() => {
-            if (!deletion.pending) setOpen(false);
-          }}
-          onConfirm={() => {
-            if (!isDeleteDocumentConfirmation(value)) return;
-            void deletion.remove().then((removed) => {
-              if (removed) {
-                setOpen(false);
-                onDeleted();
-              }
-            });
-          }}
-        />
+        <Suspense fallback={null}>
+          <LazyDeleteDocumentDialog
+            impact={deletion.impact}
+            value={value}
+            busy={deletion.pending}
+            error={deletion.error}
+            onChange={setValue}
+            onRetry={deletion.retry}
+            onCancel={() => {
+              if (!deletion.pending) setOpen(false);
+            }}
+            onConfirm={() => {
+              if (!isDeleteDocumentConfirmation(value)) return;
+              void deletion.remove().then((removed) => {
+                if (removed) {
+                  setOpen(false);
+                  onDeleted();
+                }
+              });
+            }}
+          />
+        </Suspense>
       )}
     </>
   );
