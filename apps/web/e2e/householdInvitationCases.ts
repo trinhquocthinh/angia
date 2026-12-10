@@ -122,7 +122,7 @@ export const householdInvitationCases = [
         });
       });
       await issue(page);
-      await page.getByRole('button', { name: 'Gửi qua Zalo' }).click();
+      await page.getByRole('button', { name: 'Chia sẻ lời mời', exact: true }).click();
       await expect
         .poll(() => page.evaluate(() => Reflect.get(window, 'invitationShares')))
         .toEqual([

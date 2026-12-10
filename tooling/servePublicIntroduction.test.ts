@@ -34,8 +34,8 @@ describe('servePublicIntroduction middleware local', () => {
 
   it('viết lại URL nội bộ /gioi-thieu sang /gioi-thieu.html cho GET và HEAD', () => {
     for (const method of ['GET', 'HEAD']) {
-      const result = runMiddleware('/gioi-thieu?ref=zalo', method);
-      expect(result.req.url).toBe('/gioi-thieu.html?ref=zalo');
+      const result = runMiddleware('/gioi-thieu?ref=social', method);
+      expect(result.req.url).toBe('/gioi-thieu.html?ref=social');
       expect(result.next).toHaveBeenCalledOnce();
     }
   });

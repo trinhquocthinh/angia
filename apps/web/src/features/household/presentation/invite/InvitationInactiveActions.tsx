@@ -13,7 +13,7 @@ export function InvitationInactiveActions({ newButtonRef, pending, onNew }: Prop
       <div className="household-invite-copy-actions">
         <Button variant="secondary" disabled className="household-invite-expired-share">
           <InvitationIcon name="send" />
-          Gửi qua Zalo
+          Chia sẻ lời mời
         </Button>
         <Button variant="secondary" disabled>
           <InvitationIcon name="copy" />
