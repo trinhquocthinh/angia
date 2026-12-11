@@ -25,7 +25,7 @@ it('E30-S1-T1: main có bốn mục kèm nút dấu cộng thêm đơn thuốc �
   const html = renderToStaticMarkup(<MobileBottomNav pendingCount={7} />);
   expect(html.match(/<a /g)).toHaveLength(5);
   for (const label of ['Liều tuần', 'Hồ sơ', 'Chờ duyệt', 'Nhà']) expect(html).toContain(label);
-  expect(html).toContain('href="/?view=profiles"');
+  expect(html).toContain('href="/profiles"');
   expect(html).toContain('href="/upload"');
   expect(html).toContain('aria-label="Thêm đơn thuốc"');
   expect(html).not.toContain('role-navigation-add-label');
@@ -34,13 +34,14 @@ it('E30-S1-T1: main có bốn mục kèm nút dấu cộng thêm đơn thuốc �
   expect(html).toContain('7 giấy tờ chờ duyệt');
   expect(renderToStaticMarkup(<MobileBottomNav pendingCount={0} />)).not.toContain('giấy tờ chờ duyệt');
   const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((match) => match[1]);
-  expect(hrefs).toEqual(['/', '/?view=profiles', '/upload', '/review', '/family/home']);
+  expect(hrefs).toEqual(['/', '/profiles', '/upload', '/review', '/family/home']);
 });
 
 it('E30-S1-T1: thành viên có đúng ba mục và không lộ hàng chờ hay nút thêm đơn', () => {
   const html = renderToStaticMarkup(<MobileBottomNav personal pendingCount={7} />);
   expect(html.match(/<a /g)).toHaveLength(3);
-  expect(html).toContain('href="/my-profile"');
+  expect(html).toContain('href="/me/week"');
+  expect(html).toContain('href="/me/medications"');
   expect(html).toContain('href="/family/home"');
   expect(html).not.toContain('href="/upload"');
   expect(html).not.toContain('href="/review"');
@@ -49,7 +50,7 @@ it('E30-S1-T1: thành viên có đúng ba mục và không lộ hàng chờ hay 
 
 it.each([
   ['/', undefined, 'Liều tuần'],
-  ['/', 'profiles', 'Hồ sơ'],
+  ['/profiles', undefined, 'Hồ sơ'],
   ['/profiles/person/medications', undefined, 'Hồ sơ'],
   ['/upload', undefined, 'Thêm đơn thuốc'],
   ['/review/document', undefined, 'Chờ duyệt'],

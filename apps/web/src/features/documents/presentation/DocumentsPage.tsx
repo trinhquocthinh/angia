@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { DocumentEntry } from '@angia/contracts';
 import { ProfileHealthHeader } from '@src/features/measurements/presentation/components/ProfileHealthHeader';
 import type { ProfileListItem, ProfileSession } from '@src/features/profiles/application/ports';
+import { ProfileConditionSearch } from '@src/features/profiles/presentation/components/ProfileConditionSearch';
+import { ProfileConsentStatus } from '@src/features/profiles/presentation/components/ProfileConsentStatus';
 import { ProfileSectionPage } from '@src/features/profiles/presentation/components/ProfileSectionPage';
 import type { EntryTypeFilter } from '../application/documentEntryPorts';
 import { useDocumentEntries } from '../application/useDocumentEntries';
@@ -80,11 +82,12 @@ function DocumentsContent({ profile, session }: { profile: ProfileListItem; sess
       {deleted && <DeletedDocumentNotice />}
       <ProfileHealthHeader session={session} profile={profile} active="documents" />
       {profile.consentStatus !== 'confirmed' ? (
-        <p role="alert" className="rounded-[20px] bg-surface p-6 text-body">
-          Hồ sơ chưa được đồng ý lưu dữ liệu.
-        </p>
+        <div role="alert" className="profile-bento-card p-5 sm:p-6">
+          <ProfileConsentStatus profile={profile} />
+        </div>
       ) : (
         <>
+          {session.role === 'main' && <ProfileConditionSearch profile={profile} session={session} />}
           <DocumentTypeFilter value={type} onChange={setType} />
           <DocumentEntryList
             profileId={profile.id}

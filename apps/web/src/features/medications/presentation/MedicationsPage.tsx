@@ -3,6 +3,7 @@ import { AsNeededDoseActions } from '@src/features/asNeededDoses/presentation/As
 import { ProfileHealthHeader } from '@src/features/measurements/presentation/components/ProfileHealthHeader';
 import { PrescriptionChainLink } from '@src/features/prescriptions/presentation/PrescriptionChainLink';
 import type { ProfileListItem, ProfileSession } from '@src/features/profiles/application/ports';
+import { ProfileConsentStatus } from '@src/features/profiles/presentation/components/ProfileConsentStatus';
 import { ProfileSectionPage } from '@src/features/profiles/presentation/components/ProfileSectionPage';
 import { useCurrentMedications } from '../application/useCurrentMedications';
 import { createMedicationCatalogRepository } from '../infrastructure/createMedicationCatalogRepository';
@@ -49,9 +50,9 @@ function MedicationsContent({ profile, session }: { profile: ProfileListItem; se
         {profile.consentStatus === 'confirmed' && <PrescriptionChainLink profileId={profile.id} />}
       </section>
       {profile.consentStatus !== 'confirmed' ? (
-        <p role="alert" className="profile-bento-card p-6 text-body">
-          Hồ sơ chưa được đồng ý lưu dữ liệu.
-        </p>
+        <div role="alert" className="profile-bento-card p-5 sm:p-6">
+          <ProfileConsentStatus profile={profile} />
+        </div>
       ) : (
         <>
           <MedicationCatalog

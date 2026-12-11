@@ -16,7 +16,10 @@ async function navigateToTarget(
 ): Promise<void> {
   switch (target.to) {
     case '/':
-      await router.navigate({ to: '/', search: target.search ?? {} });
+      await router.navigate({ to: '/' });
+      return;
+    case '/profiles':
+      await router.navigate({ to: '/profiles' });
       return;
     case '/profiles/$profileId':
       await router.navigate({ to: '/profiles/$profileId', params: target.params });
@@ -27,8 +30,11 @@ async function navigateToTarget(
     case '/family/home':
       await router.navigate({ to: '/family/home' });
       return;
-    case '/my-profile':
-      await router.navigate({ to: '/my-profile' });
+    case '/me/week':
+      await router.navigate({ to: '/me/week' });
+      return;
+    case '/me/medications':
+      await router.navigate({ to: '/me/medications' });
       return;
   }
 }
@@ -81,12 +87,12 @@ export function OnboardingTour({
   const location = useLocation();
   const router = useRouter();
   const clearReplay = useCallback(() => {
-    if (router.state.location.pathname !== '/') return;
-    void router.navigate({
-      to: '/',
-      search: (prev) => (prev.view === 'profiles' ? { view: 'profiles' as const } : {}),
-      replace: true,
-    });
+    const path = router.state.location.pathname;
+    if (path === '/') {
+      void router.navigate({ to: '/', search: {}, replace: true });
+    } else if (path === '/me/week') {
+      void router.navigate({ to: '/me/week', search: {}, replace: true });
+    }
   }, [router]);
 
   const { mode, role, finish } = useOnboardingTour({
@@ -98,14 +104,20 @@ export function OnboardingTour({
   });
 
   const finishRef = useRef(finish);
+  const isMember = session.role === 'member';
   const routeContextRef = useRef<TourRouteContext>({
     firstProfileId,
     memberProfileId: session.account.healthProfileId,
+    isMember,
   });
   useEffect(() => {
     finishRef.current = finish;
-    routeContextRef.current = { firstProfileId, memberProfileId: session.account.healthProfileId };
-  }, [finish, firstProfileId, session.account.healthProfileId]);
+    routeContextRef.current = {
+      firstProfileId,
+      memberProfileId: session.account.healthProfileId,
+      isMember,
+    };
+  }, [finish, firstProfileId, isMember, session.account.healthProfileId]);
 
   const hasTodayShell = session.hasMedicationData !== false && Boolean(session.account.healthProfileId);
 

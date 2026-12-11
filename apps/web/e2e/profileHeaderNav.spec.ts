@@ -18,6 +18,12 @@ async function setupProfileHeaderFixture(page: Page, birthYear: number | null = 
     if (path.endsWith('/prescriptions')) return route.fulfill({ json: [] });
     if (path.endsWith('/timeline')) return route.fulfill({ json: { items: [], nextCursor: null } });
     if (path.endsWith('/pain-issues')) return route.fulfill({ json: { issues: [] } });
+    if (path.endsWith('/measurements/series'))
+      return route.fulfill({ json: { points: [], periods: [], weeks: [] } });
+    if (path.endsWith('/measurements')) return route.fulfill({ json: { items: [], nextCursor: null } });
+    if (path.endsWith('/adherence-periods'))
+      return route.fulfill({ json: { today: '2026-11-26', periods: [] } });
+    if (path.endsWith('/document-entries')) return route.fulfill({ json: { items: [], nextCursor: null } });
     if (path.endsWith('/guardians'))
       return route.fulfill({
         json: {
@@ -31,14 +37,31 @@ async function setupProfileHeaderFixture(page: Page, birthYear: number | null = 
   return profile;
 }
 
-test('SPEC-081: bấm tên hồ sơ trên ProfileHealthHeader về Tổng quan /profiles/:id', async ({ page }) => {
+test('SPEC-081: bấm tên hồ sơ trên ProfileHealthHeader vào thẳng /profiles/:id/health, hiện chỉ số gộp và nút Xóa hồ sơ trong Sửa hồ sơ', async ({
+  page,
+}) => {
   await setupProfileHeaderFixture(page, 1965);
   await page.goto(`/profiles/${PROFILE_ID}/medications`);
   const headingLink = page.getByRole('heading', { level: 1 }).getByRole('link', { name: 'Mẹ Ngọc Lan' });
   await expect(headingLink).toBeVisible();
+  await expect(page.getByText('Chiều cao:', { exact: false })).toBeVisible();
+  await expect(page.getByText('Huyết áp:', { exact: false })).toBeVisible();
   await headingLink.click();
-  await expect(page).toHaveURL(new RegExp(`/profiles/${PROFILE_ID}$`));
-  await expect(page.getByText('Mục lục sức khỏe', { exact: false })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/profiles/${PROFILE_ID}/health$`));
+
+  await page.getByRole('button', { name: 'Sửa hồ sơ', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Sửa hồ sơ' });
+  await expect(dialog.getByText('Quản lý hồ sơ', { exact: true })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Xóa hồ sơ…', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Xóa hồ sơ' })).toBeVisible();
+  await page
+    .getByRole('dialog', { name: 'Xóa hồ sơ' })
+    .getByRole('button', { name: 'Hủy', exact: true })
+    .click();
+  await dialog.getByRole('button', { name: 'Hủy', exact: true }).click();
+
+  await page.goto(`/profiles/${PROFILE_ID}/documents`);
+  await expect(page.getByRole('searchbox')).toBeVisible();
 });
 
 test('SPEC-081: trang Chuỗi đơn thuốc (/profiles/:id/prescriptions) active đúng tab Thuốc', async ({
@@ -91,7 +114,7 @@ for (const large of [false, true]) {
     const headerCard = page.locator('main section.profile-bento-card').first();
     const controls = headerCard.locator('a, button');
     const count = await controls.count();
-    expect(count).toBeGreaterThanOrEqual(7);
+    expect(count).toBeGreaterThanOrEqual(6);
     for (let i = 0; i < count; i += 1) {
       const box = (await controls.nth(i).boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);

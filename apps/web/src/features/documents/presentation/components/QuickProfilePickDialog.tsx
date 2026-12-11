@@ -73,7 +73,7 @@ export function QuickProfilePickDialog({ profiles, readyCount, onChooseAndSubmit
             <p className="font-semibold text-accent">Chưa có hồ sơ nào đã xác nhận đồng ý.</p>
             <p className="mt-1 text-caption text-text-secondary">
               Hãy tạo hồ sơ hoặc xác nhận đồng ý ở{' '}
-              <Link to="/" search={{ view: 'profiles' }} className="font-semibold text-accent underline">
+              <Link to="/profiles" className="font-semibold text-accent underline">
                 Hồ sơ gia đình
               </Link>{' '}
               trước khi gửi ảnh.
@@ -83,7 +83,7 @@ export function QuickProfilePickDialog({ profiles, readyCount, onChooseAndSubmit
         {waiting.length > 0 && confirmed.length > 0 && (
           <p className="mt-3 text-caption text-text-secondary">
             {waiting.length} hồ sơ chưa xác nhận đồng ý đang ẩn; xác nhận ở{' '}
-            <Link to="/" search={{ view: 'profiles' }} className="font-semibold text-accent underline">
+            <Link to="/profiles" className="font-semibold text-accent underline">
               Hồ sơ gia đình
             </Link>
             .

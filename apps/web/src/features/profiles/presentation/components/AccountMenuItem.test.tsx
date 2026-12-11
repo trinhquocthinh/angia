@@ -8,13 +8,13 @@ vi.mock('@tanstack/react-router', () => ({
 it('Menu: tên mục và mô tả phụ tách thành hai dòng, có nhãn liên kết rõ ràng', () => {
   const html = renderToStaticMarkup(
     <AccountMenuItem
-      to="/my-profile"
+      to="/me/medications"
       icon="profile"
       label="Hồ sơ của tôi"
       description="Thông tin & thẻ y tế"
     />,
   );
-  expect(html).toContain('href="/my-profile"');
+  expect(html).toContain('href="/me/medications"');
   expect(html).toContain('aria-label="Hồ sơ của tôi"');
   expect(html).toContain('<strong>Hồ sơ của tôi</strong>');
   expect(html).toContain('Thông tin &amp; thẻ y tế');

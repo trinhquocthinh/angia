@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ProfileTabsMore } from '@src/features/measurements/presentation/components/ProfileTabsMore';
 import { TabUnderline } from '@src/features/measurements/presentation/components/TabUnderline';
-import type { SelfSectionKey } from '../application/selfSections';
+import { selfSectionPath, type SelfSectionKey } from '../application/selfSections';
 
 const LABELS: Record<SelfSectionKey, string> = {
   health: 'Sức khỏe',
@@ -23,9 +23,8 @@ export function SelfTabs({ active, showsVitals }: { active: SelfSectionKey; show
       {primary.map((key) => (
         <Link
           key={key}
-          to="/my-profile"
-          search={key === 'today' ? {} : { section: key }}
-          activeOptions={{ exact: true, includeSearch: true }}
+          to={selfSectionPath(key)}
+          activeOptions={{ exact: true }}
           viewTransition={false}
           aria-current={key === active ? 'page' : undefined}
           className="profile-tab-pill"
@@ -38,9 +37,8 @@ export function SelfTabs({ active, showsVitals }: { active: SelfSectionKey; show
         {secondary.map((key) => (
           <Link
             key={key}
-            to="/my-profile"
-            search={{ section: key }}
-            activeOptions={{ exact: true, includeSearch: true }}
+            to={selfSectionPath(key)}
+            activeOptions={{ exact: true }}
             viewTransition={false}
             aria-current={key === active ? 'page' : undefined}
           >

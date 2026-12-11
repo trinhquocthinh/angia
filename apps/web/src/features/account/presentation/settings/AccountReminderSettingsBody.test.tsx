@@ -121,7 +121,7 @@ describe('TC-816 & SPEC-081 — Thẻ Cài đặt giờ nhắc thuốc tại /ac
   it('main có 0 hồ sơ confirmed hiện hướng dẫn dẫn sang trang Hồ sơ', () => {
     const html = renderBody(mainSession, [{ ...minorProfile, consentStatus: 'pending' }]);
     expect(html).toContain('Chưa có hồ sơ đã xác nhận đồng thuận');
-    expect(html).toContain('href="/?view=profiles"');
+    expect(html).toContain('href="/profiles"');
   });
 
   it('member liên kết hồ sơ thấy khung giờ và không hiện chọn người nhận; member chưa liên kết thấy thông báo trung tính', () => {

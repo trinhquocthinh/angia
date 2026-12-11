@@ -57,7 +57,7 @@ test('TC-855: thành viên rút đồng thuận thấy lối quản lý liên k�
   await expect(notice.getByRole('heading', { name: 'Hồ sơ chưa được đồng ý lưu dữ liệu' })).toBeVisible();
   await expect(notice.getByRole('link', { name: 'Quản lý liên kết hồ sơ' })).toHaveAttribute(
     'href',
-    '/?view=profiles',
+    '/profiles',
   );
   await expect(page.getByRole('button', { name: 'Đã dùng', exact: true })).toHaveCount(0);
   expect(state.reads).toEqual(['/api/me/profile/dose-week']);

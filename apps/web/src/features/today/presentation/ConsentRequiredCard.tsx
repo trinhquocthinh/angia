@@ -13,7 +13,7 @@ export function ConsentRequiredCard({ main }: { main: boolean }) {
           ? 'Cần xác nhận đồng thuận lưu thông tin sức khỏe trước khi xem lịch dùng thuốc.'
           : 'Nhờ người chăm sóc chính gửi lời mời đồng thuận mới để xem lịch dùng thuốc của bạn.'}
       </p>
-      <Link to="/" search={{ view: 'profiles' }} className="week-btn-secondary">
+      <Link to="/profiles" className="week-btn-secondary">
         <span>{main ? 'Hồ sơ gia đình' : 'Quản lý liên kết hồ sơ'}</span>
       </Link>
     </section>

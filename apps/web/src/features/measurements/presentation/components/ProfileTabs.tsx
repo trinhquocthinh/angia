@@ -3,7 +3,7 @@ import { ProfileTabsMore } from './ProfileTabsMore';
 import { TabUnderline } from './TabUnderline';
 
 const PRIMARY_TABS = [
-  { key: 'health', label: 'Sức khỏe', to: '/profiles/$profileId' },
+  { key: 'health', label: 'Sức khỏe', to: '/profiles/$profileId/health' },
   { key: 'medications', label: 'Thuốc', to: '/profiles/$profileId/medications' },
   { key: 'revisits', label: 'Tái khám', to: '/profiles/$profileId/revisits' },
   { key: 'documents', label: 'Giấy tờ', to: '/profiles/$profileId/documents' },
@@ -42,7 +42,7 @@ export function ProfileTabs({
           key={tab.key}
           to={tab.to}
           params={{ profileId }}
-          search={tab.key === 'health' ? { section: 'health' } : {}}
+          search={{}}
           activeOptions={{ exact: true, includeSearch: true }}
           viewTransition={false}
           aria-current={tab.key === active ? 'page' : undefined}

@@ -1,3 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { ReviewPage } from '@src/features/documents/presentation/ReviewPage';
-export const Route = createFileRoute('/review/')({ component: () => <ReviewPage /> });
+import { createFileRoute, lazyRouteComponent } from '@tanstack/react-router';
+
+export const Route = createFileRoute('/review/')({
+  component: lazyRouteComponent(
+    () => import('@src/features/documents/presentation/ReviewPage'),
+    'ReviewPage',
+  ),
+});

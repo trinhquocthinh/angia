@@ -3,14 +3,17 @@ import type { TourRouteTarget, TourStep } from '../domain/tourSteps';
 export interface TourRouteContext {
   firstProfileId: string | null;
   memberProfileId: string | null;
+  isMember?: boolean;
 }
 
 export type TourDestinationTarget =
-  | { to: '/'; search?: { view: 'profiles' } }
+  | { to: '/' }
+  | { to: '/profiles' }
   | { to: '/profiles/$profileId'; params: { profileId: string } }
   | { to: '/review' }
   | { to: '/family/home' }
-  | { to: '/my-profile' };
+  | { to: '/me/week' }
+  | { to: '/me/medications' };
 
 export interface ResolvedStepDestination {
   target: TourDestinationTarget;
@@ -26,18 +29,18 @@ export function resolveStepDestination(
   const route: TourRouteTarget = step.route;
   switch (route) {
     case 'today':
-      return { target: { to: '/' } };
+      return { target: { to: context.isMember ? '/me/week' : '/' } };
     case 'profiles':
-      return { target: { to: '/', search: { view: 'profiles' } } };
+      return { target: { to: '/profiles' } };
     case 'profile-features':
       if (context.firstProfileId) {
         return {
           target: { to: '/profiles/$profileId', params: { profileId: context.firstProfileId } },
-          selectorOverride: 'nav[aria-label="Mục lục sức khỏe"]',
+          selectorOverride: 'nav[aria-label="Các mục hồ sơ"], .profile-bento-card',
         };
       }
       return {
-        target: { to: '/', search: { view: 'profiles' } },
+        target: { to: '/profiles' },
         selectorOverride: '.profile-bento-card, .profile-home-shell',
       };
     case 'review':
@@ -47,12 +50,12 @@ export function resolveStepDestination(
     case 'member-profile':
       if (context.memberProfileId) {
         return {
-          target: { to: '/my-profile' },
+          target: { to: '/me/medications' },
           selectorOverride: 'nav[aria-label="Các mục hồ sơ của tôi"], .profile-bento-card',
         };
       }
       return {
-        target: { to: '/', search: { view: 'profiles' } },
+        target: { to: '/profiles' },
         selectorOverride: 'section[aria-labelledby="recipient-notice-title"], .profile-home-shell',
       };
   }
@@ -60,16 +63,13 @@ export function resolveStepDestination(
 
 export function isAtStepDestination(
   pathname: string,
-  search: { view?: unknown } | undefined,
+  _search: { view?: unknown } | undefined,
   destination: ResolvedStepDestination,
 ): boolean {
   const { target } = destination;
-  if (target.to === '/') {
-    const wantsProfiles = target.search?.view === 'profiles';
-    return pathname === '/' && (wantsProfiles ? search?.view === 'profiles' : search?.view !== 'profiles');
-  }
   if (target.to === '/profiles/$profileId') {
-    return pathname === `/profiles/${target.params.profileId}`;
+    const base = `/profiles/${target.params.profileId}`;
+    return pathname === base || pathname.startsWith(`${base}/`);
   }
   return pathname === target.to;
 }

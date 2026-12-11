@@ -15,9 +15,7 @@ function createFakeRouter(initial: { pathname: string; search?: Record<string, u
     },
     navigate: vi.fn(async (target: TourDestinationTarget) => {
       navigated.push(target);
-      if (target.to === '/') {
-        location = { pathname: '/', search: target.search ?? {} };
-      } else if (target.to === '/profiles/$profileId') {
+      if (target.to === '/profiles/$profileId') {
         location = { pathname: `/profiles/${target.params.profileId}`, search: {} };
       } else {
         location = { pathname: target.to, search: {} };
@@ -72,7 +70,7 @@ describe('createPrepareStep', () => {
     expect(findAnchor).toHaveBeenCalledWith('today-workspace', undefined);
   });
 
-  it('TC-863: thành viên chưa liên kết hồ sơ ở bước member-profile không nhảy sang /my-profile mà dừng tại /?view=profiles', async () => {
+  it('TC-863: thành viên chưa liên kết hồ sơ ở bước member-profile không nhảy sang /me/medications mà dừng tại /profiles', async () => {
     const memberProfileStep = tourStepsForRole('member')[2]!;
     const noticeElement = { id: 'recipient-notice' } as unknown as Element;
     const { router, navigated } = createFakeRouter({ pathname: '/', search: {} });
@@ -90,8 +88,8 @@ describe('createPrepareStep', () => {
     const resolved = await prepareStep(memberProfileStep, new AbortController().signal);
 
     expect(resolved).toBe(noticeElement);
-    expect(navigated).toEqual([{ to: '/', search: { view: 'profiles' } }]);
-    expect(router.state.location.pathname).toBe('/');
+    expect(navigated).toEqual([{ to: '/profiles' }]);
+    expect(router.state.location.pathname).toBe('/profiles');
     expect(findAnchor).toHaveBeenCalledWith(
       'self-profile-tabs',
       'section[aria-labelledby="recipient-notice-title"], .profile-home-shell',

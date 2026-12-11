@@ -90,7 +90,7 @@ test('TC-866: mở /help từ ProfileFooter và /account, đổi 3 vai trò, m�
   });
   await attachOnboardingTourRoutes(page, state);
 
-  await page.goto('/?view=profiles');
+  await page.goto('/profiles');
   const footerLink = page.locator('footer a[href="/help"]');
   await expect(footerLink).toContainText('Hướng dẫn sử dụng');
   const footerLinkBox = await footerLink.boundingBox();

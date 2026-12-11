@@ -141,7 +141,7 @@ describe('thanh tab gạch chân và nhóm Thêm', () => {
         active="medications"
       />,
     );
-    expect(html).toMatch(/<h1[^>]*><a href="\/profiles\/p"[^>]*>Mẹ Ngọc Lan<\/a><\/h1>/);
+    expect(html).toMatch(/<h1[^>]*><a href="\/profiles\/p\/health"[^>]*>Mẹ Ngọc Lan<\/a><\/h1>/);
     expect(html).not.toContain('overflow-x-auto');
   });
 

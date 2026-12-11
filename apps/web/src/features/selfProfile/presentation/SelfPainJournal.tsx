@@ -19,7 +19,7 @@ export function SelfPainJournal({
     return <p role="alert">Tài khoản chưa liên kết hồ sơ sức khỏe.</p>;
   const context = { id: profile.id, familyId: session.family.id, consentStatus: profile.consentStatus };
   const open = (id: string) => {
-    void navigate({ to: '/my-profile/pain/$issueId', params: { issueId: id } });
+    void navigate({ to: '/me/pain/$issueId', params: { issueId: id } });
   };
   return issueId ? (
     <PainIssueDetail
@@ -28,7 +28,7 @@ export function SelfPainJournal({
       scope="self"
       issueId={issueId}
       onBack={() => {
-        void navigate({ to: '/my-profile', search: { section: 'pain' }, replace: true });
+        void navigate({ to: '/me/pain', replace: true });
       }}
       onOpenIssue={open}
     />

@@ -29,8 +29,7 @@ function emptyConfirmedView() {
         Chưa có hồ sơ đã xác nhận đồng thuận để thiết lập giờ nhắc thuốc.
       </p>
       <Link
-        to="/"
-        search={{ view: 'profiles' }}
+        to="/profiles"
         className="inline-flex min-h-12 w-fit items-center rounded-2xl border border-border bg-surface px-4 text-button-secondary font-semibold text-accent hover:bg-accent-soft"
       >
         Mở danh sách hồ sơ

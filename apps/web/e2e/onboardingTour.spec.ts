@@ -32,7 +32,7 @@ async function expectMainTourWalkthrough(page: Page, expectedStep4Url: RegExp, i
   await expect(page).toHaveURL(/\/(?:\?tour=1)?$/);
 
   await advanceStep(popover, '3 / 7', 'Tạo hồ sơ & đồng thuận');
-  await expect(page).toHaveURL(/\/\?view=profiles$/);
+  await expect(page).toHaveURL(/\/profiles$/);
 
   await advanceStep(popover, '4 / 7', 'Các tính năng trong Hồ sơ');
   await expect(page).toHaveURL(expectedStep4Url);
@@ -71,7 +71,7 @@ test('TC-863: tạo nhà từ /waiting không tự chạy tour; Chủ hộ xem l
   await expect(popover).toHaveCount(0);
   expect(state.completions).toEqual([]);
 
-  await page.goto('/?view=profiles');
+  await page.goto('/profiles');
   const checklist = page.getByRole('region', { name: 'Hướng dẫn bắt đầu từng bước' });
   await expect(checklist).toContainText('1/4 bước');
   await expect(checklist.getByRole('link', { name: 'Thêm thành viên' })).toHaveAttribute(
@@ -84,7 +84,11 @@ test('TC-863: tạo nhà từ /waiting không tự chạy tour; Chủ hộ xem l
   await expect(popover.locator('.driver-popover-title')).toHaveText('Chào mừng Chủ hộ đến với AN GEN');
   await expectAccessibleTourPopover(popover);
 
-  await expectMainTourWalkthrough(page, new RegExp(`/profiles/${state.healthProfileId}$`), true);
+  await expectMainTourWalkthrough(
+    page,
+    new RegExp(`/profiles/${state.healthProfileId}(?:/(?:health|medications))?$`),
+    true,
+  );
 
   await popover.getByRole('button', { name: 'Quay lại', exact: true }).click();
   await expect(popover.locator('.driver-popover-progress-text')).toHaveText('6 / 7');
@@ -107,14 +111,18 @@ test('TC-863: tạo nhà từ /waiting không tự chạy tour; Chủ hộ xem l
   await expect(popover).toHaveCount(0);
 });
 
-test('TC-863: khi đã có hồ sơ, bước 4 mở /profiles/:id và khoanh sáng Mục lục sức khỏe', async ({ page }) => {
+test('TC-863: khi đã có hồ sơ, bước 4 mở /profiles/:id và khoanh sáng Các mục hồ sơ', async ({ page }) => {
   const state = createOnboardingTourState({
     profiles: [{ id: FIRST_PROFILE_ID, displayName: 'Bà Ngoại', birthYear: 1952 }],
   });
   await attachOnboardingTourRoutes(page, state);
   await page.goto('/?tour=1');
 
-  const popover = await expectMainTourWalkthrough(page, new RegExp(`/profiles/${FIRST_PROFILE_ID}$`), true);
+  const popover = await expectMainTourWalkthrough(
+    page,
+    new RegExp(`/profiles/${FIRST_PROFILE_ID}(?:/(?:health|medications))?$`),
+    true,
+  );
   await popover.getByRole('button', { name: 'Bắt đầu dùng', exact: true }).click();
   await expect(popover).toBeHidden();
   expect(state.completions).toEqual([]);
@@ -134,7 +142,7 @@ test('TC-863: Đồng quản lý chỉ xem lại 7 bước không nêu quyền C
   await expect(coPage.locator('.angia-tour-popover .driver-popover-title')).toHaveText(
     'Chào mừng Đồng quản lý đến với AN GEN',
   );
-  const coPopover = await expectMainTourWalkthrough(coPage, /\/\?view=profiles$/, false);
+  const coPopover = await expectMainTourWalkthrough(coPage, /\/profiles$/, false);
   await coPopover.getByRole('button', { name: 'Bắt đầu dùng', exact: true }).click();
   await expect(coPopover).toBeHidden();
   expect(coState.completions).toEqual([]);
@@ -155,12 +163,12 @@ test('TC-863: Đồng quản lý chỉ xem lại 7 bước không nêu quyền C
   await expect(memberPopover.locator('.driver-popover-progress-text')).toHaveText('1 / 4');
 
   await advanceStep(memberPopover, '2 / 4', 'Liều trong tuần');
-  await expect(linkedPage).toHaveURL(/\/$/);
+  await expect(linkedPage).toHaveURL(/\/me\/week$/);
   await advanceStep(memberPopover, '3 / 4', 'Các tính năng trong Hồ sơ của tôi');
-  await expect(linkedPage).toHaveURL(/\/my-profile$/);
+  await expect(linkedPage).toHaveURL(/\/me\/medications$/);
   await expect(linkedPage.getByRole('navigation', { name: 'Các mục hồ sơ của tôi' })).toBeVisible();
   await advanceStep(memberPopover, '4 / 4', 'Thông báo & Tài khoản');
-  await expect(linkedPage).toHaveURL(/\/$/);
+  await expect(linkedPage).toHaveURL(/\/me\/week$/);
   await linkedContext.close();
 });
 

@@ -7,7 +7,7 @@ for (const theme of ['light', 'dark']) {
     const state = await householdStartFixture(page);
     Object.assign(state, { family: true, role: 'member', linked: true });
     await page.addInitScript((value) => localStorage.setItem('angia-theme', value), theme);
-    await page.goto('/?view=profiles');
+    await page.goto('/profiles');
     const bell = page.getByRole('link', { name: 'Cài đặt thông báo', exact: true }).filter({ visible: true });
     await expect(bell).toHaveAttribute('href', '/notifications');
     await expect
@@ -22,7 +22,7 @@ for (const theme of ['light', 'dark']) {
     // Thành viên không có bảng đi nhanh nên desktop giữ Nhà của tôi trong menu; di động đã có ở thanh đáy.
     await expect(menu.getByRole('link', { name: 'Nhà của tôi', exact: true })).toHaveCount(desktop ? 1 : 0);
     for (const [label, path, icon] of [
-      ['Hồ sơ của tôi', '/my-profile', 'profile-card'],
+      ['Hồ sơ của tôi', '/me/medications', 'profile-card'],
       ['Quản lý tài khoản', '/account', 'account-settings'],
     ] as const) {
       const link = menu.getByRole('link', { name: label, exact: true });
@@ -63,7 +63,7 @@ for (const theme of ['light', 'dark']) {
 test('Chuông 3D: rung hữu hạn khi hover/focus, giảm chuyển động tắt animation', async ({ page }) => {
   const state = await householdStartFixture(page);
   state.family = true;
-  await page.goto('/?view=profiles');
+  await page.goto('/profiles');
   const bell = page.getByRole('link', { name: 'Cài đặt thông báo', exact: true }).filter({ visible: true });
   const icon = bell.locator('img');
   await expect(icon).toHaveCSS('width', '28px');

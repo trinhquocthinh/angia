@@ -102,7 +102,7 @@ test('TC-558 / SPEC-004: đồng bộ live Tên người đồng ý theo self, d
   expect(createdCalls).toEqual([]);
   await submitBtn.click();
 
-  await expect(page).toHaveURL(/\/\?view=profiles$/);
+  await expect(page).toHaveURL(/\/profiles$/);
   expect(createdCalls).toEqual([
     {
       csrf: 'csrf-profile',
@@ -130,7 +130,7 @@ test('TC-964 / SPEC-004: nhấn Enter ở Bước 1 gọi submit Tạo hồ sơ 
   await page.getByLabel('Ai đã đồng ý?').selectOption('self');
   await page.getByLabel('Năm sinh').press('Enter');
 
-  await expect(page).toHaveURL(/\/\?view=profiles$/);
+  await expect(page).toHaveURL(/\/profiles$/);
   expect(createdCalls).toEqual([
     {
       csrf: 'csrf-profile',

@@ -24,7 +24,7 @@ async function expectMobileMainFlow(page: Page) {
   await expect(nav.locator('[aria-current="page"]')).toHaveText(today);
   await expect(page.getByRole('link', { name: 'ANGEN', exact: true })).toBeVisible();
   await nav.getByRole('link', { name: profiles, exact: true }).click();
-  await expect(page).toHaveURL(/\?view=profiles$/);
+  await expect(page).toHaveURL(/\/profiles$/);
   await expect(nav.locator('[aria-current="page"]')).toHaveText(profiles);
   await nav.getByRole('link', { name: today, exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -50,7 +50,7 @@ async function expectDesktopMainFlow(page: Page) {
   }
   await expect(panel.locator('[aria-current="page"]')).toContainText(today);
   await panel.getByRole('link', { name: new RegExp(profiles) }).click();
-  await expect(page).toHaveURL(/\?view=profiles$/);
+  await expect(page).toHaveURL(/\/profiles$/);
   panel = await openQuickSearch(page);
   await expect(panel.locator('[aria-current="page"]')).toContainText(profiles);
   await panel.getByRole('link', { name: new RegExp(today) }).click();
@@ -103,7 +103,7 @@ for (const theme of ['light', 'dark']) {
         const nav = visibleNav(page);
         await expect(nav.getByRole('link')).toHaveText(['Liều tuần', 'Hồ sơ của tôi', 'Nhà']);
         await nav.getByRole('link', { name: 'Hồ sơ của tôi', exact: true }).click();
-        await expect(page).toHaveURL(/\/my-profile$/);
+        await expect(page).toHaveURL(/\/me\/medications$/);
         await expect(nav.locator('[aria-current="page"]')).toHaveText('Hồ sơ của tôi');
         await expect(nav.getByRole('link', { name: /Giấy tờ/ })).toHaveCount(0);
         expect(queueReads).toEqual([]);

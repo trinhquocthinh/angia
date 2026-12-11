@@ -51,7 +51,7 @@ export const memberHeaderCases = [
       await expect(header.locator('img[src="/logo.webp"]')).toHaveCount(0);
       await expect(header.getByRole('button', { name: 'Tài khoản', exact: true })).toBeVisible();
       await page.getByRole('link', { name: 'Về AN GEN', exact: true }).click();
-      await page.goto('/?view=profiles');
+      await page.goto('/profiles');
       await expect(page.getByRole('link', { name: 'ANGEN', exact: true })).toBeVisible();
     });
   },

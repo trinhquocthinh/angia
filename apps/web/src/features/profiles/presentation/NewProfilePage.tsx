@@ -17,7 +17,7 @@ export function NewProfilePage() {
   const navigate = useNavigate();
   const [link, setLink] = useState<InvitationCreated | null>(null);
   useProfileSessionRecovery(workspace.accounts.error ?? workspace.create.error);
-  const close = () => void navigate({ to: '/', search: { view: 'profiles' } });
+  const close = () => void navigate({ to: '/profiles' });
   return (
     <>
       <HomePage />
@@ -35,7 +35,7 @@ export function NewProfilePage() {
             workspace.create.reset();
             // SPEC-004: link chỉ trả một lần lúc tạo nên phải hiện ngay trước khi rời hộp thoại.
             if (created.linkInvitation) setLink(created.linkInvitation);
-            else await navigate({ to: '/', search: { view: 'profiles' } });
+            else await navigate({ to: '/profiles' });
           }}
           onClose={close}
         />
