@@ -32,7 +32,7 @@ export interface ProfileLinkStore {
   revokePending(profileId: string, at: Date): Promise<void>;
   insertInvitation(invitation: ProfileLinkInvitation): Promise<void>;
   markDecided(invitationId: string, accountId: string, decision: LinkDecision, at: Date): Promise<void>;
-  applyConsent(profileId: string, patch: ConsentPatch): Promise<void>;
+  applyConsent(profileId: string, patch: ConsentPatch, at?: Date): Promise<void>;
   linkAccount(accountId: string, profileId: string): Promise<void>;
   canUnlinkProfile(profileId: string): Promise<boolean>;
   unlinkAccount(accountId: string): Promise<void>;

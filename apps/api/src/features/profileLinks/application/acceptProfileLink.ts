@@ -25,7 +25,7 @@ export async function acceptProfileLink(
     if (account.healthProfileId || (await store.findLinkedAccount(profile.id)))
       return { ok: false, code: 'ERR_PROFILE_ALREADY_LINKED' };
     const patch = decideLinkConsent(profile, decision, account, at);
-    if (patch) await store.applyConsent(profile.id, patch);
+    if (patch) await store.applyConsent(profile.id, patch, at);
     await store.markDecided(invitation.id, account.id, decision, at);
     await store.revokeConsentInvitations(profile.id, at);
     if (decision === 'accepted') {

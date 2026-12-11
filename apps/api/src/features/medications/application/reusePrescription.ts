@@ -49,6 +49,8 @@ export function reusePrescription(
     );
     if (!plan.ok) return { ok: false, code: 'ERR_COURSE_CONFLICT_UNRESOLVED', conflicts: plan.conflicts };
     await store.replaceMedicationCourses(request.profileId, plan.replaceCourseIds, plan.replacementEndDate);
-    return { ok: true, value: await store.insertMedicationCourses(courses) };
+    const saved = await store.insertMedicationCourses(courses);
+    await store.reconcileTodayReminders?.(request.profileId, now());
+    return { ok: true, value: saved };
   });
 }

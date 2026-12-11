@@ -4,6 +4,7 @@ import { findProfileInFamily } from '@src/features/profiles/infrastructure/findP
 import type { Database } from '@src/shared/db/createDatabase.js';
 import { type FamilyScope, withFamilyScope } from '@src/shared/db/withFamilyScope.js';
 import { findProfilePrescription } from '@src/features/prescriptions/infrastructure/findProfilePrescription.js';
+import { reconcileProfileTodayReminders } from '@src/features/reminders/infrastructure/reconcileProfileTodayReminders.js';
 import type { MedicationManagementRepository } from '../application/managementPorts.js';
 import { findMedicationCourse } from './findMedicationCourse.js';
 import { stopStoredMedicationCourse } from './stopStoredMedicationCourse.js';
@@ -18,6 +19,7 @@ export function createMedicationRepository(
   masterKeys: HealthMasterKeyRing,
   scope: FamilyScope = withFamilyScope,
   profileReadLock: 'share' | null = 'share',
+  now: () => Date = () => new Date(),
 ): MedicationManagementRepository {
   return {
     withFamily: (familyId, work) =>
@@ -38,6 +40,10 @@ export function createMedicationRepository(
             replaceMedicationCourses(tx, familyId, id, ids, endDate),
           insertMedicationCourses: async (inputs) =>
             insertMedicationCourses(tx, familyId, inputs, await getCrypto()),
+          reconcileTodayReminders: async (profileId, at) => {
+            if (scope !== withFamilyScope) return;
+            await reconcileProfileTodayReminders(tx, familyId, profileId, masterKeys, at ?? now());
+          },
         });
       }),
   };

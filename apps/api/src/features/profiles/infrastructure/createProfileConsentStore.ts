@@ -4,14 +4,45 @@ import { accounts, consentInvitations, healthProfiles } from '@src/shared/db/sch
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import { sealProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
 import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
+import { reconcileProfileTodayReminders } from '@src/features/reminders/infrastructure/reconcileProfileTodayReminders.js';
 import type { ProfileStore } from '../application/ports.js';
 import { toHealthProfile } from './profileRowMapper.js';
+
+async function persistConsentReceipt(
+  tx: FamilyScopedTx,
+  familyId: string,
+  profileId: string,
+  receipt: Parameters<ProfileStore['saveConsentReceipt']>[1],
+  masterKeys: HealthMasterKeyRing,
+  at: Date,
+) {
+  const crypto = await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
+  const sealedReceipt = {
+    ...receipt,
+    consentRespondentName: sealProfileText(
+      crypto,
+      familyId,
+      profileId,
+      'consent_respondent_name',
+      receipt.consentRespondentName,
+    ),
+  };
+  const [profile] = await tx
+    .update(healthProfiles)
+    .set(sealedReceipt)
+    .where(and(eq(healthProfiles.id, profileId), eq(healthProfiles.familyId, familyId)))
+    .returning();
+  if (!profile) throw new Error('Không lưu được bằng chứng đồng thuận');
+  await reconcileProfileTodayReminders(tx, familyId, profileId, masterKeys, at);
+  return toHealthProfile(profile, crypto);
+}
 
 // Cùng transaction/phạm vi gia đình; thao tác ghi chỉ gọi sau khi khóa hồ sơ.
 export function createProfileConsentStore(
   tx: FamilyScopedTx,
   familyId: string,
   masterKeys: HealthMasterKeyRing,
+  now: () => Date = () => new Date(),
 ): Pick<
   ProfileStore,
   'listConsentAccounts' | 'findLinkedAccount' | 'saveConsentReceipt' | 'revokePendingInvitations'
@@ -33,26 +64,8 @@ export function createProfileConsentStore(
           .from(accounts)
           .where(and(eq(accounts.familyId, familyId), eq(accounts.healthProfileId, profileId)))
       )[0] ?? null,
-    saveConsentReceipt: async (profileId, receipt) => {
-      const crypto = await loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
-      const sealedReceipt = {
-        ...receipt,
-        consentRespondentName: sealProfileText(
-          crypto,
-          familyId,
-          profileId,
-          'consent_respondent_name',
-          receipt.consentRespondentName,
-        ),
-      };
-      const [profile] = await tx
-        .update(healthProfiles)
-        .set(sealedReceipt)
-        .where(and(eq(healthProfiles.id, profileId), eq(healthProfiles.familyId, familyId)))
-        .returning();
-      if (!profile) throw new Error('Không lưu được bằng chứng đồng thuận');
-      return toHealthProfile(profile, crypto);
-    },
+    saveConsentReceipt: (profileId, receipt) =>
+      persistConsentReceipt(tx, familyId, profileId, receipt, masterKeys, now()),
     revokePendingInvitations: async (profileId, at) => {
       await tx
         .update(consentInvitations)

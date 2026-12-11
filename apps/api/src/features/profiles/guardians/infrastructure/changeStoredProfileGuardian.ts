@@ -6,6 +6,7 @@ import { writeAdminAuditEvent } from '@src/shared/audit/writeAdminAuditEvent.js'
 import { isMinorProfile, openProfileBirthYear } from '@src/shared/crypto/healthProfileCrypto.js';
 import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import type { MembershipActor } from '@src/features/household/application/membershipPorts.js';
+import { reconcileProfileTodayReminders } from '@src/features/reminders/infrastructure/reconcileProfileTodayReminders.js';
 import type { GuardianResult } from '../application/ports.js';
 import { lockGuardianAccounts } from './lockGuardianAccounts.js';
 
@@ -38,6 +39,7 @@ export async function changeStoredProfileGuardian(
   profileId: string,
   targetId: string | null,
   masterKeys: HealthMasterKeyRing,
+  now: () => Date = () => new Date(),
 ): Promise<GuardianResult> {
   const locked = await lockGuardianAccounts(tx, actor.familyId, actor.accountId);
   const eligible = await isGuardianEligible(tx, actor.familyId, profileId, masterKeys);
@@ -74,5 +76,6 @@ export async function changeStoredProfileGuardian(
     targetProfileId: profileId,
     action: targetId === null ? 'guardian_removed' : 'guardian_added',
   });
+  await reconcileProfileTodayReminders(tx, actor.familyId, profileId, masterKeys, now());
   return { ok: true };
 }

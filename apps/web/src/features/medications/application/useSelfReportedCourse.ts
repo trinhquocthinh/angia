@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { CreateSelfReportedCourseRequest, MedicationCourse } from '@angia/contracts';
 import type { ProfileSession } from '@src/features/profiles/application/ports';
+import { invalidateTodayDoses } from '@src/features/today/application/invalidateTodayDoses';
 import type { MedicationRepository } from './ports';
 import { MedicationRequestError } from './MedicationRequestError';
 
@@ -29,12 +30,15 @@ export function useSelfReportedCourse(
     setState({ pending: true, error: null, saved: null, request: snapshot });
     try {
       const saved = await repository.create(profileId, snapshot, session.csrfToken);
-      await client.invalidateQueries({
-        queryKey: ['medications', session.account.id, session.family.id, profileId],
-      });
-      if (session.hasMedicationData === false) {
-        await client.invalidateQueries({ queryKey: ['current-session'] });
-      }
+      await Promise.all([
+        client.invalidateQueries({
+          queryKey: ['medications', session.account.id, session.family.id, profileId],
+        }),
+        invalidateTodayDoses(client, session),
+        ...(session.hasMedicationData === false
+          ? [client.invalidateQueries({ queryKey: ['current-session'] })]
+          : []),
+      ]);
       setState({ pending: false, error: null, saved, request: snapshot });
     } catch (cause) {
       const error =

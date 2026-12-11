@@ -115,13 +115,13 @@ function buildFeatureDeps(
     legal: createLegalRepository(database),
     dataExport: createTestExportDeps(database, boss, memory.reader, options),
     profiles: {
-      repository: createProfileRepository(database, boss, masterKeys),
+      repository: createProfileRepository(database, boss, masterKeys, options.now),
       storage: memory.profileStorage,
     },
     profileLinks: {
       repository: createProfileLinkRepository(database, masterKeys),
       codec: createProfileLinkTokenCodec(TEST_COOKIE_SECRET),
-      now: () => new Date(),
+      now: options.now ?? (() => new Date()),
       newId: randomUUID,
       appBaseUrl,
     },
@@ -130,9 +130,12 @@ function buildFeatureDeps(
       newId,
       storage: memory.storage,
       quota,
-      deletion: { repository: createDeletionRepository(database), purgeQueue: createPurgeQueue(boss) },
+      deletion: {
+        repository: createDeletionRepository(database, masterKeys, options.now),
+        purgeQueue: createPurgeQueue(boss),
+      },
     },
-    review: { repository: createReviewRepository(database, masterKeys), reader: memory.reader },
+    review: { repository: createReviewRepository(database, masterKeys, options.now), reader: memory.reader },
     familyUsage: { repository: createFamilyUsageRepository(database), quota, ai: TEST_AI_POLICY },
   };
 }
@@ -148,7 +151,7 @@ function buildApp(
   const stub = createStubAuthDeps();
   return createApp({
     ...buildFeatureDeps(database, appBaseUrl, memory, boss, options),
-    ...buildProfileTestHealthRepos(database, masterKeys),
+    ...buildProfileTestHealthRepos(database, masterKeys, options.now),
     account: profileTestAccount(options),
     ...(options.push ? { push: options.push(database) } : {}),
     ...(options.redactionSuggestions ? { redactionSuggestions: options.redactionSuggestions } : {}),

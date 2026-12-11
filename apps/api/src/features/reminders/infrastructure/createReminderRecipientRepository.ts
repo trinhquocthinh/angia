@@ -8,12 +8,14 @@ import { isMinorProfile, openProfileBirthYear } from '@src/shared/crypto/healthP
 import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import type { ReminderRecipientRepository } from '../application/recipientPorts.js';
 import { listFamilyAccounts } from './listFamilyAccounts.js';
+import { reconcileProfileTodayReminders } from './reconcileProfileTodayReminders.js';
 
 // RLS qua withFamilyScope cho hồ sơ và người nhận; bảng accounts không RLS nên luôn lọc family_id tường
 // minh. Khóa dòng hồ sơ (FOR UPDATE) tuần tự hóa hai lệnh lưu đồng thời.
 export function createReminderRecipientRepository(
   db: Database,
   masterKeys: HealthMasterKeyRing,
+  now: () => Date = () => new Date(),
 ): ReminderRecipientRepository {
   return {
     withFamily: (familyId, work) =>
@@ -55,6 +57,7 @@ export function createReminderRecipientRepository(
             await tx
               .insert(reminderRecipients)
               .values(accountIds.map((accountId) => ({ healthProfileId: profileId, familyId, accountId })));
+            await reconcileProfileTodayReminders(tx, familyId, profileId, masterKeys, now());
           },
         });
       }),

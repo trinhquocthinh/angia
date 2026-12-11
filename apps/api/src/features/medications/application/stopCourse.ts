@@ -26,6 +26,7 @@ export function stopCourse(
       result.value.endDate!,
     );
     if (!saved) return { ok: false, code: 'ERR_INVALID_STATE_TRANSITION' };
+    await store.reconcileTodayReminders?.(request.profileId, now());
     return { ok: true, value: saved };
   });
 }

@@ -40,14 +40,15 @@ export function createProfileStore(
   familyId: string,
   boss: PgBoss,
   masterKeys: HealthMasterKeyRing,
+  now: () => Date = () => new Date(),
 ): ProfileStore {
   const sameAccount = (id: string) => and(eq(accounts.id, id), eq(accounts.familyId, familyId));
   const sameProfile = (id: string) => and(eq(healthProfiles.id, id), eq(healthProfiles.familyId, familyId));
   const cryptoFor = () => loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
   return {
     ...createProfileMeasurementStore(tx, familyId, cryptoFor),
-    ...createProfileConsentStore(tx, familyId, masterKeys),
-    ...createProfileGuardianStore(tx, familyId),
+    ...createProfileConsentStore(tx, familyId, masterKeys, now),
+    ...createProfileGuardianStore(tx, familyId, masterKeys, now),
     listProfiles: () => listStoredProfiles(tx, familyId, cryptoFor),
     listLinkableAccounts: () =>
       tx

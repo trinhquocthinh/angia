@@ -22,7 +22,21 @@ describe('TC-573/474 — cache lịch sau thay đổi đơn', () => {
       const chain = ['prescriptions', 'a', 'f', 'p', 'list'];
       const prescription = ['prescriptions', 'a', 'f', 'p', 'detail', 'rx'];
       const otherChain = ['prescriptions', 'other', 'f', 'p', 'list'];
-      for (const k of [key, detail, other, chain, prescription, otherChain]) client.setQueryData(k, []);
+      const doseWeek = ['profiles', 'a', 'f', 'dose-week', 'family', null, 'current'];
+      const dayReminders = ['profiles', 'a', 'f', 'day-reminders', 'p', '2026-12-11'];
+      const otherDoseWeek = ['profiles', 'other', 'f', 'dose-week', 'family', null, 'current'];
+      for (const k of [
+        key,
+        detail,
+        other,
+        chain,
+        prescription,
+        otherChain,
+        doseWeek,
+        dayReminders,
+        otherDoseWeek,
+      ])
+        client.setQueryData(k, []);
       const repo = {
         approve: async () => ({}),
         createManualRecords: async () => ({}),
@@ -51,6 +65,9 @@ describe('TC-573/474 — cache lịch sau thay đổi đơn', () => {
       expect(client.getQueryState(chain)?.isInvalidated).toBe(true);
       expect(client.getQueryState(prescription)?.isInvalidated).toBe(true);
       expect(client.getQueryState(otherChain)?.isInvalidated).toBe(false);
+      expect(client.getQueryState(doseWeek)?.isInvalidated).toBe(true);
+      expect(client.getQueryState(dayReminders)?.isInvalidated).toBe(true);
+      expect(client.getQueryState(otherDoseWeek)?.isInvalidated).toBe(false);
       client.clear();
     },
   );

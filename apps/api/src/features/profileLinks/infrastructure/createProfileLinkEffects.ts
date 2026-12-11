@@ -1,4 +1,6 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { clearProfileGuardians } from '@src/features/profiles/guardians/infrastructure/clearProfileGuardians.js';
+import { reconcileProfileTodayReminders } from '@src/features/reminders/infrastructure/reconcileProfileTodayReminders.js';
 import { and, eq, isNull } from 'drizzle-orm';
 import { consentInvitations, profileLinkEvents, reminderRecipients } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
@@ -8,6 +10,7 @@ import type { ProfileLinkStore } from '../application/ports.js';
 export function createProfileLinkEffects(
   tx: FamilyScopedTx,
   familyId: string,
+  masterKeys: HealthMasterKeyRing,
 ): Pick<ProfileLinkStore, 'clearReminderRecipients' | 'revokeConsentInvitations' | 'recordLinkEvent'> {
   return {
     clearReminderRecipients: async (profileId) => {
@@ -34,6 +37,7 @@ export function createProfileLinkEffects(
       if (event.action === 'link' || event.action === 'transfer')
         await clearProfileGuardians(tx, familyId, event.profileId, event.actorAccountId);
       await tx.insert(profileLinkEvents).values({ familyId, ...event, createdAt: at });
+      await reconcileProfileTodayReminders(tx, familyId, event.profileId, masterKeys, at);
     },
   };
 }

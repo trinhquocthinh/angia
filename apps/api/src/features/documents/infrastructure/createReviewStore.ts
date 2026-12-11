@@ -17,6 +17,7 @@ import { insertPrescription } from '@src/features/prescriptions/infrastructure/i
 import { extractions, measurements, sourceDocuments } from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
+import { reconcileProfileTodayReminders } from '@src/features/reminders/infrastructure/reconcileProfileTodayReminders.js';
 import type { ReviewStore } from '../application/reviewPorts.js';
 import { findDocumentWithConsent } from './findDocumentWithConsent.js';
 import { listDocumentPage } from './listDocumentPage.js';
@@ -53,6 +54,7 @@ export function createReviewStore(
   tx: FamilyScopedTx,
   familyId: string,
   masterKeys: HealthMasterKeyRing,
+  now: () => Date = () => new Date(),
 ): ReviewStore {
   const owned = (id: string) => and(eq(sourceDocuments.id, id), eq(sourceDocuments.familyId, familyId));
   const getCrypto = () => loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
@@ -72,6 +74,8 @@ export function createReviewStore(
     insertPrescription: async (input) => insertPrescription(tx, familyId, input, await getCrypto()),
     insertMedicationCourses: async (inputs) =>
       insertMedicationCourses(tx, familyId, inputs, await getCrypto()),
+    reconcileTodayReminders: (profileId) =>
+      reconcileProfileTodayReminders(tx, familyId, profileId, masterKeys, now()),
     lockMedicationProfile: (profileId) => lockMedicationProfile(tx, familyId, profileId),
     lockDuplicateRecord: (profileId, type, date) => lockDuplicateRecord(tx, familyId, profileId, type, date),
     findMedicationCourses: async (profileId) =>

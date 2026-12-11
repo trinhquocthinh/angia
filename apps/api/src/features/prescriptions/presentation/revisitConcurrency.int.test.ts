@@ -97,7 +97,7 @@ describe('Transaction và khóa lịch tái khám (SPEC-043)', () => {
     const id = await f.add('2026-11-20', '2026-01-01', doc.documentId);
     const reminderId = await f.reminder('2026-11-20');
     await expect(
-      createDeletionRepository(t.database).withFamily(f.familyId, async (store) => {
+      createDeletionRepository(t.database, t.masterKeys).withFamily(f.familyId, async (store) => {
         await store.findDocument(doc.documentId, true);
         await store.deleteDocument(doc.documentId);
         throw new Error('Lỗi sau xóa');

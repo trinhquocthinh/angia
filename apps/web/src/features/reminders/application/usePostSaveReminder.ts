@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MedicationRequestError } from '@src/features/medications/application/MedicationRequestError';
-import { profileScopeKey } from '@src/features/profiles/application/profileScopeKey';
 import type { ProfileListItem, ProfileSession } from '@src/features/profiles/application/ports';
+import { invalidateTodayDoses } from '@src/features/today/application/invalidateTodayDoses';
 import type { DoseSlotForm } from './doseSlotForm';
 import type { DoseSlotRepository, DoseSlotTimes } from './ports';
 import {
@@ -51,7 +51,7 @@ function useSaveReminderMutation(
     },
     onSuccess: async () => {
       onSaved();
-      await client.invalidateQueries({ queryKey: [...profileScopeKey(session), 'dose-week'] });
+      await invalidateTodayDoses(client, session);
     },
     onError: (error) => handleReminderSaveError(client, error),
   });

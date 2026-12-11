@@ -40,7 +40,7 @@ export async function releaseMemberGuardians(
     .select({ id: profileGuardians.healthProfileId })
     .from(profileGuardians)
     .where(and(eq(profileGuardians.familyId, familyId), eq(profileGuardians.accountId, accountId)));
-  if (own.length === 0) return { ok: true } as const;
+  if (own.length === 0) return { ok: true, releasedProfileIds: [] as string[] } as const;
   const profiles = await tx
     .select({
       id: healthProfiles.id,
@@ -81,5 +81,5 @@ export async function releaseMemberGuardians(
   await tx
     .delete(profileGuardians)
     .where(and(eq(profileGuardians.familyId, familyId), eq(profileGuardians.accountId, accountId)));
-  return { ok: true } as const;
+  return { ok: true, releasedProfileIds: profiles.map((p) => p.id) } as const;
 }

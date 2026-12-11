@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { ProfileSession } from '@src/features/profiles/application/ports';
 import { invalidateRevisitData } from '@src/features/revisits/application/invalidateRevisitData';
 import { invalidatePrescriptionData } from '@src/features/prescriptions/application/invalidatePrescriptionData';
+import { invalidateTodayDoses } from '@src/features/today/application/invalidateTodayDoses';
 import { FAMILY_USAGE_KEY } from './useFamilyUsage';
 
 export async function invalidateDeletedDocument(
@@ -21,6 +22,7 @@ export async function invalidateDeletedDocument(
   await Promise.all([
     invalidateRevisitData(client, session, profileId),
     invalidatePrescriptionData(client, session, profileId),
+    invalidateTodayDoses(client, session),
     client.invalidateQueries({ queryKey: [...review, 'queue'] }),
     client.invalidateQueries({ queryKey: FAMILY_USAGE_KEY }),
     ...['documents', 'medications', 'measurements', 'lab-results', 'visit-summary'].map((name) =>

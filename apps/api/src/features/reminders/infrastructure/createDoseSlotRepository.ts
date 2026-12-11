@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { findProfileInFamily } from '@src/features/profiles/infrastructure/findProfileInFamily.js';
 import { and, eq, sql } from 'drizzle-orm';
 import type { Database } from '@src/shared/db/createDatabase.js';
@@ -5,12 +6,17 @@ import { doseSlots } from '@src/shared/db/schema/index.js';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
 import type { DoseSlotRepository } from '../application/ports.js';
 import type { DailySlot } from '../domain/DoseSlotConfig.js';
+import { reconcileProfileTodayReminders } from './reconcileProfileTodayReminders.js';
 
 const slotOrder = sql`array_position(ARRAY['morning','noon','afternoon','evening'], ${doseSlots.slot})`;
 
 // RLS qua withFamilyScope; điều kiện family_id bổ sung phòng thủ theo chiều sâu. Khóa dòng hồ sơ
 // (FOR UPDATE) tuần tự hóa hai lệnh lưu đồng thời để lệnh xóa-rồi-ghi không đụng khóa chính.
-export function createDoseSlotRepository(db: Database): DoseSlotRepository {
+export function createDoseSlotRepository(
+  db: Database,
+  masterKeys: HealthMasterKeyRing,
+  now: () => Date = () => new Date(),
+): DoseSlotRepository {
   return {
     withFamily: (familyId, work) =>
       withFamilyScope(db, familyId, (tx) =>
@@ -20,12 +26,17 @@ export function createDoseSlotRepository(db: Database): DoseSlotRepository {
             await tx
               .delete(doseSlots)
               .where(and(eq(doseSlots.healthProfileId, profileId), eq(doseSlots.familyId, familyId)));
-            if (slots.length === 0) return;
-            await tx
-              .insert(doseSlots)
-              .values(
-                slots.map((s) => ({ healthProfileId: profileId, familyId, slot: s.slot, timeOfDay: s.time })),
+            if (slots.length > 0) {
+              await tx.insert(doseSlots).values(
+                slots.map((s) => ({
+                  healthProfileId: profileId,
+                  familyId,
+                  slot: s.slot,
+                  timeOfDay: s.time,
+                })),
               );
+            }
+            await reconcileProfileTodayReminders(tx, familyId, profileId, masterKeys, now());
           },
           listSlots: async (profileId) =>
             (

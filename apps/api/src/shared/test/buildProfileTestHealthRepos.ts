@@ -22,21 +22,25 @@ import { createVisitSummaryRepository } from '@src/features/visitSummary/infrast
 import type { Database } from '@src/shared/db/createDatabase.js';
 
 // Repository dữ liệu sức khỏe theo hồ sơ, đều chạy trên PostgreSQL thật qua withFamilyScope.
-export const buildProfileTestHealthRepos = (database: Database, masterKeys: HealthMasterKeyRing) => ({
+export const buildProfileTestHealthRepos = (
+  database: Database,
+  masterKeys: HealthMasterKeyRing,
+  now: () => Date = () => new Date(),
+) => ({
   measurements: createMeasurementRepository(database, masterKeys),
   labResults: createLabResultRepository(database, masterKeys),
   documentEntries: createDocumentEntryRepository(database, masterKeys),
-  medications: createMedicationRepository(database, masterKeys),
+  medications: createMedicationRepository(database, masterKeys, undefined, undefined, now),
   adherence: createAdherenceRepository(database, masterKeys),
   asNeededDoses: createAsNeededDoseRepository(database, masterKeys),
   temperatures: createTemperatureRepository(database, masterKeys),
-  doseSlots: createDoseSlotRepository(database),
+  doseSlots: createDoseSlotRepository(database, masterKeys, now),
   revisits: createRevisitRepository(database, masterKeys),
   prescriptionChain: createPrescriptionChainRepository(database, masterKeys),
   timeline: createTimelineRepository(database, masterKeys),
   selfProfile: createSelfProfileRepository(database, masterKeys),
   painJournal: createPainJournalDependencies(database, masterKeys),
-  reminderRecipients: createReminderRecipientRepository(database, masterKeys),
+  reminderRecipients: createReminderRecipientRepository(database, masterKeys, now),
   myReminders: createMyReminderRepository(database, masterKeys),
   doseWeek: createDoseWeekRepository(database, masterKeys),
   doseConfirmations: createDoseConfirmationRepository(database, masterKeys),
