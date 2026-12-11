@@ -32,6 +32,7 @@ export default defineConfig({
     '**/postSaveReminderSheet.spec.ts',
     '**/emptyWeekProfilePicker.spec.ts',
     '**/reviewMobileSticky.spec.ts',
+    '**/visitSummaryMobileReader.spec.ts',
     '**/accountDataDeletion.spec.ts',
     '**/onboardingTour.spec.ts',
     '**/onboardingTourMember.spec.ts',
