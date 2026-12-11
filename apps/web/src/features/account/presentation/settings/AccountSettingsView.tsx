@@ -46,6 +46,7 @@ export function AccountSettingsView({
   return (
     <div className="account-settings">
       <h1 className="account-settings-heading">Tài khoản</h1>
+      <AccountTextSizeCard />
       <AccountProfileCard profile={profile} />
       <AccountEmailCard
         emailStatus={session.emailStatus}
@@ -66,7 +67,6 @@ export function AccountSettingsView({
         {session.hasLocalCredential && <AccountPasswordCard />}
         <AccountThemeCard />
       </div>
-      <AccountTextSizeCard />
       <AccountHelpCard hasFamily={session.family !== null} />
       <AccountDataDeleteSection session={session} profiles={profiles} onAccountDeleted={onAccountDeleted} />
     </div>
