@@ -1,13 +1,19 @@
-import { createPortal } from 'react-dom';
 import type { VisitSummary } from '@angia/contracts';
+import { SummaryPrintPortal } from './SummaryPrintPortal';
 import { SummarySheet } from './SummarySheet';
 import { useFitScale } from './useFitScale';
 
 const A4_WIDTH = 794;
 
-// Xem trước đúng tỷ lệ A4 (Design Web §6) và bản sao để in: lệnh in chỉ in bản sao gắn thẳng vào body,
-// không kèm sidebar/đầu trang; bản sao ẩn với trình đọc màn hình để không đọc trùng.
-export function SummaryPreview({ summary }: { summary: VisitSummary }) {
+// Xem trước đúng tỷ lệ A4 (Design Web §6) và bản sao để in: giữ mặc định withPrintPortal=true
+// cho caller dùng trực tiếp (themeHarness), còn VisitSummaryPage tự gắn SummaryPrintPortal 1 lần.
+export function SummaryPreview({
+  summary,
+  withPrintPortal = true,
+}: {
+  summary: VisitSummary;
+  withPrintPortal?: boolean;
+}) {
   const { frame, page, scale, height } = useFitScale(A4_WIDTH);
   return (
     <>
@@ -22,12 +28,7 @@ export function SummaryPreview({ summary }: { summary: VisitSummary }) {
           </div>
         </div>
       </div>
-      {createPortal(
-        <div className="summary-print-root" aria-hidden="true">
-          <SummarySheet summary={summary} />
-        </div>,
-        document.body,
-      )}
+      {withPrintPortal && <SummaryPrintPortal summary={summary} />}
     </>
   );
 }

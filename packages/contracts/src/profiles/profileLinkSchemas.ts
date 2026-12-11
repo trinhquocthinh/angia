@@ -1,10 +1,14 @@
 import { z } from 'zod';
 import { healthProfileSchema } from './healthProfileSchema.js';
 
-// SPEC-040: link liên kết kiêm đồng thuận. Token nằm trong fragment của url, không bao giờ qua query.
-export const profileLinkCreateRequestSchema = z.object({}).strict().meta({ id: 'ProfileLinkCreateRequest' });
+// SPEC-040: link liên kết kiêm đồng thuận (và 1-Link mời vào nhà với role AEAD). Token nằm trong fragment.
+export const profileLinkRoleSchema = z.enum(['member', 'main']);
+export const profileLinkCreateRequestSchema = z
+  .object({ role: profileLinkRoleSchema.default('member') })
+  .strict()
+  .meta({ id: 'ProfileLinkCreateRequest' });
 export const profileLinkCreatedSchema = z
-  .object({ url: z.string(), expiresAt: z.iso.datetime() })
+  .object({ url: z.string(), expiresAt: z.iso.datetime(), role: profileLinkRoleSchema })
   .meta({ id: 'ProfileLinkCreated' });
 // SPEC-004 (E14): tạo hồ sơ kèm tài khoản khác thì hồ sơ ở pending và phản hồi kèm link để tài khoản đó xác nhận.
 export const createdHealthProfileSchema = healthProfileSchema
@@ -18,6 +22,8 @@ export const profileLinkViewSchema = z
     canAccept: z.boolean(),
     reason: z.enum(['account_already_linked', 'profile_already_linked', 'other_family']).nullable(),
     consentNote: z.literal('withdrawn_before').nullable(),
+    role: profileLinkRoleSchema,
+    willJoinFamily: z.boolean(),
   })
   .meta({ id: 'ProfileLinkView' });
 export const profileLinkAcceptRequestSchema = z
@@ -48,6 +54,7 @@ export const setLinkedAccountRequestSchema = z
   .object({ accountId: z.uuid().nullable() })
   .strict()
   .meta({ id: 'SetLinkedAccountRequest' });
+export type ProfileLinkRole = z.infer<typeof profileLinkRoleSchema>;
 export type CreatedHealthProfile = z.infer<typeof createdHealthProfileSchema>;
 export type ProfileLinkCreated = z.infer<typeof profileLinkCreatedSchema>;
 export type ProfileLinkView = z.infer<typeof profileLinkViewSchema>;

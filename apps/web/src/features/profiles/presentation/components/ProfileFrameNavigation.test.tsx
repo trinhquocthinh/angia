@@ -87,7 +87,7 @@ it('TC-767: member chưa liên kết có ba mục điều hướng và không t�
   );
   expect(html).toContain('Điều hướng chính');
   expect(html).toContain('href="/family/home"');
-  expect(html).toContain('href="/my-profile"');
+  expect(html).toContain('href="/me/medications"');
   expect(html).not.toContain('href="/review"');
   expect(html).not.toContain('Tìm hồ sơ thành viên');
 });
@@ -114,8 +114,8 @@ it('TC-767: menu chỉ có một mục hồ sơ và bỏ cài đặt gia đình'
       />
     </ThemeProvider>,
   );
-  expect(html.match(/href="\/my-profile"/g)).toHaveLength(1);
-  expect(html).toContain('href="/my-profile"');
+  expect(html.match(/href="\/me\/medications"/g)).toHaveLength(1);
+  expect(html).toContain('href="/me/medications"');
   expect(html).toContain('Quản lý tài khoản');
   expect(html).toContain('href="/account"');
   expect(html.indexOf('Quản lý tài khoản')).toBeLessThan(html.indexOf('Đăng xuất'));

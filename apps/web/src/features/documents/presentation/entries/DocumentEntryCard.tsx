@@ -19,14 +19,18 @@ const CLAY_ICONS: Record<NonNullable<DocumentEntry['type']>, ProfileSectionIconN
 };
 const actionClass =
   'inline-flex min-h-btn items-center justify-center rounded-2xl bg-accent-soft px-4 text-button-secondary font-semibold text-accent transition-colors hover:bg-choice-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const reuseClass =
+  'inline-flex min-h-btn items-center justify-center rounded-2xl bg-accent px-4 text-button-secondary font-semibold text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 // Thẻ chứng từ theo Stitch 3D Bento v2.0: icon 3D đất sét, tiêu đề serif, nhãn trạng thái trung tính, tóm tắt bản ghi.
 export function DocumentEntryCard({
   entry,
   onOpen,
+  onReuse,
 }: {
   entry: DocumentEntry;
   onOpen: (entry: DocumentEntry) => void;
+  onReuse?: ((entry: DocumentEntry) => void) | undefined;
 }) {
   const action = entryAction(entry);
   const facility = entry.records.prescription?.facility ?? entry.records.labResults[0]?.facility ?? null;
@@ -57,9 +61,16 @@ export function DocumentEntryCard({
               Mở để duyệt
             </Link>
           ) : (
-            <button type="button" onClick={() => onOpen(entry)} className={actionClass}>
-              Xem chi tiết
-            </button>
+            <>
+              <button type="button" onClick={() => onOpen(entry)} className={actionClass}>
+                Xem chi tiết
+              </button>
+              {entry.records.prescription && onReuse && (
+                <button type="button" onClick={() => onReuse(entry)} className={reuseClass}>
+                  Dùng lại đơn này
+                </button>
+              )}
+            </>
           )}
         </div>
       )}

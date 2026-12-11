@@ -6,7 +6,6 @@
       "entry": [
         "tooling/**/*.test.ts",
         "scripts/**/*.test.ts",
-        "scripts/heic-spike/measureOne.ts",
         "scripts/guide/screenshots.ts",
         "e2e/**/*.spec.ts"
       ],
@@ -17,7 +16,6 @@
       "project": [
         "src/**/*.ts!",
         "!src/shared/test/**!",
-        "!src/shared/config/loadIdentitySpikeConfig.ts!",
         "!src/shared/identity/application/LocalIdentityLifecycle.ts!",
         "!src/shared/identity/infrastructure/{authentikIdentityProvider,createAuthentikRequest,createAuthentikUser,verifyAuthentikIdentity,verifyAuthentikPassword,createLocalIdentityLifecycle,revokeIdentityAccess,withLockedIdentityAccount}.ts!",
         "scripts/**/*.ts",

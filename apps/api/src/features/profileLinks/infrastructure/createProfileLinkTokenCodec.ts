@@ -7,6 +7,7 @@ const payloadSchema = z
     familyId: z.uuid(),
     profileId: z.uuid(),
     invitationId: z.uuid(),
+    role: z.enum(['member', 'main']).optional(),
     nonce: z.string().length(43),
   })
   .strict();
@@ -21,7 +22,13 @@ export function createProfileLinkTokenCodec(secret: string): ProfileLinkTokenCod
       const iv = randomBytes(12);
       const cipher = createCipheriv('aes-256-gcm', key, iv);
       cipher.setAAD(Buffer.from(context));
-      const payload = JSON.stringify({ ...claims, nonce: randomBytes(32).toString('base64url') });
+      const payload = JSON.stringify({
+        familyId: claims.familyId,
+        profileId: claims.profileId,
+        invitationId: claims.invitationId,
+        role: claims.role ?? 'member',
+        nonce: randomBytes(32).toString('base64url'),
+      });
       const data = Buffer.concat([cipher.update(payload, 'utf8'), cipher.final(), cipher.getAuthTag()]);
       return `v1.${Buffer.concat([iv, data]).toString('base64url')}`;
     },
@@ -37,8 +44,8 @@ export function createProfileLinkTokenCodec(secret: string): ProfileLinkTokenCod
         const raw = Buffer.concat([decipher.update(data.subarray(12, -16)), decipher.final()]);
         const parsed = payloadSchema.safeParse(JSON.parse(raw.toString('utf8')));
         if (!parsed.success) return null;
-        const { familyId, profileId, invitationId } = parsed.data;
-        return { familyId, profileId, invitationId };
+        const { familyId, profileId, invitationId, role } = parsed.data;
+        return { familyId, profileId, invitationId, role: role ?? 'member' };
       } catch {
         return null;
       }

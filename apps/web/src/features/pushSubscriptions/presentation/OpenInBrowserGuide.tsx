@@ -8,7 +8,7 @@ const STEPS: GuideStep[] = [
         Nhấn nút <strong>···</strong> ở góc trên bên phải
       </>
     ),
-    detail: 'Trong Zalo, Facebook hoặc Messenger, nút này nằm cạnh nút đóng trang.',
+    detail: 'Trong ứng dụng nhắn tin hoặc Facebook, nút này nằm cạnh nút đóng trang.',
   },
   {
     icon: 'external',
@@ -32,7 +32,7 @@ export function OpenInBrowserGuide() {
     <GuideCard
       id="open-in-browser-title"
       title="Mở AN GEN bằng Safari hoặc Chrome"
-      intro="Trang đang mở bên trong Zalo hoặc Facebook nên chưa bật được thông báo. Làm 3 bước sau:"
+      intro="Trang đang mở bên trong ứng dụng nhắn tin hoặc Facebook nên chưa bật được thông báo. Làm 3 bước sau:"
       steps={STEPS}
     />
   );

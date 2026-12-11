@@ -17,7 +17,11 @@ export async function registerLocalAccount(
   const invitation = input.invitationToken
     ? await deps.invitationVerifier.verify(input.invitationToken)
     : null;
-  if (!isOpen && !invitation) {
+  const hasValidProfileLink =
+    !isOpen && !invitation && input.profileLinkToken && deps.profileLinkVerifier
+      ? await deps.profileLinkVerifier.verifyActive(input.profileLinkToken)
+      : false;
+  if (!isOpen && !invitation && !hasValidProfileLink) {
     return { ok: false, code: 'ERR_REGISTRATION_CLOSED' };
   }
 
@@ -47,6 +51,7 @@ export async function registerLocalAccount(
     displayName: validated.displayName,
     email: validated.email ?? null,
     invitationToken: input.invitationToken,
+    profileLinkToken: input.profileLinkToken,
     legalAcceptance: currentLegal,
   });
   if (!recordResult.ok) return recordResult;

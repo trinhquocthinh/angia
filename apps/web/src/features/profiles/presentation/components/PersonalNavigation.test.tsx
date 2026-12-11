@@ -12,7 +12,8 @@ vi.mock('@tanstack/react-router', () => ({
 describe('Design §11.5: điều hướng theo quyền', () => {
   it('di động: khung cá nhân có Liều tuần, Hồ sơ của tôi và Nhà', () => {
     const html = renderToStaticMarkup(<MobileBottomNav personal />);
-    expect(html).toContain('/my-profile');
+    expect(html).toContain('/me/week');
+    expect(html).toContain('/me/medications');
     expect(html).toContain('/family/home');
     expect(html.match(/<a /g)).toHaveLength(3);
     expect(html).not.toContain('/upload');
@@ -25,7 +26,7 @@ describe('Design §11.5: điều hướng theo quyền', () => {
     expect(html).toContain('Hồ sơ');
     expect(html).toContain('/upload');
     expect(html).toContain('/review');
-    expect(html).not.toContain('/my-profile');
+    expect(html).not.toContain('/me/medications');
     expect(html.match(/<a /g)).toHaveLength(5);
   });
 

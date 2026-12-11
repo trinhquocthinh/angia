@@ -35,6 +35,7 @@ const account = (id: string, healthProfileId: string | null = null): LinkAccount
   id,
   displayName: `Tên ${id}`,
   healthProfileId,
+  familyId: 'f',
 });
 
 describe('Chặn gỡ liên kết làm hồ sơ trẻ thiếu giám hộ', () => {

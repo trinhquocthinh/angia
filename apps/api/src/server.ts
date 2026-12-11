@@ -199,7 +199,10 @@ const app = createApp({
     storage: createS3ObjectStorage(s3, config.S3_BUCKET, 30_000, objectKeyProvider),
     newId,
     quota: quotaPolicy,
-    deletion: { repository: createDeletionRepository(db), purgeQueue: createPurgeQueue(boss) },
+    deletion: {
+      repository: createDeletionRepository(db, config.healthDataMasterKeys),
+      purgeQueue: createPurgeQueue(boss),
+    },
   },
   review: {
     repository: createReviewRepository(db, config.healthDataMasterKeys),
@@ -213,7 +216,7 @@ const app = createApp({
   adherence: createAdherenceRepository(db, config.healthDataMasterKeys),
   asNeededDoses: createAsNeededDoseRepository(db, config.healthDataMasterKeys),
   temperatures: createTemperatureRepository(db, config.healthDataMasterKeys),
-  doseSlots: createDoseSlotRepository(db),
+  doseSlots: createDoseSlotRepository(db, config.healthDataMasterKeys),
   revisits: createRevisitRepository(db, config.healthDataMasterKeys),
   prescriptionChain: createPrescriptionChainRepository(db, config.healthDataMasterKeys),
   timeline: createTimelineRepository(db, config.healthDataMasterKeys),

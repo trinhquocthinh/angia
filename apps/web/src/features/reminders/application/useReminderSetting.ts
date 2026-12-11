@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MedicationRequestError } from '@src/features/medications/application/MedicationRequestError';
 import type { HealthProfile, ProfileSession } from '@src/features/profiles/application/ports';
+import { invalidateTodayDoses } from '@src/features/today/application/invalidateTodayDoses';
 
 type SettingIo<T, V> = {
   load(profileId: string, signal?: AbortSignal): Promise<T>;
@@ -26,7 +27,10 @@ export function useReminderSetting<T, V>(
   const save = useMutation({
     retry: false,
     mutationFn: (value: V) => io.store(profile.id, value, session.csrfToken),
-    onSuccess: (saved) => client.setQueryData(key, saved),
+    onSuccess: async (saved) => {
+      client.setQueryData(key, saved);
+      await invalidateTodayDoses(client, session);
+    },
     onError: async (error) => {
       if (!(error instanceof MedicationRequestError)) return;
       if (error.status === 401 || error.status === 403 || error.code === 'ERR_CONSENT_REQUIRED') {

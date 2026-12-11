@@ -19,7 +19,7 @@ const baseProps = {
 };
 
 describe('Form tạo hồ sơ 2 bước và lựa chọn đồng thuận rõ ràng', () => {
-  it('hiển thị tài khoản có thể liên kết, thanh tiến trình 2 bước và nút bỏ qua bước chỉ số', () => {
+  it('TC-558 / TC-964: nút chính Bước 1 là Tạo hồ sơ ngay (submit) trước nút phụ Thêm chỉ số (tùy chọn), checkbox đồng thuận trống', () => {
     const html = renderToStaticMarkup(<NewProfileForm {...baseProps} />);
     expect(html).toContain('Không liên kết tài khoản');
     expect(html).toContain('An');
@@ -28,8 +28,14 @@ describe('Form tạo hồ sơ 2 bước và lựa chọn đồng thuận rõ rà
     expect(html).toContain('Đây là hồ sơ của tôi');
     expect(html).toContain('Thông tin');
     expect(html).toContain('Chỉ số');
-    expect(html).toContain('Tiếp tục: Thêm chỉ số');
-    expect(html).toContain('Bỏ qua bước chỉ số, tạo hồ sơ ngay');
+    const submitIdx = html.indexOf('Tạo hồ sơ ngay');
+    const metricsIdx = html.indexOf('Thêm chỉ số (tùy chọn)');
+    expect(submitIdx).toBeGreaterThan(-1);
+    expect(metricsIdx).toBeGreaterThan(submitIdx);
+    expect(html).toMatch(/<button type="submit"[^>]*>[\s\S]*?Tạo hồ sơ ngay<\/span><\/button>/);
+    expect(html).toMatch(/<button type="button"[^>]*><span>Thêm chỉ số \(tùy chọn\)<\/span><\/button>/);
+    expect(html).not.toContain('Tiếp tục: Thêm chỉ số');
+    expect(html).not.toContain('Bỏ qua bước chỉ số, tạo hồ sơ ngay');
     expect(html).not.toMatch(/\bBMI\b|bình thường|bất thường/i);
   });
 
@@ -93,17 +99,17 @@ describe('Form tạo hồ sơ 2 bước và lựa chọn đồng thuận rõ rà
     expect(html).not.toMatch(/\bBMI\b|bình thường|bất thường/i);
   });
 
-  it('liên kết tài khoản người khác ẩn thanh tiến trình và bước chỉ số', () => {
+  it('TC-965: liên kết tài khoản người khác ẩn thanh tiến trình, bước chỉ số và giữ nút Tạo hồ sơ', () => {
     const html = renderToStaticMarkup(
       <NewProfileForm
         {...baseProps}
         initial={{ displayName: 'Ông Cả', birthYear: '1956', linkedAccountId: 'b' }}
       />,
     );
-    expect(html).not.toContain('Tiếp tục: Thêm chỉ số');
-    expect(html).not.toContain('Bỏ qua bước chỉ số');
+    expect(html).not.toContain('Thêm chỉ số (tùy chọn)');
+    expect(html).not.toContain('Tạo hồ sơ ngay');
     expect(html).not.toContain('Chỉ số (tùy chọn)');
-    expect(html).toContain('Tạo hồ sơ');
+    expect(html).toContain('<span>Tạo hồ sơ</span>');
   });
 
   it('khóa form và hiển thị đang lưu trong lúc gửi', () => {

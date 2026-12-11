@@ -102,3 +102,35 @@ for (const largeText of [false, true]) {
     });
   }
 }
+
+for (const viewport of [
+  { label: '360px', width: 360, height: 800 },
+  { label: '1280px', width: 1280, height: 800 },
+]) {
+  test(`SPEC-080/081: thẻ Cỡ chữ & Chế độ dễ đọc nằm đầu tiên trên /account (${viewport.label})`, async ({
+    page,
+  }) => {
+    const state = await householdStartFixture(page);
+    state.family = true;
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto('/account');
+
+    const heading = page.getByRole('heading', { name: 'Tài khoản', exact: true });
+    const firstSection = page.locator('.account-settings > section').first();
+    const profileSection = page.locator('.account-settings > section').nth(1);
+    await expect(firstSection).toContainText('Cỡ chữ & Chế độ dễ đọc');
+    await expect(profileSection).toContainText('Tên hiển thị');
+
+    const headingBox = (await heading.boundingBox())!;
+    const textSizeBox = (await firstSection.boundingBox())!;
+    const profileBox = (await profileSection.boundingBox())!;
+    expect(textSizeBox.y).toBeGreaterThanOrEqual(headingBox.y + headingBox.height - 2);
+    expect(textSizeBox.y + textSizeBox.height).toBeLessThanOrEqual(profileBox.y + 2);
+    expect(textSizeBox.y + textSizeBox.height).toBeLessThanOrEqual(viewport.height);
+
+    const toggle = firstSection.getByRole('switch', { name: 'Chữ lớn', exact: true });
+    await toggle.click();
+    await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}

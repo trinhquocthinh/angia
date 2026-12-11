@@ -4,7 +4,7 @@ export type NavigationItem = {
   id: NavigationItemId;
   label: string;
   desktopLabel: string;
-  to: '/' | '/my-profile' | '/review' | '/family/home';
+  to: '/' | '/me/week' | '/me/medications' | '/profiles' | '/review' | '/family/home';
 };
 
 export function navigationItems(
@@ -19,7 +19,7 @@ export function navigationItems(
             id: 'today',
             label: 'Liều tuần',
             desktopLabel: 'Liều trong tuần',
-            to: '/',
+            to: personal ? '/me/week' : '/',
           } as const,
         ]
       : []),
@@ -27,7 +27,7 @@ export function navigationItems(
       id: 'profiles',
       label: personal ? 'Hồ sơ của tôi' : 'Hồ sơ',
       desktopLabel: personal ? 'Hồ sơ của tôi' : 'Hồ sơ gia đình',
-      to: personal ? '/my-profile' : '/',
+      to: personal ? '/me/medications' : '/profiles',
     },
     ...(!personal
       ? [

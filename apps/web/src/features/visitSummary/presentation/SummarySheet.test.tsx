@@ -1,8 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { Measurement, VisitSummary } from '@angia/contracts';
+import { SummaryPrintPortal } from './SummaryPrintPortal';
 import { SummarySheet } from './SummarySheet';
 import { SummaryStates } from './SummaryStates';
+import { SummaryToolbar } from './SummaryToolbar';
 vi.mock('@tanstack/react-router', () => ({ Link: ({ children }: { children: unknown }) => children }));
 
 const measurement: Measurement = {
@@ -41,6 +43,9 @@ const summary: VisitSummary = {
       endDate: null,
       status: 'active',
       prescriptionIssuedDate: '2026-10-01',
+      prescriptionId: null,
+      prescriptionDiagnosis: null,
+      prescriptionFacility: null,
       lastDoseAt: null,
       interval: null,
     },
@@ -163,5 +168,47 @@ describe('TC-448 — bản in theo lựa chọn theo dõi', () => {
     expect(html).toContain('HbA1c');
     expect(html).toContain('Canxi');
     expect(html).toContain('summary-grid--even');
+  });
+});
+
+describe('SPEC-024 — thanh công cụ 2 chế độ xem và cổng in A4', () => {
+  it('hiển thị nút chuyển Đọc trên điện thoại / Bản in A4 và phụ đề tương ứng từng chế độ', () => {
+    const mobileHtml = renderToStaticMarkup(
+      <SummaryToolbar
+        profileId="p"
+        displayName="Mẹ"
+        range={{ from: '2026-07-05', to: '2026-10-05' }}
+        months={3}
+        onMonthsChange={() => undefined}
+        canPrint
+        mode="mobile"
+        onModeChange={() => undefined}
+      />,
+    );
+    expect(mobileHtml).toContain('Đọc trên điện thoại');
+    expect(mobileHtml).toContain('Bản in A4');
+    expect(mobileHtml).toContain('Chế độ đọc trên điện thoại · 05/07/2026 – 05/10/2026 (in vẫn ra khổ A4)');
+
+    const a4Html = renderToStaticMarkup(
+      <SummaryToolbar
+        profileId="p"
+        displayName="Mẹ"
+        range={{ from: '2026-07-05', to: '2026-10-05' }}
+        months={3}
+        onMonthsChange={() => undefined}
+        canPrint
+        mode="a4"
+        onModeChange={() => undefined}
+      />,
+    );
+    expect(a4Html).toContain('Xem trước khổ A4 · 05/07/2026 – 05/10/2026');
+  });
+
+  it('TC-859: SummaryPrintPortal luôn kết xuất .summary-print-root chứa .summary-sheet khổ A4', () => {
+    const html = renderToStaticMarkup(<SummaryPrintPortal summary={summary} inline />);
+    expect(html).toContain('class="summary-print-root"');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('class="summary-sheet"');
+    expect(html).toContain('AN GEN · TÓM TẮT SỨC KHỎE');
   });
 });

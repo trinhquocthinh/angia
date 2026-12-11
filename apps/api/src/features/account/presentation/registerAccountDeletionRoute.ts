@@ -5,6 +5,7 @@ import type { ClientIpResolver } from '@src/shared/rateLimit/application/ClientI
 import type { CookieSettings } from '@src/shared/auth/presentation/pendingLoginCookie.js';
 import { clearSessionCookie } from '@src/shared/auth/presentation/sessionCookie.js';
 import { clearPushDevice } from '@src/shared/auth/presentation/pushDeviceCookie.js';
+import { clearPendingInviteCookie } from './pendingInviteCookies.js';
 import { deleteAccount } from '../application/deleteAccount.js';
 import type { AccountDeletionDeps } from '../application/deletionPorts.js';
 import { accountDeletionRoute } from './accountDeletionRoute.js';
@@ -33,6 +34,7 @@ export function registerAccountDeletionRoute(app: OpenAPIHono<AppEnv>, deps: Acc
     }
     clearSessionCookie(c, deps.cookies);
     clearPushDevice(c, deps.cookies);
+    clearPendingInviteCookie(c, deps.cookies);
     // Không dùng "cache": Chrome giữ response tới khi xoá xong HTTP cache (có khi vài phút); /api/* đã no-store.
     c.header('Clear-Site-Data', '"storage"');
     return c.body(null, 204);

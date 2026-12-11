@@ -39,12 +39,13 @@ export function useUploadQueue(uploader: DocumentUploader, csrfToken: string | u
   const add = useCallback(
     (files: File[]) => {
       const planned = planUpload(files, () => crypto.randomUUID());
-      if (!planned.ok) return false;
+      if (!planned.ok) return { ok: false as const, reason: 'too_many' as const };
       const withPreview = planned.items.map((item) =>
         item.status === 'rejected' ? item : { ...item, previewUrl: create(item.id, item.file) },
       );
       dispatch({ type: 'add', items: withPreview });
-      return true;
+      const firstEditableId = withPreview.find((item) => item.status === 'needs_redaction')?.id ?? null;
+      return { ok: true as const, firstEditableId };
     },
     [create],
   );

@@ -32,6 +32,15 @@ import { Route as AccountLegalUpdateRouteImport } from './routes/account.legal-u
 import { Route as AccountLocalPasswordRouteImport } from './routes/account.local-password'
 import { Route as FamilyHomeRouteImport } from './routes/family.home'
 import { Route as FamilyInviteRouteImport } from './routes/family.invite'
+import { Route as MeHealthRouteImport } from './routes/me.health'
+import { Route as MeLabResultsRouteImport } from './routes/me.lab-results'
+import { Route as MeMedicationsRouteImport } from './routes/me.medications'
+import { Route as MePainRouteImport } from './routes/me.pain'
+import { Route as MeRevisitsRouteImport } from './routes/me.revisits'
+import { Route as MeTemperaturesRouteImport } from './routes/me.temperatures'
+import { Route as MeTimelineRouteImport } from './routes/me.timeline'
+import { Route as MeWeekRouteImport } from './routes/me.week'
+import { Route as ProfilesIndexRouteImport } from './routes/profiles.index'
 import { Route as ProfilesProfileIdRouteImport } from './routes/profiles.$profileId'
 import { Route as ProfilesNewRouteImport } from './routes/profiles.new'
 import { Route as RegisterGoogleRouteImport } from './routes/register_.google'
@@ -39,10 +48,11 @@ import { Route as RemindersReminderIdRouteImport } from './routes/reminders.$rem
 import { Route as ReviewIndexRouteImport } from './routes/review.index'
 import { Route as ReviewDocumentIdRouteImport } from './routes/review.$documentId'
 import { Route as RevisitRemindersReminderIdRouteImport } from './routes/revisit-reminders.$reminderId'
-import { Route as SpikeBody3dRouteImport } from './routes/spike.body-3d'
+import { Route as MePainIssueIdRouteImport } from './routes/me.pain_.$issueId'
 import { Route as MyProfilePainIssueIdRouteImport } from './routes/my-profile_.pain.$issueId'
 import { Route as ProfilesProfileIdDocumentsRouteImport } from './routes/profiles.$profileId_.documents'
 import { Route as ProfilesProfileIdGuardiansRouteImport } from './routes/profiles.$profileId_.guardians'
+import { Route as ProfilesProfileIdHealthRouteImport } from './routes/profiles.$profileId_.health'
 import { Route as ProfilesProfileIdLabResultsRouteImport } from './routes/profiles.$profileId_.lab-results'
 import { Route as ProfilesProfileIdManualRouteImport } from './routes/profiles.$profileId_.manual'
 import { Route as ProfilesProfileIdMedicationsRouteImport } from './routes/profiles.$profileId_.medications'
@@ -171,6 +181,51 @@ const FamilyInviteRoute = FamilyInviteRouteImport.update({
   path: '/family/invite',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MeHealthRoute = MeHealthRouteImport.update({
+  id: '/me/health',
+  path: '/me/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeLabResultsRoute = MeLabResultsRouteImport.update({
+  id: '/me/lab-results',
+  path: '/me/lab-results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeMedicationsRoute = MeMedicationsRouteImport.update({
+  id: '/me/medications',
+  path: '/me/medications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MePainRoute = MePainRouteImport.update({
+  id: '/me/pain',
+  path: '/me/pain',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeRevisitsRoute = MeRevisitsRouteImport.update({
+  id: '/me/revisits',
+  path: '/me/revisits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeTemperaturesRoute = MeTemperaturesRouteImport.update({
+  id: '/me/temperatures',
+  path: '/me/temperatures',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeTimelineRoute = MeTimelineRouteImport.update({
+  id: '/me/timeline',
+  path: '/me/timeline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeWeekRoute = MeWeekRouteImport.update({
+  id: '/me/week',
+  path: '/me/week',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilesIndexRoute = ProfilesIndexRouteImport.update({
+  id: '/profiles/',
+  path: '/profiles/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfilesProfileIdRoute = ProfilesProfileIdRouteImport.update({
   id: '/profiles/$profileId',
   path: '/profiles/$profileId',
@@ -207,9 +262,9 @@ const RevisitRemindersReminderIdRoute =
     path: '/revisit-reminders/$reminderId',
     getParentRoute: () => rootRouteImport,
   } as any)
-const SpikeBody3dRoute = SpikeBody3dRouteImport.update({
-  id: '/spike/body-3d',
-  path: '/spike/body-3d',
+const MePainIssueIdRoute = MePainIssueIdRouteImport.update({
+  id: '/me/pain_/$issueId',
+  path: '/me/pain/$issueId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyProfilePainIssueIdRoute = MyProfilePainIssueIdRouteImport.update({
@@ -229,6 +284,11 @@ const ProfilesProfileIdGuardiansRoute =
     path: '/profiles/$profileId/guardians',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ProfilesProfileIdHealthRoute = ProfilesProfileIdHealthRouteImport.update({
+  id: '/profiles/$profileId_/health',
+  path: '/profiles/$profileId/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfilesProfileIdLabResultsRoute =
   ProfilesProfileIdLabResultsRouteImport.update({
     id: '/profiles/$profileId_/lab-results',
@@ -323,18 +383,28 @@ export interface FileRoutesByFullPath {
   '/account/local-password': typeof AccountLocalPasswordRoute
   '/family/home': typeof FamilyHomeRoute
   '/family/invite': typeof FamilyInviteRoute
+  '/me/health': typeof MeHealthRoute
+  '/me/lab-results': typeof MeLabResultsRoute
+  '/me/medications': typeof MeMedicationsRoute
+  '/me/pain': typeof MePainRoute
+  '/me/revisits': typeof MeRevisitsRoute
+  '/me/temperatures': typeof MeTemperaturesRoute
+  '/me/timeline': typeof MeTimelineRoute
+  '/me/week': typeof MeWeekRoute
   '/profiles/$profileId': typeof ProfilesProfileIdRoute
   '/profiles/new': typeof ProfilesNewRoute
   '/register/google': typeof RegisterGoogleRoute
   '/reminders/$reminderId': typeof RemindersReminderIdRoute
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/revisit-reminders/$reminderId': typeof RevisitRemindersReminderIdRoute
-  '/spike/body-3d': typeof SpikeBody3dRoute
   '/account/': typeof AccountIndexRoute
+  '/profiles/': typeof ProfilesIndexRoute
   '/review/': typeof ReviewIndexRoute
+  '/me/pain/$issueId': typeof MePainIssueIdRoute
   '/my-profile/pain/$issueId': typeof MyProfilePainIssueIdRoute
   '/profiles/$profileId/documents': typeof ProfilesProfileIdDocumentsRoute
   '/profiles/$profileId/guardians': typeof ProfilesProfileIdGuardiansRoute
+  '/profiles/$profileId/health': typeof ProfilesProfileIdHealthRoute
   '/profiles/$profileId/lab-results': typeof ProfilesProfileIdLabResultsRoute
   '/profiles/$profileId/manual': typeof ProfilesProfileIdManualRoute
   '/profiles/$profileId/medications': typeof ProfilesProfileIdMedicationsRoute
@@ -371,18 +441,28 @@ export interface FileRoutesByTo {
   '/account/local-password': typeof AccountLocalPasswordRoute
   '/family/home': typeof FamilyHomeRoute
   '/family/invite': typeof FamilyInviteRoute
+  '/me/health': typeof MeHealthRoute
+  '/me/lab-results': typeof MeLabResultsRoute
+  '/me/medications': typeof MeMedicationsRoute
+  '/me/pain': typeof MePainRoute
+  '/me/revisits': typeof MeRevisitsRoute
+  '/me/temperatures': typeof MeTemperaturesRoute
+  '/me/timeline': typeof MeTimelineRoute
+  '/me/week': typeof MeWeekRoute
   '/profiles/$profileId': typeof ProfilesProfileIdRoute
   '/profiles/new': typeof ProfilesNewRoute
   '/register/google': typeof RegisterGoogleRoute
   '/reminders/$reminderId': typeof RemindersReminderIdRoute
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/revisit-reminders/$reminderId': typeof RevisitRemindersReminderIdRoute
-  '/spike/body-3d': typeof SpikeBody3dRoute
   '/account': typeof AccountIndexRoute
+  '/profiles': typeof ProfilesIndexRoute
   '/review': typeof ReviewIndexRoute
+  '/me/pain/$issueId': typeof MePainIssueIdRoute
   '/my-profile/pain/$issueId': typeof MyProfilePainIssueIdRoute
   '/profiles/$profileId/documents': typeof ProfilesProfileIdDocumentsRoute
   '/profiles/$profileId/guardians': typeof ProfilesProfileIdGuardiansRoute
+  '/profiles/$profileId/health': typeof ProfilesProfileIdHealthRoute
   '/profiles/$profileId/lab-results': typeof ProfilesProfileIdLabResultsRoute
   '/profiles/$profileId/manual': typeof ProfilesProfileIdManualRoute
   '/profiles/$profileId/medications': typeof ProfilesProfileIdMedicationsRoute
@@ -420,18 +500,28 @@ export interface FileRoutesById {
   '/account/local-password': typeof AccountLocalPasswordRoute
   '/family/home': typeof FamilyHomeRoute
   '/family/invite': typeof FamilyInviteRoute
+  '/me/health': typeof MeHealthRoute
+  '/me/lab-results': typeof MeLabResultsRoute
+  '/me/medications': typeof MeMedicationsRoute
+  '/me/pain': typeof MePainRoute
+  '/me/revisits': typeof MeRevisitsRoute
+  '/me/temperatures': typeof MeTemperaturesRoute
+  '/me/timeline': typeof MeTimelineRoute
+  '/me/week': typeof MeWeekRoute
   '/profiles/$profileId': typeof ProfilesProfileIdRoute
   '/profiles/new': typeof ProfilesNewRoute
   '/register_/google': typeof RegisterGoogleRoute
   '/reminders/$reminderId': typeof RemindersReminderIdRoute
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/revisit-reminders/$reminderId': typeof RevisitRemindersReminderIdRoute
-  '/spike/body-3d': typeof SpikeBody3dRoute
   '/account/': typeof AccountIndexRoute
+  '/profiles/': typeof ProfilesIndexRoute
   '/review/': typeof ReviewIndexRoute
+  '/me/pain_/$issueId': typeof MePainIssueIdRoute
   '/my-profile_/pain/$issueId': typeof MyProfilePainIssueIdRoute
   '/profiles/$profileId_/documents': typeof ProfilesProfileIdDocumentsRoute
   '/profiles/$profileId_/guardians': typeof ProfilesProfileIdGuardiansRoute
+  '/profiles/$profileId_/health': typeof ProfilesProfileIdHealthRoute
   '/profiles/$profileId_/lab-results': typeof ProfilesProfileIdLabResultsRoute
   '/profiles/$profileId_/manual': typeof ProfilesProfileIdManualRoute
   '/profiles/$profileId_/medications': typeof ProfilesProfileIdMedicationsRoute
@@ -470,18 +560,28 @@ export interface FileRouteTypes {
     | '/account/local-password'
     | '/family/home'
     | '/family/invite'
+    | '/me/health'
+    | '/me/lab-results'
+    | '/me/medications'
+    | '/me/pain'
+    | '/me/revisits'
+    | '/me/temperatures'
+    | '/me/timeline'
+    | '/me/week'
     | '/profiles/$profileId'
     | '/profiles/new'
     | '/register/google'
     | '/reminders/$reminderId'
     | '/review/$documentId'
     | '/revisit-reminders/$reminderId'
-    | '/spike/body-3d'
     | '/account/'
+    | '/profiles/'
     | '/review/'
+    | '/me/pain/$issueId'
     | '/my-profile/pain/$issueId'
     | '/profiles/$profileId/documents'
     | '/profiles/$profileId/guardians'
+    | '/profiles/$profileId/health'
     | '/profiles/$profileId/lab-results'
     | '/profiles/$profileId/manual'
     | '/profiles/$profileId/medications'
@@ -518,18 +618,28 @@ export interface FileRouteTypes {
     | '/account/local-password'
     | '/family/home'
     | '/family/invite'
+    | '/me/health'
+    | '/me/lab-results'
+    | '/me/medications'
+    | '/me/pain'
+    | '/me/revisits'
+    | '/me/temperatures'
+    | '/me/timeline'
+    | '/me/week'
     | '/profiles/$profileId'
     | '/profiles/new'
     | '/register/google'
     | '/reminders/$reminderId'
     | '/review/$documentId'
     | '/revisit-reminders/$reminderId'
-    | '/spike/body-3d'
     | '/account'
+    | '/profiles'
     | '/review'
+    | '/me/pain/$issueId'
     | '/my-profile/pain/$issueId'
     | '/profiles/$profileId/documents'
     | '/profiles/$profileId/guardians'
+    | '/profiles/$profileId/health'
     | '/profiles/$profileId/lab-results'
     | '/profiles/$profileId/manual'
     | '/profiles/$profileId/medications'
@@ -566,18 +676,28 @@ export interface FileRouteTypes {
     | '/account/local-password'
     | '/family/home'
     | '/family/invite'
+    | '/me/health'
+    | '/me/lab-results'
+    | '/me/medications'
+    | '/me/pain'
+    | '/me/revisits'
+    | '/me/temperatures'
+    | '/me/timeline'
+    | '/me/week'
     | '/profiles/$profileId'
     | '/profiles/new'
     | '/register_/google'
     | '/reminders/$reminderId'
     | '/review/$documentId'
     | '/revisit-reminders/$reminderId'
-    | '/spike/body-3d'
     | '/account/'
+    | '/profiles/'
     | '/review/'
+    | '/me/pain_/$issueId'
     | '/my-profile_/pain/$issueId'
     | '/profiles/$profileId_/documents'
     | '/profiles/$profileId_/guardians'
+    | '/profiles/$profileId_/health'
     | '/profiles/$profileId_/lab-results'
     | '/profiles/$profileId_/manual'
     | '/profiles/$profileId_/medications'
@@ -615,18 +735,28 @@ export interface RootRouteChildren {
   AccountLocalPasswordRoute: typeof AccountLocalPasswordRoute
   FamilyHomeRoute: typeof FamilyHomeRoute
   FamilyInviteRoute: typeof FamilyInviteRoute
+  MeHealthRoute: typeof MeHealthRoute
+  MeLabResultsRoute: typeof MeLabResultsRoute
+  MeMedicationsRoute: typeof MeMedicationsRoute
+  MePainRoute: typeof MePainRoute
+  MeRevisitsRoute: typeof MeRevisitsRoute
+  MeTemperaturesRoute: typeof MeTemperaturesRoute
+  MeTimelineRoute: typeof MeTimelineRoute
+  MeWeekRoute: typeof MeWeekRoute
   ProfilesProfileIdRoute: typeof ProfilesProfileIdRoute
   ProfilesNewRoute: typeof ProfilesNewRoute
   RegisterGoogleRoute: typeof RegisterGoogleRoute
   RemindersReminderIdRoute: typeof RemindersReminderIdRoute
   ReviewDocumentIdRoute: typeof ReviewDocumentIdRoute
   RevisitRemindersReminderIdRoute: typeof RevisitRemindersReminderIdRoute
-  SpikeBody3dRoute: typeof SpikeBody3dRoute
   AccountIndexRoute: typeof AccountIndexRoute
+  ProfilesIndexRoute: typeof ProfilesIndexRoute
   ReviewIndexRoute: typeof ReviewIndexRoute
+  MePainIssueIdRoute: typeof MePainIssueIdRoute
   MyProfilePainIssueIdRoute: typeof MyProfilePainIssueIdRoute
   ProfilesProfileIdDocumentsRoute: typeof ProfilesProfileIdDocumentsRoute
   ProfilesProfileIdGuardiansRoute: typeof ProfilesProfileIdGuardiansRoute
+  ProfilesProfileIdHealthRoute: typeof ProfilesProfileIdHealthRoute
   ProfilesProfileIdLabResultsRoute: typeof ProfilesProfileIdLabResultsRoute
   ProfilesProfileIdManualRoute: typeof ProfilesProfileIdManualRoute
   ProfilesProfileIdMedicationsRoute: typeof ProfilesProfileIdMedicationsRoute
@@ -804,6 +934,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamilyInviteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/me/health': {
+      id: '/me/health'
+      path: '/me/health'
+      fullPath: '/me/health'
+      preLoaderRoute: typeof MeHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me/lab-results': {
+      id: '/me/lab-results'
+      path: '/me/lab-results'
+      fullPath: '/me/lab-results'
+      preLoaderRoute: typeof MeLabResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me/medications': {
+      id: '/me/medications'
+      path: '/me/medications'
+      fullPath: '/me/medications'
+      preLoaderRoute: typeof MeMedicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me/pain': {
+      id: '/me/pain'
+      path: '/me/pain'
+      fullPath: '/me/pain'
+      preLoaderRoute: typeof MePainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me/revisits': {
+      id: '/me/revisits'
+      path: '/me/revisits'
+      fullPath: '/me/revisits'
+      preLoaderRoute: typeof MeRevisitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me/temperatures': {
+      id: '/me/temperatures'
+      path: '/me/temperatures'
+      fullPath: '/me/temperatures'
+      preLoaderRoute: typeof MeTemperaturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me/timeline': {
+      id: '/me/timeline'
+      path: '/me/timeline'
+      fullPath: '/me/timeline'
+      preLoaderRoute: typeof MeTimelineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me/week': {
+      id: '/me/week'
+      path: '/me/week'
+      fullPath: '/me/week'
+      preLoaderRoute: typeof MeWeekRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profiles/': {
+      id: '/profiles/'
+      path: '/profiles'
+      fullPath: '/profiles/'
+      preLoaderRoute: typeof ProfilesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profiles/$profileId': {
       id: '/profiles/$profileId'
       path: '/profiles/$profileId'
@@ -853,11 +1046,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RevisitRemindersReminderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/spike/body-3d': {
-      id: '/spike/body-3d'
-      path: '/spike/body-3d'
-      fullPath: '/spike/body-3d'
-      preLoaderRoute: typeof SpikeBody3dRouteImport
+    '/me/pain_/$issueId': {
+      id: '/me/pain_/$issueId'
+      path: '/me/pain/$issueId'
+      fullPath: '/me/pain/$issueId'
+      preLoaderRoute: typeof MePainIssueIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-profile_/pain/$issueId': {
@@ -879,6 +1072,13 @@ declare module '@tanstack/react-router' {
       path: '/profiles/$profileId/guardians'
       fullPath: '/profiles/$profileId/guardians'
       preLoaderRoute: typeof ProfilesProfileIdGuardiansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profiles/$profileId_/health': {
+      id: '/profiles/$profileId_/health'
+      path: '/profiles/$profileId/health'
+      fullPath: '/profiles/$profileId/health'
+      preLoaderRoute: typeof ProfilesProfileIdHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profiles/$profileId_/lab-results': {
@@ -991,18 +1191,28 @@ const rootRouteChildren: RootRouteChildren = {
   AccountLocalPasswordRoute: AccountLocalPasswordRoute,
   FamilyHomeRoute: FamilyHomeRoute,
   FamilyInviteRoute: FamilyInviteRoute,
+  MeHealthRoute: MeHealthRoute,
+  MeLabResultsRoute: MeLabResultsRoute,
+  MeMedicationsRoute: MeMedicationsRoute,
+  MePainRoute: MePainRoute,
+  MeRevisitsRoute: MeRevisitsRoute,
+  MeTemperaturesRoute: MeTemperaturesRoute,
+  MeTimelineRoute: MeTimelineRoute,
+  MeWeekRoute: MeWeekRoute,
   ProfilesProfileIdRoute: ProfilesProfileIdRoute,
   ProfilesNewRoute: ProfilesNewRoute,
   RegisterGoogleRoute: RegisterGoogleRoute,
   RemindersReminderIdRoute: RemindersReminderIdRoute,
   ReviewDocumentIdRoute: ReviewDocumentIdRoute,
   RevisitRemindersReminderIdRoute: RevisitRemindersReminderIdRoute,
-  SpikeBody3dRoute: SpikeBody3dRoute,
   AccountIndexRoute: AccountIndexRoute,
+  ProfilesIndexRoute: ProfilesIndexRoute,
   ReviewIndexRoute: ReviewIndexRoute,
+  MePainIssueIdRoute: MePainIssueIdRoute,
   MyProfilePainIssueIdRoute: MyProfilePainIssueIdRoute,
   ProfilesProfileIdDocumentsRoute: ProfilesProfileIdDocumentsRoute,
   ProfilesProfileIdGuardiansRoute: ProfilesProfileIdGuardiansRoute,
+  ProfilesProfileIdHealthRoute: ProfilesProfileIdHealthRoute,
   ProfilesProfileIdLabResultsRoute: ProfilesProfileIdLabResultsRoute,
   ProfilesProfileIdManualRoute: ProfilesProfileIdManualRoute,
   ProfilesProfileIdMedicationsRoute: ProfilesProfileIdMedicationsRoute,

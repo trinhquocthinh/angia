@@ -5,6 +5,7 @@ import { healthProfiles } from '@src/shared/db/schema/index.js';
 import { withFamilyScope } from '@src/shared/db/withFamilyScope.js';
 import { openProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
 import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
+import { reconcileProfileTodayReminders } from '@src/features/reminders/infrastructure/reconcileProfileTodayReminders.js';
 import type { MyConsentRepository } from '../application/ports.js';
 
 // SPEC-036: mọi truy vấn trong withFamilyScope (RLS) và lọc family_id tường minh.
@@ -47,6 +48,7 @@ export function createMyConsentRepository(
               .update(healthProfiles)
               .set({ consentStatus: 'withdrawn', consentWithdrawnAt: at, consentWithdrawnBy: accountId })
               .where(ofProfile(id));
+            await reconcileProfileTodayReminders(tx, familyId, id, masterKeys, at);
           },
         });
       }),

@@ -135,4 +135,42 @@ describe('TC-285 tab Hồ sơ & Giấy tờ khám', () => {
     expect(checked(/role="switch"/)).toHaveLength(1);
     expect(html).toContain('Tạo đợt thuốc');
   });
+
+  it('TC-285: DocumentEntryCard chỉ hiện nút Dùng lại đơn này cho đơn thuốc đã lưu khi có onReuse', () => {
+    const withReuse = list({ onReuse: () => undefined });
+    expect(withReuse.match(/Dùng lại đơn này/g)).toHaveLength(1);
+    const withoutReuse = list();
+    expect(withoutReuse).not.toContain('Dùng lại đơn này');
+  });
+
+  it('TC-283: ReusePrescriptionForm hiện sẵn ngày mai và ghi chú trung tính khi đơn kê cùng ngày hôm nay', () => {
+    const state = {
+      pending: false,
+      saved: null,
+      error: null,
+      request: null,
+      prompt: null,
+      submit: async () => true,
+      reset: () => undefined,
+    };
+    const sameDayHtml = renderToStaticMarkup(
+      <ReusePrescriptionForm
+        prescription={savedPrescription}
+        today={savedPrescription.issuedDate}
+        state={state}
+      />,
+    );
+    expect(sameDayHtml).toContain('value="2026-10-02"');
+    expect(sameDayHtml).toContain('Đơn kê hôm nay: ngày bắt đầu sớm nhất là ngày mai (sau ngày kê).');
+
+    const futureHtml = renderToStaticMarkup(
+      <ReusePrescriptionForm
+        prescription={{ ...savedPrescription, issuedDate: '2026-10-05' }}
+        today="2026-10-01"
+        state={state}
+      />,
+    );
+    expect(futureHtml).toContain('value="2026-10-06"');
+    expect(futureHtml).toContain('Ngày bắt đầu sớm nhất là sau ngày kê đơn.');
+  });
 });

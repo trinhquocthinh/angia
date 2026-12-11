@@ -8,13 +8,16 @@ import { listTimeline } from '@src/features/timeline/application/listTimeline.js
 import type { AppEnv } from '@src/shared/http/AppEnv.js';
 import { errorJson } from '@src/shared/http/errorResponse.js';
 import type { SelfProfileRepository } from '../application/ports.js';
+import { getSelfPrescription } from '../application/getSelfPrescription.js';
 import { openSelfScope } from './openSelfScope.js';
 import {
   selfLabSeriesRoute,
   selfMedicationsRoute,
+  selfPrescriptionDetailRoute,
   selfRevisitsRoute,
   selfTimelineRoute,
 } from './selfProfileRouteDefinitions.js';
+import { toSelfPrescriptionResponse } from './toSelfPrescriptionResponse.js';
 
 // Dùng lại use case của route main (đã có cổng đồng thuận) trên repository chạy trong withSelfScope.
 export function registerSelfHistoryRoutes(
@@ -28,6 +31,14 @@ export function registerSelfHistoryRoutes(
     const result = await listCurrentMedications(self.scope.medications, self.familyId, self.profileId, now);
     if (!result.ok) return c.json(...errorJson(result.code));
     return c.json(toCurrentMedicationsResponse(result.value), 200);
+  });
+  app.openapi(selfPrescriptionDetailRoute, async (c) => {
+    const self = openSelfScope(c, repository);
+    if (!self) return c.json(...errorJson('ERR_NOT_FOUND'));
+    const { prescriptionId } = c.req.valid('param');
+    const result = await getSelfPrescription(self.scope, self.familyId, self.profileId, prescriptionId);
+    if (!result.ok) return c.json(...errorJson(result.code));
+    return c.json(toSelfPrescriptionResponse(result.value), 200);
   });
   app.openapi(selfRevisitsRoute, async (c) => {
     const self = openSelfScope(c, repository);

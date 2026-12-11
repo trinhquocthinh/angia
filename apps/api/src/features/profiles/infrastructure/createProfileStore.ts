@@ -6,7 +6,13 @@ import { createProfileConsentStore } from './createProfileConsentStore.js';
 import { PURGE_PROFILE_OBJECTS_DELAY_SECONDS, PURGE_PROFILE_OBJECTS_QUEUE } from '@angia/contracts';
 import { and, asc, eq, isNull, or, sql } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
-import { accounts, dataExports, healthProfiles, removedMemberWindows } from '@src/shared/db/schema/index.js';
+import {
+  accounts,
+  dataExports,
+  healthProfiles,
+  reminderRecipients,
+  removedMemberWindows,
+} from '@src/shared/db/schema/index.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
 import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
 import { toPgBossDb } from '@src/shared/queue/toPgBossDb.js';
@@ -40,14 +46,21 @@ export function createProfileStore(
   familyId: string,
   boss: PgBoss,
   masterKeys: HealthMasterKeyRing,
+  now: () => Date = () => new Date(),
 ): ProfileStore {
   const sameAccount = (id: string) => and(eq(accounts.id, id), eq(accounts.familyId, familyId));
   const sameProfile = (id: string) => and(eq(healthProfiles.id, id), eq(healthProfiles.familyId, familyId));
   const cryptoFor = () => loadFamilyEnvelopeCrypto(tx, masterKeys, familyId);
   return {
     ...createProfileMeasurementStore(tx, familyId, cryptoFor),
-    ...createProfileConsentStore(tx, familyId, masterKeys),
-    ...createProfileGuardianStore(tx, familyId),
+    ...createProfileConsentStore(tx, familyId, masterKeys, now),
+    ...createProfileGuardianStore(tx, familyId, masterKeys, now),
+    addCreatorReminderRecipient: async (profileId, actorId) => {
+      await tx
+        .insert(reminderRecipients)
+        .values({ familyId, healthProfileId: profileId, accountId: actorId })
+        .onConflictDoNothing();
+    },
     listProfiles: () => listStoredProfiles(tx, familyId, cryptoFor),
     listLinkableAccounts: () =>
       tx

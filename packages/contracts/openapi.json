@@ -448,6 +448,58 @@
         ],
         "additionalProperties": false
       },
+      "PendingInviteRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "family",
+              "profile_link"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "PendingInviteResponse": {
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "family",
+                  "profile_link"
+                ]
+              },
+              "token": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "token"
+            ]
+          }
+        },
+        "required": [
+          "pending"
+        ]
+      },
       "GooglePendingSignupResponse": {
         "type": "object",
         "properties": {
@@ -528,6 +580,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 512
+          },
+          "profileLinkToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
           },
           "legalAcceptance": {
             "type": "object",
@@ -865,6 +922,11 @@
           },
           "invitationToken": {
             "type": "string"
+          },
+          "profileLinkToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
           },
           "registrationProof": {
             "$ref": "#/components/schemas/RegistrationProof"
@@ -2069,11 +2131,19 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "member",
+              "main"
+            ]
           }
         },
         "required": [
           "url",
-          "expiresAt"
+          "expiresAt",
+          "role"
         ]
       },
       "CreateHealthProfileRequest": {
@@ -2091,6 +2161,9 @@
           "linkedAccountId": {
             "type": "string",
             "format": "uuid"
+          },
+          "assignCreatorAsRecipient": {
+            "type": "boolean"
           },
           "consent": {
             "$ref": "#/components/schemas/ConsentConfirmation"
@@ -4405,6 +4478,25 @@
             ],
             "format": "date"
           },
+          "prescriptionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "prescriptionDiagnosis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prescriptionFacility": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "lastDoseAt": {
             "type": [
               "string",
@@ -4430,6 +4522,9 @@
           "endDate",
           "status",
           "prescriptionIssuedDate",
+          "prescriptionId",
+          "prescriptionDiagnosis",
+          "prescriptionFacility",
           "lastDoseAt",
           "interval"
         ]
@@ -6441,6 +6536,150 @@
           "confirmedAt"
         ]
       },
+      "SelfPrescriptionDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "healthProfileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issuedDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "revisitDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "facility": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "diagnosis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "manualWithoutSource": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "strength": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quantityPerDose": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "externalUse": {
+                  "type": "boolean"
+                },
+                "doseUnit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "morning",
+                      "noon",
+                      "afternoon",
+                      "evening",
+                      "as_needed"
+                    ]
+                  }
+                },
+                "durationDays": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "longTerm": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "totalQuantity": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "minIntervalText": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "strength",
+                "quantityPerDose",
+                "externalUse",
+                "doseUnit",
+                "slots",
+                "durationDays",
+                "longTerm",
+                "note",
+                "totalQuantity",
+                "minIntervalText"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "healthProfileId",
+          "issuedDate",
+          "revisitDate",
+          "facility",
+          "diagnosis",
+          "manualWithoutSource",
+          "createdAt",
+          "items"
+        ]
+      },
       "TemperatureList": {
         "type": "object",
         "properties": {
@@ -7504,7 +7743,16 @@
       },
       "ProfileLinkCreateRequest": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "member",
+              "main"
+            ],
+            "default": "member"
+          }
+        },
         "additionalProperties": false
       },
       "ProfileLinkView": {
@@ -7546,6 +7794,16 @@
             "enum": [
               "withdrawn_before"
             ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "member",
+              "main"
+            ]
+          },
+          "willJoinFamily": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -7554,7 +7812,9 @@
           "expiresAt",
           "canAccept",
           "reason",
-          "consentNote"
+          "consentNote",
+          "role",
+          "willJoinFamily"
         ]
       },
       "ProfileLinkReceipt": {
@@ -12102,6 +12362,108 @@
           },
           "503": {
             "description": "ERR_AUTH_UNAVAILABLE: kho rate limit hoặc proof chưa sẵn sàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google/pending-invite": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Lưu tạm lời mời vào cookie HttpOnly trước khi chuyển hướng sang Google OIDC (SPEC-060a)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PendingInviteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Đã lưu cookie bảo toàn lời mời"
+          },
+          "403": {
+            "description": "ERR_FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "ERR_REQUEST_TOO_LARGE: body vượt quá 1 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ERR_VALIDATION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "ERR_RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Đọc lại lời mời bảo toàn từ cookie sau khi quay về từ Google OIDC (SPEC-060a)",
+        "responses": {
+          "200": {
+            "description": "Lời mời đang bảo toàn hoặc null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingInviteResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Xóa cookie bảo toàn lời mời tường minh (SPEC-060a)",
+        "responses": {
+          "204": {
+            "description": "Đã xóa cookie bảo toàn lời mời"
+          },
+          "403": {
+            "description": "ERR_FORBIDDEN",
             "content": {
               "application/json": {
                 "schema": {
@@ -17302,6 +17664,154 @@
         }
       }
     },
+    "/api/me/profile/dose-slots": {
+      "get": {
+        "tags": [
+          "reminders"
+        ],
+        "summary": "Tài khoản liên kết đọc khung giờ nhắc của hồ sơ mình (SPEC-025, SPEC-042)",
+        "responses": {
+          "200": {
+            "description": "Khung giờ đã lưu theo thứ tự Sáng → Tối; rỗng khi chưa thiết lập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoseSlotList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ERR_UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ERR_FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ERR_NOT_FOUND: tài khoản chưa liên kết hồ sơ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ERR_CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "reminders"
+        ],
+        "summary": "Tài khoản liên kết tự chỉnh khung giờ nhắc của hồ sơ mình (SPEC-025, BR-005)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDoseSlotsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Khung giờ đã lưu theo thứ tự Sáng → Tối; rỗng khi chưa thiết lập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoseSlotList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ERR_UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ERR_FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ERR_NOT_FOUND: tài khoản chưa liên kết hồ sơ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ERR_CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "ERR_REQUEST_TOO_LARGE: body vượt quá 1 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ERR_VALIDATION: sai định dạng giờ hoặc các buổi không tăng dần Sáng < Trưa < Chiều < Tối",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health-profiles/{id}/revisits": {
       "get": {
         "tags": [
@@ -18076,6 +18586,87 @@
           },
           "409": {
             "description": "ERR_CONSENT_REQUIRED: hồ sơ chưa đồng thuận hoặc đã rút",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/profile/prescriptions/{prescriptionId}": {
+      "get": {
+        "tags": [
+          "self-profile"
+        ],
+        "summary": "Chi tiết đơn thuốc đã lưu của hồ sơ liên kết, chỉ xem không kèm ảnh gốc (SPEC-042, SPEC-045)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "prescriptionId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chi tiết đơn thuốc không lộ ảnh chứng từ gốc",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelfPrescriptionDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ERR_UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ERR_FORBIDDEN: tài khoản chưa thuộc gia đình",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ERR_NOT_FOUND: tài khoản không liên kết hồ sơ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ERR_CONSENT_REQUIRED: hồ sơ chưa đồng thuận hoặc đã rút",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ERR_VALIDATION",
             "content": {
               "application/json": {
                 "schema": {
@@ -20698,7 +21289,7 @@
             }
           },
           "409": {
-            "description": "ERR_PROFILE_ALREADY_LINKED",
+            "description": "ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING",
             "content": {
               "application/json": {
                 "schema": {
@@ -20779,7 +21370,7 @@
             }
           },
           "409": {
-            "description": "ERR_PROFILE_ALREADY_LINKED",
+            "description": "ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING",
             "content": {
               "application/json": {
                 "schema": {
@@ -20834,6 +21425,16 @@
           },
           "404": {
             "description": "ERR_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ERR_DELETION_PENDING",
             "content": {
               "application/json": {
                 "schema": {
@@ -20907,7 +21508,7 @@
             }
           },
           "409": {
-            "description": "ERR_PROFILE_ALREADY_LINKED",
+            "description": "ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING",
             "content": {
               "application/json": {
                 "schema": {

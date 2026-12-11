@@ -18,11 +18,19 @@ type Props = {
   /** Lỗi từ API (đã là thông điệp tiếng Việt). */
   serverError: string | null;
   done: boolean;
+  submitLabel?: string;
   onSubmit: (slots: DoseSlotTimes) => void;
 };
 
 // SPEC-025 (Design §5 "Khung giờ buổi"): lưới Bento 4 ô giờ Sáng/Trưa/Chiều/Tối; để trống = không nhắc buổi đó.
-export function DoseSlotSettingsForm({ saved, pending, serverError, done, onSubmit }: Props) {
+export function DoseSlotSettingsForm({
+  saved,
+  pending,
+  serverError,
+  done,
+  submitLabel = 'Lưu khung giờ',
+  onSubmit,
+}: Props) {
   const idPrefix = useId();
   const [form, setForm] = useState(() => toDoseSlotForm(saved));
   const [invalid, setInvalid] = useState<{ slot: DailySlot; message: string } | null>(null);
@@ -69,7 +77,7 @@ export function DoseSlotSettingsForm({ saved, pending, serverError, done, onSubm
         className="w-full rounded-2xl shadow-stitch-sm sm:w-auto sm:self-end sm:px-6"
       >
         <AdminIcon name="save" size={18} />
-        {pending ? 'Đang lưu…' : 'Lưu khung giờ'}
+        {pending ? 'Đang lưu…' : submitLabel}
       </Button>
     </form>
   );

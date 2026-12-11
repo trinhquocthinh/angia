@@ -30,11 +30,11 @@ export function createProfilesRepository(client = apiClient): ProfilesRepository
           headers: { 'X-CSRF-Token': csrfToken },
         }),
       ),
-    createInvitation: async (id, csrfToken) =>
+    createInvitation: async (id, csrfToken, role = 'member') =>
       readProfileResponse(
         await client.POST('/api/health-profiles/{id}/link-invitations', {
           params: { path: { id } },
-          body: {},
+          body: { role },
           headers: { 'X-CSRF-Token': csrfToken },
         }),
       ),

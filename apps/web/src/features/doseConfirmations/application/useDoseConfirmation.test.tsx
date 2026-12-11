@@ -1,12 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MedicationRequestError } from '@src/features/medications/application/MedicationRequestError';
 import type { ProfileSession } from '@src/features/profiles/application/ports';
 import { selfProfileKey } from '@src/features/selfProfile/application/selfProfileKey';
 import { profileDayRemindersKey } from './profileDayRemindersKey';
 import type { DoseConfirmationRepository } from './ports';
 import { useDoseConfirmation } from './useDoseConfirmation';
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const session: ProfileSession = {
   account: { id: 'a', displayName: 'An', isSystemAdmin: false, healthProfileId: 'p' },
@@ -99,5 +103,19 @@ describe('Xác nhận và hủy "Đã dùng" (SPEC-046)', () => {
     await state.confirm();
     expect(invalidated(detailKey)).toBe(false);
     expect(invalidated(sessionKey)).toBe(false);
+  });
+  it('TC-486: sau khi xác nhận thành công khóa hủy trong 1,2 giây để tránh chạm đúp; hết 1,2 giây mới cho hủy', async () => {
+    vi.useFakeTimers();
+    const confirm = vi.fn(async () => undefined);
+    const undo = vi.fn(async () => undefined);
+    const { state } = setup({ confirm, undo });
+    expect(state.undoCooldown).toBe(false);
+    await state.confirm();
+    vi.advanceTimersByTime(1199);
+    await state.undo();
+    expect(undo).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    await state.undo();
+    expect(undo).toHaveBeenCalledTimes(1);
   });
 });

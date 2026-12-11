@@ -51,6 +51,7 @@ export function createSelfReportedCourse(
     await store.replaceMedicationCourses(request.profileId, plan.replaceCourseIds, plan.replacementEndDate);
     const [course] = await store.insertMedicationCourses([input]);
     if (!course) throw new Error('Không tạo được đợt thuốc bổ');
+    await store.reconcileTodayReminders?.(request.profileId);
     return { ok: true, value: course };
   });
 }

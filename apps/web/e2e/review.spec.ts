@@ -114,3 +114,30 @@ test('SPEC-010 — lưu đơn vẫn giữ dữ liệu, CSRF và về hàng chờ
     },
   });
 });
+
+test('TC-435 — AI đọc xong đổi trạng thái không remount khung ảnh, giữ góc xoay và vị trí cuộn', async ({
+  page,
+}) => {
+  const state = await reviewFixture(page);
+  state.document.status = 'extracting';
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await page.goto(`/review/${REVIEW_ID}`);
+  const img = page.getByRole('img', { name: 'Hình chụp giấy tờ đang kiểm tra' });
+  await expect(img).toBeVisible();
+  const rotateButton = page.getByRole('button', { name: 'Xoay ảnh', exact: true });
+  await expect(rotateButton).toBeEnabled();
+  await rotateButton.click();
+  await expect(img).toHaveAttribute('style', /rotate\(90deg\)/);
+  const beforeScrollY = await page.evaluate(() => {
+    window.scrollTo(0, 260);
+    return window.scrollY;
+  });
+  expect(beforeScrollY).toBeGreaterThan(0);
+  state.document.status = 'pending_review';
+  await expect(page.getByLabel('Nơi khám', { exact: true })).toHaveValue('Cơ sở khám mẫu', {
+    timeout: 10_000,
+  });
+  await expect(img).toHaveAttribute('style', /rotate\(90deg\)/);
+  const afterScrollY = await page.evaluate(() => window.scrollY);
+  expect(Math.abs(afterScrollY - beforeScrollY)).toBeLessThanOrEqual(4);
+});

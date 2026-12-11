@@ -10,9 +10,9 @@ import { WeeklyDosesContent } from './WeeklyDosesContent';
 
 const repository = createTodayRepository();
 
-type Props = { session: ProfileSession; singleProfileId: string | null };
+type Props = { session: ProfileSession };
 
-export function WeeklyDosesBoard({ session, singleProfileId }: Props) {
+export function WeeklyDosesBoard({ session }: Props) {
   const [weekFrom, setWeekFrom] = useState<string | undefined>(undefined);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const query = useDoseWeek(repository, session, weekFrom);
@@ -58,7 +58,6 @@ export function WeeklyDosesBoard({ session, singleProfileId }: Props) {
       week={week}
       session={session}
       selectedDate={selectedDate}
-      singleProfileId={singleProfileId}
       onSelectDate={setSelectedDate}
       onPrevWeek={() => stepWeek(-7)}
       onNextWeek={() => stepWeek(7)}

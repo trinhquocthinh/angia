@@ -3180,6 +3180,127 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/auth/google/pending-invite': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Đọc lại lời mời bảo toàn từ cookie sau khi quay về từ Google OIDC (SPEC-060a) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Lời mời đang bảo toàn hoặc null */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['PendingInviteResponse'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Lưu tạm lời mời vào cookie HttpOnly trước khi chuyển hướng sang Google OIDC (SPEC-060a) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['PendingInviteRequest'];
+        };
+      };
+      responses: {
+        /** @description Đã lưu cookie bảo toàn lời mời */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description ERR_FORBIDDEN */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_REQUEST_TOO_LARGE: body vượt quá 1 MiB */
+        413: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_VALIDATION */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_RATE_LIMITED */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    /** Xóa cookie bảo toàn lời mời tường minh (SPEC-060a) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Đã xóa cookie bảo toàn lời mời */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description ERR_FORBIDDEN */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/auth/google/login': {
     parameters: {
       query?: never;
@@ -8297,6 +8418,156 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/me/profile/dose-slots': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Tài khoản liên kết đọc khung giờ nhắc của hồ sơ mình (SPEC-025, SPEC-042) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Khung giờ đã lưu theo thứ tự Sáng → Tối; rỗng khi chưa thiết lập */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['DoseSlotList'];
+          };
+        };
+        /** @description ERR_UNAUTHENTICATED */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_FORBIDDEN */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_NOT_FOUND: tài khoản chưa liên kết hồ sơ */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_CONSENT_REQUIRED */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    /** Tài khoản liên kết tự chỉnh khung giờ nhắc của hồ sơ mình (SPEC-025, BR-005) */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['SetDoseSlotsRequest'];
+        };
+      };
+      responses: {
+        /** @description Khung giờ đã lưu theo thứ tự Sáng → Tối; rỗng khi chưa thiết lập */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['DoseSlotList'];
+          };
+        };
+        /** @description ERR_UNAUTHENTICATED */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_FORBIDDEN */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_NOT_FOUND: tài khoản chưa liên kết hồ sơ */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_CONSENT_REQUIRED */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_REQUEST_TOO_LARGE: body vượt quá 1 MiB */
+        413: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_VALIDATION: sai định dạng giờ hoặc các buổi không tăng dần Sáng < Trưa < Chiều < Tối */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/health-profiles/{id}/revisits': {
     parameters: {
       query?: never;
@@ -9019,6 +9290,89 @@ export interface paths {
         };
         /** @description ERR_CONSENT_REQUIRED: hồ sơ chưa đồng thuận hoặc đã rút */
         409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/me/profile/prescriptions/{prescriptionId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Chi tiết đơn thuốc đã lưu của hồ sơ liên kết, chỉ xem không kèm ảnh gốc (SPEC-042, SPEC-045) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          prescriptionId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Chi tiết đơn thuốc không lộ ảnh chứng từ gốc */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['SelfPrescriptionDetail'];
+          };
+        };
+        /** @description ERR_UNAUTHENTICATED */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_FORBIDDEN: tài khoản chưa thuộc gia đình */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_NOT_FOUND: tài khoản không liên kết hồ sơ */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_CONSENT_REQUIRED: hồ sơ chưa đồng thuận hoặc đã rút */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_VALIDATION */
+        422: {
           headers: {
             [name: string]: unknown;
           };
@@ -11512,7 +11866,7 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse'];
           };
         };
-        /** @description ERR_PROFILE_ALREADY_LINKED */
+        /** @description ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING */
         409: {
           headers: {
             [name: string]: unknown;
@@ -11586,7 +11940,7 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse'];
           };
         };
-        /** @description ERR_PROFILE_ALREADY_LINKED */
+        /** @description ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING */
         409: {
           headers: {
             [name: string]: unknown;
@@ -11647,6 +12001,15 @@ export interface paths {
         };
         /** @description ERR_NOT_FOUND */
         404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_DELETION_PENDING */
+        409: {
           headers: {
             [name: string]: unknown;
           };
@@ -11722,7 +12085,7 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse'];
           };
         };
-        /** @description ERR_PROFILE_ALREADY_LINKED */
+        /** @description ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING */
         409: {
           headers: {
             [name: string]: unknown;
@@ -14471,6 +14834,18 @@ export interface components {
       };
       signature: string;
     };
+    PendingInviteRequest: {
+      /** @enum {string} */
+      kind: 'family' | 'profile_link';
+      token: string;
+    };
+    PendingInviteResponse: {
+      pending: {
+        /** @enum {string} */
+        kind: 'family' | 'profile_link';
+        token: string;
+      } | null;
+    };
     GooglePendingSignupResponse: {
       /** Format: email */
       email: string;
@@ -14494,6 +14869,7 @@ export interface components {
       displayName: string;
       ageConfirmed: boolean;
       invitationToken?: string;
+      profileLinkToken?: string;
       legalAcceptance: {
         /** Format: uuid */
         termsVersionId: string;
@@ -14581,6 +14957,7 @@ export interface components {
         privacyVersionId: string;
       };
       invitationToken?: string;
+      profileLinkToken?: string;
       registrationProof?: components['schemas']['RegistrationProof'];
     };
     RegistrationProof: {
@@ -14856,12 +15233,15 @@ export interface components {
       url: string;
       /** Format: date-time */
       expiresAt: string;
+      /** @enum {string} */
+      role: 'member' | 'main';
     };
     CreateHealthProfileRequest: {
       displayName: string;
       birthYear: number;
       /** Format: uuid */
       linkedAccountId?: string;
+      assignCreatorAsRecipient?: boolean;
       consent?: components['schemas']['ConsentConfirmation'];
       heightCm?: number | null;
       weightKg?: number | null;
@@ -15376,6 +15756,10 @@ export interface components {
       status: 'active' | 'ended' | 'stopped' | 'replaced';
       /** Format: date */
       prescriptionIssuedDate: string | null;
+      /** Format: uuid */
+      prescriptionId: string | null;
+      prescriptionDiagnosis: string | null;
+      prescriptionFacility: string | null;
       /** Format: date-time */
       lastDoseAt: string | null;
       interval: components['schemas']['DoseInterval'];
@@ -15877,6 +16261,36 @@ export interface components {
       /** Format: date-time */
       confirmedAt: string;
     } | null;
+    SelfPrescriptionDetail: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      healthProfileId: string;
+      /** Format: date */
+      issuedDate: string;
+      /** Format: date */
+      revisitDate: string | null;
+      facility: string | null;
+      diagnosis: string | null;
+      manualWithoutSource: boolean;
+      /** Format: date-time */
+      createdAt: string;
+      items: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+        strength: string | null;
+        quantityPerDose: number | null;
+        externalUse: boolean;
+        doseUnit: string | null;
+        slots: ('morning' | 'noon' | 'afternoon' | 'evening' | 'as_needed')[];
+        durationDays: number | null;
+        longTerm: boolean;
+        note: string | null;
+        totalQuantity: number | null;
+        minIntervalText: string | null;
+      }[];
+    };
     TemperatureList: {
       readings: components['schemas']['TemperatureReading'][];
     };
@@ -16167,7 +16581,13 @@ export interface components {
       /** Format: uuid */
       accountId: string | null;
     };
-    ProfileLinkCreateRequest: Record<string, never>;
+    ProfileLinkCreateRequest: {
+      /**
+       * @default member
+       * @enum {string}
+       */
+      role: 'member' | 'main';
+    };
     ProfileLinkView: {
       profileName: string;
       inviterName: string | null;
@@ -16178,6 +16598,9 @@ export interface components {
       reason: 'account_already_linked' | 'profile_already_linked' | 'other_family' | null;
       /** @enum {string|null} */
       consentNote: 'withdrawn_before' | null;
+      /** @enum {string} */
+      role: 'member' | 'main';
+      willJoinFamily: boolean;
     };
     ProfileLinkReceipt: {
       /** @enum {string} */

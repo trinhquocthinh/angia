@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { MedicationCourse } from '@angia/contracts';
 import type { ProfileSession } from '@src/features/profiles/application/ports';
+import { invalidateTodayDoses } from '@src/features/today/application/invalidateTodayDoses';
 import type { MedicationStoppingRepository } from './stoppingPorts';
 import { MedicationRequestError } from './MedicationRequestError';
 export function useStopCourse(
@@ -15,9 +16,12 @@ export function useStopCourse(
   const [saved, setSaved] = useState<MedicationCourse | null>(null);
   const [error, setError] = useState<MedicationRequestError | null>(null);
   const refresh = () =>
-    client.invalidateQueries({
-      queryKey: ['medications', session.account.id, session.family?.id, profileId],
-    });
+    Promise.all([
+      client.invalidateQueries({
+        queryKey: ['medications', session.account.id, session.family?.id, profileId],
+      }),
+      invalidateTodayDoses(client, session),
+    ]);
   const submit = async (courseId: string, stopDate: string) => {
     if (busy.current || session.role !== 'main' || !session.family) return;
     busy.current = true;

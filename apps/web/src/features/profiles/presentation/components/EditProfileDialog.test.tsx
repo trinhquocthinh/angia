@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { EditProfileDangerZone } from './EditProfileDangerZone';
 import { EditProfileForm } from './EditProfileForm';
 import { BirthYearReminder } from './BirthYearReminder';
 
@@ -74,5 +75,12 @@ describe('TC-449 & BR-090 — form sửa hồ sơ và dải nhắc', () => {
     expect(html).toContain('Bổ sung năm sinh để AN GEN hiển thị đúng mục theo độ tuổi.');
     expect(html).toContain('type="button"');
     expect(html).toContain('Bổ sung</button>');
+  });
+
+  it('vùng quản lý hồ sơ ở đáy Sửa hồ sơ có nút Xóa hồ sơ…', () => {
+    const html = renderToStaticMarkup(<EditProfileDangerZone busy={false} onDelete={() => undefined} />);
+    expect(html).toContain('Quản lý hồ sơ');
+    expect(html).toContain('Xóa vĩnh viễn hồ sơ và toàn bộ giấy tờ liên quan');
+    expect(html).toContain('Xóa hồ sơ…</button>');
   });
 });

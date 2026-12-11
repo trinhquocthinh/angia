@@ -19,6 +19,29 @@ export function parseSelfSection(value: unknown): SelfSectionKey | undefined {
   return SECTIONS.find((item) => item.key === value)?.key;
 }
 
+export type SelfSectionPath =
+  | '/me/medications'
+  | '/me/revisits'
+  | '/me/timeline'
+  | '/me/health'
+  | '/me/lab-results'
+  | '/me/temperatures'
+  | '/me/pain';
+
+const SECTION_PATHS: Record<SelfSectionKey, SelfSectionPath> = {
+  today: '/me/medications',
+  revisits: '/me/revisits',
+  timeline: '/me/timeline',
+  health: '/me/health',
+  'lab-results': '/me/lab-results',
+  temperatures: '/me/temperatures',
+  pain: '/me/pain',
+};
+
+export function selfSectionPath(section: SelfSectionKey | undefined): SelfSectionPath {
+  return SECTION_PATHS[section ?? 'today'];
+}
+
 export function resolveSelfSection(
   section: SelfSectionKey | undefined,
   showsVitals: boolean,

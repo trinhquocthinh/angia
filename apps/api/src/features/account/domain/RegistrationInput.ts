@@ -11,6 +11,7 @@ export interface RegistrationInput {
   ageConfirmed: boolean;
   legalAcceptance: RegistrationLegalAcceptance;
   invitationToken?: string | undefined;
+  profileLinkToken?: string | undefined;
 }
 
 interface ValidatedRegistrationInput {
@@ -21,6 +22,7 @@ interface ValidatedRegistrationInput {
   ageConfirmed: true;
   legalAcceptance: RegistrationLegalAcceptance;
   invitationToken?: string | undefined;
+  profileLinkToken?: string | undefined;
 }
 
 export type RegistrationValidationOutcome =

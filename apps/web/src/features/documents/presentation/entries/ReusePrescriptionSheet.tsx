@@ -42,7 +42,12 @@ export function ReusePrescriptionSheet({ prescription, session, repository, onCl
           </Link>
         </div>
       ) : (
-        <ReusePrescriptionForm prescription={prescription} today={vietnamToday(new Date())} state={state} />
+        <ReusePrescriptionForm
+          key={prescription.id}
+          prescription={prescription}
+          today={vietnamToday(new Date())}
+          state={state}
+        />
       )}
     </SidePanel>
   );

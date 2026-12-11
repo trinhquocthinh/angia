@@ -10,12 +10,13 @@ export function createProfileRepository(
   db: Database,
   boss: PgBoss,
   masterKeys: HealthMasterKeyRing,
+  now: () => Date = () => new Date(),
 ): ProfileRepository {
   return {
     withFamily: (familyId, work) =>
       withFamilyScope(db, familyId, async (tx) => {
         await lockGuardianAccounts(tx, familyId);
-        return work(createProfileStore(tx, familyId, boss, masterKeys));
+        return work(createProfileStore(tx, familyId, boss, masterKeys, now));
       }),
   };
 }

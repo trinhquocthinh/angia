@@ -23,6 +23,9 @@ const course = (id: string, startDate: string, endDate: string | null): CurrentM
   endDate,
   status: 'active',
   prescriptionIssuedDate: null,
+  prescriptionId: null,
+  prescriptionDiagnosis: null,
+  prescriptionFacility: null,
   lastDoseAt: null,
   interval: null,
 });

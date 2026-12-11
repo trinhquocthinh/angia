@@ -410,6 +410,7 @@
 /* Mũi tên nhỏ báo hiệu đây là menu, xoay khi mở. */
 .profile-tabs-more > summary::after {
   content: '';
+  flex-shrink: 0;
   width: 7px;
   height: 7px;
   margin-left: 8px;
@@ -474,14 +475,13 @@
   .profile-tab-pill {
     padding: 10px 2px;
     font-size: 14px;
-    white-space: nowrap;
-  }
-
-  /* Chữ lớn: tối thiểu 16px; 5 tab không vừa một dòng ở 360px nên cho phép xuống dòng. */
-  :root[data-text-size='large'] .profile-tab-pill {
-    font-size: 16px;
     line-height: 1.2;
     white-space: normal;
+  }
+
+  /* Chữ lớn: tối thiểu 16px; 5 tab xuống dòng gọn ở 360px. */
+  :root[data-text-size='large'] .profile-tab-pill {
+    font-size: 16px;
   }
 
   .profile-tabs-more > summary::after {

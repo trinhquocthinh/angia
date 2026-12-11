@@ -29,7 +29,7 @@ export function useOnboardingTour({
 } {
   const client = useQueryClient();
   const role = resolveTourRole(session);
-  const onTodayHome = pathname === '/' && search?.view !== 'profiles';
+  const onTodayHome = (pathname === '/' && search?.view !== 'profiles') || pathname === '/me/week';
   const isReplay = search?.tour === '1' || search?.tour === 1;
   const mode: TourMode =
     !role || !onTodayHome

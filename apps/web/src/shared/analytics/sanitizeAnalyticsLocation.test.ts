@@ -40,4 +40,20 @@ describe('Làm sạch URL trước khi gửi Google Analytics', () => {
       pageLocation: 'https://angen.famizi.vn/invite',
     });
   });
+
+  it('giữ tách biệt các đường dẫn chuẩn GA4 /me/*, /profiles và ẩn UUID trên /profiles/:id/health', () => {
+    const cases = [
+      ['/me/week', '/me/week'],
+      ['/me/medications', '/me/medications'],
+      ['/me/health', '/me/health'],
+      ['/profiles', '/profiles'],
+      ['/profiles/550e8400-e29b-41d4-a716-446655440000/health', '/profiles/:id/health'],
+    ] as const;
+    for (const [pathname, expected] of cases) {
+      expect(sanitizeAnalyticsLocation({ origin: 'https://angen.famizi.vn', pathname, search: '' })).toEqual({
+        pagePath: expected,
+        pageLocation: `https://angen.famizi.vn${expected}`,
+      });
+    }
+  });
 });

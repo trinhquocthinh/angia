@@ -28,6 +28,7 @@ for (const theme of ['light', 'dark']) {
     await expect(buttons).toHaveCount(1);
     expect(state.writes).toEqual([{ method: 'POST', csrf: 'csrf' }]);
     const undo = page.getByRole('button', { name: 'Hủy xác nhận' });
+    await expect(undo).toBeDisabled();
     const undoSize = await undo.evaluate((element) => ({
       width: element.getBoundingClientRect().width,
       height: element.getBoundingClientRect().height,
@@ -36,6 +37,7 @@ for (const theme of ['light', 'dark']) {
     expect(undoSize.width).toBeGreaterThanOrEqual(46);
     expect(undoSize.height).toBeGreaterThanOrEqual(46);
     expect(undoSize.font).toBeGreaterThanOrEqual(14);
+    await expect(undo).toBeEnabled();
     await undo.click();
     await expect(buttons).toHaveCount(2);
     await expect(page.getByText(takenLabel, { exact: true })).toHaveCount(0);
@@ -55,7 +57,7 @@ test('TC-855: thành viên rút đồng thuận thấy lối quản lý liên k�
   await expect(notice.getByRole('heading', { name: 'Hồ sơ chưa được đồng ý lưu dữ liệu' })).toBeVisible();
   await expect(notice.getByRole('link', { name: 'Quản lý liên kết hồ sơ' })).toHaveAttribute(
     'href',
-    '/?view=profiles',
+    '/profiles',
   );
   await expect(page.getByRole('button', { name: 'Đã dùng', exact: true })).toHaveCount(0);
   expect(state.reads).toEqual(['/api/me/profile/dose-week']);
@@ -185,10 +187,8 @@ for (const role of ['main', 'member'] as const) {
     await expect(empty.getByRole('heading')).toHaveText(
       role === 'main' ? 'Tuần này cả nhà không có liều thuốc nào' : 'Tuần này bạn không có liều thuốc nào',
     );
-    await expect(empty.getByRole('link', { name: 'Cài đặt nhắc thuốc' })).toHaveAttribute(
-      'href',
-      role === 'main' ? '/?view=profiles' : '/my-profile',
-    );
+    await expect(empty.getByRole('button', { name: 'Cài đặt nhắc thuốc' })).toHaveCount(0);
+    await expect(empty.getByRole('link', { name: 'Cài đặt nhắc thuốc' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Đã dùng', exact: true })).toHaveCount(0);
   });
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { vietnamNowInput } from '@src/shared/utils/date/vietnamNow';
 import type { ApproveDocumentRequest, DeviceReadingPayload } from './reviewPorts';
 
 // Giá trị ô nhập luôn là chuỗi; kiểm tra phía client chỉ để báo sớm cạnh trường, API vẫn quyết định (SPEC-019).
@@ -46,16 +47,26 @@ export type ReadingFormValues = z.infer<typeof readingFormSchema>;
 
 const text = (value: number | string | null) => (value === null ? '' : String(value));
 
-export function toReadingFormValues(payload: DeviceReadingPayload | null): ReadingFormValues {
+export interface ReadingFormOptions {
+  prefillNow?: boolean;
+  defaultGlucoseUnit?: 'mmol/L' | 'mg/dL' | '';
+  now?: Date;
+}
+
+export function toReadingFormValues(
+  payload: DeviceReadingPayload | null,
+  options: ReadingFormOptions = {},
+): ReadingFormValues {
+  const nowInput = options.prefillNow && !payload?.measuredAt ? vietnamNowInput(options.now) : null;
   return {
-    measuredAt: text(payload?.measuredAt ?? null),
-    measuredTime: text(payload?.measuredTime ?? null),
+    measuredAt: nowInput ? nowInput.date : text(payload?.measuredAt ?? null),
+    measuredTime: nowInput ? nowInput.time : text(payload?.measuredTime ?? null),
     kind: payload?.kind ?? 'blood_pressure',
     systolic: text(payload?.systolic ?? null),
     diastolic: text(payload?.diastolic ?? null),
     pulse: text(payload?.pulse ?? null),
     glucoseValue: text(payload?.glucoseValue ?? null),
-    glucoseUnit: payload?.glucoseUnit ?? '',
+    glucoseUnit: payload?.glucoseUnit ?? options.defaultGlucoseUnit ?? '',
   };
 }
 

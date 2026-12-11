@@ -1,4 +1,5 @@
 import type { components } from '@src/shared/api/schema.gen';
+export type InvitationRole = components['schemas']['ProfileLinkCreated']['role'];
 export type InvitationCreated = components['schemas']['ProfileLinkCreated'];
 export type InvitationView = components['schemas']['ProfileLinkView'];
 export type InvitationDecision = components['schemas']['ProfileLinkAcceptRequest']['decision'];

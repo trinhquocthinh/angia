@@ -8,6 +8,7 @@ export interface MedicationStore {
   findMedicationCourses(profileId: string): Promise<ConflictCourse[]>;
   replaceMedicationCourses(profileId: string, ids: readonly string[], endDate: string): Promise<void>;
   insertMedicationCourses(inputs: readonly NewMedicationCourse[]): Promise<MedicationCourse[]>;
+  reconcileTodayReminders?(profileId: string, at?: Date): Promise<void>;
 }
 export interface MedicationRepository {
   withFamily<T>(familyId: string, work: (store: MedicationStore) => Promise<T>): Promise<T>;

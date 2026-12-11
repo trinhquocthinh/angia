@@ -1,4 +1,5 @@
 import type { LegalRepository } from '@src/features/legal/application/ports.js';
+import { clearPendingInviteCookie } from '@src/features/account/presentation/pendingInviteCookies.js';
 import { readPushDevice, clearPushDevice } from './pushDeviceCookie.js';
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 import { errorResponseSchema } from '@angia/contracts';
@@ -102,6 +103,7 @@ export function registerAuthRoutes(
   app.openapi(logoutRoute, async (c) => {
     await deps.login.sessions.delete(currentSession(c).sessionId, await readPushDevice(c, cookies));
     clearPushDevice(c, cookies);
+    clearPendingInviteCookie(c, cookies);
     clearSessionCookie(c, cookies);
     c.header('Cache-Control', 'no-store');
     // Không dùng "cache": Chrome giữ response tới khi xoá xong HTTP cache (có khi vài phút); /api/* đã no-store.

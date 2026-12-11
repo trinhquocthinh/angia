@@ -2,6 +2,7 @@ import {
   clearPendingInvitation,
   readPendingInvitation,
 } from '@src/features/household/application/pendingHouseholdInvitation';
+import { readPendingProfileLinkToken } from '@src/features/profiles/application/pendingProfileLinkToken';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { handleRegistrationFailure } from './handleRegistrationFailure';
@@ -10,22 +11,22 @@ import { useLegalDocuments } from './useLegalDocuments';
 import type { FetchCurrentLegal, RegistrationValues, SubmitRegistration } from './ports';
 
 const LOCAL_FIELDS = ['username', 'password', 'displayName', 'email', 'ageConfirmed', 'legalAgreed'] as const;
+const DEFAULT_VALUES: RegistrationValues = {
+  username: '',
+  password: '',
+  displayName: '',
+  email: '',
+  ageConfirmed: false,
+  legalAgreed: false,
+};
 
 export function useRegistrationForm(
   submitRegistration: SubmitRegistration,
   fetchLegal: FetchCurrentLegal,
   onSuccess: () => Promise<unknown>,
+  onClearInviteCookie?: () => Promise<unknown>,
 ) {
-  const form = useForm<RegistrationValues>({
-    defaultValues: {
-      username: '',
-      password: '',
-      displayName: '',
-      email: '',
-      ageConfirmed: false,
-      legalAgreed: false,
-    },
-  });
+  const form = useForm<RegistrationValues>({ defaultValues: DEFAULT_VALUES });
   const documents = useLegalDocuments(fetchLegal);
   const [error, setError] = useState<string | null>(null);
   const [closed, setClosed] = useState(false);
@@ -35,7 +36,10 @@ export function useRegistrationForm(
     setClosed(false);
     form.clearErrors();
     const invitationToken = readPendingInvitation() ?? undefined;
-    const result = await submitRegistration(prepareRegistration(values, documents.legal, invitationToken));
+    const profileLinkToken = readPendingProfileLinkToken() ?? undefined;
+    const result = await submitRegistration(
+      prepareRegistration(values, documents.legal, invitationToken, profileLinkToken),
+    );
     if (result.ok) {
       if (result.data.account.familyId !== null) clearPendingInvitation();
       await onSuccess();
@@ -44,6 +48,8 @@ export function useRegistrationForm(
     await handleRegistrationFailure({
       result,
       invitationToken,
+      profileLinkToken,
+      onClearInviteCookie,
       allowedFields: LOCAL_FIELDS,
       onFieldError: (field, message) => {
         form.setError(field, { type: 'server', message });

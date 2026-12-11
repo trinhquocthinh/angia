@@ -11,7 +11,9 @@ import { createLocalCredentialLookup } from '@src/features/account/infrastructur
 import { createLocalLoginSessions } from '@src/features/account/infrastructure/createLocalLoginSessions.js';
 import { createLocalPasswordChanges } from '@src/features/account/infrastructure/createLocalPasswordChanges.js';
 import { createPasswordResetDependencies } from '@src/features/account/infrastructure/createPasswordResetDependencies.js';
+import { createProfileLinkVerifier } from '@src/features/account/infrastructure/createProfileLinkVerifier.js';
 import { createRegistrationGate } from '@src/features/account/infrastructure/createRegistrationGate.js';
+import { createProfileLinkTokenCodec } from '@src/features/profileLinks/infrastructure/createProfileLinkTokenCodec.js';
 import type { SessionRepository } from '@src/shared/auth/application/ports.js';
 import { createOpenIdClient } from '@src/shared/auth/infrastructure/createOpenIdClient.js';
 import type { ApiConfig } from '@src/shared/config/loadApiConfig.js';
@@ -21,6 +23,16 @@ import type { RateLimitDependencies } from '@src/shared/rateLimit/application/po
 import { createTrustedProxyClientIp } from '@src/shared/rateLimit/infrastructure/createTrustedProxyClientIp.js';
 import { createRegistrationSecurity } from '@src/shared/registration/infrastructure/createRegistrationSecurity.js';
 import { assertRegistrationQuota } from '@src/shared/registration/infrastructure/assertRegistrationQuota.js';
+
+function buildGoogleOidc(config: ApiConfig) {
+  if (!config.GOOGLE_CLIENT_ID || !config.GOOGLE_CLIENT_SECRET || !config.GOOGLE_REDIRECT_URI) return null;
+  return createOpenIdClient({
+    issuerUrl: config.GOOGLE_ISSUER_URL,
+    clientId: config.GOOGLE_CLIENT_ID,
+    clientSecret: config.GOOGLE_CLIENT_SECRET,
+    redirectUri: config.GOOGLE_REDIRECT_URI,
+  });
+}
 
 // Tách lắp ráp account (bao gồm Google OIDC) để composition root server.ts giữ giới hạn dòng.
 export function createAccountServerDependencies(input: {
@@ -34,15 +46,10 @@ export function createAccountServerDependencies(input: {
   hashUsername: (usernameNormalized: string) => string;
 }) {
   const { db, boss, config, hasher, identity, sessions, rateLimit, hashUsername } = input;
-  const googleOidc =
-    config.GOOGLE_CLIENT_ID && config.GOOGLE_CLIENT_SECRET && config.GOOGLE_REDIRECT_URI
-      ? createOpenIdClient({
-          issuerUrl: config.GOOGLE_ISSUER_URL,
-          clientId: config.GOOGLE_CLIENT_ID,
-          clientSecret: config.GOOGLE_CLIENT_SECRET,
-          redirectUri: config.GOOGLE_REDIRECT_URI,
-        })
-      : null;
+  const profileLinkVerifier = createProfileLinkVerifier(
+    db,
+    createProfileLinkTokenCodec(config.SESSION_COOKIE_SECRET),
+  );
 
   return {
     registrationSecurity: createRegistrationSecurity(
@@ -53,10 +60,11 @@ export function createAccountServerDependencies(input: {
     registrationCheck: (ipHash: string) => assertRegistrationQuota(db, ipHash),
     clientIp: createTrustedProxyClientIp(config.TRUSTED_PROXY_CIDRS),
     rateLimit,
-    accounts: createAccountRegistrationUnitOfWork(db, hashUsername),
+    accounts: createAccountRegistrationUnitOfWork(db, hashUsername, profileLinkVerifier),
     gate: createRegistrationGate(db),
     legalVersions: createLegalVersions(db, () => new Date()),
     invitationVerifier: createInvitationVerifier(db),
+    profileLinkVerifier,
     hasher,
     identity,
     localLoginSessions: createLocalLoginSessions(db),
@@ -69,8 +77,8 @@ export function createAccountServerDependencies(input: {
     ),
     emails: createAccountEmails(db, boss, config.APP_BASE_URL, config.healthDataMasterKeys),
     ...createPasswordResetDependencies(db),
-    googleOidc,
-    googleAccounts: createGoogleIdentityStore(db),
+    googleOidc: buildGoogleOidc(config),
+    googleAccounts: createGoogleIdentityStore(db, profileLinkVerifier),
     lookupLocalCredential: createLocalCredentialLookup(db),
     enrollments: createLocalCredentialEnrollments(db),
     enrollmentEnabled: config.LOCAL_ENROLLMENT_ENABLED,

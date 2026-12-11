@@ -21,10 +21,11 @@ function addDays(date: string, days: number): string {
 }
 const validDuration = (value: string) => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 3650;
 
-// SPEC-029: mặc định hôm nay, chọn mọi dòng, số ngày/Dài hạn như đơn gốc (owner chốt 2026-10-13).
+// SPEC-029: mặc định hôm nay (hoặc ngày mai nếu đơn kê hôm nay), chọn mọi dòng, số ngày/Dài hạn như đơn gốc.
 export function initialReuseForm(prescription: Prescription, today: string): ReuseForm {
+  const { min } = reuseDateBounds(prescription.issuedDate, today);
   return {
-    startDate: today,
+    startDate: today < min ? min : today,
     items: prescription.items.map((item) => ({
       prescriptionItemId: item.id,
       selected: true,

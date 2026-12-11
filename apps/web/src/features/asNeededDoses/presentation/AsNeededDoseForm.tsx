@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form';
 import type { CurrentMedicationCourse, RecordAsNeededDoseRequest } from '@angia/contracts';
 import { SidePanelFooter } from '@src/shared/ui/SidePanelFooter';
+import { vietnamNowInput } from '@src/shared/utils/date/vietnamNow';
 import { asNeededDoseFormSchema } from '../application/asNeededDoseForm';
 import { AsNeededDoseFields } from './AsNeededDoseFields';
 
@@ -13,7 +14,9 @@ type Props = {
   onCancel: () => void;
 };
 export function AsNeededDoseForm({ course, pending, error, onSubmit, onCancel }: Props) {
-  const form = useForm<DoseFormValues>({ defaultValues: { givenAt: '', quantity: '', unit: '' } });
+  const form = useForm<DoseFormValues>({
+    defaultValues: { givenAt: vietnamNowInput().dateTime, quantity: '', unit: '' },
+  });
   const submit = form.handleSubmit((values) => {
     if (pending) return;
     const parsed = asNeededDoseFormSchema(course).safeParse(values);

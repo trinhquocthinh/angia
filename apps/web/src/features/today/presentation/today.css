@@ -85,8 +85,8 @@
 }
 
 .week-range-title {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--font-body);
+  line-height: var(--line-body);
   font-weight: 600;
   color: var(--color-text-primary);
 }
@@ -154,6 +154,19 @@
   gap: 2px;
 }
 
+@media (max-width: 639px) {
+  /* Chữ lớn trên màn 360 px: chia 4 cột/hàng để chữ "Trống" (17 px) không tràn khỏi ô 44 px và cả 7 ngày đều thấy ngay. */
+  :root[data-text-size='large'] .week-day-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-inline: 0;
+    gap: 6px;
+  }
+
+  :root[data-text-size='large'] .week-day-tile {
+    padding: 8px 4px;
+  }
+}
+
 .week-day-tile {
   min-height: 76px;
   min-width: 44px;
@@ -175,20 +188,20 @@
 
 .week-day-dow {
   font-size: max(14px, var(--font-caption));
-  line-height: 18px;
+  line-height: var(--line-caption);
   font-weight: 500;
   color: var(--color-text-secondary);
 }
 
 .week-day-num {
-  font-size: 16px;
-  line-height: 22px;
+  font-size: var(--font-body);
+  line-height: var(--line-body);
   font-weight: 600;
 }
 
 .week-day-meta {
   font-size: max(14px, var(--font-caption));
-  line-height: 16px;
+  line-height: var(--line-caption);
   color: var(--color-text-secondary);
   display: inline-flex;
   align-items: center;
@@ -265,8 +278,8 @@
 }
 
 .week-summary-title {
-  font-size: 17px;
-  line-height: 24px;
+  font-size: max(17px, var(--font-body));
+  line-height: var(--line-body);
   font-weight: 600;
   color: var(--color-text-primary);
 }
@@ -289,8 +302,8 @@
 }
 
 .week-summary-total-num {
-  font-size: 18px;
-  line-height: 26px;
+  font-size: var(--font-heading-2);
+  line-height: var(--line-heading-2);
   font-weight: 600;
   color: var(--color-text-primary);
 }
@@ -305,7 +318,7 @@
 .week-summary-members-label {
   display: none;
   font-size: max(14px, var(--font-caption));
-  line-height: 20px;
+  line-height: var(--line-caption);
   font-weight: 600;
   color: var(--color-text-secondary);
 }
@@ -345,14 +358,14 @@
 
 .week-summary-member-name {
   font-size: max(14px, var(--font-caption));
-  line-height: 20px;
+  line-height: var(--line-caption);
   font-weight: 600;
   color: var(--color-text-primary);
 }
 
 .week-summary-member-count {
   font-size: max(14px, var(--font-caption));
-  line-height: 18px;
+  line-height: var(--line-caption);
   font-weight: 500;
   color: var(--color-text-secondary);
 }
@@ -443,15 +456,15 @@
 }
 
 .week-slot-name {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--font-body);
+  line-height: var(--line-body);
   font-weight: 600;
   color: var(--color-text-primary);
 }
 
 .week-slot-time-meta {
   font-size: max(14px, var(--font-caption));
-  line-height: 20px;
+  line-height: var(--line-caption);
   color: var(--color-text-secondary);
 }
 
@@ -461,7 +474,7 @@
   background: var(--color-surface-container);
   border: 0.5px solid var(--color-design-border);
   font-size: max(14px, var(--font-caption));
-  line-height: 18px;
+  line-height: var(--line-caption);
   font-weight: 500;
   color: var(--color-text-secondary);
 }
@@ -540,7 +553,7 @@
   gap: 6px;
   flex-wrap: wrap;
   font-size: max(14px, var(--font-caption));
-  line-height: 20px;
+  line-height: var(--line-caption);
 }
 
 .week-member-tag {
@@ -567,15 +580,15 @@
 }
 
 .week-med-name {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--font-body);
+  line-height: var(--line-body);
   font-weight: 600;
   color: var(--color-text-primary);
 }
 
 .week-med-detail {
   font-size: max(14px, var(--font-caption));
-  line-height: 20px;
+  line-height: var(--line-caption);
   color: var(--color-text-secondary);
 }
 
@@ -601,12 +614,12 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 46px;
+  min-height: var(--size-button-height);
   min-width: 96px;
   padding: 0 16px;
   border-radius: 12px;
   font-size: max(14px, var(--font-caption));
-  line-height: 20px;
+  line-height: var(--line-caption);
   font-weight: 500;
 }
 
@@ -624,16 +637,20 @@
 }
 
 .week-btn-take {
-  min-height: 46px;
+  min-height: var(--size-button-height);
   min-width: 96px;
   padding: 0 16px;
   border-radius: 12px;
+  font-size: var(--font-button-primary);
+  line-height: var(--line-button-primary);
 }
 
 .week-btn-undo {
-  min-height: 46px;
+  min-height: var(--size-button-height);
   padding: 0 14px;
   border-radius: 12px;
+  font-size: var(--font-button-secondary);
+  line-height: var(--line-button-secondary);
 }
 
 /* ===== EMPTY STATES ===== */
@@ -667,27 +684,28 @@
 }
 
 .week-empty-title {
-  font-size: 18px;
-  line-height: 26px;
+  font-size: var(--font-heading-2);
+  line-height: var(--line-heading-2);
   font-weight: 600;
   color: var(--color-text-primary);
 }
 
 .week-empty-desc {
   font-size: max(15px, var(--font-caption));
-  line-height: 24px;
+  line-height: var(--line-body);
   color: var(--color-text-secondary);
   max-width: 420px;
 }
 
 .week-btn-secondary {
-  min-height: 48px;
+  min-height: var(--size-button-height);
   padding: 0 20px;
   border-radius: 12px;
   border: 0.5px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
   background: var(--color-accent-soft);
   color: var(--color-accent);
-  font-size: max(15px, var(--font-caption));
+  font-size: var(--font-button-secondary);
+  line-height: var(--line-button-secondary);
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -745,7 +763,7 @@
   }
 
   .week-day-num {
-    font-size: 18px;
+    font-size: max(18px, var(--font-body));
   }
 
   .week-day-meta {
@@ -770,8 +788,8 @@
   }
 
   .week-summary-total-num {
-    font-size: 20px;
-    line-height: 28px;
+    font-size: var(--font-heading-2);
+    line-height: var(--line-heading-2);
   }
 
   .week-summary-members-label {
@@ -819,7 +837,7 @@
   }
 
   .week-slot-name {
-    font-size: 17px;
+    font-size: max(17px, var(--font-body));
   }
 
   .week-dose-row {

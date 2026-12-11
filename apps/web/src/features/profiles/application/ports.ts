@@ -1,4 +1,4 @@
-import type { InvitationCreated } from './invitationPorts';
+import type { InvitationCreated, InvitationRole } from './invitationPorts';
 import type { components } from '@src/shared/api/schema.gen';
 export type ProfileListItem = components['schemas']['ProfileListItem'];
 export type ConsentConfirmation = components['schemas']['ConsentConfirmation'];
@@ -14,7 +14,7 @@ export interface ProfilesRepository {
   create(body: ProfileRequest, csrfToken: string): Promise<CreatedProfile>;
   update(id: string, body: UpdateProfileRequest, csrfToken: string): Promise<HealthProfile>;
   confirmConsent(id: string, body: ConsentConfirmation, csrfToken: string): Promise<HealthProfile>;
-  createInvitation(id: string, csrfToken: string): Promise<InvitationCreated>;
+  createInvitation(id: string, csrfToken: string, role?: InvitationRole): Promise<InvitationCreated>;
   revokeInvitation(id: string, csrfToken: string): Promise<void>;
   remove(id: string, confirmName: string, csrfToken: string): Promise<void>;
   logout(csrfToken: string): Promise<void>;

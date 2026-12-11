@@ -1,4 +1,6 @@
 import type { Context } from 'hono';
+import { clearPendingInviteCookie } from '@src/features/account/presentation/pendingInviteCookies.js';
+import type { CookieSettings } from '@src/shared/auth/presentation/pendingLoginCookie.js';
 import type { AppEnv } from '@src/shared/http/AppEnv.js';
 import { currentSession } from '@src/shared/auth/presentation/currentSession.js';
 import { errorResponse } from '@src/shared/http/errorResponse.js';
@@ -16,6 +18,7 @@ export async function acceptRateLimitedInvitation(
     acceptance: InvitationAcceptanceRepository;
     rateLimit: RateLimitDependencies;
     clientIp: ClientIpResolver;
+    cookies?: CookieSettings;
   },
   token: string,
 ): Promise<Response> {
@@ -39,5 +42,6 @@ export async function acceptRateLimitedInvitation(
     }
   }
   if (!result.ok) return errorResponse(c, result.code);
+  if (deps.cookies) clearPendingInviteCookie(c, deps.cookies);
   return c.body(null, 204);
 }

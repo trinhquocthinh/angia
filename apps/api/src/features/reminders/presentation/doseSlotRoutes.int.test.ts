@@ -3,7 +3,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { HealthProfile } from '@angia/contracts';
 import { confirmConsentByAttestation } from '@src/shared/test/confirmConsentByAttestation.js';
 import { expectCrossFamilyDenied } from '@src/shared/test/expectCrossFamilyDenied.js';
+import { linkAccountToProfile } from '@src/shared/test/profileConsentFixture.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
+import { DEFAULT_DOSE_SLOTS } from '../domain/DoseSlotConfig.js';
 
 describe('API khung giờ buổi + RLS (SPEC-025)', () => {
   let t: ProfileTestApp;
@@ -34,9 +36,9 @@ describe('API khung giờ buổi + RLS (SPEC-025)', () => {
   };
   const motherSlots = { morning: '07:00', evening: '19:00' };
 
-  it('TC-067: lưu Sáng 07:00, Tối 19:00 thành 02 khung giờ; GET trả cùng dữ liệu', async () => {
+  it('TC-067: hồ sơ mới có sẵn 4 khung giờ mặc định; lưu Sáng 07:00, Tối 19:00 thay toàn bộ', async () => {
     const f = await fixture();
-    expect(await (await t.call(f.main, 'GET', f.path)).json()).toEqual([]);
+    expect(await (await t.call(f.main, 'GET', f.path)).json()).toEqual([...DEFAULT_DOSE_SLOTS]);
     const response = await f.put(motherSlots);
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -91,7 +93,7 @@ describe('API khung giờ buổi + RLS (SPEC-025)', () => {
     });
     expect(noCsrf.status).toBe(403);
     expect((await t.app.request(f.path, { method: 'PUT' })).status).toBe(401);
-    expect(await f.rows()).toEqual([]);
+    expect(await f.rows()).toEqual([...DEFAULT_DOSE_SLOTS]);
   });
   it('GET/PUT chéo gia đình giống hồ sơ không tồn tại, không ghi', async () => {
     const f = await fixture();
@@ -114,5 +116,71 @@ describe('API khung giờ buổi + RLS (SPEC-025)', () => {
     const responses = await Promise.all([f.put(motherSlots), f.put({ noon: '12:00' })]);
     expect(responses.map((r) => r.status)).toEqual([200, 200]);
     expect((await f.rows()).length).toBeGreaterThan(0);
+  });
+
+  it('SPEC-025/BR-005: member liên kết đọc và tự chỉnh khung giờ qua /api/me/profile/dose-slots', async () => {
+    const f = await fixture();
+    const member = await t.session(f.familyId, 'member', 'Mẹ');
+    await linkAccountToProfile(t, f.main, member, f.profile.id);
+    const read = await t.call(member, 'GET', '/api/me/profile/dose-slots');
+    expect(read.status).toBe(200);
+    expect(read.headers.get('cache-control')).toBe('no-store');
+    expect(await read.json()).toEqual([...DEFAULT_DOSE_SLOTS]);
+
+    const updated = await t.call(member, 'PUT', '/api/me/profile/dose-slots', {
+      slots: { morning: '06:45', evening: '21:15' },
+    });
+    expect(updated.status).toBe(200);
+    expect(updated.headers.get('cache-control')).toBe('no-store');
+    expect(await updated.json()).toEqual([
+      { slot: 'morning', time: '06:45' },
+      { slot: 'evening', time: '21:15' },
+    ]);
+    expect(await f.rows()).toEqual([
+      { slot: 'morning', time: '06:45' },
+      { slot: 'evening', time: '21:15' },
+    ]);
+
+    const unlinked = await t.session(f.familyId, 'member', 'Khác');
+    expect((await t.call(unlinked, 'GET', '/api/me/profile/dose-slots')).status).toBe(404);
+    expect((await t.call(unlinked, 'PUT', '/api/me/profile/dose-slots', { slots: motherSlots })).status).toBe(
+      404,
+    );
+    await t.call(member, 'POST', '/api/me/consent/withdraw', {});
+    expect((await t.call(member, 'PUT', '/api/me/profile/dose-slots', { slots: motherSlots })).status).toBe(
+      409,
+    );
+  });
+
+  it('SPEC-004/BR-036: hồ sơ cũ 0 dòng dose_slots tự khởi tạo 4 khung giờ mặc định khi lưu đơn; không ghi đè hồ sơ đã cài', async () => {
+    const f = await fixture();
+    await t.owner.query('DELETE FROM dose_slots WHERE health_profile_id=$1', [f.profile.id]);
+    expect(await f.rows()).toEqual([]);
+    const save = await t.call(f.main, 'POST', `/api/health-profiles/${f.profile.id}/manual-records`, {
+      type: 'prescription',
+      data: {
+        type: 'prescription',
+        issuedDate: '2026-12-11',
+        revisitDate: null,
+        facility: null,
+        diagnosis: null,
+        items: [
+          {
+            name: 'Amlodipin',
+            strength: null,
+            quantityPerDose: 1,
+            externalUse: false,
+            doseUnit: 'viên',
+            slots: ['morning'],
+            durationDays: 5,
+            longTerm: false,
+            note: null,
+            totalQuantity: null,
+          },
+        ],
+      },
+    });
+    expect(save.status).toBe(200);
+    expect(await f.rows()).toEqual([...DEFAULT_DOSE_SLOTS]);
   });
 });

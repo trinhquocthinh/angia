@@ -10,51 +10,57 @@ describe('resolveStepDestination', () => {
 
     expect(destinations[0]).toEqual({ target: { to: '/' } });
     expect(destinations[1]).toEqual({ target: { to: '/' } });
-    expect(destinations[2]).toEqual({ target: { to: '/', search: { view: 'profiles' } } });
+    expect(destinations[2]).toEqual({ target: { to: '/profiles' } });
     expect(destinations[3]).toEqual({
       target: { to: '/profiles/$profileId', params: { profileId: 'profile-1' } },
-      selectorOverride: 'nav[aria-label="Mục lục sức khỏe"]',
+      selectorOverride: 'nav[aria-label="Các mục hồ sơ"], .profile-bento-card',
     });
     expect(destinations[4]).toEqual({ target: { to: '/review' } });
     expect(destinations[5]).toEqual({ target: { to: '/family/home' } });
     expect(destinations[6]).toEqual({ target: { to: '/' } });
   });
 
-  it('TC-863: khi chưa có hồ sơ nào thì bước profile-features giữ tại /?view=profiles với neo thẻ rỗng', () => {
+  it('TC-863: khi chưa có hồ sơ nào thì bước profile-features giữ tại /profiles với neo thẻ rỗng', () => {
     const profileFeatureStep = tourStepsForRole('owner')[3]!;
     expect(
       resolveStepDestination(profileFeatureStep, { firstProfileId: null, memberProfileId: null }),
     ).toEqual({
-      target: { to: '/', search: { view: 'profiles' } },
+      target: { to: '/profiles' },
       selectorOverride: '.profile-bento-card, .profile-home-shell',
     });
   });
 
-  it('TC-863: thành viên đã liên kết và chưa liên kết hồ sơ đều điều hướng tới /my-profile với selector phù hợp', () => {
+  it('TC-863: thành viên đã liên kết đi tới /me/medications; chưa liên kết giữ tại /profiles với neo RecipientNotice', () => {
     const memberProfileStep = tourStepsForRole('member')[2]!;
     expect(
-      resolveStepDestination(memberProfileStep, { firstProfileId: null, memberProfileId: 'self-1' }),
+      resolveStepDestination(memberProfileStep, {
+        firstProfileId: null,
+        memberProfileId: 'self-1',
+        isMember: true,
+      }),
     ).toEqual({
-      target: { to: '/my-profile' },
+      target: { to: '/me/medications' },
       selectorOverride: 'nav[aria-label="Các mục hồ sơ của tôi"], .profile-bento-card',
     });
     expect(
-      resolveStepDestination(memberProfileStep, { firstProfileId: null, memberProfileId: null }),
+      resolveStepDestination(memberProfileStep, {
+        firstProfileId: null,
+        memberProfileId: null,
+        isMember: true,
+      }),
     ).toEqual({
-      target: { to: '/my-profile' },
-      selectorOverride: '.profile-bento-card',
+      target: { to: '/profiles' },
+      selectorOverride: 'section[aria-labelledby="recipient-notice-title"], .profile-home-shell',
     });
   });
 
   it('TC-863: phân biệt chính xác đã ở đúng đích bước hay chưa', () => {
     expect(isAtStepDestination('/', {}, { target: { to: '/' } })).toBe(true);
-    expect(isAtStepDestination('/', { view: 'profiles' }, { target: { to: '/' } })).toBe(false);
-    expect(
-      isAtStepDestination('/', { view: 'profiles' }, { target: { to: '/', search: { view: 'profiles' } } }),
-    ).toBe(true);
+    expect(isAtStepDestination('/profiles', {}, { target: { to: '/' } })).toBe(false);
+    expect(isAtStepDestination('/profiles', {}, { target: { to: '/profiles' } })).toBe(true);
     expect(
       isAtStepDestination(
-        '/profiles/p-1',
+        '/profiles/p-1/health',
         {},
         { target: { to: '/profiles/$profileId', params: { profileId: 'p-1' } } },
       ),

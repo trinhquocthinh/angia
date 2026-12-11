@@ -73,7 +73,39 @@ test('PoW: chưa có challenge chặn cả submit bằng mã; lỗi cho thử l�
   await expect(page.getByRole('button', { name: 'Thử lại xác minh' })).toBeVisible();
 });
 
-async function proofRoutes(page: Page, next: () => number) {
+test('TC-736: PoW tự gia hạn ngầm trước khi hết TTL và gửi được với jti mới', async ({ page }) => {
+  const state = await accountFixture(page);
+  let challenges = 0;
+  let firstExpiresAt = 0;
+  await proofRoutes(
+    page,
+    () => ++challenges,
+    (jti) => {
+      const ttlMs = jti === 1 ? 3_000 : 120_000;
+      if (jti === 1) firstExpiresAt = Date.now() + ttlMs;
+      return ttlMs;
+    },
+  );
+  await page.goto('/register');
+  await fillRegistration(page);
+  const submit = page.getByRole('button', { name: 'Tạo tài khoản', exact: true });
+  await expect(submit).toBeEnabled({ timeout: 15_000 });
+  expect(challenges).toBe(1);
+  await expect.poll(() => challenges, { timeout: 10_000 }).toBe(2);
+  await expect.poll(() => Date.now(), { timeout: 10_000 }).toBeGreaterThan(firstExpiresAt + 200);
+  await expect(submit).toBeEnabled();
+  Object.assign(state, { code: 'ERR_USERNAME_TAKEN', status: 409 });
+  await submit.click();
+  await expect.poll(() => state.bodies.length).toBe(1);
+  const submitted = state.bodies[0]!['registrationProof'] as Payload;
+  expect(Number.parseInt(String(submitted.challenge.parameters.data!['jti']), 16)).toBe(2);
+  expect((await verifySolution({ ...submitted, deriveKey, hmacSignatureSecret: secret })).verified).toBe(
+    true,
+  );
+  await expect.poll(() => challenges, { timeout: 10_000 }).toBe(3);
+});
+
+async function proofRoutes(page: Page, next: () => number, ttlFor: (jti: number) => number = () => 120_000) {
   await page.route('**/api/auth/register-challenge', async (route) => {
     const jti = next();
     return route.fulfill({
@@ -84,7 +116,7 @@ async function proofRoutes(page: Page, next: () => number) {
         keyPrefix: '000',
         deriveKey,
         hmacSignatureSecret: secret,
-        expiresAt: new Date(Date.now() + 120_000),
+        expiresAt: new Date(Date.now() + ttlFor(jti)),
         data: { purpose: 'register', jti: jti.toString(16).padStart(32, '0') },
       }),
     });

@@ -18,9 +18,30 @@ type HistoryRow = {
   prescriptionId: string | null;
   itemStrength: string | null;
   issuedDate: string | null;
+  diagnosis: string | null;
+  facility: string | null;
   minIntervalText: string | null;
   lastDoseAt: Date | null;
 };
+
+function openPrescriptionText(
+  crypto: FamilyEnvelopeCrypto,
+  familyId: string,
+  row: HistoryRow,
+  column: 'diagnosis' | 'facility',
+  value: string | null,
+): string | null {
+  if (!row.prescriptionId) return null;
+  return openNullableText(
+    crypto,
+    familyId,
+    row.course.healthProfileId,
+    'prescriptions',
+    row.prescriptionId,
+    column,
+    value,
+  );
+}
 
 function mapHistoryRow(
   crypto: FamilyEnvelopeCrypto,
@@ -52,12 +73,15 @@ function mapHistoryRow(
   return {
     ...course,
     prescriptionIssuedDate: row.issuedDate,
+    prescriptionId: row.prescriptionId,
+    prescriptionDiagnosis: openPrescriptionText(crypto, familyId, row, 'diagnosis', row.diagnosis),
+    prescriptionFacility: openPrescriptionText(crypto, familyId, row, 'facility', row.facility),
     lastDoseAt: row.lastDoseAt,
     interval: resolveDoseInterval(plainMin, plainUser),
   } as CurrentMedicationCourse;
 }
 
-// Mọi trạng thái của hồ sơ; kèm hàm lượng và ngày kê từ đơn nguồn (đợt tự khai báo không có đơn).
+// Mọi trạng thái của hồ sơ; kèm hàm lượng, ngày kê, chẩn đoán và cơ sở khám từ đơn nguồn (đợt tự ghi là null).
 // Sắp xếp lại theo tên thuốc trên RAM sau giải mã (Tech Spec §11.2).
 export async function findMedicationHistory(
   tx: FamilyScopedTx,
@@ -72,6 +96,8 @@ export async function findMedicationHistory(
       prescriptionId: prescriptionItems.prescriptionId,
       itemStrength: prescriptionItems.strength,
       issuedDate: prescriptions.issuedDate,
+      diagnosis: prescriptions.diagnosis,
+      facility: prescriptions.facility,
       minIntervalText: prescriptionItems.minIntervalText,
       lastDoseAt: sql<Date | null>`(SELECT max(${asNeededDoses.givenAt}) FROM ${asNeededDoses}
         WHERE ${asNeededDoses.medicationCourseId} = ${medicationCourses.id})`.mapWith(asNeededDoses.givenAt),

@@ -21,6 +21,7 @@ export const currentLegal = {
 export async function accountFixture(page: Page) {
   const state = {
     signedIn: false,
+    registrationOpen: true,
     code: '',
     status: 401,
     details: {} as Record<string, unknown>,
@@ -34,28 +35,30 @@ export async function accountFixture(page: Page) {
   await page.route('**/api/**', (route) => accountRoute(route, state));
   return state;
 }
+function accountMeBody(signedIn: boolean) {
+  if (!signedIn) return { error: { code: 'ERR_UNAUTHENTICATED', message: 'Chưa đăng nhập' } };
+  return {
+    account: { id: 'account', displayName: 'Lan', isSystemAdmin: false, healthProfileId: null },
+    family: null,
+    role: null,
+    csrfToken: 'csrf',
+    authMethod: 'local',
+    hasLocalCredential: true,
+    onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
+    emailStatus: { email: null, emailVerified: false, pendingEmail: null },
+    features: { redactionSuggestions: false, localEnrollmentEnabled: false },
+  };
+}
+
 async function accountRoute(route: Route, state: Awaited<ReturnType<typeof accountFixture>>) {
   const path = new URL(route.request().url()).pathname;
   if (path === '/api/auth/register-challenge')
     return route.fulfill({ json: await registrationChallengeFixture() });
+  if (path === '/api/registration-switch')
+    return route.fulfill({ json: { registrationOpen: state.registrationOpen } });
   if (path === '/api/me') {
     state.meReads++;
-    return route.fulfill({
-      status: state.signedIn ? 200 : 401,
-      json: state.signedIn
-        ? {
-            account: { id: 'account', displayName: 'Lan', isSystemAdmin: false, healthProfileId: null },
-            family: null,
-            role: null,
-            csrfToken: 'csrf',
-            authMethod: 'local',
-            hasLocalCredential: true,
-            onboardingCompletedAt: '2026-11-01T00:00:00.000Z',
-            emailStatus: { email: null, emailVerified: false, pendingEmail: null },
-            features: { redactionSuggestions: false, localEnrollmentEnabled: false },
-          }
-        : { error: { code: 'ERR_UNAUTHENTICATED', message: 'Chưa đăng nhập' } },
-    });
+    return route.fulfill({ status: state.signedIn ? 200 : 401, json: accountMeBody(state.signedIn) });
   }
   if (path === '/api/legal/current') {
     state.legalReads++;

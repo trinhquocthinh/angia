@@ -10,6 +10,10 @@ interface DoseSlotStore {
 }
 export interface DoseSlotRepository {
   withFamily<T>(familyId: string, work: (store: DoseSlotStore) => Promise<T>): Promise<T>;
+  withSelf?<T>(
+    scope: { familyId: string; profileId: string },
+    work: (store: Pick<DoseSlotStore, 'findProfile' | 'listSlots'>) => Promise<T>,
+  ): Promise<T>;
 }
 
 export interface SetDoseSlotsRequest {

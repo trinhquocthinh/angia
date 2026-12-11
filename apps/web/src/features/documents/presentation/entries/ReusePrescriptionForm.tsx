@@ -14,11 +14,18 @@ import { ReuseStartDateField } from './ReuseStartDateField';
 
 type Props = { prescription: Prescription; today: string; state: ReturnType<typeof useReusePrescription> };
 
+function reuseStartDateHint(issuedDate: string, today: string): string | undefined {
+  if (issuedDate === today) return 'Đơn kê hôm nay: ngày bắt đầu sớm nhất là ngày mai (sau ngày kê).';
+  if (issuedDate > today) return 'Ngày bắt đầu sớm nhất là sau ngày kê đơn.';
+  return undefined;
+}
+
 // Form Dùng lại: ngày bắt đầu (sau ngày kê, ≤ hôm nay + 30), mọi dòng chọn sẵn; khóa khi đang lưu/đối soát.
 export function ReusePrescriptionForm({ prescription, today, state }: Props) {
   const [form, setForm] = useState(() => initialReuseForm(prescription, today));
   const [touched, setTouched] = useState(false);
   const bounds = reuseDateBounds(prescription.issuedDate, today);
+  const dateHint = reuseStartDateHint(prescription.issuedDate, today);
   const formError = validateReuseForm(form, prescription.issuedDate, today);
   const locked = state.pending || Boolean(state.prompt);
   const message = touched && formError ? formError : state.prompt ? null : state.error?.message;
@@ -36,6 +43,7 @@ export function ReusePrescriptionForm({ prescription, today, state }: Props) {
         {...bounds}
         value={form.startDate}
         disabled={locked}
+        hint={dateHint}
         onChange={(startDate) => setForm({ ...form, startDate })}
       />
       {prescription.items.map((item, index) => (

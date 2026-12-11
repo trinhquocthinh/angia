@@ -8,10 +8,12 @@ export function MedicationSlotSection({
   group,
   today,
   renderCourseActions,
+  onOpenPrescription,
 }: {
   group: MedicationSlotGroup;
   today: string;
   renderCourseActions?: ((course: CurrentMedicationCourse) => ReactNode) | undefined;
+  onOpenPrescription?: ((prescriptionId: string) => void) | undefined;
 }) {
   const headingId = `medication-slot-${group.slot}`;
   return (
@@ -31,7 +33,12 @@ export function MedicationSlotSection({
       <ul className="flex flex-col gap-2.5">
         {group.courses.map((course) => (
           <li key={course.id}>
-            <MedicationCard course={course} today={today} actions={renderCourseActions?.(course)} />
+            <MedicationCard
+              course={course}
+              today={today}
+              actions={renderCourseActions?.(course)}
+              onOpenPrescription={onOpenPrescription}
+            />
           </li>
         ))}
       </ul>

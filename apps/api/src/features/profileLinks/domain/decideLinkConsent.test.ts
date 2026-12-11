@@ -3,7 +3,7 @@ import { decideLinkConsent } from './decideLinkConsent.js';
 import type { LinkAccount, LinkProfile } from './ProfileLink.js';
 
 const at = new Date('2026-11-02T03:00:00Z');
-const account: LinkAccount = { id: 'a-1', displayName: 'Mẹ', healthProfileId: null };
+const account: LinkAccount = { id: 'a-1', displayName: 'Mẹ', familyId: 'f-1', healthProfileId: null };
 const profile = (patch: Partial<LinkProfile> = {}): LinkProfile => ({
   id: 'p-1',
   displayName: 'Mẹ',

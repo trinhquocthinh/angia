@@ -173,6 +173,7 @@ const PUBLIC_PATHS = [
   '/api/auth/google/login',
   '/api/auth/google/callback',
   '/api/auth/google/pending',
+  '/api/auth/google/pending-invite',
   '/api/auth/google/complete',
   '/api/consent-invitations/view',
   '/api/consent-invitations/respond',

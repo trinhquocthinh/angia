@@ -3,6 +3,7 @@ import type { Measurement, MeasurementKind } from '../../application/ports';
 import { MeasurementRow } from './MeasurementRow';
 
 type MeasurementTableProps = {
+  profileId?: string | undefined;
   kind: MeasurementKind;
   measurements: Measurement[];
   loading: boolean;
@@ -17,8 +18,10 @@ const HEADERS: Record<MeasurementKind, string[]> = {
 
 const ERROR_LAYOUT = 'flex flex-col items-start gap-3 rounded-2xl bg-danger-soft p-4 text-body';
 
-// Bảng số đo chi tiết (Stitch 718c9615): chỉ con số trung tính, không tô màu "cao/thấp" (BR-033).
-export function MeasurementTable({ kind, measurements, loading, error, retry }: MeasurementTableProps) {
+const uploadSearch = (profileId: string | undefined) =>
+  profileId ? { profileId, type: 'device_reading' as const } : { type: 'device_reading' as const };
+
+function renderPlaceholder({ loading, error, retry, profileId, measurements }: MeasurementTableProps) {
   if (loading)
     return (
       <div
@@ -46,12 +49,21 @@ export function MeasurementTable({ kind, measurements, loading, error, retry }: 
         <p className="text-caption text-text-secondary">Chưa có số đo. Chụp màn hình máy đo để bắt đầu.</p>
         <Link
           to="/upload"
+          search={uploadSearch(profileId)}
           className="inline-flex min-h-btn items-center rounded-2xl bg-accent px-5 text-button-primary font-semibold text-on-accent shadow-stitch-sm transition-colors hover:bg-accent-hover"
         >
           Tải ảnh máy đo
         </Link>
       </div>
     );
+  return null;
+}
+
+// Bảng số đo chi tiết (Stitch 718c9615): chỉ con số trung tính, không tô màu "cao/thấp" (BR-033).
+export function MeasurementTable(props: MeasurementTableProps) {
+  const placeholder = renderPlaceholder(props);
+  if (placeholder) return placeholder;
+  const { kind, measurements } = props;
   return (
     <div className="w-full max-w-full overflow-x-auto rounded-2xl border border-border bg-bg">
       <table className="w-full min-w-[480px] text-body">

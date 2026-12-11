@@ -10,6 +10,10 @@ export function capturePendingInvitation(
   history.replaceState(history.state, '', `/invite${location.search}`);
 }
 
+export function setPendingInvitation(token: string): void {
+  pending = token;
+}
+
 export function readPendingInvitation(): string | null {
   return pending;
 }

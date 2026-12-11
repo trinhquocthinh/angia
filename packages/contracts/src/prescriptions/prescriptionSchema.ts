@@ -38,3 +38,9 @@ export const prescriptionSchema = z
   })
   .meta({ id: 'Prescription' });
 export type Prescription = z.infer<typeof prescriptionSchema>;
+
+// SPEC-042 / BR-005 ngoại lệ 5: chi tiết đơn thuốc tự xem của thành viên — không lộ sourceDocumentId / ảnh gốc.
+export const selfPrescriptionDetailSchema = prescriptionSchema
+  .omit({ sourceDocumentId: true })
+  .meta({ id: 'SelfPrescriptionDetail' });
+export type SelfPrescriptionDetail = z.infer<typeof selfPrescriptionDetailSchema>;

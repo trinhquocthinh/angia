@@ -49,13 +49,18 @@ function StepActions({
   if (step.id === 'first-prescription') {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <Link to="/upload" className={primaryActionClass}>
+        <Link
+          to="/upload"
+          search={{ ...(firstConfirmed ? { profileId: firstConfirmed.id } : {}), type: 'prescription' }}
+          className={primaryActionClass}
+        >
           Chụp / tải đơn thuốc
         </Link>
         {firstConfirmed && (
           <Link
             to="/profiles/$profileId/manual"
             params={{ profileId: firstConfirmed.id }}
+            search={{ type: 'prescription' }}
             className={secondaryActionClass}
           >
             Nhập tay

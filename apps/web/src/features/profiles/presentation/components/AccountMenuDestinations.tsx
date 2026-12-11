@@ -31,7 +31,7 @@ export function AccountMenuDestinations({
           />
         ) : (
           <AccountMenuItem
-            to="/my-profile"
+            to="/me/medications"
             icon="profile"
             label="Hồ sơ của tôi"
             description="Thuốc & sức khoẻ của bạn"

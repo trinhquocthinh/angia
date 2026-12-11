@@ -101,6 +101,9 @@ function buildAsNeededCourse(profileId: string) {
     endDate: null,
     status: 'active',
     prescriptionIssuedDate: '2026-11-20',
+    prescriptionId: null,
+    prescriptionDiagnosis: null,
+    prescriptionFacility: null,
     lastDoseAt: '2026-11-26T04:00:00Z',
     interval: { text: '4–6 giờ', source: 'prescription' },
   };
@@ -164,6 +167,26 @@ async function setupHealthFixture(page: Page) {
   return state;
 }
 
+async function assertTemperatureRangeError(page: Page, minInputWidth: number) {
+  const fromInput = page.getByLabel('Từ ngày');
+  const toInput = page.getByLabel('Đến ngày');
+  const filterBtn = page.getByRole('button', { name: 'Xem nhiệt độ theo ngày' });
+  await fromInput.fill('2026-11-28');
+  await toInput.fill('2026-11-26');
+  await filterBtn.click();
+  const rangeAlert = page.getByRole('alert').filter({ hasText: 'Chọn khoảng ngày hợp lệ, tối đa 366 ngày.' });
+  await expect(rangeAlert).toBeVisible();
+  const [fromBox, toBox, btnBox, alertBox] = await Promise.all([
+    fromInput.boundingBox(),
+    toInput.boundingBox(),
+    filterBtn.boundingBox(),
+    rangeAlert.boundingBox(),
+  ]);
+  expect(fromBox!.width).toBeGreaterThanOrEqual(minInputWidth);
+  expect(toBox!.width).toBeGreaterThanOrEqual(minInputWidth);
+  expect(alertBox!.y).toBeGreaterThanOrEqual(btnBox!.y + btnBox!.height - 1);
+}
+
 for (const width of [360, 1440]) {
   test(`SPEC-081 — số đo và xét nghiệm ${width}px không tràn, không màu đánh giá, đạt A11y`, async ({
     page,
@@ -198,6 +221,7 @@ for (const width of [360, 1440]) {
       await page.goto(`/profiles/${state.profile.id}/temperatures`);
       await expect(page.getByRole('heading', { name: 'Nhiệt độ' })).toBeVisible();
       await expect(page.getByText('38,5 °C').first()).toBeVisible();
+      await assertTemperatureRangeError(page, 180);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.getByRole('button', { name: /Ghi nhiệt độ/ }).click();
       await expect(page.getByLabel('Nhiệt độ (°C)')).toBeVisible();
@@ -214,3 +238,16 @@ for (const width of [360, 1440]) {
     }
   });
 }
+
+test('TC-502 — bộ lọc ngày nhiệt độ 768px Chữ lớn đủ rộng không cắt ngày', async ({ page }) => {
+  const state = await setupHealthFixture(page);
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.addInitScript(() => {
+    localStorage.setItem('angia-theme', 'light');
+    localStorage.setItem('angia-large-text', 'true');
+  });
+  await page.goto(`/profiles/${state.profile.id}/temperatures`);
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+  await assertTemperatureRangeError(page, 200);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

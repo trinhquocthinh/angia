@@ -1,9 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { SelfProfilePage } from '@src/features/selfProfile/presentation/SelfProfilePage';
+import { createFileRoute, Navigate } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/my-profile_/pain/$issueId')({
-  component: function SelfPainIssueRoute() {
+  component: function SelfPainIssueRedirectRoute() {
     const { issueId } = Route.useParams();
-    return <SelfProfilePage section="pain" issueId={issueId} />;
+    return <Navigate to="/me/pain/$issueId" params={{ issueId }} replace />;
   },
 });

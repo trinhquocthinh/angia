@@ -1,5 +1,6 @@
 import type { DoseWeek } from '@angia/contracts';
 import type { ProfileSession } from '@src/features/profiles/application/ports';
+import { findNextScheduledDay } from '../domain/findNextScheduledDay';
 import {
   buildDayTimeline,
   defaultSelectedDate,
@@ -16,34 +17,40 @@ type Props = {
   week: DoseWeek;
   session: ProfileSession;
   selectedDate: string | null;
-  singleProfileId: string | null;
   onSelectDate: (date: string) => void;
   onPrevWeek: () => void;
   onNextWeek: () => void;
   onGoToday: () => void;
 };
 
+function deriveWeekSelection(week: DoseWeek, selectedDate: string | null) {
+  const activeDate = week.days.some((day) => day.date === selectedDate)
+    ? selectedDate!
+    : defaultSelectedDate(week);
+  const selectedDay = week.days.find((day) => day.date === activeDate) ?? week.days[0]!;
+  const isCurrentWeek = week.days.some((day) => day.date === week.today);
+  const isToday = selectedDay.date === week.today;
+  const planned = selectedDay.date > week.today;
+  const daySummary = summarizeDay(selectedDay);
+  const blocks = buildDayTimeline(selectedDay);
+  const nextSlot = isToday ? blocks.find((block) => block.pendingCount > 0)?.slot : undefined;
+  const nextScheduledDay = isToday ? findNextScheduledDay(week) : null;
+  return { selectedDay, isCurrentWeek, isToday, planned, daySummary, blocks, nextSlot, nextScheduledDay };
+}
+
 export function WeeklyDosesContent({
   week,
   session,
   selectedDate,
-  singleProfileId,
   onSelectDate,
   onPrevWeek,
   onNextWeek,
   onGoToday,
 }: Props) {
   const main = session.role === 'main';
-  const activeDate = week.days.some((day) => day.date === selectedDate)
-    ? selectedDate!
-    : defaultSelectedDate(week);
-  const selectedDay = week.days.find((day) => day.date === activeDate) ?? week.days[0]!;
-  const isCurrentWeek = week.days.some((day) => day.date === week.today);
-  const [isToday, planned] = [selectedDay.date === week.today, selectedDay.date > week.today];
   const weekHasDoses = hasAnyDoseInWeek(week);
-  const daySummary = summarizeDay(selectedDay);
-  const blocks = buildDayTimeline(selectedDay);
-  const nextSlot = isToday ? blocks.find((block) => block.pendingCount > 0)?.slot : undefined;
+  const { selectedDay, isCurrentWeek, isToday, planned, daySummary, blocks, nextSlot, nextScheduledDay } =
+    deriveWeekSelection(week, selectedDate);
 
   return (
     <div className="flex flex-col gap-5">
@@ -57,9 +64,16 @@ export function WeeklyDosesContent({
         onGoToday={onGoToday}
       />
       {!weekHasDoses ? (
-        <EmptyWeekCard week={week} main={main} singleProfileId={singleProfileId} />
+        <EmptyWeekCard week={week} main={main} />
       ) : daySummary.totalCount === 0 ? (
-        <EmptyDayCard date={selectedDay.date} today={week.today} main={main} onGoToday={onGoToday} />
+        <EmptyDayCard
+          date={selectedDay.date}
+          today={week.today}
+          main={main}
+          nextScheduledDay={nextScheduledDay}
+          onSelectDate={onSelectDate}
+          onGoToday={onGoToday}
+        />
       ) : (
         <div className="week-stack">
           <DaySummaryBar

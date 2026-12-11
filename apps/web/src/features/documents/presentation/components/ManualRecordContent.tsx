@@ -11,6 +11,7 @@ import { ReviewNotice } from './ReviewNotice';
 type ManualRecordContentProps = {
   profile: HealthProfile | null;
   initialType?: 'prescription' | undefined;
+  defaultGlucoseUnit?: 'mmol/L' | 'mg/dL' | '';
   saved: boolean;
   pending: boolean;
   error: ReviewRequestError | null;
@@ -70,10 +71,41 @@ function ManualSavedCard({
   );
 }
 
+function ManualRecordHeader({ displayName, onBack }: { displayName: string; onBack: () => void }) {
+  return (
+    <header className="doc-bento-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 sm:p-6">
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="doc-clay-emblem">
+          <ProfileSectionIcon name="edit_note" size={40} />
+        </span>
+        <div className="min-w-0">
+          <h1 className="auth-heading text-heading-1 font-semibold text-accent">
+            Nhập tay cho {displayName}
+          </h1>
+          <p className="mt-1 text-caption text-text-secondary">
+            Lưu trực tiếp vào sổ sức khỏe, không kèm ảnh giấy tờ gốc.
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onBack}
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent"
+      >
+        <span className="-scale-x-100">
+          <DocumentIcon name="arrow" size={16} />
+        </span>
+        <span>Về hồ sơ</span>
+      </button>
+    </header>
+  );
+}
+
 // SPEC-011 không kèm ảnh: chỉ hồ sơ đã đồng thuận (BR-009); bản ghi gắn cờ nhập tay (BR-014).
 export function ManualRecordContent({
   profile,
   initialType = undefined,
+  defaultGlucoseUnit = '',
   saved,
   notice,
   formDisabled = false,
@@ -93,35 +125,13 @@ export function ManualRecordContent({
   if (saved) return <ManualSavedCard displayName={profile.displayName} onAgain={onAgain} onBack={onBack} />;
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pb-6">
-      <header className="doc-bento-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 sm:p-6">
-        <div className="flex min-w-0 items-center gap-4">
-          <span className="doc-clay-emblem">
-            <ProfileSectionIcon name="edit_note" size={40} />
-          </span>
-          <div className="min-w-0">
-            <h1 className="auth-heading text-heading-1 font-semibold text-accent">
-              Nhập tay cho {profile.displayName}
-            </h1>
-            <p className="mt-1 text-caption text-text-secondary">
-              Lưu trực tiếp vào sổ sức khỏe, không kèm ảnh giấy tờ gốc.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-bg px-4 text-caption font-semibold text-text-secondary transition-colors hover:bg-accent-soft hover:text-accent"
-        >
-          <span className="-scale-x-100">
-            <DocumentIcon name="arrow" size={16} />
-          </span>
-          <span>Về hồ sơ</span>
-        </button>
-      </header>
+      <ManualRecordHeader displayName={profile.displayName} onBack={onBack} />
       <fieldset disabled={formDisabled} className="min-w-0 border-0 p-0">
         <ManualEntryForm
           key={`${profile.id}:${initialType ?? 'choose'}`}
           allowReading={profileShowsVitals(profile)}
+          hasImage={false}
+          defaultGlucoseUnit={defaultGlucoseUnit}
           initialType={initialType ?? null}
           intro="Dữ liệu được ghi là nhập tay, không kèm ảnh giấy tờ gốc. Nhập đúng như trên giấy tờ hoặc màn hình máy đo."
           {...form}

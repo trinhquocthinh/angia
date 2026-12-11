@@ -59,4 +59,39 @@ describe('Hộp xác nhận ngoài khoảng khả dĩ trên form máy đo (SPEC-
     expect(html).not.toContain('pr-20');
     expect(html).toMatch(/<input id="systolic"[^>]*class="[^"]*min-w-0 flex-1/);
   });
+
+  it('TC-082 / BR-021: nhập tay không có ảnh (hasImage=false) dùng câu cảnh báo kiểm tra máy đo và không nhắc ảnh', () => {
+    const error = new ReviewRequestError('Ngoài khoảng', 422, 'ERR_OUT_OF_RANGE_UNCONFIRMED', ['systolic']);
+    const html = renderToStaticMarkup(<ReadingForm {...props} manual hasImage={false} error={error} />);
+    expect(html).toContain(
+      'Số <strong>tâm thu</strong> nằm ngoài khoảng giá trị máy đo thường ghi nhận. Vui lòng kiểm tra lại để tránh gõ nhầm chữ số.',
+    );
+    expect(html).toContain('Tôi đã kiểm tra lại, số đo đúng như trên máy');
+    expect(html.toLowerCase()).not.toContain('ảnh');
+  });
+
+  it('TC-056: khi nhập tay không có ảnh có đơn vị đường huyết đã nhớ thì chọn sẵn và hiện ghi chú rõ ràng', () => {
+    const glucosePayload: DeviceReadingPayload = {
+      ...payload,
+      kind: 'glucose',
+      systolic: null,
+      diastolic: null,
+      pulse: null,
+      glucoseValue: null,
+      glucoseUnit: null,
+    };
+    const html = renderToStaticMarkup(
+      <ReadingForm
+        payload={glucosePayload}
+        manual
+        hasImage={false}
+        defaultGlucoseUnit="mg/dL"
+        pending={false}
+        error={null}
+        onSubmit={() => undefined}
+      />,
+    );
+    expect(html).toContain('<option value="mg/dL" selected="">mg/dL</option>');
+    expect(html).toContain('Đơn vị đã nhớ từ lần nhập trước; vui lòng kiểm tra lại theo máy đo.');
+  });
 });

@@ -191,3 +191,25 @@ it('form thêm/đổi email có đủ hai ô Email mới, Mật khẩu hiện t�
   expect(html).toContain('Huỷ');
   expect(html).not.toContain('Lưu &amp; Xác minh');
 });
+
+it('SPEC-080/081: thẻ Cỡ chữ & Chế độ dễ đọc đặt đầu tiên ngay dưới h1 Tài khoản cho cả local lẫn Google SSO', () => {
+  const sessions: Session[] = [
+    baseSession,
+    { ...baseSession, authMethod: 'google', hasLocalCredential: false },
+  ];
+  for (const current of sessions) {
+    const html = renderView(current);
+    const headingIndex = html.indexOf('<h1 class="account-settings-heading">Tài khoản</h1>');
+    const textSizeIndex = html.indexOf('Cỡ chữ &amp; Chế độ dễ đọc');
+    const reminderIndex = html.indexOf('Cài đặt giờ nhắc thuốc');
+    const profileIndex = html.indexOf('Tên hiển thị');
+    const emailIndex = html.indexOf('id="account-email-heading"');
+    const themeIndex = html.indexOf('Nền giao diện');
+    expect(headingIndex).toBeGreaterThanOrEqual(0);
+    expect(textSizeIndex).toBeGreaterThan(headingIndex);
+    expect(reminderIndex).toBeGreaterThan(textSizeIndex);
+    expect(reminderIndex).toBeLessThan(profileIndex);
+    expect(profileIndex).toBeLessThan(emailIndex);
+    expect(emailIndex).toBeLessThan(themeIndex);
+  }
+});

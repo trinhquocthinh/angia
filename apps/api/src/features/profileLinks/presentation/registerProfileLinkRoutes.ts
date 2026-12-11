@@ -1,4 +1,6 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
+import { clearPendingInviteCookie } from '@src/features/account/presentation/pendingInviteCookies.js';
+import type { CookieSettings } from '@src/shared/auth/presentation/pendingLoginCookie.js';
 import type { AppEnv } from '@src/shared/http/AppEnv.js';
 import { errorJson } from '@src/shared/http/errorResponse.js';
 import { registerInvitationRoutes } from '@src/features/consentInvitations/presentation/registerInvitationRoutes.js';
@@ -15,7 +17,42 @@ import {
   viewProfileLinkRoute,
 } from './profileLinkRouteDefinitions.js';
 
-export function registerProfileLinkRoutes(app: OpenAPIHono<AppEnv>, deps: ProfileLinkDependencies): void {
+function registerViewerRoutes(
+  app: OpenAPIHono<AppEnv>,
+  deps: ProfileLinkDependencies,
+  cookies?: CookieSettings,
+): void {
+  app.openapi(viewProfileLinkRoute, async (c) => {
+    const session = c.get('session')!;
+    const result = await viewProfileLink(
+      deps,
+      bearerToken(c.req.header('authorization')),
+      session.account.id,
+      session.family?.id ?? null,
+    );
+    return result.ok
+      ? c.json({ ...result.value, expiresAt: result.value.expiresAt.toISOString() }, 200)
+      : c.json(...errorJson(result.code));
+  });
+  app.openapi(acceptProfileLinkRoute, async (c) => {
+    const session = c.get('session')!;
+    const result = await acceptProfileLink(
+      deps,
+      bearerToken(c.req.header('authorization')),
+      session.account.id,
+      c.req.valid('json').decision,
+      session.family?.id ?? null,
+    );
+    if (result.ok && cookies) clearPendingInviteCookie(c, cookies);
+    return result.ok ? c.json(result.value, 200) : c.json(...errorJson(result.code));
+  });
+}
+
+export function registerProfileLinkRoutes(
+  app: OpenAPIHono<AppEnv>,
+  deps: ProfileLinkDependencies,
+  cookies?: CookieSettings,
+): void {
   app.openAPIRegistry.registerComponent('securitySchemes', 'profileLinkToken', {
     type: 'http',
     scheme: 'bearer',
@@ -30,44 +67,26 @@ export function registerProfileLinkRoutes(app: OpenAPIHono<AppEnv>, deps: Profil
   });
   app.openapi(createProfileLinkRoute, async (c) => {
     const session = c.get('session')!;
+    const { role } = c.req.valid('json');
     const result = await createProfileLink(
       deps,
       session.family!.id,
       c.req.valid('param').id,
       session.account.id,
+      role,
     );
     return result.ok
-      ? c.json({ url: result.value.url, expiresAt: result.value.expiresAt.toISOString() }, 201)
+      ? c.json(
+          { url: result.value.url, expiresAt: result.value.expiresAt.toISOString(), role: result.value.role },
+          201,
+        )
       : c.json(...errorJson(result.code));
   });
   app.openapi(revokeProfileLinkRoute, async (c) => {
     const result = await revokeProfileLink(deps, c.get('session')!.family!.id, c.req.valid('param').id);
     return result.ok ? c.body(null, 204) : c.json(...errorJson(result.code));
   });
-  app.openapi(viewProfileLinkRoute, async (c) => {
-    const session = c.get('session')!;
-    // Tài khoản chờ gán nhóm không thể thuộc gia đình của link nên cùng 404 với token sai.
-    if (!session.family) return c.json(...errorJson('ERR_NOT_FOUND'));
-    const result = await viewProfileLink(
-      deps,
-      bearerToken(c.req.header('authorization')),
-      session.account.id,
-    );
-    return result.ok
-      ? c.json({ ...result.value, expiresAt: result.value.expiresAt.toISOString() }, 200)
-      : c.json(...errorJson(result.code));
-  });
-  app.openapi(acceptProfileLinkRoute, async (c) => {
-    const session = c.get('session')!;
-    if (!session.family) return c.json(...errorJson('ERR_NOT_FOUND'));
-    const result = await acceptProfileLink(
-      deps,
-      bearerToken(c.req.header('authorization')),
-      session.account.id,
-      c.req.valid('json').decision,
-    );
-    return result.ok ? c.json(result.value, 200) : c.json(...errorJson(result.code));
-  });
+  registerViewerRoutes(app, deps, cookies);
 }
 function bearerToken(header: string | undefined): string {
   return header?.match(/^Bearer ([A-Za-z0-9_.-]+)$/)?.[1] ?? '';

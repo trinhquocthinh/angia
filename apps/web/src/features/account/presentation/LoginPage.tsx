@@ -34,7 +34,7 @@ export function LoginPage({
         </div>
       </div>
       <LoginForm form={form} onSubmit={submit} error={error} />
-      <PendingInvitationNotice />
+      <PendingInvitationNotice showSsoNotice />
       <LoginAlternative />
     </LoginLayout>
   );

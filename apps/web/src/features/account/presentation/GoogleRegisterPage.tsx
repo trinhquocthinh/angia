@@ -4,6 +4,10 @@ import { completeAccountAccess } from '../application/completeAccountAccess';
 import { useGoogleRegistrationForm } from '../application/useGoogleRegistrationForm';
 import { fetchCurrentLegal } from '../infrastructure/fetchCurrentLegal';
 import { fetchGooglePending } from '../infrastructure/fetchGooglePending';
+import {
+  clearPendingInviteCookieClient,
+  restorePendingInviteFromCookie,
+} from '../infrastructure/pendingInviteCookieClient';
 import { submitGoogleRegistration } from '../infrastructure/submitGoogleRegistration';
 import { GooglePendingExpiredNotice } from './GooglePendingExpiredNotice';
 import { GoogleRegisterForm } from './GoogleRegisterForm';
@@ -18,8 +22,13 @@ export function GoogleRegisterPage() {
   const client = useQueryClient();
   const navigate = useNavigate();
   const { form, submit, pending, pendingExpired, loadingPending, legal, loadingLegal, error, closed } =
-    useGoogleRegistrationForm(fetchGooglePending, submitGoogleRegistration, fetchCurrentLegal, () =>
-      completeAccountAccess((options) => client.invalidateQueries(options), navigate),
+    useGoogleRegistrationForm(
+      fetchGooglePending,
+      submitGoogleRegistration,
+      fetchCurrentLegal,
+      () => completeAccountAccess((options) => client.invalidateQueries(options), navigate),
+      restorePendingInviteFromCookie,
+      clearPendingInviteCookieClient,
     );
   return (
     <LoginLayout titleId="google-register-title" clayIcons>

@@ -4,6 +4,7 @@ import type {
   InvitationVerifier,
   LegalVersions,
   LocalAccountSession,
+  ProfileLinkVerifier,
   RegistrationGate,
 } from './ports.js';
 
@@ -40,6 +41,7 @@ export interface GoogleIdentityStore {
     emailNormalized: string;
     displayName: string;
     invitationToken?: string | undefined;
+    profileLinkToken?: string | undefined;
     legalAcceptance: CurrentLegalVersions;
   }): Promise<GoogleSignupRecordOutcome>;
 }
@@ -56,6 +58,7 @@ export interface CompleteGoogleSignupDeps {
   gate: RegistrationGate;
   legalVersions: LegalVersions;
   invitationVerifier: InvitationVerifier;
+  profileLinkVerifier?: ProfileLinkVerifier;
   googleAccounts: Pick<GoogleIdentityStore, 'register'>;
   sessions: Pick<SessionRepository, 'create'>;
   generateToken: () => string;

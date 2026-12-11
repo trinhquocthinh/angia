@@ -1,4 +1,4 @@
-import type { PrescriptionListItem } from '@angia/contracts';
+import type { Prescription, PrescriptionListItem } from '@angia/contracts';
 import type { HealthProfile, ProfileSession } from '@src/features/profiles/application/ports';
 import { usePrescriptionDetail } from '../application/usePrescriptionDetail';
 import { createPrescriptionRepository } from '../infrastructure/createPrescriptionRepository';
@@ -12,8 +12,16 @@ type Props = {
   prescriptionId: string;
   chain: PrescriptionListItem[];
   refreshChain: () => void;
+  onReuse?: ((prescription: Prescription) => void) | undefined;
 };
-export function PrescriptionDetailContent({ profile, session, prescriptionId, chain, refreshChain }: Props) {
+export function PrescriptionDetailContent({
+  profile,
+  session,
+  prescriptionId,
+  chain,
+  refreshChain,
+  onReuse,
+}: Props) {
   const detail = usePrescriptionDetail(repository, session, profile, prescriptionId);
   const data = detail.data;
   const previous = chain.find((entry) => entry.id === data?.previousId);
@@ -29,5 +37,12 @@ export function PrescriptionDetailContent({ profile, session, prescriptionId, ch
         }}
       />
     );
-  return <PrescriptionDetailView data={data} previousDate={previous?.issuedDate ?? null} chain={chain} />;
+  return (
+    <PrescriptionDetailView
+      data={data}
+      previousDate={previous?.issuedDate ?? null}
+      chain={chain}
+      onReuse={onReuse ? () => onReuse(data.prescription) : undefined}
+    />
+  );
 }

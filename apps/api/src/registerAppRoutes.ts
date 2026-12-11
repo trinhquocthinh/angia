@@ -45,12 +45,13 @@ export function registerAppRoutes(app: OpenAPIHono<AppEnv>, deps: AppDependencie
   registerHouseholdDeletionRoutes(app, deps.householdDeletion);
   registerHouseholdOwnershipRoutes(app, deps.householdOwnership);
   registerHouseholdLeaveRoute(app, deps.householdLeave);
-  registerHouseholdRoutes(app, deps.household);
+  registerHouseholdRoutes(app, deps.household, cookies);
   registerHouseholdMembershipRoutes(app, deps.householdMembership);
   registerInvitationAcceptanceRoutes(app, {
     ...deps.invitationAcceptance,
     rateLimit: deps.account.rateLimit,
     clientIp: deps.account.clientIp,
+    cookies,
   });
   registerInspectHouseholdInvitationRoute(app, {
     repository: deps.invitationAcceptance.inspection,

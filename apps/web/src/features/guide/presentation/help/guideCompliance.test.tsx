@@ -13,6 +13,7 @@ import type { TourRole } from '../../domain/tourRole';
 
 // Neo theo vị trí tệp test để chạy được cả từ gốc repo lẫn từ apps/web.
 const webRoot = fileURLToPath(new URL('../../../../../', import.meta.url));
+import { resolveTourSteps } from '../../application/resolveTourSteps';
 import { tourStepsForRole } from '../../domain/tourSteps';
 import { HelpPageView } from './HelpPageView';
 
@@ -71,6 +72,9 @@ function findForbiddenTerms(text: string): string[] {
 
 function collectGuideContentText(): string[] {
   const parts: string[] = GUIDE_ROLE_OPTIONS.flatMap((o) => [o.label, o.shortLabel, o.summary]);
+  parts.push(
+    ...resolveTourSteps('member', { hasTodayShell: false }).flatMap((step) => [step.title, step.body]),
+  );
   for (const role of ROLES) {
     parts.push(...tourStepsForRole(role).flatMap((step) => [step.title, step.body]));
     for (const s of guideSectionsForRole(role)) {

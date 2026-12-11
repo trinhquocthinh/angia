@@ -1,4 +1,5 @@
 import type { SelfReminder } from '@angia/contracts';
+import { Link } from '@tanstack/react-router';
 import { AdminIcon } from '@src/features/family/presentation/components/AdminIcon';
 import type { ProfileSession } from '@src/features/profiles/application/ports';
 import { describeDoseFailure } from '../application/describeDoseFailure';
@@ -15,15 +16,19 @@ const secondary =
 type Props = {
   reminder: Pick<SelfReminder, 'id' | 'confirmation' | 'canConfirm' | 'canUndo'>;
   session: ProfileSession;
+  setupRemindersProfileId?: string | undefined;
 };
 
 // Xác nhận cả buổi theo Stitch 8bafc41f / 1c851b03 (SPEC-046, BR-033): nút full-width, thẻ đã dùng nền accent-soft.
-export function DoseConfirmationControl({ reminder, session }: Props) {
+export function DoseConfirmationControl({ reminder, session, setupRemindersProfileId }: Props) {
   const dose = useDoseConfirmation(repository, session, reminder.id);
   const { confirmation, canConfirm, canUndo } = reminder;
   const failure = dose.failure && describeDoseFailure(dose.failure.error);
   const locked = dose.pending !== null;
-  if (!confirmation && !canConfirm && !failure) return null;
+  const setupProfileId =
+    !confirmation && !canConfirm && !failure && session.role === 'main' ? setupRemindersProfileId : undefined;
+  if (!confirmation && !canConfirm && !failure && !setupProfileId) return null;
+  const retry = () => dose.failure && void dose[dose.failure.action]();
   return (
     <div className="mt-auto flex flex-col gap-2.5 pt-1">
       {confirmation && (
@@ -33,7 +38,12 @@ export function DoseConfirmationControl({ reminder, session }: Props) {
             {doseConfirmationLabel(confirmation)}
           </p>
           {canUndo && (
-            <button type="button" disabled={locked} onClick={() => void dose.undo()} className={secondary}>
+            <button
+              type="button"
+              disabled={locked || dose.undoCooldown}
+              onClick={() => void dose.undo()}
+              className={secondary}
+            >
               {dose.pending === 'undo' ? 'Đang hủy…' : 'Hủy xác nhận'}
             </button>
           )}
@@ -45,16 +55,16 @@ export function DoseConfirmationControl({ reminder, session }: Props) {
           {dose.pending === 'confirm' ? 'Đang xác nhận…' : 'Đã dùng'}
         </button>
       )}
+      {setupProfileId && (
+        <Link to="/account" search={{ profileId: setupProfileId }} className={secondary}>
+          Cài đặt nhắc thuốc
+        </Link>
+      )}
       {failure && (
         <div role="alert" className="flex flex-wrap items-center gap-3 text-caption text-danger">
           <p>{failure.message}</p>
-          {failure.canRetry && dose.failure && (
-            <button
-              type="button"
-              disabled={locked}
-              onClick={() => void dose[dose.failure!.action]()}
-              className={secondary}
-            >
+          {failure.canRetry && (
+            <button type="button" disabled={locked} onClick={retry} className={secondary}>
               Thử lại
             </button>
           )}

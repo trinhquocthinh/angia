@@ -1,7 +1,7 @@
 import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { Database } from '@src/shared/db/createDatabase.js';
 import { accounts, legalAcceptances } from '@src/shared/db/schema/index.js';
-import type { CurrentLegalVersions } from '../application/ports.js';
+import type { CurrentLegalVersions, ProfileLinkVerifier } from '../application/ports.js';
 import type {
   GoogleFindOrLinkResult,
   GoogleIdentityStore,
@@ -79,9 +79,13 @@ async function finalizeExistingAccount(
   return { ok: true, account: { id: account.id, displayName: account.displayName, familyId } };
 }
 
-async function insertGoogleAccount(tx: Tx, input: RegisterInput): Promise<GoogleSignupRecordOutcome> {
+async function insertGoogleAccount(
+  tx: Tx,
+  input: RegisterInput,
+  profileLinkVerifier?: ProfileLinkVerifier,
+): Promise<GoogleSignupRecordOutcome> {
   if (input.registrationIpHash) await lockRegistrationIp(tx, input.registrationIpHash);
-  const invitation = await checkRegistrationInvitation(tx, input);
+  const invitation = await checkRegistrationInvitation(tx, input, profileLinkVerifier);
   const bySub = await findByGoogleSubject(tx, input.googleSubject);
   if (bySub) {
     if (bySub.lockedAt !== null) return { ok: false, code: 'ERR_ACCOUNT_LOCKED' };
@@ -123,7 +127,10 @@ async function insertGoogleAccount(tx: Tx, input: RegisterInput): Promise<Google
   return { ok: true, account: { id: created.id, displayName: created.displayName, familyId } };
 }
 
-export function createGoogleIdentityStore(db: Database): GoogleIdentityStore {
+export function createGoogleIdentityStore(
+  db: Database,
+  profileLinkVerifier?: ProfileLinkVerifier,
+): GoogleIdentityStore {
   return {
     findOrLink({ googleSubject, emailNormalized }): Promise<GoogleFindOrLinkResult> {
       return db.transaction(async (tx) => {
@@ -144,7 +151,7 @@ export function createGoogleIdentityStore(db: Database): GoogleIdentityStore {
     },
     async register(input) {
       try {
-        return await db.transaction((tx) => insertGoogleAccount(tx, input));
+        return await db.transaction((tx) => insertGoogleAccount(tx, input, profileLinkVerifier));
       } catch (error) {
         if (error instanceof RegistrationRejected) {
           const outcome = error.outcome;

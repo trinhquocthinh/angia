@@ -14,7 +14,7 @@ export function TodayHeader({ main }: { main: boolean }) {
         </p>
       </div>
       {!main && (
-        <Link to="/" search={{ view: 'profiles' }} className="elder-hide today-header-link">
+        <Link to="/profiles" className="elder-hide today-header-link">
           Quản lý liên kết hồ sơ
         </Link>
       )}

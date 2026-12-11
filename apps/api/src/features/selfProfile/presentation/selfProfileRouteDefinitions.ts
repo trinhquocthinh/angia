@@ -1,4 +1,4 @@
-import { createRoute, type z } from '@hono/zod-openapi';
+import { createRoute, z } from '@hono/zod-openapi';
 import {
   currentMedicationsSchema,
   errorResponseSchema,
@@ -7,6 +7,7 @@ import {
   measurementSeriesQuerySchema,
   measurementSeriesSchema,
   revisitListSchema,
+  selfPrescriptionDetailSchema,
   selfProfileSchema,
   selfReminderListSchema,
   selfReminderQuerySchema,
@@ -47,6 +48,18 @@ export const selfMedicationsRoute = createRoute({
   tags,
   summary: 'Thuốc đang dùng của hồ sơ liên kết (SPEC-042, SPEC-018)',
   responses: { 200: ok('Thuốc có hiệu lực hôm nay', currentMedicationsSchema), ...gated },
+});
+export const selfPrescriptionDetailRoute = createRoute({
+  method: 'get',
+  path: '/api/me/profile/prescriptions/{prescriptionId}',
+  tags,
+  summary: 'Chi tiết đơn thuốc đã lưu của hồ sơ liên kết, chỉ xem không kèm ảnh gốc (SPEC-042, SPEC-045)',
+  request: { params: z.object({ prescriptionId: z.uuid() }) },
+  responses: {
+    200: ok('Chi tiết đơn thuốc không lộ ảnh chứng từ gốc', selfPrescriptionDetailSchema),
+    ...gated,
+    422: error('ERR_VALIDATION'),
+  },
 });
 export const selfRemindersRoute = createRoute({
   method: 'get',

@@ -1,9 +1,12 @@
 import type { DocumentEntry } from '@angia/contracts';
+import type { EntryTypeFilter } from '../../application/documentEntryPorts';
 import { groupEntriesByMonth } from '../../application/groupEntriesByMonth';
 import { DocumentEntryCard } from './DocumentEntryCard';
 import { EntryListPlaceholder } from './EntryListPlaceholder';
 
 type Props = {
+  profileId?: string | undefined;
+  type?: EntryTypeFilter | undefined;
   items: DocumentEntry[] | undefined;
   loading: boolean;
   error: boolean;
@@ -12,10 +15,13 @@ type Props = {
   loadingMore: boolean;
   loadMore: () => void;
   onOpen: (entry: DocumentEntry) => void;
+  onReuse?: ((entry: DocumentEntry) => void) | undefined;
 };
 
 // Dòng thời gian theo tháng (Stitch 10424d70) + nút "Xem thêm" khi còn trang.
 export function DocumentEntryList({
+  profileId,
+  type,
   items,
   loading,
   error,
@@ -24,10 +30,12 @@ export function DocumentEntryList({
   loadingMore,
   loadMore,
   onOpen,
+  onReuse,
 }: Props) {
   if (loading) return <EntryListPlaceholder state="loading" retry={retry} />;
   if (error || !items) return <EntryListPlaceholder state="error" retry={retry} />;
-  if (items.length === 0) return <EntryListPlaceholder state="empty" retry={retry} />;
+  if (items.length === 0)
+    return <EntryListPlaceholder state="empty" retry={retry} profileId={profileId} type={type} />;
   return (
     <div className="flex flex-col gap-6">
       {groupEntriesByMonth(items).map((month) => (
@@ -43,7 +51,7 @@ export function DocumentEntryList({
             <span className="text-caption text-text-secondary">{month.items.length} mục</span>
           </div>
           {month.items.map((entry) => (
-            <DocumentEntryCard key={entry.id} entry={entry} onOpen={onOpen} />
+            <DocumentEntryCard key={entry.id} entry={entry} onOpen={onOpen} onReuse={onReuse} />
           ))}
         </section>
       ))}

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { MedicationCourse, ReusePrescriptionRequest } from '@angia/contracts';
 import type { ProfileSession } from '@src/features/profiles/application/ports';
+import { invalidateTodayDoses } from '@src/features/today/application/invalidateTodayDoses';
 import type { DocumentEntriesRepository } from './documentEntryPorts';
 import { ReviewRequestError } from './ReviewRequestError';
 
@@ -35,6 +36,8 @@ export function useReusePrescription(
       await Promise.all([
         client.invalidateQueries({ queryKey: ['medications', ...scope] }),
         client.invalidateQueries({ queryKey: ['documents', ...scope] }),
+        client.invalidateQueries({ queryKey: ['prescriptions', ...scope] }),
+        invalidateTodayDoses(client, session),
       ]);
       setState({ pending: false, saved, error: null, request: snapshot });
       return true;

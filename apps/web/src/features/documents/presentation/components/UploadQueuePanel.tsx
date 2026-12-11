@@ -36,10 +36,16 @@ export function UploadQueuePanel({
   const [tooMany, setTooMany] = useState(false);
   const { summary } = queue;
   const sending = summary.active > 0;
-  const pick = (files: File[]) => files.length && setTooMany(!queue.add(files));
+  const currentStep = summary.total === 0 ? 1 : summary.needsRedaction > 0 ? 2 : 3;
+  const pick = (files: File[]) => {
+    if (!files.length) return;
+    const result = queue.add(files);
+    setTooMany(!result.ok);
+    if (result.ok && result.firstEditableId) onRedact(result.firstEditableId);
+  };
   return (
     <>
-      <UploadStepper current={1} />
+      <UploadStepper current={currentStep} />
       {summary.total === 0 && (
         <>
           <UploadDropZone

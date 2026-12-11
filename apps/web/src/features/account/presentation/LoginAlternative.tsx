@@ -1,4 +1,7 @@
 import { Link } from '@tanstack/react-router';
+import { readPendingInvitation } from '@src/features/household/application/pendingHouseholdInvitation';
+import { readPendingProfileLinkToken } from '@src/features/profiles/application/pendingProfileLinkToken';
+import { startGoogleOAuthWithInvite } from '../infrastructure/pendingInviteCookieClient';
 
 export function LoginAlternative() {
   return (
@@ -7,7 +10,15 @@ export function LoginAlternative() {
         <span>Hoặc tiếp tục với</span>
       </div>
       <div className="login-sso-grid">
-        <a className="login-sso-btn login-google" href="/api/auth/google/login">
+        <a
+          className="login-sso-btn login-google"
+          href="/api/auth/google/login"
+          onClick={(event) => {
+            if (!readPendingInvitation() && !readPendingProfileLinkToken()) return;
+            event.preventDefault();
+            void startGoogleOAuthWithInvite();
+          }}
+        >
           <img src="/images/login/google.svg" width="24" height="24" alt="" />
           <span>
             <span className="sr-only sm:not-sr-only">Đăng nhập bằng </span>Google

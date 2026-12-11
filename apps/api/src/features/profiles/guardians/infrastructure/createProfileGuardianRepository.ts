@@ -8,6 +8,7 @@ import { listStoredProfileGuardians } from './listStoredProfileGuardians.js';
 export function createProfileGuardianRepository(
   db: Database,
   masterKeys: HealthMasterKeyRing,
+  now: () => Date = () => new Date(),
 ): ProfileGuardianRepository {
   return {
     list: (actor, profileId) =>
@@ -16,7 +17,7 @@ export function createProfileGuardianRepository(
       ),
     change: (actor, profileId, targetId) =>
       withFamilyScope(db, actor.familyId, (tx) =>
-        changeStoredProfileGuardian(tx, actor, profileId, targetId, masterKeys),
+        changeStoredProfileGuardian(tx, actor, profileId, targetId, masterKeys, now),
       ),
   };
 }

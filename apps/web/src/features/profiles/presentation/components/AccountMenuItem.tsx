@@ -4,7 +4,7 @@ import { AccountMenuIcon } from './AccountMenuIcon';
 
 type Props =
   | {
-      to: '/family/home' | '/my-profile' | '/account' | '/admin';
+      to: '/family/home' | '/me/medications' | '/account' | '/admin';
       params?: undefined;
       icon: 'home' | 'profile' | 'settings' | 'account-settings';
       label: string;

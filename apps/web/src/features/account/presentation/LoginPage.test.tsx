@@ -1,12 +1,17 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ComponentProps } from 'react';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import {
+  capturePendingInvitation,
+  clearPendingInvitation,
+} from '@src/features/household/application/pendingHouseholdInvitation';
 import { LoginPage } from './LoginPage';
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
   Link: ({ to, ...props }: ComponentProps<'a'> & { to: string }) => <a {...props} href={to} />,
 }));
+afterEach(() => clearPendingInvitation());
 it('có form local, liên kết công khai và lỗi OIDC ngay dưới nút', () => {
   const client = new QueryClient();
   const html = renderToStaticMarkup(
@@ -46,5 +51,22 @@ it('có form local, liên kết công khai và lỗi OIDC ngay dưới nút', ()
     </QueryClientProvider>,
   );
   expect(lockedHtml).toContain('Tài khoản đang bị khoá. Liên hệ quản trị.');
+  expect(lockedHtml).not.toContain('Sau khi đăng nhập Google');
+
+  capturePendingInvitation(
+    { pathname: '/invite', search: '', hash: `#token=${'Ab_9-'.repeat(8)}xyz` },
+    { state: null, replaceState: () => undefined },
+  );
+  const inviteHtml = renderToStaticMarkup(
+    <QueryClientProvider client={client}>
+      <LoginPage />
+    </QueryClientProvider>,
+  );
+  expect(inviteHtml).toContain(
+    'Liên kết mời sẽ được giữ nguyên sau khi bạn đăng nhập hoặc đăng ký bằng Google.',
+  );
+  expect(inviteHtml.indexOf('Liên kết mời sẽ được giữ nguyên')).toBeLessThan(
+    inviteHtml.indexOf('Hoặc tiếp tục với'),
+  );
   client.clear();
 });

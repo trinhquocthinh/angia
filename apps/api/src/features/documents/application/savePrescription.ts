@@ -64,5 +64,6 @@ export async function savePrescription(
     })),
   });
   await store.insertMedicationCourses(createPrescriptionCourses(prescription));
+  await store.reconcileTodayReminders?.(target.healthProfileId);
   return saved(data.issuedDate, { prescription });
 }

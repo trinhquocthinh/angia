@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useSearch } from '@tanstack/react-router';
 import {
   ENROLL_LATER_KEY,
   ENROLL_REAUTH_KEY,
@@ -17,6 +18,7 @@ const profilesRepository = createProfilesRepository();
 
 export function AccountSettingsPage() {
   const client = useQueryClient();
+  const { profileId } = useSearch({ from: '/account/' });
   const session = useCurrentSession(fetchCurrentSession);
   const workspace = useProfilesWorkspace(profilesRepository, session.data);
   if (!session.data) return null;
@@ -32,6 +34,9 @@ export function AccountSettingsPage() {
       <AccountSettingsView
         session={session.data}
         profiles={profiles}
+        reminderProfiles={profiles}
+        reminderProfilesLoading={main && workspace.profiles.isPending}
+        initialReminderProfileId={profileId}
         onRefreshSession={async () => {
           await client.invalidateQueries({ queryKey: CURRENT_SESSION_KEY });
         }}

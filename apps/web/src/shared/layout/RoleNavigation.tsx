@@ -35,7 +35,7 @@ export function RoleNavigation({ personal = false, showToday = true, pendingCoun
             {showQuickAdd && item.id === 'documents' && <RoleNavigationAddLink active={isUploadActive} />}
             <Link
               to={item.to}
-              search={item.to === '/' ? { view: item.id === 'profiles' ? 'profiles' : undefined } : {}}
+              search={{}}
               activeOptions={{ exact: true, includeSearch: true, explicitUndefined: true }}
               aria-current={isActive ? 'page' : undefined}
               data-active={isActive}

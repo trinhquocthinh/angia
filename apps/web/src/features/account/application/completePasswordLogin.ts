@@ -3,7 +3,7 @@ import { completeAccountAccess } from './completeAccountAccess';
 export async function completePasswordLogin(
   session: { csrfToken: string; passwordChangeRequired: boolean; passwordResetBy: string | null },
   invalidate: Parameters<typeof completeAccountAccess>[0],
-  navigate: (options: { to: '/' | '/account/change-password'; replace: true }) => Promise<unknown>,
+  navigate: (options: { to: string; replace: true }) => Promise<unknown>,
 ) {
   writeAccountStorage(RESTRICTED_CSRF_KEY, session.passwordChangeRequired ? session.csrfToken : null);
   writeAccountStorage(PASSWORD_RESET_BY_KEY, session.passwordChangeRequired ? session.passwordResetBy : null);

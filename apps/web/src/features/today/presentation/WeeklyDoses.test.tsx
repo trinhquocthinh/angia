@@ -3,12 +3,7 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { buildDayTimeline, summarizeDay } from '../domain/summarizeDoseWeek';
-import {
-  emptyDoseWeek,
-  memberSession,
-  sampleDoseWeek,
-  session,
-} from '../application/todayTestFixture.test-helper';
+import { emptyDoseWeek, sampleDoseWeek, session } from '../application/todayTestFixture.test-helper';
 import { DaySummaryBar } from './DaySummaryBar';
 import { EmptyDayCard } from './EmptyDayCard';
 import { EmptyWeekCard } from './EmptyWeekCard';
@@ -123,22 +118,37 @@ describe('Trình bày màn Liều trong tuần (SPEC-089)', () => {
     expect(html).toContain('week-empty-clock.svg');
   });
 
-  it('SPEC-089: tuần không có liều hiện màn trống và link Cài đặt nhắc thuốc đúng vai trò', () => {
-    const mainHtml = renderToStaticMarkup(<EmptyWeekCard week={emptyDoseWeek} main singleProfileId={null} />);
-    expect(mainHtml).toContain('14/12 – 20/12/2026');
-    expect(mainHtml).toContain('Cài đặt nhắc thuốc');
-    expect(mainHtml).toContain('href="/?view=profiles"');
-    expect(mainHtml).toContain('week-empty-calendar.svg');
-
-    const memberHtml = renderToStaticMarkup(
-      <EmptyWeekCard
-        week={emptyDoseWeek}
-        main={false}
-        singleProfileId={memberSession.account.healthProfileId}
+  it('SPEC-089/BR-033/BR-092: hôm nay trống nhưng có ngày tới có liều thì báo ngày bắt đầu kế tiếp và nút xem ngày đó', () => {
+    const html = renderToStaticMarkup(
+      <EmptyDayCard
+        date="2026-12-07"
+        today="2026-12-07"
+        main
+        nextScheduledDay={{ date: '2026-12-08', slotCount: 2 }}
+        onSelectDate={() => undefined}
+        onGoToday={() => undefined}
       />,
     );
-    expect(memberHtml).toContain('Cài đặt nhắc thuốc');
-    expect(memberHtml).toContain('href="/my-profile"');
+    expect(html).toContain('Hôm nay không còn khung giờ nhắc thuốc nào.');
+    expect(html).toContain('Thứ 3, 08/12/2026');
+    expect(html).toContain('(2 buổi)');
+    expect(html).toContain('Xem lịch Thứ 3, 08/12 (2 buổi)');
+    expect(html).not.toContain('%');
+    expect(html).not.toContain('dự kiến');
+    expect(html).not.toContain('Chưa uống');
+  });
+
+  it('SPEC-089: tuần không có liều hiển thị thông báo tuần trống, không còn nút rời Cài đặt nhắc thuốc', () => {
+    const mainHtml = renderToStaticMarkup(<EmptyWeekCard week={emptyDoseWeek} main />);
+    expect(mainHtml).toContain('14/12 – 20/12/2026');
+    expect(mainHtml).toContain('week-empty-calendar.svg');
+    expect(mainHtml).not.toContain('Cài đặt nhắc thuốc');
+    expect(mainHtml).not.toContain('/reminders');
+
+    const memberHtml = renderToStaticMarkup(<EmptyWeekCard week={emptyDoseWeek} main={false} />);
+    expect(memberHtml).toContain('Tuần này bạn không có liều thuốc nào');
+    expect(memberHtml).not.toContain('Cài đặt nhắc thuốc');
+    expect(memberHtml).not.toContain('/reminders');
   });
 
   it('SPEC-089: tiêu đề dùng Liều trong tuần và giữ lối quản lý liên kết cho tài khoản liên kết', () => {

@@ -17,6 +17,9 @@ const course: CurrentMedicationCourse = {
   endDate: '2026-10-30',
   status: 'active',
   prescriptionIssuedDate: '2026-10-01',
+  prescriptionId: '00000000-0000-4000-8000-000000000010',
+  prescriptionDiagnosis: 'Tăng huyết áp',
+  prescriptionFacility: 'Bệnh viện Tim',
   lastDoseAt: null,
   interval: null,
 };
@@ -31,6 +34,9 @@ const supplement: CurrentMedicationCourse = {
   slots: ['morning', 'evening'],
   endDate: null,
   prescriptionIssuedDate: null,
+  prescriptionId: null,
+  prescriptionDiagnosis: null,
+  prescriptionFacility: null,
   lastDoseAt: null,
   interval: null,
 };
@@ -101,9 +107,13 @@ describe('Danh mục thuốc theo buổi (Design §6, E4-S4-T1)', () => {
     expect(html).toContain('Còn 18 ngày');
     expect(html).toContain('Dài hạn');
     expect(html).toContain('Mỗi lần 0,5 viên');
-    expect(html).toContain('Đơn 01/10/2026');
-    expect(html).toContain('Tự khai');
+    expect(html).toContain('Đơn 01/10/2026 · Tăng huyết áp');
+    expect(html).toContain('Tự ghi · Thuốc bổ / không theo đơn');
     expect(html.match(/Canxi/g)).toHaveLength(2);
+    const interactive = render({ onOpenPrescription: () => undefined });
+    expect(interactive).toContain('<button type="button"');
+    expect(interactive).toContain('Đơn 01/10/2026 · Tăng huyết áp');
+    expect(interactive).toContain('→');
   });
   it('TC-240: trạng thái rỗng chuẩn với đúng một hành động', () => {
     const html = render({ data: { today: '2026-10-13', courses: [] } });

@@ -18,6 +18,9 @@ const course = {
   endDate: null,
   status: 'active',
   prescriptionIssuedDate: null,
+  prescriptionId: null,
+  prescriptionDiagnosis: null,
+  prescriptionFacility: null,
   lastDoseAt: null,
   interval: null,
 };

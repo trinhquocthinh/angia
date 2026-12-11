@@ -25,10 +25,11 @@ const selfWriteViolations = (
       const [method = '', path = ''] = route.split(' ');
       const selfPath = /^\/api\/me\/profile(?:\/|$)/.test(path);
       if (kind === 'self_write') {
-        return (
-          !['POST', 'PATCH', 'DELETE'].includes(method) ||
-          !/^\/api\/me\/profile\/pain-issues(?:\/|$)/.test(path)
-        );
+        const painWrite =
+          ['POST', 'PATCH', 'DELETE'].includes(method) &&
+          /^\/api\/me\/profile\/pain-issues(?:\/|$)/.test(path);
+        const doseSlotWrite = method === 'PUT' && path === '/api/me/profile/dose-slots';
+        return !painWrite && !doseSlotWrite;
       }
       if (selfPath) return method !== 'GET' || kind !== 'self';
       return kind === 'self';
@@ -77,6 +78,7 @@ describe('Kiểm kê route cho NFR-4', () => {
     const selfRoutes: RouteOfKind<'self'>[] = [
       'GET /api/me/profile',
       'GET /api/me/profile/as-needed-doses',
+      'GET /api/me/profile/dose-slots',
       'GET /api/me/profile/dose-week',
       'GET /api/me/profile/lab-result-series',
       'GET /api/me/profile/measurements/series',
@@ -85,6 +87,7 @@ describe('Kiểm kê route cho NFR-4', () => {
       'GET /api/me/profile/pain-issues/:issueId',
       'GET /api/me/profile/pain-issues/:issueId/context',
       'GET /api/me/profile/pain-issues/:issueId/deletion-impact',
+      'GET /api/me/profile/prescriptions/:prescriptionId',
       'GET /api/me/profile/reminders',
       'GET /api/me/profile/revisits',
       'GET /api/me/profile/temperatures',
@@ -131,6 +134,7 @@ describe('Kiểm kê quyền ghi tự quản', () => {
         'POST /api/me/profile/pain-issues': 'self_write',
         'PATCH /api/me/profile/pain-issues/:issueId/entries/:entryId': 'self_write',
         'DELETE /api/me/profile/pain-issues/:issueId': 'self_write',
+        'PUT /api/me/profile/dose-slots': 'self_write',
         'POST /api/me/profile-link/unlink': 'scoped',
       }),
     ).toEqual([]);

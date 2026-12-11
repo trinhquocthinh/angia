@@ -1,3 +1,4 @@
+import type { HealthMasterKeyRing } from '@angia/crypto';
 import { eq } from 'drizzle-orm';
 import type { Database } from '@src/shared/db/createDatabase.js';
 import { objectPurges } from '@src/shared/db/schema/index.js';
@@ -7,7 +8,11 @@ import { deleteDocumentWithRevisits } from './deleteDocumentWithRevisits.js';
 import { countDeletionImpact } from './countDeletionImpact.js';
 import { findDocumentWithConsent } from './findDocumentWithConsent.js';
 
-export function createDeletionRepository(db: Database): DeletionRepository {
+export function createDeletionRepository(
+  db: Database,
+  masterKeys: HealthMasterKeyRing,
+  now: () => Date = () => new Date(),
+): DeletionRepository {
   return {
     withFamily: (familyId, work) =>
       withFamilyScope(db, familyId, (tx) =>
@@ -16,7 +21,7 @@ export function createDeletionRepository(db: Database): DeletionRepository {
             const row = await findDocumentWithConsent(tx, familyId, id, lock);
             return row && { imageKey: row.imageKey, profileConsentStatus: row.profileConsentStatus };
           },
-          deleteDocument: (id) => deleteDocumentWithRevisits(tx, familyId, id),
+          deleteDocument: (id) => deleteDocumentWithRevisits(tx, familyId, id, masterKeys, now()),
           insertObjectPurge: async (objectKey) => {
             await tx.insert(objectPurges).values({ objectKey, familyId }).onConflictDoNothing();
           },

@@ -16,6 +16,8 @@ const view: InvitationView = {
   canAccept: true,
   reason: null,
   consentNote: null,
+  role: 'member',
+  willJoinFamily: false,
 };
 type Workspace = ReturnType<typeof useLinkInvitation>;
 const render = (loaded: Workspace['loaded'], receipt: InvitationReceipt | null = null) =>
@@ -39,16 +41,28 @@ describe('TC-559 — Trang /link-invite', () => {
     expect(html).toContain('Bạn đang đăng nhập là');
     expect(html).toContain('Lan');
     expect(html).toContain('Hồ sơ "Mẹ" sẽ gắn với tài khoản này.');
-    expect(html).toContain('Liên kết và đồng ý');
+    expect(html).toContain('type="checkbox"');
+    expect(html).toContain('Đồng ý &amp; Xem lịch thuốc');
     expect(html).toContain('Không đồng ý');
     expect(html).toContain('nhận diện tự động ở nước ngoài');
     expect(html).toContain('Quyền của bạn:');
+  });
+  it('SPEC-040: lời mời 1-Link chưa vào nhà hiển thị 3 mục lợi ích và khóa nút đồng ý khi chưa tick', () => {
+    const html = decode(
+      render({
+        state: 'ready',
+        view: { ...view, inviterName: 'Minh', willJoinFamily: true, role: 'member' },
+      }),
+    );
+    expect(html).toContain('Minh mời bạn tham gia gia đình và nhận hồ sơ "Mẹ"');
+    expect(html).toContain('Xem lịch uống thuốc');
+    expect(html).toContain('disabled=""');
   });
   it('thiếu token sau đăng nhập: yêu cầu mở lại link, không gọi là link hỏng', () => {
     const html = render({ state: 'missing' });
     expect(html).toContain('Hãy mở lại link');
     expect(html).toContain('Lan');
-    expect(html).not.toContain('Liên kết và đồng ý');
+    expect(html).not.toContain('Đồng ý &amp; Xem lịch thuốc');
   });
   it('link sai/hết hạn: thông báo chung, không có nút', () => {
     const html = render({ state: 'unavailable' });

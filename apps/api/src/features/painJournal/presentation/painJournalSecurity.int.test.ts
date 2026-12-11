@@ -46,12 +46,12 @@ describe('Bảo mật HTTP sổ đau nhức', () => {
         () => mainCall(missing),
       );
     }
-    const probes = selfPainJournalRouteProbes((method, suffix, body) => {
+    const probes = selfPainJournalRouteProbes((method, suffix, body, pathOverride) => {
       const call = (x: PainHttpTarget) =>
         t.call(
           own.member,
           method,
-          painPath(selfBase, suffix, x),
+          pathOverride ?? painPath(selfBase, suffix, x),
           suffix === '' ? { ...(body as object), profileId: x.profileId } : body,
         );
       return {

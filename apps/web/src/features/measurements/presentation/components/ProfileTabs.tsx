@@ -3,7 +3,7 @@ import { ProfileTabsMore } from './ProfileTabsMore';
 import { TabUnderline } from './TabUnderline';
 
 const PRIMARY_TABS = [
-  { key: 'health', label: 'Sức khỏe', to: '/profiles/$profileId' },
+  { key: 'health', label: 'Sức khỏe', to: '/profiles/$profileId/health' },
   { key: 'medications', label: 'Thuốc', to: '/profiles/$profileId/medications' },
   { key: 'revisits', label: 'Tái khám', to: '/profiles/$profileId/revisits' },
   { key: 'documents', label: 'Giấy tờ', to: '/profiles/$profileId/documents' },
@@ -34,6 +34,7 @@ export function ProfileTabs({
   const secondary = SECONDARY_TABS.filter(
     (tab) => (tab.key !== 'temperatures' || showsVitals) && (tab.key !== 'guardians' || showsGuardians),
   );
+  const activeSecondary = secondary.find((tab) => tab.key === active);
   return (
     <nav aria-label="Các mục hồ sơ" className="profile-tabs-pillbar">
       {primary.map((tab) => (
@@ -41,7 +42,7 @@ export function ProfileTabs({
           key={tab.key}
           to={tab.to}
           params={{ profileId }}
-          search={tab.key === 'health' ? { section: 'health' } : {}}
+          search={{}}
           activeOptions={{ exact: true, includeSearch: true }}
           viewTransition={false}
           aria-current={tab.key === active ? 'page' : undefined}
@@ -51,8 +52,8 @@ export function ProfileTabs({
           <TabUnderline active={tab.key === active} />
         </Link>
       ))}
-      {/* Giữ nhãn "Thêm" để người dùng biết vẫn mở menu chọn mục khác (owner 2026-12-06). */}
-      <ProfileTabsMore label="Thêm" active={secondary.some((tab) => tab.key === active)}>
+      {/* Hiện tên tab phụ đang mở (đồng nhất SelfTabs, quyết định owner 2026-12-10 E37-S2-T8). */}
+      <ProfileTabsMore label={activeSecondary?.label ?? 'Thêm'} active={Boolean(activeSecondary)}>
         {secondary.map((tab) => (
           <Link
             key={tab.key}

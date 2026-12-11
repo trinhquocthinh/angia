@@ -1,6 +1,7 @@
 import { seedPainJournal } from './seedPainJournal.js';
 import { randomUUID } from 'node:crypto';
 import type { HealthProfile } from '@angia/contracts';
+import type { RouteOfKind } from './healthDataRoutes.js';
 import { TEST_HEALTH_MASTER_KEYS } from './createProfileTestDataExportDependencies.js';
 import { loadTestFamilyCrypto } from './seedFamilyCryptoHelpers.js';
 import { confirmConsentByAttestation } from './confirmConsentByAttestation.js';
@@ -11,9 +12,28 @@ import { vietnamDate } from './createFiniteCourse.js';
 import type { SeededSession } from './seedAuthFixtures.js';
 import type { ProfileTestApp } from './startProfileTestApp.js';
 
-export const SELF_REMINDER_DATE = '2026-10-23';
-export const SELF_SERIES_QUERY = 'kind=blood_pressure&from=2026-10-01&to=2026-10-31';
+const SELF_REMINDER_DATE = '2026-10-23';
+const SELF_SERIES_QUERY = 'kind=blood_pressure&from=2026-10-01&to=2026-10-31';
 export const SELF_EXTRA_QUERY = `from=${vietnamDate(-1)}&to=${vietnamDate()}`;
+export const SELF_BASE_PATH = '/api/me/profile';
+export const SELF_ROUTE_PATHS: Record<RouteOfKind<'self'>, string> = {
+  'GET /api/me/profile/pain-issues': `${SELF_BASE_PATH}/pain-issues`,
+  'GET /api/me/profile/pain-issues/:issueId': `${SELF_BASE_PATH}/pain-issues/:issueId`,
+  'GET /api/me/profile/pain-issues/:issueId/context': `${SELF_BASE_PATH}/pain-issues/:issueId/context`,
+  'GET /api/me/profile/pain-issues/:issueId/deletion-impact': `${SELF_BASE_PATH}/pain-issues/:issueId/deletion-impact`,
+  'GET /api/me/profile': SELF_BASE_PATH,
+  'GET /api/me/profile/dose-slots': `${SELF_BASE_PATH}/dose-slots`,
+  'GET /api/me/profile/medications/current': `${SELF_BASE_PATH}/medications/current`,
+  'GET /api/me/profile/prescriptions/:prescriptionId': `${SELF_BASE_PATH}/prescriptions/:prescriptionId`,
+  'GET /api/me/profile/reminders': `${SELF_BASE_PATH}/reminders?date=${SELF_REMINDER_DATE}`,
+  'GET /api/me/profile/dose-week': `${SELF_BASE_PATH}/dose-week?from=2026-10-19`,
+  'GET /api/me/profile/revisits': `${SELF_BASE_PATH}/revisits`,
+  'GET /api/me/profile/timeline': `${SELF_BASE_PATH}/timeline`,
+  'GET /api/me/profile/measurements/series': `${SELF_BASE_PATH}/measurements/series?${SELF_SERIES_QUERY}`,
+  'GET /api/me/profile/lab-result-series': `${SELF_BASE_PATH}/lab-result-series`,
+  'GET /api/me/profile/temperatures': `${SELF_BASE_PATH}/temperatures?${SELF_EXTRA_QUERY}`,
+  'GET /api/me/profile/as-needed-doses': `${SELF_BASE_PATH}/as-needed-doses?${SELF_EXTRA_QUERY}`,
+};
 
 async function createConfirmedProfile(
   t: ProfileTestApp,
@@ -82,8 +102,8 @@ async function seedDirectSelfRows(
     [ids.reminderId, familyId, profileId, SELF_REMINDER_DATE, sealedMedications],
   );
   await t.owner.query(
-    `INSERT INTO prescriptions(id,family_id,health_profile_id,issued_date,facility,revisit_date,manual_without_source)
-     VALUES ($1,$2,$3,'2026-10-01',$4,'2036-01-01',true)`,
+    `INSERT INTO prescriptions(id,family_id,health_profile_id,issued_date,facility,diagnosis,revisit_date,manual_without_source)
+     VALUES ($1,$2,$3,'2026-10-01',$4,$5,'2036-01-01',true)`,
     [
       ids.prescriptionId,
       familyId,
@@ -97,6 +117,16 @@ async function seedDirectSelfRows(
           column: 'facility',
         },
         ids.facility,
+      ),
+      crypto.sealColumn(
+        {
+          familyId,
+          ownerId: profileId,
+          table: 'prescriptions',
+          rowId: ids.prescriptionId,
+          column: 'diagnosis',
+        },
+        `Chẩn đoán-${name}`,
       ),
     ],
   );
@@ -120,6 +150,7 @@ export async function seedSelfProfileData(
   const [prescriptionId, measurementId, reminderId] = [randomUUID(), randomUUID(), randomUUID()];
   const marker = {
     pain: (await seedPainJournal(t, main, profile.id)).painIssueId,
+    prescription: prescriptionId,
     course: `Thuốc-${name}`,
     reminder: reminderId,
     facility: `Phòng khám-${name}`,

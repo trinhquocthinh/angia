@@ -34,6 +34,7 @@ import { passwordLoginRoute, registerAccountRoute } from './registerAccountRoute
 import { registerChangePasswordRoute } from './registerChangePasswordRoute.js';
 import { registerEmailRoutes } from './registerEmailRoutes.js';
 import { registerGoogleAuthRoutes } from './registerGoogleAuthRoutes.js';
+import { clearPendingInviteCookie } from './pendingInviteCookies.js';
 import { registerLocalCredentialRoute } from './registerLocalCredentialRoute.js';
 import { registerPasswordResetRoutes } from './registerPasswordResetRoutes.js';
 import { registerResetMemberPasswordRoute } from './registerResetMemberPasswordRoute.js';
@@ -113,6 +114,7 @@ function registerLocalRegistration(app: OpenAPIHono<AppEnv>, deps: AccountRouteD
       return c.json(...errorJson(result.code, 'details' in result ? result.details : undefined));
     }
     const { account, session } = result.value;
+    if (account.familyId !== null) clearPendingInviteCookie(c, deps.cookies);
     await writeSessionCookie(c, session, deps.cookies);
     return c.json(
       {

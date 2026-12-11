@@ -1,11 +1,56 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { CURRENT_SESSION_KEY } from '@src/features/auth/application/useCurrentSession';
+import type { components } from '@src/shared/api/schema.gen';
 import type { InvitationDecision, InvitationReceipt, InvitationRepository } from './invitationPorts';
 import { loadInvitation } from './loadInvitation';
 import type { InvitationLoadState } from './loadInvitation';
+import { clearPendingProfileLinkToken } from './pendingProfileLinkToken';
 import { respondToInvitation } from './respondToInvitation';
-// 'missing': quay về sau đăng nhập không có fragment; token không được lưu nên người dùng cần mở lại link (SPEC-040).
-export function useLinkInvitation(repository: InvitationRepository, token: string | null, csrfToken: string) {
+
+async function refreshAfterLink(
+  client: ReturnType<typeof useQueryClient>,
+  outcome: InvitationReceipt['outcome'],
+  role: 'member' | 'main',
+  signal: AbortSignal,
+  onLinked?: (target: '/me/week' | '/') => void,
+) {
+  await Promise.all([
+    client.invalidateQueries({ queryKey: CURRENT_SESSION_KEY }),
+    client.invalidateQueries({ queryKey: ['profiles'] }),
+  ]);
+  if (outcome === 'linked' && onLinked) {
+    await client.refetchQueries({ queryKey: CURRENT_SESSION_KEY });
+    if (!signal.aborted) {
+      const session = client.getQueryData<components['schemas']['MeContextResponse'] | null>(
+        CURRENT_SESSION_KEY,
+      );
+      const effectiveRole = session?.role ?? role;
+      onLinked(effectiveRole === 'member' ? '/me/week' : '/');
+    }
+  }
+}
+
+function useClearStaleLink(
+  loaded: InvitationLoadState | { state: 'loading' } | { state: 'missing' },
+  onClearInviteCookie?: () => Promise<unknown>,
+) {
+  useEffect(() => {
+    if (loaded.state === 'unavailable' || (loaded.state === 'ready' && !loaded.view.canAccept)) {
+      clearPendingProfileLinkToken();
+      void onClearInviteCookie?.();
+    }
+  }, [loaded, onClearInviteCookie]);
+}
+
+// 'missing': quay về sau đăng nhập không có token trong RAM/fragment; cần mở lại link (SPEC-040).
+export function useLinkInvitation(
+  repository: InvitationRepository,
+  token: string | null,
+  csrfToken: string,
+  onLinked?: (target: '/me/week' | '/') => void,
+  onClearInviteCookie?: () => Promise<unknown>,
+) {
   const client = useQueryClient();
   const [loaded, setLoaded] = useState<InvitationLoadState | { state: 'loading' } | { state: 'missing' }>({
     state: token ? 'loading' : 'missing',
@@ -22,6 +67,7 @@ export function useLinkInvitation(repository: InvitationRepository, token: strin
     if (token) void loadInvitation(repository, token, controller.signal, setLoaded);
     return () => controller.abort();
   }, [repository, token, retry]);
+  useClearStaleLink(loaded, onClearInviteCookie);
   const reload = () => {
     setLoaded({ state: 'loading' });
     setError('');
@@ -38,13 +84,14 @@ export function useLinkInvitation(repository: InvitationRepository, token: strin
       const result = await respondToInvitation(repository, token, decision, csrfToken, controller.signal);
       if (!result || controller.signal.aborted) return;
       if (result.state === 'receipt') {
+        clearPendingProfileLinkToken();
         setReceipt(result.receipt);
-        await Promise.all([
-          client.invalidateQueries({ queryKey: ['current-session'] }),
-          client.invalidateQueries({ queryKey: ['profiles'] }),
-        ]);
-      } else if (result.state === 'unavailable') setLoaded({ state: 'unavailable' });
-      else if (result.state === 'conflict') reload();
+        await refreshAfterLink(client, result.receipt.outcome, loaded.view.role, controller.signal, onLinked);
+      } else if (result.state === 'unavailable') {
+        clearPendingProfileLinkToken();
+        void onClearInviteCookie?.();
+        setLoaded({ state: 'unavailable' });
+      } else if (result.state === 'conflict') reload();
       else setError('Không thể gửi phản hồi. Vui lòng thử lại.');
     } finally {
       if (!controller.signal.aborted) {

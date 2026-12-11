@@ -140,4 +140,22 @@ describe('Hồ sơ: route thật, transaction và RLS', () => {
       expect((await t.call(main, 'POST', base, { displayName: 'Mẹ', birthYear })).status).toBe(422);
     }
   });
+
+  it('SPEC-004/BR-039: assignCreatorAsRecipient=true gán người tạo làm người nhận nhắc trong cùng giao dịch', async () => {
+    const family = await t.family();
+    const main = await t.session(family);
+    const created = await t.call(main, 'POST', base, {
+      displayName: 'Bà Ngoại',
+      birthYear: 1952,
+      assignCreatorAsRecipient: true,
+      consent: { kind: 'attestation', attestation: true, basis: 'self', respondentName: 'Bà Ngoại' },
+    });
+    expect(created.status).toBe(201);
+    const profile = (await created.json()) as HealthProfile;
+    const rows = await t.owner.query(
+      'SELECT account_id FROM reminder_recipients WHERE health_profile_id=$1 AND family_id=$2',
+      [profile.id, family],
+    );
+    expect(rows.rows).toEqual([{ account_id: main.accountId }]);
+  });
 });

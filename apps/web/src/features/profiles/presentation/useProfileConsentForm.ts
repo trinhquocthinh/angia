@@ -10,6 +10,7 @@ export function useProfileConsentForm(
     displayName: initial?.displayName ?? '',
     accountId: initial?.accountId ?? '',
     draft: initial?.draft ?? { checked: false, basis: '', respondentName: '' },
+    respondentManuallyEdited: false,
   });
   const mode: ConsentMode = !state.accountId
     ? 'attestation'

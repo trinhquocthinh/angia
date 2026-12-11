@@ -7,7 +7,7 @@ node_modules/
 !.yarn/sdks
 !.yarn/versions
 .pnp.*
-.husky
+.husky/_/
 
 # Build output
 dist/
@@ -36,8 +36,20 @@ fixtures/golden/*
 fixtures/heic/*
 !fixtures/heic/README.md
 
-# Cấu hình chạy dev server cho Browser pane của Claude Code (cục bộ từng máy)
+# Cấu hình AI agent / IDE cục bộ từng máy
 .claude/launch.json
+.claude/settings.local.json
+.claude/worktrees/
+.codegraph/
+.idea/
+.vscode/
+
+# Khóa, chứng chỉ, bản sao lưu mã hóa — không bao giờ commit
+*.pem
+*.key
+*.p12
+*.age
+*.dump
 .codex
 ._*
 

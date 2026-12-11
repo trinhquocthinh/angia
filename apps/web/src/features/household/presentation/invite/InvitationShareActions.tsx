@@ -27,16 +27,16 @@ export function InvitationShareActions({
           if (!available()) return;
           void (model.canShare
             ? model.share(invitation)
-            : model.copy(text, 'Đã sao chép lời mời. Dán vào Zalo để gửi cho người thân.'));
+            : model.copy(text, 'Đã sao chép lời mời. Dán vào ứng dụng nhắn tin để gửi cho người thân.'));
         }}
       >
         <ClayIcon name="send" size={24} />
-        {model.canShare ? 'Gửi qua Zalo' : 'Sao chép lời mời'}
+        {model.canShare ? 'Chia sẻ lời mời' : 'Sao chép lời mời'}
       </Button>
       <p className="household-invite-share-hint">
         {model.canShare
-          ? 'Chọn Zalo trong danh sách chia sẻ.'
-          : 'Dán lời mời vào Zalo để gửi cho người thân.'}
+          ? 'Chọn ứng dụng nhắn tin trong danh sách chia sẻ.'
+          : 'Dán lời mời vào ứng dụng nhắn tin để gửi cho người thân.'}
       </p>
       <div className="household-invite-copy-actions">
         <Button

@@ -10,7 +10,7 @@ export function SelfProfileEntry() {
         dữ liệu.
       </p>
       <Link
-        to="/my-profile"
+        to="/me/medications"
         className="min-h-[46px] content-center rounded-full bg-accent px-6 font-semibold text-on-accent"
       >
         Mở hồ sơ của tôi

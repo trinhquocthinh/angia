@@ -1,0 +1,109 @@
+/* Ảnh chứng từ ghim dính 2 nấc trên Mobile (< 1024px) theo Stitch 0686dd0c (E37-S3-T3). */
+.review-mobile-collapsed-bar {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  /* Cho phép .review-image-panel ghim dính xuyên suốt .review-form-column bên dưới. */
+  .review-page .review-detail-grid {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .review-page .review-document-column {
+    display: contents;
+  }
+
+  .review-page .review-image-panel[data-mobile-sticky='true'] {
+    position: sticky;
+    top: calc(3.75rem + env(safe-area-inset-top, 0px));
+    z-index: 20;
+    box-shadow:
+      0 10px 24px color-mix(in srgb, var(--color-household-shadow) 12%, transparent),
+      0 2px 6px color-mix(in srgb, var(--color-shadow) 6%, transparent);
+  }
+
+  :root[data-theme='dark'] .review-page .review-image-panel[data-mobile-sticky='true'] {
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--color-shadow) 35%, transparent);
+  }
+
+  .review-page .review-image-panel[data-mobile-sticky='true'][data-mobile-stage='expanded'] {
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+  }
+
+  .review-page
+    .review-image-panel[data-mobile-sticky='true'][data-mobile-stage='expanded']
+    .review-mobile-expanded-content {
+    gap: 0.5rem;
+  }
+
+  .review-page
+    .review-image-panel[data-mobile-sticky='true'][data-mobile-stage='expanded']
+    .review-mobile-collapsed-bar {
+    display: none;
+  }
+
+  .review-page .review-image-panel[data-mobile-sticky='true'][data-mobile-stage='expanded'] [role='toolbar'] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .review-page
+    .review-image-panel[data-mobile-sticky='true'][data-mobile-stage='expanded']
+    [role='toolbar']::-webkit-scrollbar {
+    display: none;
+  }
+
+  .review-page
+    .review-image-panel[data-mobile-sticky='true'][data-mobile-stage='expanded']
+    [role='toolbar']
+    > * {
+    flex-shrink: 0;
+  }
+
+  .review-page
+    .review-image-panel[data-mobile-sticky='true'][data-mobile-stage='expanded']
+    [role='toolbar']
+    button {
+    padding-inline: 0.375rem;
+  }
+
+  .review-page
+    .review-image-panel[data-mobile-sticky='true'][data-mobile-stage='expanded']
+    .review-image-viewport {
+    height: clamp(132px, 24dvh, 176px);
+  }
+
+  :root[data-text-size='large']
+    .review-page
+    .review-image-panel[data-mobile-sticky='true'][data-mobile-stage='expanded']
+    .review-image-viewport {
+    height: clamp(120px, 20dvh, 152px);
+  }
+
+  .review-page .review-image-panel[data-mobile-sticky='true'][data-mobile-stage='collapsed'] {
+    gap: 0;
+    border-radius: 1.25rem;
+    padding: 0.625rem 0.75rem;
+  }
+
+  .review-page
+    .review-image-panel[data-mobile-sticky='true'][data-mobile-stage='collapsed']
+    .review-mobile-expanded-content {
+    display: none;
+  }
+
+  .review-page
+    .review-image-panel[data-mobile-sticky='true'][data-mobile-stage='collapsed']
+    .review-mobile-collapsed-bar {
+    display: flex;
+  }
+}
+
+@media (max-width: 639px) {
+  .review-page .review-image-panel[data-mobile-sticky='true'] .profile-porcelain-tile {
+    display: none;
+  }
+}

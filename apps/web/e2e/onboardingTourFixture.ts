@@ -14,6 +14,7 @@ export interface OnboardingTourState {
   isOwner: boolean;
   role: 'main' | 'member';
   healthProfileId: string | null;
+  hasMedicationData?: boolean;
   profiles: OnboardingTourProfile[];
   onboardingCompletedAt: string | null;
   completions: { csrf: string | undefined }[];
@@ -146,6 +147,7 @@ function handleOnboardingRoute(route: Route, state: OnboardingTourState) {
         authMethod: 'local',
         hasLocalCredential: true,
         onboardingCompletedAt: state.onboardingCompletedAt,
+        ...(state.hasMedicationData !== undefined ? { hasMedicationData: state.hasMedicationData } : {}),
         emailStatus: { email: null, emailVerified: false, pendingEmail: null },
         features: { redactionSuggestions: false, localEnrollmentEnabled: false },
       },

@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import type { useCurrentSession } from '@src/features/auth/application/useCurrentSession';
 import { CURRENT_SESSION_KEY } from '@src/features/auth/application/useCurrentSession';
 import { fetchCurrentSession } from '@src/features/auth/infrastructure/fetchCurrentSession';
+import { clearPendingInviteCookieClient } from '@src/features/account/infrastructure/pendingInviteCookieClient';
 import { createProfilesRepository } from '@src/features/profiles/infrastructure/createProfilesRepository';
 import { ProfileFrame } from '@src/features/profiles/presentation/components/ProfileFrame';
 import { useHouseholdInvitationLink } from '../../application/useHouseholdInvitationLink';
@@ -41,6 +42,7 @@ export function SignedInHouseholdInvitation({ session }: { session: Session }) {
     accept: acceptHouseholdInvitation,
     refresh,
     leave: () => navigate({ to: '/', replace: true }),
+    onClearInviteCookie: clearPendingInviteCookieClient,
   });
   return (
     <ProfileFrame session={session} profiles={[]} logout={logout} mobileTitle="Lời mời vào nhà">

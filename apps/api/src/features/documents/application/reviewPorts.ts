@@ -40,6 +40,8 @@ export interface ReviewStore {
   insertPrescription(input: NewPrescription): Promise<Prescription>;
   /** BR-024: ghi mọi đợt trong cùng transaction với đơn và trạng thái chứng từ. */
   insertMedicationCourses(inputs: readonly NewMedicationCourse[]): Promise<MedicationCourse[]>;
+  /** SPEC-027/BR-037: đồng bộ lời nhắc chưa xác nhận trong ngày sau khi đổi đơn/đợt thuốc. */
+  reconcileTodayReminders?(profileId: string): Promise<void>;
   /** SPEC-015: khóa theo hồ sơ trước mọi kiểm tra trùng và xung đột thuốc. */
   lockMedicationProfile(profileId: string): Promise<void>;
   /** SPEC-012: giữ khóa đến hết transaction, trước khi kiểm trùng và ghi. */

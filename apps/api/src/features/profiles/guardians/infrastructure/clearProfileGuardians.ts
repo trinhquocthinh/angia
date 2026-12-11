@@ -23,4 +23,5 @@ export async function clearProfileGuardians(
       targetProfileId: profileId,
       action: 'guardian_removed',
     });
+  return removed.length;
 }

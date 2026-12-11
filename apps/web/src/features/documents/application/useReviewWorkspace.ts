@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import type { components } from '@src/shared/api/schema.gen';
 import { invalidateRevisitData } from '@src/features/revisits/application/invalidateRevisitData';
 import { invalidatePrescriptionData } from '@src/features/prescriptions/application/invalidatePrescriptionData';
+import { invalidateTodayDoses } from '@src/features/today/application/invalidateTodayDoses';
 import { isReading, reviewPollInterval } from './reviewQueuePolling';
 import type { ApproveDocumentRequest, ReviewRepository } from './reviewPorts';
 
@@ -54,6 +55,7 @@ export function useApproveDocument(
         client.invalidateQueries({ queryKey: ['measurements'] }),
         invalidateRevisitData(client, session),
         invalidatePrescriptionData(client, session),
+        invalidateTodayDoses(client, session),
         ...(session?.hasMedicationData === false
           ? [client.invalidateQueries({ queryKey: ['current-session'] })]
           : []),
@@ -77,6 +79,7 @@ export function useCreateManualRecords(
         client.invalidateQueries({ queryKey: ['measurements'] }),
         invalidateRevisitData(client, session, profileId),
         invalidatePrescriptionData(client, session, profileId),
+        invalidateTodayDoses(client, session),
         ...(session?.hasMedicationData === false
           ? [client.invalidateQueries({ queryKey: ['current-session'] })]
           : []),

@@ -7,9 +7,11 @@ import { createInstallPrompt } from '../infrastructure/installPrompt';
 const prompt = createInstallPrompt(new EventTarget());
 const steps = (html: string) => html.match(/<li/g)?.length ?? 0;
 describe('TC-373 Hướng dẫn cài đặt và mở lại thông báo', () => {
-  it('trong Zalo/Facebook → chỉ cách mở bằng Safari hoặc Chrome', () => {
+  it('trong trình duyệt nhúng ứng dụng nhắn tin/Facebook → chỉ cách mở bằng Safari hoặc Chrome', () => {
     const html = renderToStaticMarkup(<DeviceGuide guide="open-in-browser" installPrompt={prompt} />);
-    for (const text of ['Zalo', 'Mở bằng trình duyệt', 'Safari', 'Chrome']) expect(html).toContain(text);
+    for (const text of ['ứng dụng nhắn tin hoặc Facebook', 'Mở bằng trình duyệt', 'Safari', 'Chrome'])
+      expect(html).toContain(text);
+    expect(html).not.toContain('Zalo');
     expect(steps(html)).toBe(3);
   });
   it('Android có lời mời cài → nút cài một chạm', () => {

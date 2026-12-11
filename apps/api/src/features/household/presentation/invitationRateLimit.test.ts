@@ -49,6 +49,7 @@ function fixture() {
     rateLimit,
     clientIp: (c) => c.req.header('x-ip') ?? 'ip-a',
     acceptance: { accept },
+    cookies: { secret: 's'.repeat(32), secure: true },
   });
   const request = (path = '/api/family/invitations', headers = {}, token = 'A'.repeat(43)) =>
     app.request(path, {
@@ -106,10 +107,19 @@ describe('SPEC-078: giới hạn lời mời', () => {
       expect(f.increment).not.toHaveBeenCalled();
     },
   );
-  it('TC-851: mã hợp lệ dưới ngưỡng không tăng bộ đếm', async () => {
+  it('TC-851: mã hợp lệ dưới ngưỡng không tăng bộ đếm và xóa cookie angia_pending_invite trên 204', async () => {
     const f = fixture();
     f.accept.mockResolvedValue({ ok: true, familyId: 'family' } as never);
-    for (let i = 0; i < 21; i++) expect((await f.request('/api/invitations/accept')).status).toBe(204);
+    for (let i = 0; i < 21; i++) {
+      const res = await f.request('/api/invitations/accept');
+      expect(res.status).toBe(204);
+      if (i === 0) {
+        const cookie = res.headers.get('set-cookie') ?? '';
+        expect(cookie).toContain('angia_pending_invite=');
+        expect(cookie).toContain('Max-Age=0');
+        expect(cookie).toContain('Path=/api/auth/google');
+      }
+    }
     expect(f.increment).not.toHaveBeenCalled();
   });
   it('TC-851: lỗi kho quota tạo lời mời chặn trước repository', async () => {

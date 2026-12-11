@@ -5,7 +5,7 @@ import { selfPainFixture } from './selfPainFixture.js';
 for (const role of ['main', 'member'] as const) {
   test(`US-042: ${role} mở → ghi → khỏi → mở lại bằng cửa tự quản`, async ({ page }) => {
     const fixture = await selfPainFixture(page, role);
-    await page.goto('/my-profile');
+    await page.goto('/me/medications');
     const tabs = page.getByRole('navigation', { name: 'Các mục hồ sơ của tôi' });
     // Đau nhức nằm trong nhóm "Thêm" của thanh tab.
     await tabs.locator('summary').click();
@@ -15,7 +15,7 @@ for (const role of ['main', 'member'] as const) {
     expect(fixture.loaded.some((p) => /SelfPainJournal|painIssueDetail/.test(p))).toBe(false);
     // TC-723: bốn chạm từ hồ sơ đã mở, không tính thời gian mạng giả là NFR-8.
     await pain.click();
-    await expect(page).toHaveURL(/my-profile\?section=pain$/);
+    await expect(page).toHaveURL(/\/me\/pain$/);
     await expect(page.getByRole('region', { name: 'Đau nhức', exact: true })).toBeVisible();
     expect(fixture.loaded.some((p) => /SelfPainJournal/.test(p))).toBe(true);
     await page.getByRole('button', { name: /Ghi mức Đầu gối/ }).click();
@@ -26,7 +26,7 @@ for (const role of ['main', 'member'] as const) {
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('article', { name: 'Đầu gối · trái' })).toContainText('4/10');
     await page.getByRole('button', { name: /Xem vấn đề Đầu gối/ }).click();
-    await expect(page).toHaveURL(`/my-profile/pain/${issue.id}`);
+    await expect(page).toHaveURL(`/me/pain/${issue.id}`);
     await expect(page.getByRole('region', { name: 'Ghi nhanh', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Tùy chọn vấn đề' }).click();
     await page.getByRole('button', { name: 'Đánh dấu đã khỏi', exact: true }).click();
@@ -41,7 +41,7 @@ for (const role of ['main', 'member'] as const) {
     await page.reload();
     await expect(page.getByRole('region', { name: 'Ghi nhanh', exact: true })).toBeVisible();
     await page.getByRole('button', { name: '‹ Đau nhức', exact: true }).click();
-    await expect(page).toHaveURL(/my-profile\?section=pain$/);
+    await expect(page).toHaveURL(/\/me\/pain$/);
     const writes = fixture.requests.filter((r) => r.method !== 'GET' && r.path.includes('/pain-issues'));
     expect(writes.map((r) => r.path)).toEqual([
       `/api/me/profile/pain-issues/${issue.id}/entries`,
@@ -66,7 +66,7 @@ test('US-042: đường dẫn trực tiếp không có liên kết hoặc đồn
 }) => {
   const fixture = await selfPainFixture(page);
   fixture.session.account.healthProfileId = null;
-  await page.goto(`/my-profile/pain/${issue.id}`);
+  await page.goto(`/me/pain/${issue.id}`);
   await expect(page.getByText('Tài khoản chưa liên kết hồ sơ sức khỏe.')).toBeVisible();
   fixture.session.account.healthProfileId = fixture.summary.id;
   fixture.summary.consentStatus = 'withdrawn';
@@ -79,7 +79,7 @@ test('US-042: mất đồng thuận trong khi ghi thì đóng sheet và không g
   page,
 }) => {
   const fixture = await selfPainFixture(page);
-  await page.goto('/my-profile?section=pain');
+  await page.goto('/me/pain');
   await page.getByRole('button', { name: /Ghi mức Đầu gối/ }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: '4', exact: true }).check();
@@ -98,7 +98,7 @@ test('US-042: mất đồng thuận trong khi ghi thì đóng sheet và không g
 
 test('US-042: đổi liên kết khi ghi không hiện sổ của hồ sơ cũ', async ({ page }) => {
   const fixture = await selfPainFixture(page);
-  await page.goto('/my-profile?section=pain');
+  await page.goto('/me/pain');
   await page.getByRole('button', { name: /Ghi mức Đầu gối/ }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: '4', exact: true }).check();
@@ -113,7 +113,7 @@ test('US-042: đổi liên kết khi ghi không hiện sổ của hồ sơ cũ',
 
 test('US-042: mục xét nghiệm vẫn chỉ đọc, tab đau nhức không phụ thuộc số đo', async ({ page }) => {
   await selfPainFixture(page);
-  await page.goto('/my-profile?section=lab-results');
+  await page.goto('/me/lab-results');
   const tabs = page.getByRole('navigation', { name: 'Các mục hồ sơ của tôi' });
   await tabs.locator('summary').click();
   await expect(tabs.getByRole('link', { name: 'Đau nhức' })).toBeVisible();
@@ -123,7 +123,7 @@ test('US-042: mục xét nghiệm vẫn chỉ đọc, tab đau nhức không ph�
 
 test('US-042: giữ bản nháp khi kiểm lại cùng hồ sơ lúc quay lại ứng dụng', async ({ page }) => {
   const fixture = await selfPainFixture(page);
-  await page.goto('/my-profile?section=pain');
+  await page.goto('/me/pain');
   await page.getByRole('button', { name: /Ghi mức Đầu gối/ }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: '4', exact: true }).check();
@@ -156,7 +156,7 @@ test('US-042: giữ bản nháp khi kiểm lại cùng hồ sơ lúc quay lại 
 test('US-042: tự mở vấn đề mới từ danh sách rỗng', async ({ page }) => {
   const fixture = await selfPainFixture(page);
   fixture.state.empty = true;
-  await page.goto('/my-profile?section=pain');
+  await page.goto('/me/pain');
   await page.getByRole('button', { name: 'Thêm vấn đề đau', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Danh sách', exact: true }).click();
@@ -173,7 +173,7 @@ test('US-042: tự mở vấn đề mới từ danh sách rỗng', async ({ page
 
 test('TC-861: chỉ tải giao diện xét nghiệm khi mở mục xét nghiệm', async ({ page }) => {
   const fixture = await selfPainFixture(page);
-  await page.goto('/my-profile');
+  await page.goto('/me/medications');
   await expect(page.getByRole('heading', { name: 'Hồ sơ của tôi', exact: true })).toBeVisible();
   expect(fixture.loaded.some((path) => /LabSeriesList/.test(path))).toBe(false);
   const tabs = page.getByRole('navigation', { name: 'Các mục hồ sơ của tôi' });

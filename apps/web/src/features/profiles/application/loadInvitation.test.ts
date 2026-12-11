@@ -9,6 +9,8 @@ const view: InvitationView = {
   canAccept: true,
   reason: null,
   consentNote: null,
+  role: 'member',
+  willJoinFamily: false,
 };
 describe('TC-106 — Tải lời mời không ghi đè state của token mới', () => {
   it('request cũ hoàn tất sau token mới không thay nội dung hiện tại', async () => {
