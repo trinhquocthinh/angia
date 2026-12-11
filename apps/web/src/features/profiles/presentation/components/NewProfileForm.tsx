@@ -1,6 +1,7 @@
 import type { LinkableAccount, ProfileRequest } from '../../application/ports';
 import { useProfileForm, type ProfileFormInitial } from '../useProfileForm';
 import { ConsentFields } from './ConsentFields';
+import { CreatorRecipientField } from './CreatorRecipientField';
 import { NewProfileHeader } from './NewProfileHeader';
 import { NewProfileSubmit } from './NewProfileSubmit';
 import { ProfileFormFields } from './ProfileFormFields';
@@ -9,6 +10,7 @@ import { ProfileMetricsStep } from './ProfileMetricsStep';
 type NewProfileFormProps = {
   familyName?: string | undefined;
   currentAccountId: string;
+  currentAccountName?: string | undefined;
   accounts: LinkableAccount[];
   accountsLoading: boolean;
   accountsError: boolean;
@@ -44,6 +46,13 @@ function ProfileInfoStep({
         onBirthYearChange={form.setBirthYear}
         onLinkedAccountChange={form.setLinkedAccountId}
       />
+      {!form.linkedAccountId && !(form.age !== null && form.age < 18) && (
+        <CreatorRecipientField
+          accountName={props.currentAccountName ?? 'bạn'}
+          checked={form.assignCreatorAsRecipient}
+          onChange={form.setAssignCreatorAsRecipient}
+        />
+      )}
       <ConsentFields
         mode={form.consentMode}
         draft={form.consentDraft}

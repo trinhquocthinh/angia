@@ -5,6 +5,16 @@ import { isValidBirthYear } from '../domain/isValidBirthYear.js';
 import type { HealthProfile, NewProfile, ProfileOutcome } from '../domain/HealthProfile.js';
 import type { Clock, ProfileRepository } from './ports.js';
 
+const shouldAssignCreatorRecipient = (
+  input: NewProfile,
+  guarded: boolean,
+  consentStatus: string | undefined,
+) =>
+  input.assignCreatorAsRecipient === true &&
+  !guarded &&
+  !input.linkedAccountId &&
+  consentStatus === 'confirmed';
+
 export async function createProfile(
   repository: ProfileRepository,
   familyId: string,
@@ -48,7 +58,8 @@ export async function createProfile(
         health.value.map((measurement) => ({ ...measurement, healthProfileId: profile.id })),
       );
     if (guarded) await store.addCreatorGuardian(profile.id, actorId);
-    // SPEC-004 (E14): chỉ gắn ngay tài khoản của chính người tạo; tài khoản khác phải tự xác nhận qua link (SPEC-040).
+    if (shouldAssignCreatorRecipient(input, guarded, receipt.value?.consentStatus))
+      await store.addCreatorReminderRecipient(profile.id, actorId);
     if (input.linkedAccountId === actorId) await store.linkAccount(actorId, profile.id);
     return { ok: true, value: profile };
   });

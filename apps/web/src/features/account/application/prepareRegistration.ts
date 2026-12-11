@@ -3,9 +3,11 @@ export function prepareRegistration(
   values: RegistrationValues,
   legal: CurrentLegal,
   invitationToken?: string,
+  profileLinkToken?: string,
 ): RegistrationRequest {
   return {
     ...(invitationToken ? { invitationToken } : {}),
+    ...(profileLinkToken ? { profileLinkToken } : {}),
     username: values.username,
     password: values.password,
     displayName: values.displayName,

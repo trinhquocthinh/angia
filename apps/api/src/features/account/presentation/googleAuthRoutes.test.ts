@@ -169,8 +169,8 @@ describe('Routes /api/auth/google/*', () => {
     });
     expect(cbRes.status).toBe(302);
     expect(cbRes.headers.get('location')).toBe('/login?error=locked');
+    expect(cbRes.headers.getSetCookie().join(';')).toContain('angia_pending_invite=; Max-Age=0');
   });
-
   it('luồng tài khoản mới: callback → /register/google → GET pending → POST complete trả 201 và đặt session', async () => {
     const app = setup({ findOrLink: async () => ({ kind: 'not_found' }) });
     const loginRes = await app.request('/api/auth/google/login');
@@ -223,7 +223,7 @@ describe('Routes /api/auth/google/*', () => {
     });
     expect(expiredCb.status).toBe(302);
     expect(expiredCb.headers.get('location')).toBe('/login?error=auth');
-    expect(expiredCb.headers.get('set-cookie')).toContain('Max-Age=0');
+    expect(expiredCb.headers.getSetCookie().join(';')).toContain('angia_pending_invite=; Max-Age=0');
 
     const freshLogin = await app.request('/api/auth/google/login');
     const freshCb = await app.request('/api/auth/google/callback?code=c&state=g-state', {

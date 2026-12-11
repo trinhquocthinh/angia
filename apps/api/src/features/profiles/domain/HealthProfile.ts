@@ -29,6 +29,7 @@ export interface NewProfile {
   weightKg?: number | null | undefined;
   initialMeasurement?: InitialMeasurement | undefined;
   linkedAccountId?: string | undefined;
+  assignCreatorAsRecipient?: boolean | undefined;
   consent?: ConsentConfirmation | undefined;
 }
 

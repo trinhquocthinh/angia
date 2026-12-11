@@ -1,4 +1,5 @@
 import { capturePendingInvitation } from '@src/features/household/application/pendingHouseholdInvitation';
+import { capturePendingProfileLinkToken } from '@src/features/profiles/application/pendingProfileLinkToken';
 import { registerAccountNavigator } from '@src/shared/api/accountRedirectMiddleware';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
@@ -21,6 +22,7 @@ import { blockInspectShortcuts } from './blockInspectShortcuts';
 import { closeDialogOnBackdrop } from './closeDialogOnBackdrop';
 
 capturePendingInvitation(window.location, window.history);
+capturePendingProfileLinkToken(window.location, window.history);
 closeDialogOnBackdrop(document);
 const queryClient = new QueryClient();
 // Design §11.4.1: chuyển trang mờ dần qua View Transitions; trình duyệt không hỗ trợ thì đổi trang tức thì.

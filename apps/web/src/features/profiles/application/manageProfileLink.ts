@@ -1,5 +1,5 @@
 import type { ProfilesRepository, ProfileSession } from './ports';
-import type { InvitationCreated } from './invitationPorts';
+import type { InvitationCreated, InvitationRole } from './invitationPorts';
 export interface InvitationManagerState {
   invitationState: 'none' | 'active' | 'uncertain';
   created: InvitationCreated | null;
@@ -13,6 +13,7 @@ export async function manageProfileLink(
   profileId: string,
   operation: 'create' | 'revoke',
   update: (state: InvitationManagerState) => void,
+  role: InvitationRole = 'member',
 ): Promise<boolean> {
   const state: InvitationManagerState = {
     invitationState: 'uncertain',
@@ -32,7 +33,7 @@ export async function manageProfileLink(
   }
   try {
     if (operation === 'create') {
-      const created = await repository.createInvitation(profileId, session.csrfToken);
+      const created = await repository.createInvitation(profileId, session.csrfToken, role);
       update({ ...state, invitationState: 'active', created, pending: false });
     } else {
       await repository.revokeInvitation(profileId, session.csrfToken);

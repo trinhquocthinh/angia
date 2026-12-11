@@ -24,6 +24,8 @@ describe('TC-559 — Hook trang link chỉ đọc token từ fragment và không
         canAccept: true,
         reason: null,
         consentNote: null,
+        role: 'member' as const,
+        willJoinFamily: false,
       })),
       respond: vi.fn(),
     };

@@ -23,6 +23,7 @@ function repository(): ProfilesRepository {
     createInvitation: vi.fn(async () => ({
       url: 'https://app/link-invite#token=v1.current',
       expiresAt: '2026-10-13T00:00:00Z',
+      role: 'member' as const,
     })),
     revokeInvitation: vi.fn(async () => undefined),
     remove: vi.fn(async () => undefined),
@@ -48,7 +49,11 @@ describe('TC-106 — Trạng thái link khi tạo lại, thu hồi hoặc mất 
       };
       let state: InvitationManagerState = {
         invitationState: 'active',
-        created: { url: 'https://app/link-invite#token=v1.old', expiresAt: '2026-10-13T00:00:00Z' },
+        created: {
+          url: 'https://app/link-invite#token=v1.old',
+          expiresAt: '2026-10-13T00:00:00Z',
+          role: 'member',
+        },
         pending: false,
         error: null,
         message: '',
@@ -83,7 +88,11 @@ describe('TC-106 — Trạng thái link khi tạo lại, thu hồi hoặc mất 
     expect(update).toHaveBeenLastCalledWith(
       expect.objectContaining({
         invitationState: 'active',
-        created: { url: 'https://app/link-invite#token=v1.current', expiresAt: '2026-10-13T00:00:00Z' },
+        created: {
+          url: 'https://app/link-invite#token=v1.current',
+          expiresAt: '2026-10-13T00:00:00Z',
+          role: 'member',
+        },
       }),
     );
   });

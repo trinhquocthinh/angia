@@ -6,6 +6,7 @@ import type { HealthProfile, LinkableAccount, LinkCandidate, NewProfile } from '
 export interface ProfileStore {
   prepareGuardianCreator(actorId: string): Promise<boolean>;
   addCreatorGuardian(profileId: string, actorId: string): Promise<void>;
+  addCreatorReminderRecipient(profileId: string, actorId: string): Promise<void>;
   clearProfileGuardians(profileId: string, actorId: string): Promise<void>;
   hasProfileGuardian(profileId: string): Promise<boolean>;
   insertInitialMeasurements(input: NewMeasurement[]): Promise<void>;

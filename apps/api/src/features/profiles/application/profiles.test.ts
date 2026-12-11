@@ -121,4 +121,64 @@ describe('Hồ sơ và đồng thuận', () => {
       });
     }
   });
+  it('SPEC-004 (E37-S4): assignCreatorAsRecipient chỉ gán người tạo khi hồ sơ confirmed, không phải trẻ nhỏ và chưa liên kết', async () => {
+    const recipients: Array<{ profileId: string; actorId: string }> = [];
+    const repository = createMemoryProfileRepository(
+      [{ id: 'acc-1', familyId: 'fam-1', displayName: 'Lan', healthProfileId: null }],
+      recipients,
+    );
+    const adultConfirmed = await createProfile(
+      repository,
+      'fam-1',
+      {
+        displayName: 'Mẹ',
+        birthYear: 1960,
+        assignCreatorAsRecipient: true,
+        consent: { kind: 'attestation', attestation: true, basis: 'self', respondentName: 'Mẹ' },
+      },
+      now,
+      'acc-1',
+    );
+    expect(adultConfirmed.ok).toBe(true);
+    expect(recipients).toHaveLength(1);
+    expect(recipients[0]).toEqual({
+      profileId: adultConfirmed.ok ? adultConfirmed.value.id : '',
+      actorId: 'acc-1',
+    });
+
+    // Hồ sơ chưa đồng thuận, trẻ < 18t hoặc tự liên kết không gọi addCreatorReminderRecipient.
+    await createProfile(
+      repository,
+      'fam-1',
+      { displayName: 'Bố', birthYear: 1958, assignCreatorAsRecipient: true },
+      now,
+      'acc-1',
+    );
+    await createProfile(
+      repository,
+      'fam-1',
+      {
+        displayName: 'Bé An',
+        birthYear: 2020,
+        assignCreatorAsRecipient: true,
+        consent: { kind: 'attestation', attestation: true, basis: 'guardian', respondentName: 'Lan' },
+      },
+      now,
+      'acc-1',
+    );
+    await createProfile(
+      repository,
+      'fam-1',
+      {
+        displayName: 'Lan',
+        birthYear: 1990,
+        linkedAccountId: 'acc-1',
+        assignCreatorAsRecipient: true,
+        consent: { kind: 'self' },
+      },
+      now,
+      'acc-1',
+    );
+    expect(recipients).toHaveLength(1);
+  });
 });

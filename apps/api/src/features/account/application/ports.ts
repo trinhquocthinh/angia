@@ -25,6 +25,10 @@ export interface InvitationVerifier {
   verify(token: string): Promise<VerifiedInvitation | null>;
 }
 
+export interface ProfileLinkVerifier {
+  verifyActive(token: string): Promise<boolean>;
+}
+
 export interface NewLocalAccountRecord {
   registrationIpHash?: string;
   usernameNormalized: string;
@@ -32,6 +36,7 @@ export interface NewLocalAccountRecord {
   displayName: string;
   email?: string | null;
   invitationToken?: string | undefined;
+  profileLinkToken?: string | undefined;
   legalAcceptance: CurrentLegalVersions;
 }
 
@@ -68,6 +73,7 @@ export interface RegisterLocalAccountDeps {
   gate: RegistrationGate;
   legalVersions: LegalVersions;
   invitationVerifier: InvitationVerifier;
+  profileLinkVerifier?: ProfileLinkVerifier;
   hasher: PasswordHasher;
   accounts: AccountRegistrationUnitOfWork;
   sessions: SessionRepository;

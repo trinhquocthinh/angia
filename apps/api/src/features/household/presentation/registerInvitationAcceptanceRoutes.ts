@@ -1,3 +1,4 @@
+import type { CookieSettings } from '@src/shared/auth/presentation/pendingLoginCookie.js';
 import type { RateLimitDependencies } from '@src/shared/rateLimit/application/ports.js';
 import type { ClientIpResolver } from '@src/shared/rateLimit/application/ClientIpResolver.js';
 import { acceptRateLimitedInvitation } from './acceptRateLimitedInvitation.js';
@@ -28,7 +29,11 @@ export interface InvitationAcceptanceDependencies {
 
 export function registerInvitationAcceptanceRoutes(
   app: OpenAPIHono<AppEnv>,
-  deps: InvitationAcceptanceDependencies & { rateLimit: RateLimitDependencies; clientIp: ClientIpResolver },
+  deps: InvitationAcceptanceDependencies & {
+    rateLimit: RateLimitDependencies;
+    clientIp: ClientIpResolver;
+    cookies?: CookieSettings;
+  },
 ): void {
   app.openapi(acceptHouseholdInvitationRoute, async (c) => {
     c.header('Cache-Control', 'no-store');

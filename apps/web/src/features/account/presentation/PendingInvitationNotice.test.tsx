@@ -47,23 +47,22 @@ describe('Thông báo lời mời đang chờ trước đăng nhập/đăng ký'
     expect(query?.state.fetchStatus ?? 'idle').toBe('idle');
   });
 
-  it('TC-775 / SPEC-060a: có lời mời trên /login khi đang mở đăng ký thì hiện lưu ý Google SSO', () => {
+  it('TC-775 / SPEC-060a: có lời mời trên /login khi đang mở đăng ký báo rõ lời mời được giữ xuyên Google', () => {
     seedPendingInvitation();
     const { html } = renderNotice({ showSsoNotice: true, registrationOpen: true });
     expect(html).toContain('Đăng nhập hoặc tạo tài khoản để nhận lời mời.');
     expect(html).toContain('mt-5');
-    expect(html).toContain('Sau khi đăng nhập Google, hãy mở lại link lời mời — không bấm Tạo nhà mới.');
-    expect(html).not.toContain('Hệ thống đang tắt mở đăng ký tự do');
+    expect(html).toContain('Liên kết mời sẽ được giữ nguyên sau khi bạn đăng nhập hoặc đăng ký bằng Google.');
+    expect(html).not.toContain('Sau khi đăng nhập Google, hãy mở lại');
   });
 
-  it('TC-832 / SPEC-074: có lời mời trên /login khi tắt mở đăng ký thì khuyên dùng mật khẩu hoặc Tạo tài khoản', () => {
+  it('TC-832 / SPEC-074: có lời mời trên /login kể cả khi tắt mở đăng ký vẫn giữ lời mời qua Google', () => {
     seedPendingInvitation();
     const { html } = renderNotice({ showSsoNotice: true, registrationOpen: false });
     expect(html).toContain('Đăng nhập hoặc tạo tài khoản để nhận lời mời.');
     expect(html).toContain('mt-5');
-    expect(html).toContain('Sau khi đăng nhập Google, hãy mở lại link lời mời — không bấm Tạo nhà mới.');
-    expect(html).toContain('Hệ thống đang tắt mở đăng ký tự do');
-    expect(html).toContain('Tạo tài khoản');
+    expect(html).toContain('Liên kết mời sẽ được giữ nguyên sau khi bạn đăng nhập hoặc đăng ký bằng Google.');
+    expect(html).not.toContain('không bấm Tạo nhà mới');
   });
 
   it('TC-775: trên /register hoặc /register/google không bật showSsoNotice thì không hiện lưu ý Google SSO', () => {

@@ -15,7 +15,7 @@ const mainErrors = {
   401: error('ERR_UNAUTHENTICATED'),
   403: error('ERR_FORBIDDEN'),
   404: error('ERR_NOT_FOUND'),
-  409: error('ERR_PROFILE_ALREADY_LINKED'),
+  409: error('ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING'),
   422: error('ERR_VALIDATION'),
 };
 const mainPath = '/api/health-profiles/{id}/link-invitations';
@@ -48,6 +48,7 @@ export const viewProfileLinkRoute = createRoute({
   responses: {
     200: { description: 'Thông tin tối thiểu, không tiêu thụ token', content: json(profileLinkViewSchema) },
     ...sessionErrors,
+    409: error('ERR_DELETION_PENDING'),
   },
 });
 export const acceptProfileLinkRoute = createRoute({
@@ -60,7 +61,7 @@ export const acceptProfileLinkRoute = createRoute({
     200: { description: 'Kết quả liên kết hoặc từ chối', content: json(profileLinkReceiptSchema) },
     ...sessionErrors,
     403: error('ERR_FORBIDDEN: thiếu CSRF'),
-    409: error('ERR_PROFILE_ALREADY_LINKED'),
+    409: error('ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING'),
     422: error('ERR_VALIDATION'),
   },
 });

@@ -1,7 +1,9 @@
+export type ProfileLinkRole = 'member' | 'main';
 export interface ProfileLinkClaims {
   familyId: string;
   profileId: string;
   invitationId: string;
+  role: ProfileLinkRole;
 }
 export type LinkDecision = 'accepted' | 'declined';
 export interface ProfileLinkInvitation {
@@ -18,6 +20,7 @@ export interface LinkAccount {
   id: string;
   displayName: string;
   healthProfileId: string | null;
+  familyId: string | null;
 }
 export interface LinkProfile {
   id: string;
@@ -42,6 +45,7 @@ export type ConsentPatch =
     }
   | { consentStatus: 'withdrawn'; consentWithdrawnAt: Date; consentWithdrawnBy: string }
   | { consentStatus: 'declined' };
-type ProfileLinkError = 'ERR_NOT_FOUND' | 'ERR_PROFILE_ALREADY_LINKED' | 'ERR_VALIDATION';
+type ProfileLinkError =
+  'ERR_NOT_FOUND' | 'ERR_PROFILE_ALREADY_LINKED' | 'ERR_VALIDATION' | 'ERR_DELETION_PENDING';
 export type ProfileLinkOutcome<T, Code extends ProfileLinkError = ProfileLinkError> =
   { ok: true; value: T } | { ok: false; code: Code };

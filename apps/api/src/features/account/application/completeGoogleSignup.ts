@@ -15,7 +15,8 @@ function validateInput(input: CompleteGoogleSignupRequest) {
     return { ok: false, code: 'ERR_VALIDATION', details: { field: 'displayName' } } as const;
   }
   const invitationToken = input.invitationToken?.trim() || undefined;
-  return { ok: true, displayName, invitationToken } as const;
+  const profileLinkToken = input.profileLinkToken?.trim() || undefined;
+  return { ok: true, displayName, invitationToken, profileLinkToken } as const;
 }
 
 export async function completeGoogleSignup(
@@ -31,7 +32,11 @@ export async function completeGoogleSignup(
   const invitation = validated.invitationToken
     ? await deps.invitationVerifier.verify(validated.invitationToken)
     : null;
-  if (!isOpen && !invitation) return { ok: false, code: 'ERR_REGISTRATION_CLOSED' };
+  const hasValidProfileLink =
+    !isOpen && !invitation && validated.profileLinkToken && deps.profileLinkVerifier
+      ? await deps.profileLinkVerifier.verifyActive(validated.profileLinkToken)
+      : false;
+  if (!isOpen && !invitation && !hasValidProfileLink) return { ok: false, code: 'ERR_REGISTRATION_CLOSED' };
   if (validated.invitationToken && !invitation) return { ok: false, code: 'ERR_NOT_FOUND' };
 
   const currentLegal = await deps.legalVersions.current();
@@ -48,6 +53,7 @@ export async function completeGoogleSignup(
     emailNormalized: pending.email,
     displayName: validated.displayName,
     invitationToken: validated.invitationToken,
+    profileLinkToken: validated.profileLinkToken,
     legalAcceptance: currentLegal,
   });
   if (!created.ok) return created;

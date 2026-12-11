@@ -17,7 +17,10 @@ const listLinkable = (accounts: Account[], familyId: string) =>
     .map(({ id, displayName }) => ({ id, displayName }));
 
 // Kho giả trong bộ nhớ cho unit test; cạnh tranh đồng thời kiểm thử trên PostgreSQL thật.
-export function createMemoryProfileRepository(accounts: Account[] = []): ProfileRepository {
+export function createMemoryProfileRepository(
+  accounts: Account[] = [],
+  creatorRecipients: Array<{ profileId: string; actorId: string }> = [],
+): ProfileRepository {
   const profiles: HealthProfile[] = [];
   const measurements: Measurement[] = [];
   const guardianStore = createMemoryProfileGuardianStore();
@@ -27,6 +30,9 @@ export function createMemoryProfileRepository(accounts: Account[] = []): Profile
       const findProfile = (id: string) => profiles.find((p) => p.id === id && p.familyId === familyId);
       const store: ProfileStore = {
         ...guardianStore,
+        addCreatorReminderRecipient: async (profileId, actorId) => {
+          creatorRecipients.push({ profileId, actorId });
+        },
         insertInitialMeasurements: async (input) => {
           measurements.push(
             ...input.map((row, i) => ({

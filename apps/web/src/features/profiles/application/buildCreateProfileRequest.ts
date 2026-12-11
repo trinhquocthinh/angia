@@ -12,6 +12,7 @@ export type CreateProfileInput = InitialMeasurementInput & {
   displayName: string;
   birthYear: string;
   linkedAccountId: string;
+  assignCreatorAsRecipient?: boolean;
   consent: ConsentDraft;
   heightCm: string;
   weightKg: string;
@@ -36,7 +37,15 @@ export function buildCreateProfileRequest(
   if (!draft.body || consent.body === null) {
     return { body: null, errors: draft.errors, error: consent.error, returnToStep1: true };
   }
-  let body: ProfileRequest = { ...draft.body, ...(consent.body ? { consent: consent.body } : {}) };
+  const isAdultUnlinked = !draft.body.linkedAccountId && year - draft.body.birthYear >= 18;
+  const assignRecipient = Boolean(
+    input.assignCreatorAsRecipient && isAdultUnlinked && mode === 'attestation' && consent.body,
+  );
+  let body: ProfileRequest = {
+    ...draft.body,
+    ...(assignRecipient ? { assignCreatorAsRecipient: true } : {}),
+    ...(consent.body ? { consent: consent.body } : {}),
+  };
   if (!includeMetrics || mode === 'invitation' || !consent.body) {
     return { body, errors: {}, error: '' };
   }

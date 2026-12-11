@@ -62,8 +62,10 @@ it('có form local, liên kết công khai và lỗi OIDC ngay dưới nút', ()
       <LoginPage />
     </QueryClientProvider>,
   );
-  expect(inviteHtml).toContain('Sau khi đăng nhập Google, hãy mở lại link lời mời — không bấm Tạo nhà mới.');
-  expect(inviteHtml.indexOf('Sau khi đăng nhập Google')).toBeLessThan(
+  expect(inviteHtml).toContain(
+    'Liên kết mời sẽ được giữ nguyên sau khi bạn đăng nhập hoặc đăng ký bằng Google.',
+  );
+  expect(inviteHtml.indexOf('Liên kết mời sẽ được giữ nguyên')).toBeLessThan(
     inviteHtml.indexOf('Hoặc tiếp tục với'),
   );
   client.clear();

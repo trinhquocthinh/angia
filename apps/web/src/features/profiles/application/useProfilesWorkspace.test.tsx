@@ -49,6 +49,7 @@ function repository(fail = false): ProfilesRepository {
     createInvitation: vi.fn(async () => ({
       url: 'https://app/link-invite#token=opaque',
       expiresAt: '2026-10-13T00:00:00Z',
+      role: 'member' as const,
     })),
     revokeInvitation: vi.fn(async () => undefined),
     remove: vi.fn(async () => undefined),

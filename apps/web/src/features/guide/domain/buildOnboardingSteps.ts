@@ -45,8 +45,9 @@ export function buildOnboardingSteps(input: OnboardingChecklistInput): Onboardin
     {
       id: 'link-account',
       order: 3,
-      title: 'Liên kết tài khoản',
-      description: 'Gửi link để người thân tự xem thuốc trên máy riêng, hoặc bỏ qua nếu bạn quản lý hộ.',
+      title: 'Liên kết tài khoản (Tùy chọn khi dùng trên điện thoại khác)',
+      description:
+        'Gửi link hoặc mã QR để người thân tự xem thuốc trên máy riêng, hoặc bỏ qua nếu bạn quản lý hộ.',
       done: input.hasLinkedMember || input.linkSkipped,
       optional: true,
     },

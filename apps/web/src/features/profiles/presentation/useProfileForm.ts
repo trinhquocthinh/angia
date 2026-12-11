@@ -22,6 +22,7 @@ export type ProfileFormInitial = Partial<ProfileMetricsValues> & {
   displayName?: string;
   birthYear?: string;
   linkedAccountId?: string;
+  assignCreatorAsRecipient?: boolean;
   consent?: ConsentDraft;
   confirmOutOfRange?: boolean;
 };
@@ -135,13 +136,43 @@ const toCreateInput = (
   consent: ConsentForm,
   birthYear: string,
   metrics: ProfileMetricsValues,
+  assignCreatorAsRecipient: boolean,
 ): CreateProfileInput => ({
   ...metrics,
   displayName: consent.state.displayName,
   birthYear,
   linkedAccountId: consent.state.accountId,
+  assignCreatorAsRecipient,
   consent: consent.state.draft,
 });
+
+function buildProfileFormState(
+  consent: ReturnType<typeof useProfileConsentForm>,
+  birthYear: string,
+  year: number,
+  assignCreatorAsRecipient: boolean,
+  setAssignCreatorAsRecipient: (value: boolean) => void,
+) {
+  const parsedBirthYear = readBirthYear(birthYear, year);
+  const age = parsedBirthYear !== null ? year - parsedBirthYear : null;
+  return {
+    displayName: consent.state.displayName,
+    birthYear,
+    parsedBirthYear,
+    age,
+    isSenior: age !== null && age >= 60,
+    linkedAccountId: consent.state.accountId,
+    assignCreatorAsRecipient,
+    setAssignCreatorAsRecipient,
+    consentMode: consent.mode,
+    consentDraft: consent.state.draft,
+    consentResult: consent.result,
+    hasConsent: Boolean(consent.result.body),
+    showMetricsStep: consent.mode !== 'invitation',
+    setDisplayName: consent.setName,
+    setConsentDraft: consent.setDraft,
+  };
+}
 
 export function useProfileForm(
   pending: boolean,
@@ -151,21 +182,20 @@ export function useProfileForm(
 ) {
   const consent = useProfileConsentForm(currentAccountId, toConsentInit(initial));
   const [birthYear, setBirthYear] = useState(initial?.birthYear ?? '');
+  const [recipientChoice, setRecipientChoice] = useState<boolean | null>(null);
+  const assignCreatorAsRecipient = recipientChoice ?? initial?.assignCreatorAsRecipient ?? false;
   const { step, setStep, metrics, feedback, setFeedback, setMetricField, goBackToInfoStep } =
     useStepAndFeedback(initial);
   const sending = useRef(false);
   const year = currentVietnamYear();
-  const parsedBirthYear = readBirthYear(birthYear, year);
-  const age = parsedBirthYear !== null ? year - parsedBirthYear : null;
-  const showMetricsStep = consent.mode !== 'invitation';
+  const base = buildProfileFormState(consent, birthYear, year, assignCreatorAsRecipient, setRecipientChoice);
 
   const goToMetricsStep = () =>
-    showMetricsStep && advanceToMetricsStep(consent, birthYear, year, setFeedback, setStep);
-
+    base.showMetricsStep && advanceToMetricsStep(consent, birthYear, year, setFeedback, setStep);
   const save = async (options?: { includeMetrics?: boolean }) => {
     if (pending || sending.current) return;
     await submitProfileDraft({
-      input: toCreateInput(consent, birthYear, metrics),
+      input: toCreateInput(consent, birthYear, metrics, assignCreatorAsRecipient),
       mode: consent.mode,
       year,
       includeMetrics: options?.includeMetrics ?? step === 2,
@@ -176,25 +206,12 @@ export function useProfileForm(
       setStep,
     });
   };
-
   return {
     step,
-    displayName: consent.state.displayName,
-    birthYear,
-    parsedBirthYear,
-    age,
-    isSenior: age !== null && age >= 60,
-    linkedAccountId: consent.state.accountId,
-    consentMode: consent.mode,
-    consentDraft: consent.state.draft,
-    consentResult: consent.result,
-    hasConsent: Boolean(consent.result.body),
-    showMetricsStep,
+    ...base,
     metrics,
     ...feedback,
-    setDisplayName: consent.setName,
     setBirthYear,
-    setConsentDraft: consent.setDraft,
     setMetricField,
     setLinkedAccountId: (value: string) => {
       consent.setAccount(value);

@@ -31,8 +31,15 @@ function setup(profile: Partial<LinkProfile> = {}, accountOverride: Partial<Link
       consentWithdrawnAt: null,
       ...profile,
     } as LinkProfile,
-    account: { id: 'acc-m', displayName: 'Bà M', healthProfileId: null, ...accountOverride } as LinkAccount,
+    account: {
+      id: 'acc-m',
+      displayName: 'Bà M',
+      healthProfileId: null,
+      familyId,
+      ...accountOverride,
+    } as LinkAccount,
     linked: null as { id: string } | null,
+    deletionPending: false,
     invitations: [] as ProfileLinkInvitation[],
     calls: [] as string[],
   };
@@ -41,6 +48,12 @@ function setup(profile: Partial<LinkProfile> = {}, accountOverride: Partial<Link
     findLinkedAccount: async () => state.linked,
     lockInvitation: async (c) => state.invitations.find((i) => i.id === c.invitationId) ?? null,
     lockAccount: async (id) => (id === state.account.id ? state.account : null),
+    hasPendingDeletion: async () => state.deletionPending,
+    lockFamilyForJoin: async () => (state.deletionPending ? 'deletion_pending' : 'ok'),
+    joinFamily: async (_accountId, role) => {
+      state.account.familyId = familyId;
+      state.calls.push(`join:${role}`);
+    },
     accountName: async () => 'Người chăm',
     revokePending: async (_p, when) => {
       for (const i of state.invitations) if (!i.revokedAt && !i.acceptedAt) i.revokedAt = when;
@@ -122,6 +135,8 @@ describe('Link liên kết kiêm đồng thuận (SPEC-040)', () => {
         canAccept: true,
         reason: null,
         consentNote: null,
+        role: 'member',
+        willJoinFamily: false,
       },
     });
     expect(state.invitations[0]!.acceptedAt).toBeNull();
@@ -190,5 +205,38 @@ describe('Link liên kết kiêm đồng thuận (SPEC-040)', () => {
     const r = await acceptProfileLink(deps, await create(), 'acc-m', 'declined');
     expect(r).toMatchObject({ ok: true, value: { consentStatus: 'withdrawn' } });
     expect(state.calls).toEqual(['decided:declined', 'revokeConsent']);
+  });
+  it('SPEC-040 (E37-S4): tài khoản chưa có nhà vào nhà đúng role khi đồng ý, không vào nhà khi từ chối, chặn deletion_pending và nhà khác', async () => {
+    const { state, deps } = setup({}, { familyId: null });
+    const created = await createProfileLink(deps, familyId, profileId, 'acc-main', 'main');
+    expect(created).toMatchObject({ ok: true, value: { role: 'main' } });
+    const token = created.ok ? created.value.url.split('#token=')[1]! : '';
+    expect(await viewProfileLink(deps, token, 'acc-m', 'other-family')).toEqual({
+      ok: false,
+      code: 'ERR_NOT_FOUND',
+    });
+    expect(await viewProfileLink(deps, token, 'acc-m', null)).toMatchObject({
+      ok: true,
+      value: { role: 'main', willJoinFamily: true, canAccept: true },
+    });
+    state.deletionPending = true;
+    expect(await createProfileLink(deps, familyId, profileId, 'acc-main')).toEqual({
+      ok: false,
+      code: 'ERR_DELETION_PENDING',
+    });
+    expect(await acceptProfileLink(deps, token, 'acc-m', 'accepted', null)).toEqual({
+      ok: false,
+      code: 'ERR_DELETION_PENDING',
+    });
+    state.deletionPending = false;
+    const accepted = await acceptProfileLink(deps, token, 'acc-m', 'accepted', null);
+    expect(accepted).toMatchObject({ ok: true, value: { outcome: 'linked', consentStatus: 'confirmed' } });
+    expect(state.calls[0]).toBe('join:main');
+
+    const second = setup({}, { familyId: null });
+    const token2 = await second.create();
+    const declined = await acceptProfileLink(second.deps, token2, 'acc-m', 'declined', null);
+    expect(declined).toMatchObject({ ok: true, value: { outcome: 'declined' } });
+    expect(second.state.calls).not.toContain('join:member');
   });
 });

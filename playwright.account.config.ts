@@ -26,6 +26,7 @@ export default defineConfig({
     '**/profileDirectory.spec.ts',
     '**/profileHeaderNav.spec.ts',
     '**/newProfileCreation.spec.ts',
+    '**/oneLinkQrInvite.spec.ts',
     '**/reusePrescription.spec.ts',
     '**/selfPrescriptionSheet.spec.ts',
     '**/measurementEntryDefaults.spec.ts',

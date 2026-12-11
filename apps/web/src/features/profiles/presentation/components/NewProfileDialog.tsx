@@ -8,6 +8,7 @@ type Props = {
   accounts: LinkableAccount[];
   accountsLoading: boolean;
   accountsError: boolean;
+  defaultAssignCreatorAsRecipient?: boolean;
   retry: () => void;
   pending: boolean;
   onSave: (body: ProfileRequest) => Promise<unknown>;
@@ -15,7 +16,13 @@ type Props = {
 };
 
 // Tạo hồ sơ: modal giữa màn hình ở desktop (width lg khớp hàng Tên + Năm sinh), bottom sheet ở mobile.
-export function NewProfileDialog({ session, pending, onClose, ...form }: Props) {
+export function NewProfileDialog({
+  session,
+  pending,
+  onClose,
+  defaultAssignCreatorAsRecipient,
+  ...form
+}: Props) {
   const familyName = session.family?.name;
   return (
     <ModalDialog labelledBy="new-profile-title" onCancel={onClose} pending={pending} width="lg">
@@ -24,6 +31,10 @@ export function NewProfileDialog({ session, pending, onClose, ...form }: Props) 
           key={`${session.account.id}:${session.family?.id ?? ''}`}
           familyName={familyName}
           currentAccountId={session.account.id}
+          currentAccountName={session.account.displayName}
+          {...(defaultAssignCreatorAsRecipient !== undefined
+            ? { initial: { assignCreatorAsRecipient: defaultAssignCreatorAsRecipient } }
+            : {})}
           pending={pending}
           onClose={onClose}
           {...form}

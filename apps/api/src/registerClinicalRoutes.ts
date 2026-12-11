@@ -45,6 +45,9 @@ export function registerClinicalRoutes(app: OpenAPIHono<AppEnv>, deps: AppDepend
   registerMyRevisitReminderRoutes(app, deps.myRevisitReminders);
   registerMyConsentRoutes(app, deps.myConsent, deps.auth.login.now);
   registerVisitSummaryRoute(app, deps.visitSummary, deps.auth.login.now);
-  registerProfileLinkRoutes(app, deps.profileLinks);
+  registerProfileLinkRoutes(app, deps.profileLinks, {
+    secret: deps.auth.cookieSecret,
+    secure: deps.auth.secureCookies,
+  });
   registerPainJournalRoutes(app, { ...deps.painJournal, now: deps.auth.login.now });
 }

@@ -38,6 +38,7 @@ function repository(): ProfilesRepository {
     createInvitation: vi.fn(async () => ({
       url: 'https://app/link-invite#token=raw-secret',
       expiresAt: '2026-10-13T00:00:00Z',
+      role: 'member' as const,
     })),
     revokeInvitation: vi.fn(async () => undefined),
     remove: vi.fn(async () => undefined),
@@ -51,7 +52,7 @@ describe('TC-106 — Main quản lý lời mời không cache raw token', () => 
     client.setQueryData(key, []);
     const repo = repository();
     await mount(client, repo).create();
-    expect(repo.createInvitation).toHaveBeenCalledWith('p', 'csrf');
+    expect(repo.createInvitation).toHaveBeenCalledWith('p', 'csrf', 'member');
     expect(client.getQueryState(key)?.isInvalidated).toBe(true);
     expect(
       JSON.stringify(
@@ -87,7 +88,11 @@ describe('TC-106 — Main quản lý lời mời không cache raw token', () => 
     });
     repo.createInvitation = vi.fn(async () => {
       await wait;
-      return { url: 'https://app/link-invite#token=raw-secret', expiresAt: '2026-10-13T00:00:00Z' };
+      return {
+        url: 'https://app/link-invite#token=raw-secret',
+        expiresAt: '2026-10-13T00:00:00Z',
+        role: 'member' as const,
+      };
     });
     const manager = mount(client, repo);
     expect(repo.createInvitation).not.toHaveBeenCalled();

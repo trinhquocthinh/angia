@@ -1,4 +1,5 @@
 import { clearPendingInvitation } from '@src/features/household/application/pendingHouseholdInvitation';
+import { clearPendingProfileLinkToken } from '@src/features/profiles/application/pendingProfileLinkToken';
 import { accountErrorMessage } from './accountErrorMessage';
 import type { AccountFailure } from './ports';
 import { registrationErrorField } from './registrationErrorField';
@@ -9,6 +10,8 @@ const STALE_INVITATION_CODES = ['ERR_NOT_FOUND', 'ERR_REGISTRATION_CLOSED', 'ERR
 export async function handleRegistrationFailure<TField extends string>({
   result,
   invitationToken,
+  profileLinkToken,
+  onClearInviteCookie,
   allowedFields,
   onFieldError,
   onClosed,
@@ -17,15 +20,22 @@ export async function handleRegistrationFailure<TField extends string>({
 }: {
   result: AccountFailure;
   invitationToken: string | undefined;
+  profileLinkToken?: string | undefined;
+  onClearInviteCookie?: (() => Promise<unknown>) | undefined;
   allowedFields: readonly TField[];
   onFieldError: (field: TField, message: string) => void;
   onClosed: () => void;
   onError: (message: string) => void;
   onOutdatedLegal: (current: unknown) => Promise<void>;
 }) {
-  if (invitationToken && STALE_INVITATION_CODES.includes(result.code)) clearPendingInvitation();
+  if ((invitationToken || profileLinkToken) && STALE_INVITATION_CODES.includes(result.code)) {
+    if (invitationToken) clearPendingInvitation();
+    if (profileLinkToken) clearPendingProfileLinkToken();
+    void onClearInviteCookie?.();
+  }
+  const hasInvite = Boolean(invitationToken || profileLinkToken);
   const message =
-    (invitationToken && registrationInvitationErrorMessage(result.code)) || accountErrorMessage(result.code);
+    (hasInvite && registrationInvitationErrorMessage(result.code)) || accountErrorMessage(result.code);
   const rawField = registrationErrorField(result);
   const matched = rawField && allowedFields.includes(rawField as TField) ? (rawField as TField) : null;
   if (matched) {

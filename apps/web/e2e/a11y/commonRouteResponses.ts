@@ -7,6 +7,7 @@ export const commonRouteResponses: Record<string, unknown> = {
     email: 'lan@gmail.com',
     displayName: 'Cô Lan',
   } satisfies Schemas['GooglePendingSignupResponse'],
+  '/api/auth/google/pending-invite': { pending: null } satisfies Schemas['PendingInviteResponse'],
   '/api/legal/current': currentLegal,
   '/api/browser-policy': { blockInspect: false },
   '/api/registration-switch': { registrationOpen: true },
@@ -27,6 +28,8 @@ export const commonRouteResponses: Record<string, unknown> = {
     canAccept: true,
     reason: null,
     consentNote: null,
+    role: 'member',
+    willJoinFamily: false,
   } satisfies Schemas['ProfileLinkView'],
   '/api/family/usage': {
     storage: { usedBytes: 0, limitBytes: 2 * 1024 ** 3 },

@@ -3180,6 +3180,127 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/auth/google/pending-invite': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Đọc lại lời mời bảo toàn từ cookie sau khi quay về từ Google OIDC (SPEC-060a) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Lời mời đang bảo toàn hoặc null */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['PendingInviteResponse'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Lưu tạm lời mời vào cookie HttpOnly trước khi chuyển hướng sang Google OIDC (SPEC-060a) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['PendingInviteRequest'];
+        };
+      };
+      responses: {
+        /** @description Đã lưu cookie bảo toàn lời mời */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description ERR_FORBIDDEN */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_REQUEST_TOO_LARGE: body vượt quá 1 MiB */
+        413: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_VALIDATION */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_RATE_LIMITED */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    /** Xóa cookie bảo toàn lời mời tường minh (SPEC-060a) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Đã xóa cookie bảo toàn lời mời */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description ERR_FORBIDDEN */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/auth/google/login': {
     parameters: {
       query?: never;
@@ -11745,7 +11866,7 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse'];
           };
         };
-        /** @description ERR_PROFILE_ALREADY_LINKED */
+        /** @description ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING */
         409: {
           headers: {
             [name: string]: unknown;
@@ -11819,7 +11940,7 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse'];
           };
         };
-        /** @description ERR_PROFILE_ALREADY_LINKED */
+        /** @description ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING */
         409: {
           headers: {
             [name: string]: unknown;
@@ -11880,6 +12001,15 @@ export interface paths {
         };
         /** @description ERR_NOT_FOUND */
         404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_DELETION_PENDING */
+        409: {
           headers: {
             [name: string]: unknown;
           };
@@ -11955,7 +12085,7 @@ export interface paths {
             'application/json': components['schemas']['ErrorResponse'];
           };
         };
-        /** @description ERR_PROFILE_ALREADY_LINKED */
+        /** @description ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING */
         409: {
           headers: {
             [name: string]: unknown;
@@ -14704,6 +14834,18 @@ export interface components {
       };
       signature: string;
     };
+    PendingInviteRequest: {
+      /** @enum {string} */
+      kind: 'family' | 'profile_link';
+      token: string;
+    };
+    PendingInviteResponse: {
+      pending: {
+        /** @enum {string} */
+        kind: 'family' | 'profile_link';
+        token: string;
+      } | null;
+    };
     GooglePendingSignupResponse: {
       /** Format: email */
       email: string;
@@ -14727,6 +14869,7 @@ export interface components {
       displayName: string;
       ageConfirmed: boolean;
       invitationToken?: string;
+      profileLinkToken?: string;
       legalAcceptance: {
         /** Format: uuid */
         termsVersionId: string;
@@ -14814,6 +14957,7 @@ export interface components {
         privacyVersionId: string;
       };
       invitationToken?: string;
+      profileLinkToken?: string;
       registrationProof?: components['schemas']['RegistrationProof'];
     };
     RegistrationProof: {
@@ -15089,12 +15233,15 @@ export interface components {
       url: string;
       /** Format: date-time */
       expiresAt: string;
+      /** @enum {string} */
+      role: 'member' | 'main';
     };
     CreateHealthProfileRequest: {
       displayName: string;
       birthYear: number;
       /** Format: uuid */
       linkedAccountId?: string;
+      assignCreatorAsRecipient?: boolean;
       consent?: components['schemas']['ConsentConfirmation'];
       heightCm?: number | null;
       weightKg?: number | null;
@@ -16434,7 +16581,13 @@ export interface components {
       /** Format: uuid */
       accountId: string | null;
     };
-    ProfileLinkCreateRequest: Record<string, never>;
+    ProfileLinkCreateRequest: {
+      /**
+       * @default member
+       * @enum {string}
+       */
+      role: 'member' | 'main';
+    };
     ProfileLinkView: {
       profileName: string;
       inviterName: string | null;
@@ -16445,6 +16598,9 @@ export interface components {
       reason: 'account_already_linked' | 'profile_already_linked' | 'other_family' | null;
       /** @enum {string|null} */
       consentNote: 'withdrawn_before' | null;
+      /** @enum {string} */
+      role: 'member' | 'main';
+      willJoinFamily: boolean;
     };
     ProfileLinkReceipt: {
       /** @enum {string} */

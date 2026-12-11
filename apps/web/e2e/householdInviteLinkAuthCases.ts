@@ -18,7 +18,7 @@ export const householdInviteLinkAuthCases = [
       await expect(page).toHaveURL(/\/login$/);
       await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để nhận lời mời.')).toBeVisible();
       await expect(
-        page.getByText('Sau khi đăng nhập Google, hãy mở lại link lời mời — không bấm Tạo nhà mới.'),
+        page.getByText('Liên kết mời sẽ được giữ nguyên sau khi bạn đăng nhập hoặc đăng ký bằng Google.'),
       ).toBeVisible();
       await expect(page.getByText(/Hệ thống đang tắt mở đăng ký tự do/)).toHaveCount(0);
       expect(state.inspections).toHaveLength(0);
@@ -77,18 +77,13 @@ export const householdInviteLinkAuthCases = [
       state.household.registrationOpen = false;
       await page.goto('/login');
       await expect(page.getByRole('heading', { name: 'Đăng nhập', exact: true })).toBeVisible();
-      await expect(page.getByText(/Sau khi đăng nhập Google/)).toHaveCount(0);
+      await expect(page.getByText(/Liên kết mời sẽ được giữ nguyên/)).toHaveCount(0);
 
       await page.goto(invitationPath);
       await expect(page).toHaveURL(/\/login$/);
       await expect(page.getByText('Đăng nhập hoặc tạo tài khoản để nhận lời mời.')).toBeVisible();
       await expect(
-        page.getByText('Sau khi đăng nhập Google, hãy mở lại link lời mời — không bấm Tạo nhà mới.'),
-      ).toBeVisible();
-      await expect(
-        page.getByText(
-          'Hệ thống đang tắt mở đăng ký tự do. Nếu chưa có tài khoản, hãy dùng mật khẩu hoặc bấm "Tạo tài khoản" để nhận lời mời.',
-        ),
+        page.getByText('Liên kết mời sẽ được giữ nguyên sau khi bạn đăng nhập hoặc đăng ký bằng Google.'),
       ).toBeVisible();
     });
   },

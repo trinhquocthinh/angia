@@ -37,6 +37,8 @@ describe('SPEC-040: link liên kết kiêm đồng thuận — PostgreSQL thật
       canAccept: true,
       reason: null,
       consentNote: null,
+      role: 'member',
+      willJoinFamily: false,
     });
     expect((await linkCall(t, member, link.token)).status).toBe(200);
     const done = await linkCall(t, member, link.token, accept);

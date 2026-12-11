@@ -1,11 +1,14 @@
 import { InvitationManagerHeader } from './InvitationManagerHeader';
 import { InvitationManagerActions } from './InvitationManagerActions';
 import { InvitationManagerNote } from './InvitationManagerNote';
-import type { InvitationCreated } from '../../application/invitationPorts';
+import type { InvitationCreated, InvitationRole } from '../../application/invitationPorts';
 import { InvitationCopyField } from './InvitationCopyField';
 import { InvitationIcon } from './InvitationIcon';
+import { InvitationRoleSelector } from './InvitationRoleSelector';
 type Props = {
   name: string;
+  role?: InvitationRole;
+  setRole?: (role: InvitationRole) => void;
   invitationState: 'none' | 'active' | 'uncertain';
   created: InvitationCreated | null;
   pending: boolean;
@@ -17,6 +20,8 @@ type Props = {
 };
 export function InvitationManagerBody({
   name,
+  role = 'member',
+  setRole,
   invitationState,
   created,
   pending,
@@ -31,7 +36,13 @@ export function InvitationManagerBody({
       <div className="flex-1 p-6 sm:p-8">
         <InvitationManagerHeader name={name} onClose={close} />
         <InvitationManagerNote />
-        {created && <InvitationCopyField key={created.url} created={created} />}
+        <InvitationRoleSelector
+          name={name}
+          role={role}
+          disabled={pending}
+          onChange={(next) => setRole?.(next)}
+        />
+        {created && <InvitationCopyField key={created.url} created={created} name={name} />}
         <InvitationManagerActions
           invitationState={invitationState}
           pending={pending}

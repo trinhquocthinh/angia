@@ -11,6 +11,7 @@ export const registerAccountRequestSchema = z
     ageConfirmed: z.boolean(),
     legalAcceptance: z.object({ termsVersionId: z.uuid(), privacyVersionId: z.uuid() }),
     invitationToken: z.string().optional(),
+    profileLinkToken: z.string().min(1).max(2048).optional(),
     registrationProof: registrationProofSchema.optional(),
   })
   .meta({ id: 'RegisterAccountRequest' });

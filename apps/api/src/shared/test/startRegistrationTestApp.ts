@@ -22,6 +22,8 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { createApp, type AppDependencies } from '@src/createApp.js';
 import { createAccountRegistrationUnitOfWork } from '@src/features/account/infrastructure/createAccountRegistrationUnitOfWork.js';
+import { createProfileLinkVerifier } from '@src/features/account/infrastructure/createProfileLinkVerifier.js';
+import { createProfileLinkTokenCodec } from '@src/features/profileLinks/infrastructure/createProfileLinkTokenCodec.js';
 import { createInvitationVerifier } from '@src/features/account/infrastructure/createInvitationVerifier.js';
 import { createLegalVersions } from '@src/features/account/infrastructure/createLegalVersions.js';
 import { createRegistrationGate } from '@src/features/account/infrastructure/createRegistrationGate.js';
@@ -75,7 +77,14 @@ function buildRegistrationAccountDeps(
     lookupLocalCredential: createLocalCredentialLookup(db),
     enrollments: createLocalCredentialEnrollments(db),
     enrollmentEnabled,
-    accounts: createAccountRegistrationUnitOfWork(db, createUsernameHasher('test-username-secret'.repeat(3))),
+    accounts: createAccountRegistrationUnitOfWork(
+      db,
+      createUsernameHasher('test-username-secret'.repeat(3)),
+      createProfileLinkVerifier(
+        db,
+        createProfileLinkTokenCodec('test-only-invitation-cookie-secret-at-least-32-bytes'),
+      ),
+    ),
     sessions: createSessionRepository(db),
     generateToken: () => randomBytes(32).toString('base64url'),
     ...resetOptions,

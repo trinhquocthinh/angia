@@ -102,7 +102,7 @@ describe('TC-948: chuyển kiểm tra ngữ nghĩa lên Domain/Application trư�
     const linkedPatch = decideLinkConsent(
       { id: 'p1', displayName: 'Mẹ', consentStatus: 'pending', consentWithdrawnAt: null },
       'accepted',
-      { id: 'acc-2', displayName: `  ${'e\u0301'.repeat(65)}  `, healthProfileId: null },
+      { id: 'acc-2', displayName: `  ${'e\u0301'.repeat(65)}  `, familyId: 'f1', healthProfileId: null },
       NOW,
     );
     expect(linkedPatch).toMatchObject({ consentRespondentName: 'é'.repeat(60) });

@@ -448,6 +448,58 @@
         ],
         "additionalProperties": false
       },
+      "PendingInviteRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "family",
+              "profile_link"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "PendingInviteResponse": {
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "family",
+                  "profile_link"
+                ]
+              },
+              "token": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "token"
+            ]
+          }
+        },
+        "required": [
+          "pending"
+        ]
+      },
       "GooglePendingSignupResponse": {
         "type": "object",
         "properties": {
@@ -528,6 +580,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 512
+          },
+          "profileLinkToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
           },
           "legalAcceptance": {
             "type": "object",
@@ -865,6 +922,11 @@
           },
           "invitationToken": {
             "type": "string"
+          },
+          "profileLinkToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
           },
           "registrationProof": {
             "$ref": "#/components/schemas/RegistrationProof"
@@ -2069,11 +2131,19 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "member",
+              "main"
+            ]
           }
         },
         "required": [
           "url",
-          "expiresAt"
+          "expiresAt",
+          "role"
         ]
       },
       "CreateHealthProfileRequest": {
@@ -2091,6 +2161,9 @@
           "linkedAccountId": {
             "type": "string",
             "format": "uuid"
+          },
+          "assignCreatorAsRecipient": {
+            "type": "boolean"
           },
           "consent": {
             "$ref": "#/components/schemas/ConsentConfirmation"
@@ -7670,7 +7743,16 @@
       },
       "ProfileLinkCreateRequest": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "member",
+              "main"
+            ],
+            "default": "member"
+          }
+        },
         "additionalProperties": false
       },
       "ProfileLinkView": {
@@ -7712,6 +7794,16 @@
             "enum": [
               "withdrawn_before"
             ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "member",
+              "main"
+            ]
+          },
+          "willJoinFamily": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -7720,7 +7812,9 @@
           "expiresAt",
           "canAccept",
           "reason",
-          "consentNote"
+          "consentNote",
+          "role",
+          "willJoinFamily"
         ]
       },
       "ProfileLinkReceipt": {
@@ -12268,6 +12362,108 @@
           },
           "503": {
             "description": "ERR_AUTH_UNAVAILABLE: kho rate limit hoặc proof chưa sẵn sàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google/pending-invite": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Lưu tạm lời mời vào cookie HttpOnly trước khi chuyển hướng sang Google OIDC (SPEC-060a)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PendingInviteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Đã lưu cookie bảo toàn lời mời"
+          },
+          "403": {
+            "description": "ERR_FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "ERR_REQUEST_TOO_LARGE: body vượt quá 1 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ERR_VALIDATION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "ERR_RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Đọc lại lời mời bảo toàn từ cookie sau khi quay về từ Google OIDC (SPEC-060a)",
+        "responses": {
+          "200": {
+            "description": "Lời mời đang bảo toàn hoặc null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingInviteResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Xóa cookie bảo toàn lời mời tường minh (SPEC-060a)",
+        "responses": {
+          "204": {
+            "description": "Đã xóa cookie bảo toàn lời mời"
+          },
+          "403": {
+            "description": "ERR_FORBIDDEN",
             "content": {
               "application/json": {
                 "schema": {
@@ -21093,7 +21289,7 @@
             }
           },
           "409": {
-            "description": "ERR_PROFILE_ALREADY_LINKED",
+            "description": "ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING",
             "content": {
               "application/json": {
                 "schema": {
@@ -21174,7 +21370,7 @@
             }
           },
           "409": {
-            "description": "ERR_PROFILE_ALREADY_LINKED",
+            "description": "ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING",
             "content": {
               "application/json": {
                 "schema": {
@@ -21229,6 +21425,16 @@
           },
           "404": {
             "description": "ERR_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ERR_DELETION_PENDING",
             "content": {
               "application/json": {
                 "schema": {
@@ -21302,7 +21508,7 @@
             }
           },
           "409": {
-            "description": "ERR_PROFILE_ALREADY_LINKED",
+            "description": "ERR_PROFILE_ALREADY_LINKED / ERR_DELETION_PENDING",
             "content": {
               "application/json": {
                 "schema": {

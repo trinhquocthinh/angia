@@ -4,6 +4,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { accounts, healthProfiles, profileLinkInvitations } from '@src/shared/db/schema/index.js';
 import { sealProfileText } from '@src/shared/crypto/healthProfileCrypto.js';
 import { loadFamilyEnvelopeCrypto } from '@src/shared/crypto/loadFamilyEnvelopeCrypto.js';
+import { writeAdminAuditEvent } from '@src/shared/audit/writeAdminAuditEvent.js';
 import { reconcileProfileTodayReminders } from '@src/features/reminders/infrastructure/reconcileProfileTodayReminders.js';
 import { createProfileLinkReads } from './createProfileLinkReads.js';
 import { createProfileLinkEffects } from './createProfileLinkEffects.js';
@@ -77,6 +78,18 @@ export function createProfileLinkStore(
       persistLinkConsent(tx, familyId, profileId, patch, masterKeys, at),
     linkAccount: async (accountId, profileId) => {
       await tx.update(accounts).set({ healthProfileId: profileId }).where(accountWhere(accountId));
+    },
+    joinFamily: async (accountId, role) => {
+      await tx
+        .update(accounts)
+        .set({ familyId, familyRole: role })
+        .where(and(eq(accounts.id, accountId), isNull(accounts.familyId)));
+      await writeAdminAuditEvent(tx, {
+        actorAccountId: accountId,
+        familyId,
+        targetAccountId: accountId,
+        action: 'invitation_accepted',
+      });
     },
     unlinkAccount: async (accountId) => {
       await tx.update(accounts).set({ healthProfileId: null }).where(accountWhere(accountId));

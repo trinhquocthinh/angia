@@ -30,6 +30,8 @@ import {
   writePendingGoogleOidc,
   writePendingGoogleSignup,
 } from './pendingGoogleCookies.js';
+import { clearPendingInviteCookie } from './pendingInviteCookies.js';
+import { registerPendingInviteRoutes } from './registerPendingInviteRoutes.js';
 import { requireTrustedJson } from './requireTrustedJson.js';
 
 export type GoogleAuthRouteDeps = Omit<CompleteGoogleSignupDeps, 'googleAccounts'> & {
@@ -48,6 +50,7 @@ const LOGIN_FAILED_LOCATION = '/login?error=auth';
 const LOGIN_LOCKED_LOCATION = '/login?error=locked';
 
 export function registerGoogleAuthRoutes(app: OpenAPIHono<AppEnv>, deps: GoogleAuthRouteDeps): void {
+  registerPendingInviteRoutes(app, deps);
   registerGoogleLoginRoute(app, deps);
   registerGoogleCallbackRoute(app, deps);
   registerGoogleSignupRoutes(app, deps);
@@ -79,6 +82,7 @@ function registerGoogleCallbackRoute(app: OpenAPIHono<AppEnv>, deps: GoogleAuthR
     c.header('Cache-Control', 'no-store');
     const pending = await takePendingGoogleOidc(c, deps.cookies, deps.now);
     if (!pending || !deps.googleOidc) {
+      clearPendingInviteCookie(c, deps.cookies);
       deps.logger.warn('Callback Google thiếu cookie PKCE hoặc chưa cấu hình');
       return c.redirect(LOGIN_FAILED_LOCATION, 302);
     }
@@ -94,8 +98,12 @@ function registerGoogleCallbackRoute(app: OpenAPIHono<AppEnv>, deps: GoogleAuthR
         new URL(c.req.url).searchParams,
         pending,
       );
-      if (outcome.kind === 'locked') return c.redirect(LOGIN_LOCKED_LOCATION, 302);
+      if (outcome.kind === 'locked') {
+        clearPendingInviteCookie(c, deps.cookies);
+        return c.redirect(LOGIN_LOCKED_LOCATION, 302);
+      }
       if (outcome.kind === 'failed') {
+        clearPendingInviteCookie(c, deps.cookies);
         deps.logger.warn({ reason: outcome.reason }, 'Đăng nhập Google thất bại');
         return c.redirect(LOGIN_FAILED_LOCATION, 302);
       }
@@ -108,6 +116,7 @@ function registerGoogleCallbackRoute(app: OpenAPIHono<AppEnv>, deps: GoogleAuthR
       await writeSessionCookie(c, outcome.session, deps.cookies);
       return c.redirect(status.missingDocuments || !status.accepted ? '/account/legal-update' : '/', 302);
     } catch (error) {
+      clearPendingInviteCookie(c, deps.cookies);
       deps.logger.warn(
         { reason: error instanceof Error ? error.message : 'unknown' },
         'Đăng nhập Google thất bại',
@@ -159,6 +168,7 @@ function registerGoogleSignupRoutes(app: OpenAPIHono<AppEnv>, deps: GoogleAuthRo
       return c.json(...errorJson(result.code, 'details' in result ? result.details : undefined));
     }
     clearPendingGoogleSignup(c, deps.cookies);
+    if (result.value.account.familyId !== null) clearPendingInviteCookie(c, deps.cookies);
     await writeSessionCookie(c, result.value.session, deps.cookies);
     return c.json(
       {

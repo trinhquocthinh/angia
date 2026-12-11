@@ -8,6 +8,7 @@ export const createHealthProfileRequestSchema = z
     displayName: z.string().trim().min(1).max(60),
     birthYear: z.number().int().min(1900),
     linkedAccountId: z.uuid().optional(),
+    assignCreatorAsRecipient: z.boolean().optional(),
     consent: consentConfirmationSchema.optional(),
     ...bodyMetricsSchema.shape,
     initialMeasurement: initialMeasurementSchema.optional(),

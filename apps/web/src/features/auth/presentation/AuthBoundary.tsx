@@ -1,4 +1,9 @@
 import { readPendingInvitation } from '@src/features/household/application/pendingHouseholdInvitation';
+import { readPendingProfileLinkToken } from '@src/features/profiles/application/pendingProfileLinkToken';
+import {
+  clearPendingInviteCookieClient,
+  restorePendingInviteFromCookie,
+} from '@src/features/account/infrastructure/pendingInviteCookieClient';
 import {
   ENROLL_LATER_KEY,
   ENROLL_REAUTH_KEY,
@@ -9,7 +14,7 @@ import type { components } from '@src/shared/api/schema.gen';
 import { resolveEnrollmentRedirect } from '../application/resolveEnrollmentRedirect';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   isReturnPath,
@@ -22,6 +27,7 @@ import { fetchCurrentSession } from '../infrastructure/fetchCurrentSession';
 import { SessionStatus } from './components/SessionStatus';
 
 const activeAccountByClient = new WeakMap<QueryClient, string | null>();
+const RESTORE_PATHS = new Set(['/', '/waiting', '/invite', '/link-invite']);
 
 function syncSessionCacheScope(
   cache: QueryClient,
@@ -36,12 +42,35 @@ function syncSessionCacheScope(
   activeAccountByClient.set(cache, nextAccountId);
 }
 
+function useRestoreGoogleInvite(
+  signedIn: boolean,
+  pathname: string,
+  navigate: ReturnType<typeof useNavigate>,
+): void {
+  const [, setRestored] = useState(0);
+  useEffect(() => {
+    if (!signedIn || !RESTORE_PATHS.has(pathname)) return;
+    if (readPendingInvitation() || readPendingProfileLinkToken()) return;
+    const controller = new AbortController();
+    void restorePendingInviteFromCookie(controller.signal).then((kind) => {
+      if (controller.signal.aborted || !kind) return;
+      // Phiên đã đăng nhập và SPA đã nạp token vào RAM: xóa cookie ngay để tránh vòng lặp redirect 15 phút (SPEC-060a).
+      void clearPendingInviteCookieClient();
+      setRestored((n) => n + 1);
+      const target = kind === 'profile_link' ? '/link-invite' : '/invite';
+      if (pathname !== target) void navigate({ to: target, replace: true });
+    });
+    return () => controller.abort();
+  }, [signedIn, pathname, navigate]);
+}
+
 export function AuthBoundary({ children }: { children: ReactNode }) {
   const cache = useQueryClient();
   const session = useCurrentSession(fetchCurrentSession);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const pushCsrf = session.data?.family ? session.data.csrfToken : null;
+  useRestoreGoogleInvite(Boolean(session.data), pathname, navigate);
   useEffect(() => {
     const controller = new AbortController();
     if (pushCsrf)
@@ -55,9 +84,13 @@ export function AuthBoundary({ children }: { children: ReactNode }) {
     return () => controller.abort();
   }, [pushCsrf, cache]);
   const destination = session.isSuccess
-    ? resolveSessionRedirect(session.data, pathname, readPendingInvitation() !== null)
+    ? resolveSessionRedirect(
+        session.data,
+        pathname,
+        readPendingInvitation() !== null,
+        readPendingProfileLinkToken() !== null,
+      )
     : null;
-
   const hasFamily = Boolean(session.data?.family);
 
   useEffect(() => {
@@ -70,17 +103,16 @@ export function AuthBoundary({ children }: { children: ReactNode }) {
           enrollmentStage(readAccountStorage(ENROLL_REAUTH_KEY), Date.now()) !== 'unverified',
         )
       : null;
-    if (invitation && destination !== '/invite') {
+    if (invitation && destination !== '/invite' && destination !== '/link-invite') {
       void navigate({ to: invitation, replace: true });
       return;
     }
-    // SPEC-035, SPEC-040: mở link khi chưa đăng nhập → nhớ đường dẫn (không có fragment); OIDC xong quay về / rồi khôi phục.
     if (destination === '/login' && isReturnPath(pathname)) saveReminderReturnPath(pathname);
     if (destination) {
       void navigate({ to: destination, replace: true });
       return;
     }
-    const back = hasFamily && pathname === '/' ? takeReminderReturnPath() : null;
+    const back = hasFamily && (pathname === '/' || pathname === '/me/week') ? takeReminderReturnPath() : null;
     if (back) void navigate({ to: back, replace: true });
   }, [cache, destination, hasFamily, pathname, navigate, session.isSuccess, session.data]);
 

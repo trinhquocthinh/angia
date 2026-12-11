@@ -11,6 +11,7 @@ export function prepareGoogleRegistration(
   values: GoogleRegistrationValues,
   legal: CurrentLegal,
   invitationToken?: string,
+  profileLinkToken?: string,
 ): components['schemas']['CompleteGoogleSignupRequest'] {
   return {
     displayName: values.displayName.trim(),
@@ -20,5 +21,6 @@ export function prepareGoogleRegistration(
       privacyVersionId: legal.privacy.id,
     },
     ...(invitationToken ? { invitationToken } : {}),
+    ...(profileLinkToken ? { profileLinkToken } : {}),
   };
 }

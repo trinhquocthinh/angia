@@ -11,6 +11,7 @@ import { registrationEvents } from '@src/shared/db/schema/registrationEvents.js'
 import type {
   AccountRegistrationUnitOfWork,
   NewLocalAccountRecord,
+  ProfileLinkVerifier,
   RegisterLocalAccountRecordOutcome,
   RegisteredLocalAccount,
 } from '../application/ports.js';
@@ -20,8 +21,9 @@ type TransactionHandle = Parameters<Parameters<Database['transaction']>[0]>[0];
 async function insertRegistrationEntities(
   tx: TransactionHandle,
   record: NewLocalAccountRecord,
+  profileLinkVerifier?: ProfileLinkVerifier,
 ): Promise<RegisteredLocalAccount> {
-  const invitation = await checkRegistrationInvitation(tx, record);
+  const invitation = await checkRegistrationInvitation(tx, record, profileLinkVerifier);
   const [account] = await tx
     .insert(accounts)
     .values({
@@ -71,6 +73,7 @@ function isUsernameUniqueViolation(error: unknown): boolean {
 export function createAccountRegistrationUnitOfWork(
   db: Database,
   hashUsername: (usernameNormalized: string) => string,
+  profileLinkVerifier?: ProfileLinkVerifier,
 ): AccountRegistrationUnitOfWork {
   return {
     async isUsernameTaken(usernameNormalized: string): Promise<boolean> {
@@ -103,7 +106,7 @@ export function createAccountRegistrationUnitOfWork(
             if (reserved) throw new RegistrationRejected({ ok: false, code: 'ERR_USERNAME_TAKEN' });
           };
           await rejectReservedUsername();
-          const registered = await insertRegistrationEntities(tx, record);
+          const registered = await insertRegistrationEntities(tx, record, profileLinkVerifier);
           if (record.registrationIpHash)
             await tx
               .insert(registrationEvents)

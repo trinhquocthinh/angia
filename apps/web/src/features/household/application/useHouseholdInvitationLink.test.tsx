@@ -194,10 +194,12 @@ it.each(['ERR_LEGAL_ACCEPTANCE_REQUIRED', 'NETWORK', 'ERR_RATE_LIMITED'])(
     expect(readPendingInvitation()).toBe(token);
   },
 );
-it('E27-AT-D1: không nhận xoá token rồi về trang chủ', async () => {
-  const view = mount();
+it('E27-AT-D1: không nhận xoá token, gọi xóa cookie lời mời rồi về trang chủ', async () => {
+  const onClearInviteCookie = vi.fn(async () => undefined);
+  const view = mount({ onClearInviteCookie });
   await view.model.decline();
   expect(readPendingInvitation()).toBeNull();
+  expect(onClearInviteCookie).toHaveBeenCalledOnce();
   expect(view.deps.leave).toHaveBeenCalledOnce();
 });
 it('E27-AT-D1: phản hồi inspect đến sau rời trang không xoá token', async () => {

@@ -5,6 +5,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { completeAccountAccess } from '../application/completeAccountAccess';
 import { useRegistrationForm } from '../application/useRegistrationForm';
 import { fetchCurrentLegal } from '../infrastructure/fetchCurrentLegal';
+import { clearPendingInviteCookieClient } from '../infrastructure/pendingInviteCookieClient';
 import { submitRegistration } from '../infrastructure/submitRegistration';
 import { LoginLayout } from './LoginLayout';
 import { RegistrationHeading } from './RegistrationHeading';
@@ -25,6 +26,7 @@ export function RegisterPage() {
     proof.send,
     fetchCurrentLegal,
     () => completeAccountAccess((options) => client.invalidateQueries(options), navigate),
+    clearPendingInviteCookieClient,
   );
   const busy = form.formState.isSubmitting;
   return (

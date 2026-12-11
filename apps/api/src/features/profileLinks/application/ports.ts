@@ -6,10 +6,11 @@ import type {
   LinkProfile,
   ProfileLinkClaims,
   ProfileLinkInvitation,
+  ProfileLinkRole,
 } from '../domain/ProfileLink.js';
 
 export interface ProfileLinkTokenCodec {
-  issue(claims: ProfileLinkClaims): string;
+  issue(claims: Omit<ProfileLinkClaims, 'role'> & { role?: ProfileLinkRole }): string;
   verify(token: string): ProfileLinkClaims | null;
   hash(token: string): string;
 }
@@ -28,6 +29,9 @@ export interface ProfileLinkStore {
   findLinkedAccount(profileId: string): Promise<{ id: string } | null>;
   lockInvitation(claims: ProfileLinkClaims): Promise<ProfileLinkInvitation | null>;
   lockAccount(id: string): Promise<LinkAccount | null>;
+  hasPendingDeletion(): Promise<boolean>;
+  lockFamilyForJoin(): Promise<'ok' | 'not_found' | 'deletion_pending'>;
+  joinFamily(accountId: string, role: ProfileLinkRole): Promise<void>;
   accountName(id: string | null): Promise<string | null>;
   revokePending(profileId: string, at: Date): Promise<void>;
   insertInvitation(invitation: ProfileLinkInvitation): Promise<void>;

@@ -19,7 +19,8 @@ type Outcome =
         | 'ERR_VALIDATION'
         | 'ERR_CONSENT_REQUIRED'
         | 'ERR_CONFIRMATION_MISMATCH'
-        | 'ERR_CONSENT_INVITATION_REQUIRED';
+        | 'ERR_CONSENT_INVITATION_REQUIRED'
+        | 'ERR_DELETION_PENDING';
     };
 
 // SPEC-004 (E14): liên kết tài khoản khác thì hồ sơ ở pending và main nhận link để gửi cho tài khoản đó tự xác nhận.
@@ -37,6 +38,10 @@ export async function createProfileWithLink(
     return { ok: true, value: profile };
   const link = await createProfileLink(links, session.familyId, result.value.id, session.accountId);
   if (!link.ok) return link;
-  const linkInvitation = { url: link.value.url, expiresAt: link.value.expiresAt.toISOString() };
+  const linkInvitation = {
+    url: link.value.url,
+    expiresAt: link.value.expiresAt.toISOString(),
+    role: link.value.role,
+  };
   return { ok: true, value: { ...profile, linkInvitation } };
 }

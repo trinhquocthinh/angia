@@ -13,6 +13,7 @@ type Options = {
   accept: AcceptHouseholdInvitation;
   refresh: () => Promise<unknown>;
   leave: () => Promise<unknown>;
+  onClearInviteCookie?: () => Promise<unknown>;
 };
 export function useHouseholdInvitationLink(options: Options) {
   const [token] = useState(readPendingInvitation());
@@ -38,6 +39,7 @@ export function useHouseholdInvitationLink(options: Options) {
       : (acceptance.error ?? ('message' in inspection.state ? inspection.state.message : null));
   async function decline() {
     clearPendingInvitation();
+    void options.onClearInviteCookie?.();
     await options.leave();
   }
   return {
