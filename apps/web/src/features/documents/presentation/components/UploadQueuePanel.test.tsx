@@ -2,6 +2,7 @@ import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { useUploadQueue } from '../../application/useUploadQueue';
 import { UploadQueuePanel } from './UploadQueuePanel';
+import { UploadStepper } from './UploadStepper';
 
 type ElementNode = React.ReactElement<Record<string, unknown>>;
 
@@ -24,7 +25,11 @@ vi.mock('react', async (original) => ({
   useState: (initial: unknown) => [initial, vi.fn()],
 }));
 
-function buildQueue(addResult: unknown, total = 0) {
+function buildQueue(
+  addResult: unknown,
+  total = 0,
+  overrides: Partial<ReturnType<typeof useUploadQueue>['summary']> = {},
+) {
   return {
     items: [],
     summary: {
@@ -37,6 +42,7 @@ function buildQueue(addResult: unknown, total = 0) {
       failed: 0,
       rejected: 0,
       firstDocumentId: null,
+      ...overrides,
     },
     add: vi.fn(() => addResult),
     redact: vi.fn(),
@@ -93,5 +99,26 @@ describe('KH-2 §3 — tự mở Studio cho ảnh đầu tiên vừa chọn', ()
     const dropZone2 = findChild(tree2, (node) => typeof node.props.onFiles === 'function');
     (dropZone2!.props.onFiles as (files: File[]) => void)([new File(['a'], 'a.png', { type: 'image/png' })]);
     expect(onRedact).not.toHaveBeenCalled();
+  });
+});
+
+describe('UploadStepper — đồng bộ bước hiện tại theo trạng thái hàng đợi ảnh', () => {
+  it.each([
+    ['chưa chọn ảnh → Bước 1', 0, {}, 1],
+    ['đã chọn nhưng còn ảnh chưa che → Bước 2', 1, { needsRedaction: 1, ready: 0 }, 2],
+    ['có 2 ảnh (1 đã che, 1 chưa che) → vẫn Bước 2', 2, { needsRedaction: 1, ready: 1 }, 2],
+    ['đã che hết, sẵn sàng gửi → Bước 3', 1, { needsRedaction: 0, ready: 1 }, 3],
+    ['đang gửi hoặc gửi lỗi sau khi đã che → Bước 3', 1, { needsRedaction: 0, active: 1 }, 3],
+  ])('%s', (_label, total, overrides, expectedStep) => {
+    const tree = UploadQueuePanel({
+      queue: buildQueue({ ok: true, firstEditableId: null }, total, overrides),
+      usage: null,
+      blocked: null,
+      profileChosen: true,
+      onSubmit: vi.fn(),
+      onRedact: vi.fn(),
+    });
+    const stepper = findChild(tree, (node) => node.type === UploadStepper);
+    expect(stepper?.props.current).toBe(expectedStep);
   });
 });
