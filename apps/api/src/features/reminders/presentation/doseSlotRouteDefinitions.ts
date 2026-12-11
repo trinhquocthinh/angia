@@ -46,3 +46,37 @@ export const setDoseSlotsRoute = createRoute({
     422: error('ERR_VALIDATION: sai định dạng giờ hoặc các buổi không tăng dần Sáng < Trưa < Chiều < Tối'),
   },
 });
+
+const selfPath = '/api/me/profile/dose-slots';
+
+export const getSelfDoseSlotsRoute = createRoute({
+  method: 'get',
+  path: selfPath,
+  tags: ['reminders'],
+  summary: 'Tài khoản liên kết đọc khung giờ nhắc của hồ sơ mình (SPEC-025, SPEC-042)',
+  responses: {
+    200: slots,
+    401: common[401],
+    403: common[403],
+    404: error('ERR_NOT_FOUND: tài khoản chưa liên kết hồ sơ'),
+    409: error('ERR_CONSENT_REQUIRED'),
+  },
+});
+
+export const setSelfDoseSlotsRoute = createRoute({
+  method: 'put',
+  path: selfPath,
+  tags: ['reminders'],
+  summary: 'Tài khoản liên kết tự chỉnh khung giờ nhắc của hồ sơ mình (SPEC-025, BR-005)',
+  request: {
+    body: { required: true, content: { 'application/json': { schema: setDoseSlotsRequestSchema } } },
+  },
+  responses: {
+    200: slots,
+    401: common[401],
+    403: common[403],
+    404: error('ERR_NOT_FOUND: tài khoản chưa liên kết hồ sơ'),
+    409: error('ERR_CONSENT_REQUIRED'),
+    422: error('ERR_VALIDATION: sai định dạng giờ hoặc các buổi không tăng dần Sáng < Trưa < Chiều < Tối'),
+  },
+});

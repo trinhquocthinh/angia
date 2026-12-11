@@ -201,12 +201,14 @@ it('SPEC-080/081: thẻ Cỡ chữ & Chế độ dễ đọc đặt đầu tiên
     const html = renderView(current);
     const headingIndex = html.indexOf('<h1 class="account-settings-heading">Tài khoản</h1>');
     const textSizeIndex = html.indexOf('Cỡ chữ &amp; Chế độ dễ đọc');
+    const reminderIndex = html.indexOf('Cài đặt giờ nhắc thuốc');
     const profileIndex = html.indexOf('Tên hiển thị');
     const emailIndex = html.indexOf('id="account-email-heading"');
     const themeIndex = html.indexOf('Nền giao diện');
     expect(headingIndex).toBeGreaterThanOrEqual(0);
     expect(textSizeIndex).toBeGreaterThan(headingIndex);
-    expect(textSizeIndex).toBeLessThan(profileIndex);
+    expect(reminderIndex).toBeGreaterThan(textSizeIndex);
+    expect(reminderIndex).toBeLessThan(profileIndex);
     expect(profileIndex).toBeLessThan(emailIndex);
     expect(emailIndex).toBeLessThan(themeIndex);
   }

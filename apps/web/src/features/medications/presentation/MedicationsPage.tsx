@@ -4,7 +4,6 @@ import { ProfileHealthHeader } from '@src/features/measurements/presentation/com
 import { PrescriptionChainLink } from '@src/features/prescriptions/presentation/PrescriptionChainLink';
 import type { ProfileListItem, ProfileSession } from '@src/features/profiles/application/ports';
 import { ProfileSectionPage } from '@src/features/profiles/presentation/components/ProfileSectionPage';
-import { DoseSlotsLink } from '@src/features/reminders/presentation/DoseSlotsLink';
 import { useCurrentMedications } from '../application/useCurrentMedications';
 import { createMedicationCatalogRepository } from '../infrastructure/createMedicationCatalogRepository';
 import { MedicationCatalog } from './MedicationCatalog';
@@ -35,7 +34,6 @@ function MedicationsContent({ profile, session }: { profile: ProfileListItem; se
           <>
             <SelfReportedCourseAction profile={profile} session={session} />
             <StopCourseAction profile={profile} session={session} />
-            <DoseSlotsLink profileId={profile.id} />
           </>
         }
       />

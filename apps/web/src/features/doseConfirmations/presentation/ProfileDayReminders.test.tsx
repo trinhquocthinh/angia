@@ -9,8 +9,8 @@ import { profileDayRemindersKey } from '../application/profileDayRemindersKey';
 import { ProfileDayReminders } from './ProfileDayReminders';
 
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({ children, to, params }: { children: ReactNode; to: string; params?: { profileId?: string } }) => {
-    const href = params?.profileId ? to.replace('$profileId', params.profileId) : to;
+  Link: ({ children, to, search }: { children: ReactNode; to: string; search?: { profileId?: string } }) => {
+    const href = search?.profileId ? `${to}?profileId=${search.profileId}` : to;
     return <a href={href}>{children}</a>;
   },
 }));
@@ -60,7 +60,7 @@ describe('Lời nhắc của ngày cho main (SPEC-046)', () => {
     const html = render([{ ...reminder, canConfirm: false }]);
     expect(html).toContain('Amlodipin');
     expect(html).not.toContain('<button');
-    expect(html).toContain('href="/profiles/p/reminders"');
+    expect(html).toContain('href="/account?profileId=p"');
     expect(html).toContain('Cài đặt nhắc thuốc');
   });
   it('TC-488: member không được chỉ định không hiện nút ghi hay lối Cài đặt nhắc thuốc', () => {

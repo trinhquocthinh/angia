@@ -43,7 +43,7 @@ export function TodayPage() {
     <ProfileFrame session={session} profiles={profiles} logout={workspace.logout}>
       <div className="today-shell flex flex-col gap-5 font-sans text-body">
         <TodayHeader main={main} />
-        <WeeklyDosesBoard key={scopeKey} session={session} profiles={profiles} />
+        <WeeklyDosesBoard key={scopeKey} session={session} />
       </div>
       {(!main || !workspace.profiles.isPending) && (
         <OnboardingTour session={session} firstProfileId={profiles[0]?.id ?? null} />

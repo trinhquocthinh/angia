@@ -3,7 +3,7 @@ import type { expectSelfWriteDenied } from './expectSelfWriteDenied.js';
 type Probe = Parameters<typeof expectSelfWriteDenied>[1];
 
 export function selfPainJournalRouteProbes(
-  probe: (method: string, suffix: string, body?: unknown) => Probe,
+  probe: (method: string, suffix: string, body?: unknown, pathOverride?: string) => Probe,
 ): Record<RouteOfKind<'self_write'>, Probe> {
   return {
     'POST /api/me/profile/pain-issues': probe('POST', '', {
@@ -40,6 +40,12 @@ export function selfPainJournalRouteProbes(
     'DELETE /api/me/profile/pain-issues/:issueId/exercises/:exerciseId': probe(
       'DELETE',
       '/:issueId/exercises/:exerciseId',
+    ),
+    'PUT /api/me/profile/dose-slots': probe(
+      'PUT',
+      '',
+      { slots: { morning: '07:00' } },
+      '/api/me/profile/dose-slots',
     ),
   } satisfies Record<RouteOfKind<'self_write'>, Probe>;
 }

@@ -3,6 +3,9 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { reminderFixture } from './reminderFixture.js';
 import { REMINDER_ID, REMINDER_PROFILE_ID } from './reminderUiSeed.js';
 
+const LOADING_RE =
+  /Đang tải cài đặt giờ nhắc thuốc|Đang tải danh sách hồ sơ|Đang tải khung giờ nhắc|Đang tải lời nhắc|Đang tải người nhận nhắc/;
+
 export function reminderLayoutCases() {
   for (const width of [360, 768, 1024, 1440]) {
     test(`SPEC-081 — Nhắc thuốc ${width}px dùng được ở hai nền và hai cỡ chữ`, async ({ page }, info) => {
@@ -26,16 +29,17 @@ export function reminderLayoutCases() {
           for (const [index, path] of paths.entries()) {
             await page.goto(path);
             await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-            await expect(
-              page.getByText(/Đang tải khung giờ nhắc|Đang tải lời nhắc|Đang tải người nhận nhắc/),
-            ).toHaveCount(0);
+            await expect(page.getByText(LOADING_RE)).toHaveCount(0);
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-            const buttons = page.locator('main').last().locator('button:visible');
-            for (const button of await buttons.all()) {
+            const scope =
+              index === 0
+                ? page.getByRole('region', { name: 'Cài đặt giờ nhắc thuốc' })
+                : page.locator('main').last();
+            for (const button of await scope.locator('button:visible').all()) {
               expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(large ? 56 : 46);
             }
             if (width === 360 && large) {
-              const results = await new AxeBuilder({ page }).include('main main').analyze();
+              const results = await new AxeBuilder({ page }).include('main').analyze();
               expect(
                 results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
               ).toEqual([]);

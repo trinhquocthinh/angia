@@ -4,6 +4,7 @@ import { and, eq } from 'drizzle-orm';
 import { healthProfiles } from '@src/shared/db/schema/index.js';
 import { newId } from '@src/shared/db/schema/newId.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
+import { ensureDefaultDoseSlots } from '@src/features/reminders/infrastructure/ensureDefaultDoseSlots.js';
 import {
   openNullableProfileText,
   openProfileBirthYear,
@@ -97,6 +98,7 @@ export async function insertStoredProfile(
     })
     .returning();
   if (!profile) throw new Error('Không tạo được hồ sơ');
+  await ensureDefaultDoseSlots(tx, familyId, profile.id);
   return toHealthProfile(profile, crypto);
 }
 

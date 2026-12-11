@@ -30,8 +30,8 @@ export function PostSaveReminderSavedView({ profileId, displayName, onDone }: Pr
           Xong
         </button>
         <Link
-          to="/profiles/$profileId/reminders"
-          params={{ profileId }}
+          to="/account"
+          search={{ profileId }}
           className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl px-4 text-button-secondary font-semibold text-accent underline underline-offset-4 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           Xem cài đặt nhắc thuốc đầy đủ

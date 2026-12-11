@@ -1,5 +1,5 @@
 import type { DoseWeek } from '@angia/contracts';
-import type { ProfileListItem, ProfileSession } from '@src/features/profiles/application/ports';
+import type { ProfileSession } from '@src/features/profiles/application/ports';
 import { findNextScheduledDay } from '../domain/findNextScheduledDay';
 import {
   buildDayTimeline,
@@ -17,7 +17,6 @@ type Props = {
   week: DoseWeek;
   session: ProfileSession;
   selectedDate: string | null;
-  profiles: readonly ProfileListItem[];
   onSelectDate: (date: string) => void;
   onPrevWeek: () => void;
   onNextWeek: () => void;
@@ -43,7 +42,6 @@ export function WeeklyDosesContent({
   week,
   session,
   selectedDate,
-  profiles,
   onSelectDate,
   onPrevWeek,
   onNextWeek,
@@ -66,7 +64,7 @@ export function WeeklyDosesContent({
         onGoToday={onGoToday}
       />
       {!weekHasDoses ? (
-        <EmptyWeekCard week={week} main={main} profiles={profiles} />
+        <EmptyWeekCard week={week} main={main} />
       ) : daySummary.totalCount === 0 ? (
         <EmptyDayCard
           date={selectedDay.date}

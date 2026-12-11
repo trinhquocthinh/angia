@@ -9,3 +9,8 @@ export interface DoseSlotRepository {
   /** Thay toàn bộ cấu hình; buổi không gửi bị bỏ khung giờ. */
   save(profileId: string, slots: DoseSlotTimes, csrfToken: string): Promise<DoseSlotList>;
 }
+
+export interface SelfDoseSlotRepository {
+  get(signal?: AbortSignal): Promise<DoseSlotList>;
+  save(slots: DoseSlotTimes, csrfToken: string): Promise<DoseSlotList>;
+}

@@ -10,15 +10,15 @@ vi.mock('@tanstack/react-router', () => ({
   Link: ({
     children,
     to,
-    params,
+    search,
     className,
   }: {
     children: ReactNode;
     to: string;
-    params?: { profileId?: string };
+    search?: { profileId?: string };
     className?: string;
   }) => {
-    const href = params?.profileId ? to.replace('$profileId', params.profileId) : to;
+    const href = search?.profileId ? `${to}?profileId=${search.profileId}` : to;
     return (
       <a href={href} className={className}>
         {children}
@@ -130,7 +130,7 @@ describe('Nút "Đã dùng" theo quyền API (Design §9.6)', () => {
   });
   it('TC-488: không có quyền và có setupRemindersProfileId cho main thì hiện liên kết "Cài đặt nhắc thuốc", không có nút ghi', () => {
     const html = render({ ...open, canConfirm: false }, { setupRemindersProfileId: 'p' });
-    expect(html).toContain('href="/profiles/p/reminders"');
+    expect(html).toContain('href="/account?profileId=p"');
     expect(html).toContain('Cài đặt nhắc thuốc');
     expect(html).not.toContain('<button');
   });

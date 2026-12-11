@@ -56,11 +56,7 @@ export function DoseConfirmationControl({ reminder, session, setupRemindersProfi
         </button>
       )}
       {setupProfileId && (
-        <Link
-          to="/profiles/$profileId/reminders"
-          params={{ profileId: setupProfileId }}
-          className={secondary}
-        >
+        <Link to="/account" search={{ profileId: setupProfileId }} className={secondary}>
           Cài đặt nhắc thuốc
         </Link>
       )}

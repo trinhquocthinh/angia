@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MedicationRequestError } from '@src/features/medications/application/MedicationRequestError';
-import type { ProfileListItem, ProfileSession } from '@src/features/profiles/application/ports';
+import type { ProfileSession } from '@src/features/profiles/application/ports';
 import { Button } from '@src/shared/ui/button/Button';
 import { useDoseWeek } from '../application/useDoseWeek';
 import { shiftIsoDate } from '../domain/weekCalendar';
@@ -10,9 +10,9 @@ import { WeeklyDosesContent } from './WeeklyDosesContent';
 
 const repository = createTodayRepository();
 
-type Props = { session: ProfileSession; profiles: readonly ProfileListItem[] };
+type Props = { session: ProfileSession };
 
-export function WeeklyDosesBoard({ session, profiles }: Props) {
+export function WeeklyDosesBoard({ session }: Props) {
   const [weekFrom, setWeekFrom] = useState<string | undefined>(undefined);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const query = useDoseWeek(repository, session, weekFrom);
@@ -58,7 +58,6 @@ export function WeeklyDosesBoard({ session, profiles }: Props) {
       week={week}
       session={session}
       selectedDate={selectedDate}
-      profiles={profiles}
       onSelectDate={setSelectedDate}
       onPrevWeek={() => stepWeek(-7)}
       onNextWeek={() => stepWeek(7)}

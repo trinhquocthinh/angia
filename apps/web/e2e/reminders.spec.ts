@@ -10,32 +10,34 @@ reminderLayoutCases();
 test('SPEC-081 — từ trạng thái rỗng lưu giờ và người nhận, giữ payload và CSRF', async ({ page }) => {
   const state = await reminderFixture(page, true);
   await page.goto(settingsPath);
-  await expect(page.getByText('Chưa thiết lập khung giờ nhắc.', { exact: true })).toBeVisible();
-  await expect(page.getByText('Chưa chỉ định người nhận nhắc.', { exact: true })).toBeVisible();
-  await page.getByLabel('Sáng', { exact: true }).fill('07:30');
-  await page.getByLabel('Tối', { exact: true }).fill('20:00');
-  await page.getByRole('button', { name: 'Lưu khung giờ', exact: true }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Đã lưu khung giờ nhắc.' })).toBeVisible();
-  await page.getByRole('checkbox', { name: 'Lan', exact: true }).check();
-  await page.getByRole('button', { name: 'Lưu người nhận', exact: true }).click();
-  await expect(page.getByText('Đã lưu người nhận nhắc.', { exact: true })).toBeVisible();
+  const card = page.getByRole('region', { name: 'Cài đặt giờ nhắc thuốc' });
+  await expect(card.getByText('Chưa thiết lập khung giờ nhắc.', { exact: true })).toBeVisible();
+  await expect(card.getByText('Chưa chỉ định người nhận nhắc.', { exact: true })).toBeVisible();
+  await card.getByLabel('Sáng', { exact: true }).fill('07:30');
+  await card.getByLabel('Tối', { exact: true }).fill('20:00');
+  await card.getByRole('button', { name: 'Lưu giờ nhắc thuốc', exact: true }).click();
+  await expect(card.getByRole('status').filter({ hasText: 'Đã lưu khung giờ nhắc.' })).toBeVisible();
+  await card.getByRole('checkbox', { name: 'Lan', exact: true }).check();
+  await card.getByRole('button', { name: 'Lưu người nhận', exact: true }).click();
+  await expect(card.getByText('Đã lưu người nhận nhắc.', { exact: true })).toBeVisible();
   expect(state.writes.map(({ body, csrf }) => ({ body, csrf }))).toEqual([
     { body: { slots: { morning: '07:30', evening: '20:00' } }, csrf: 'csrf' },
     { body: { recipientAccountIds: [REMINDER_ACCOUNT_ID] }, csrf: 'csrf' },
   ]);
   await page.reload();
-  await expect(page.getByLabel('Sáng', { exact: true })).toHaveValue('07:30');
-  await expect(page.getByRole('checkbox', { name: 'Lan', exact: true })).toBeChecked();
-  await expect(page.getByText('Chưa thiết lập khung giờ nhắc.', { exact: true })).toHaveCount(0);
+  await expect(card.getByLabel('Sáng', { exact: true })).toHaveValue('07:30');
+  await expect(card.getByRole('checkbox', { name: 'Lan', exact: true })).toBeChecked();
+  await expect(card.getByText('Chưa thiết lập khung giờ nhắc.', { exact: true })).toHaveCount(0);
 });
 
 test('SPEC-025 — giờ sai thứ tự chặn gửi và gắn lỗi vào đúng buổi', async ({ page }) => {
   const state = await reminderFixture(page);
   await page.goto(settingsPath);
-  await page.getByLabel('Sáng', { exact: true }).fill('21:00');
-  await page.getByRole('button', { name: 'Lưu khung giờ', exact: true }).click();
-  await expect(page.getByRole('alert')).toBeVisible();
-  await expect(page.getByLabel('Trưa', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+  const card = page.getByRole('region', { name: 'Cài đặt giờ nhắc thuốc' });
+  await card.getByLabel('Sáng', { exact: true }).fill('21:00');
+  await card.getByRole('button', { name: 'Lưu giờ nhắc thuốc', exact: true }).click();
+  await expect(card.getByRole('alert')).toBeVisible();
+  await expect(card.getByLabel('Trưa', { exact: true })).toHaveAttribute('aria-invalid', 'true');
   expect(state.writes).toHaveLength(0);
 });
 
@@ -165,6 +167,28 @@ test('TC-488 — lời nhắc hôm nay ở tab Thuốc hiện liên kết Cài �
   await expect(section.getByRole('button', { name: 'Đã dùng', exact: true })).toHaveCount(0);
   await expect(section.getByRole('link', { name: 'Cài đặt nhắc thuốc', exact: true })).toHaveAttribute(
     'href',
-    settingsPath,
+    `/account?profileId=${REMINDER_PROFILE_ID}`,
   );
+});
+
+test('SPEC-081/BR-005 — tài khoản member tự chỉnh 4 khung giờ nhắc ngay trên /account', async ({ page }) => {
+  const state = await reminderFixture(page);
+  state.household.role = 'member';
+  state.household.linked = true;
+  await page.goto('/account');
+  const card = page.getByRole('region', { name: 'Cài đặt giờ nhắc thuốc' });
+  await expect(card.getByRole('heading', { name: 'Cài đặt giờ nhắc thuốc', exact: true })).toBeVisible();
+  await expect(card.getByRole('tablist', { name: 'Chọn hồ sơ' })).toHaveCount(0);
+  await card.getByLabel('Sáng', { exact: true }).fill('06:45');
+  await card.getByRole('button', { name: 'Lưu giờ nhắc thuốc', exact: true }).click();
+  await expect(card.getByRole('status').filter({ hasText: 'Đã lưu khung giờ nhắc.' })).toBeVisible();
+  expect(state.writes).toEqual([
+    {
+      path: '/api/me/profile/dose-slots',
+      method: 'PUT',
+      body: { slots: { morning: '06:45', noon: '12:00', afternoon: '17:00', evening: '20:00' } },
+      csrf: 'csrf',
+    },
+  ]);
+  await expect(card.getByRole('checkbox')).toHaveCount(0);
 });

@@ -27,6 +27,7 @@ const PATHS: Record<RouteOfKind<'self'>, string> = {
   'GET /api/me/profile/pain-issues/:issueId/context': `${BASE}/pain-issues/:issueId/context`,
   'GET /api/me/profile/pain-issues/:issueId/deletion-impact': `${BASE}/pain-issues/:issueId/deletion-impact`,
   'GET /api/me/profile': BASE,
+  'GET /api/me/profile/dose-slots': `${BASE}/dose-slots`,
   'GET /api/me/profile/medications/current': `${BASE}/medications/current`,
   'GET /api/me/profile/reminders': `${BASE}/reminders?date=${SELF_REMINDER_DATE}`,
   'GET /api/me/profile/dose-week': `${BASE}/dose-week?from=2026-10-19`,
@@ -62,6 +63,7 @@ describe('Hồ sơ của tôi: route tự xem (SPEC-042, E14-S3-T1)', () => {
     'GET /api/me/profile/pain-issues/:issueId/context': f.mother.marker.course,
     'GET /api/me/profile/pain-issues/:issueId/deletion-impact': 'entryCount',
     'GET /api/me/profile': f.mother.profile.id,
+    'GET /api/me/profile/dose-slots': '07:30',
     'GET /api/me/profile/medications/current': f.mother.marker.course,
     'GET /api/me/profile/reminders': f.mother.marker.reminder,
     'GET /api/me/profile/dose-week': f.mother.marker.reminder,
@@ -239,10 +241,7 @@ describe('Hồ sơ của tôi: route tự xem (SPEC-042, E14-S3-T1)', () => {
     const readFather = (f: Fixture) =>
       getLabSeries(
         createSelfProfileRepository(t.database, t.masterKeys).forProfile(f.mother.profile.id).labResults,
-        {
-          familyId: f.familyId,
-          profileId: f.father.profile.id,
-        },
+        { familyId: f.familyId, profileId: f.father.profile.id },
       );
 
     it('tắt điều kiện tự xem trong policy: lọc ở application vẫn chỉ trả hồ sơ Mẹ', async () => {

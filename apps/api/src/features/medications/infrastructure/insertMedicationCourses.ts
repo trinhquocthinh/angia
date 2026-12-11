@@ -4,6 +4,7 @@ import { sealNullableNumeric, sealNullableText, sealText } from '@src/shared/cry
 import { medicationCourses } from '@src/shared/db/schema/index.js';
 import { newId } from '@src/shared/db/schema/newId.js';
 import type { FamilyScopedTx } from '@src/shared/db/withFamilyScope.js';
+import { ensureDefaultDoseSlots } from '@src/features/reminders/infrastructure/ensureDefaultDoseSlots.js';
 import type { MedicationCourse, NewMedicationCourse } from '../domain/MedicationCourse.js';
 
 // Dùng transaction hiện có của lệnh duyệt, không mở transaction riêng hoặc nuốt lỗi ghi DB.
@@ -44,5 +45,6 @@ export async function insertMedicationCourses(
       };
     }),
   );
+  await ensureDefaultDoseSlots(tx, familyId, inputs[0]!.healthProfileId);
   return courses;
 }

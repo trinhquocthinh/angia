@@ -30,7 +30,6 @@ export default defineConfig({
     '**/measurementEntryDefaults.spec.ts',
     '**/reminders.spec.ts',
     '**/postSaveReminderSheet.spec.ts',
-    '**/emptyWeekProfilePicker.spec.ts',
     '**/reviewMobileSticky.spec.ts',
     '**/visitSummaryMobileReader.spec.ts',
     '**/accountDataDeletion.spec.ts',

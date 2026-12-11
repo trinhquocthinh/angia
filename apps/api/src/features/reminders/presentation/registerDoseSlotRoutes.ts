@@ -5,6 +5,7 @@ import { getDoseSlots } from '../application/getDoseSlots.js';
 import type { DoseSlotRepository } from '../application/ports.js';
 import { setDoseSlots } from '../application/setDoseSlots.js';
 import { getDoseSlotsRoute, setDoseSlotsRoute } from './doseSlotRouteDefinitions.js';
+import { registerSelfDoseSlotRoutes } from './registerSelfDoseSlotRoutes.js';
 
 // requireSession/CSRF toàn API; requireMain + no-store gắn trước tại registerProfileRoutes (BR-036: main thiết lập).
 export function registerDoseSlotRoutes(app: OpenAPIHono<AppEnv>, repository: DoseSlotRepository): void {
@@ -22,4 +23,5 @@ export function registerDoseSlotRoutes(app: OpenAPIHono<AppEnv>, repository: Dos
     if (!result.ok) return c.json(...errorJson(result.code));
     return c.json(result.value, 200);
   });
+  registerSelfDoseSlotRoutes(app, repository);
 }

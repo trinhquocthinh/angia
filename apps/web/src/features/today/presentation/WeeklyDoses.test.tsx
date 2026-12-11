@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import type { ProfileListItem } from '@src/features/profiles/application/ports';
 import { buildDayTimeline, summarizeDay } from '../domain/summarizeDoseWeek';
 import { emptyDoseWeek, sampleDoseWeek, session } from '../application/todayTestFixture.test-helper';
 import { DaySummaryBar } from './DaySummaryBar';
@@ -139,58 +138,17 @@ describe('Trình bày màn Liều trong tuần (SPEC-089)', () => {
     expect(html).not.toContain('Chưa uống');
   });
 
-  it('SPEC-079/089: tuần không có liều phân 4 nhánh nút Cài đặt nhắc thuốc theo vai trò và hồ sơ confirmed', () => {
-    const confirmedA = {
-      id: 'p-lan',
-      displayName: 'Mẹ Ngọc Lan',
-      birthYear: 1965,
-      consentStatus: 'confirmed',
-    } as ProfileListItem;
-    const confirmedB = {
-      id: 'p-tuan',
-      displayName: 'Ba Minh Tuấn',
-      birthYear: 1962,
-      consentStatus: 'confirmed',
-    } as ProfileListItem;
-    const pendingProfile = {
-      id: 'p-pending',
-      displayName: 'Bác Hai',
-      birthYear: 1958,
-      consentStatus: 'pending',
-    } as ProfileListItem;
+  it('SPEC-089: tuần không có liều hiển thị thông báo tuần trống, không còn nút rời Cài đặt nhắc thuốc', () => {
+    const mainHtml = renderToStaticMarkup(<EmptyWeekCard week={emptyDoseWeek} main />);
+    expect(mainHtml).toContain('14/12 – 20/12/2026');
+    expect(mainHtml).toContain('week-empty-calendar.svg');
+    expect(mainHtml).not.toContain('Cài đặt nhắc thuốc');
+    expect(mainHtml).not.toContain('/reminders');
 
-    // Nhánh 1: member luôn đi /my-profile, không lộ /profiles/:id/reminders, không mở Sheet.
-    const memberHtml = renderToStaticMarkup(
-      <EmptyWeekCard week={emptyDoseWeek} main={false} profiles={[confirmedA, confirmedB]} />,
-    );
-    expect(memberHtml).toContain('Cài đặt nhắc thuốc');
-    expect(memberHtml).toContain('href="/my-profile"');
+    const memberHtml = renderToStaticMarkup(<EmptyWeekCard week={emptyDoseWeek} main={false} />);
+    expect(memberHtml).toContain('Tuần này bạn không có liều thuốc nào');
+    expect(memberHtml).not.toContain('Cài đặt nhắc thuốc');
     expect(memberHtml).not.toContain('/reminders');
-    expect(memberHtml).not.toContain('<button');
-
-    // Nhánh 2: main có 0 hồ sơ confirmed (kể cả khi có 1 hồ sơ pending) → /?view=profiles.
-    const zeroConfirmedHtml = renderToStaticMarkup(
-      <EmptyWeekCard week={emptyDoseWeek} main profiles={[pendingProfile]} />,
-    );
-    expect(zeroConfirmedHtml).toContain('14/12 – 20/12/2026');
-    expect(zeroConfirmedHtml).toContain('href="/?view=profiles"');
-    expect(zeroConfirmedHtml).toContain('week-empty-calendar.svg');
-    expect(zeroConfirmedHtml).not.toContain('<button');
-
-    // Nhánh 3: main có đúng 1 hồ sơ confirmed (+ 1 hồ sơ pending) → đi thẳng /profiles/:id/reminders.
-    const oneConfirmedHtml = renderToStaticMarkup(
-      <EmptyWeekCard week={emptyDoseWeek} main profiles={[confirmedA, pendingProfile]} />,
-    );
-    expect(oneConfirmedHtml).toContain('href="/profiles/p-lan/reminders"');
-    expect(oneConfirmedHtml).not.toContain('<button');
-
-    // Nhánh 4: main có ≥ 2 hồ sơ confirmed → nút <button type="button"> mở Sheet chọn hồ sơ.
-    const multiConfirmedHtml = renderToStaticMarkup(
-      <EmptyWeekCard week={emptyDoseWeek} main profiles={[confirmedA, confirmedB, pendingProfile]} />,
-    );
-    expect(multiConfirmedHtml).toContain('<button type="button"');
-    expect(multiConfirmedHtml).toContain('Cài đặt nhắc thuốc');
-    expect(multiConfirmedHtml).not.toContain('href="/?view=profiles"');
   });
 
   it('SPEC-089: tiêu đề dùng Liều trong tuần và giữ lối quản lý liên kết cho tài khoản liên kết', () => {
