@@ -3,6 +3,7 @@ import {
   labSeriesResponseSchema,
   measurementSeriesSchema,
   revisitListSchema,
+  selfPrescriptionDetailSchema,
   selfProfileSchema,
   selfReminderListSchema,
   timelinePageSchema,
@@ -24,6 +25,16 @@ export function createSelfProfileRepository(client = apiClient): SelfProfileRepo
       currentMedicationsSchema.parse(
         readStoppingResponse(
           await client.GET('/api/me/profile/medications/current', options(signal)),
+          FALLBACK,
+        ),
+      ),
+    prescription: async (prescriptionId, signal) =>
+      selfPrescriptionDetailSchema.parse(
+        readStoppingResponse(
+          await client.GET('/api/me/profile/prescriptions/{prescriptionId}', {
+            ...options(signal),
+            params: { path: { prescriptionId } },
+          }),
           FALLBACK,
         ),
       ),

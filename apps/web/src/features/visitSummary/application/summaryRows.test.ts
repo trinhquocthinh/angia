@@ -18,6 +18,9 @@ const course: CurrentMedicationCourse = {
   endDate: '2026-10-22',
   status: 'active',
   prescriptionIssuedDate: '2026-10-01',
+  prescriptionId: null,
+  prescriptionDiagnosis: null,
+  prescriptionFacility: null,
   lastDoseAt: null,
   interval: null,
 };
@@ -44,7 +47,13 @@ describe('medicationRows — bảng "Thuốc đang dùng" (Design v0.1 §7)', ()
       '2026-10-05',
     );
     expect(rows).toEqual([
-      { id: 'c2', name: 'Canxi', dose: '1 viên · sáng', duration: 'Dài hạn', source: 'Tự khai' },
+      {
+        id: 'c2',
+        name: 'Canxi',
+        dose: '1 viên · sáng',
+        duration: 'Dài hạn',
+        source: 'Tự ghi · Thuốc bổ / không theo đơn',
+      },
       {
         id: 'c1',
         name: 'Metformin 500mg',

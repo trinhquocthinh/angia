@@ -3,6 +3,7 @@ import type {
   LabSeries,
   MeasurementSeries,
   RevisitList,
+  SelfPrescriptionDetail,
   SelfProfile,
   SelfReminder,
   TimelinePage,
@@ -13,6 +14,7 @@ import type { MeasurementKind } from '@src/features/measurements/application/por
 export interface SelfProfileRepository {
   profile(signal?: AbortSignal): Promise<SelfProfile>;
   medications(signal?: AbortSignal): Promise<CurrentMedications>;
+  prescription(prescriptionId: string, signal?: AbortSignal): Promise<SelfPrescriptionDetail>;
   reminders(signal?: AbortSignal): Promise<SelfReminder[]>;
   revisits(signal?: AbortSignal): Promise<RevisitList>;
   timeline(cursor: string | null, signal?: AbortSignal): Promise<TimelinePage>;

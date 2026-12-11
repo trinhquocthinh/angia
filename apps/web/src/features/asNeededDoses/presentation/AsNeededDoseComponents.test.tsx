@@ -21,6 +21,9 @@ const course: CurrentMedicationCourse = {
   endDate: null,
   status: 'active',
   prescriptionIssuedDate: '2026-11-01',
+  prescriptionId: null,
+  prescriptionDiagnosis: null,
+  prescriptionFacility: null,
   lastDoseAt: null,
   interval: null,
 };

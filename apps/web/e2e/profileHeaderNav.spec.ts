@@ -64,7 +64,7 @@ test('SPEC-081: bấm tên hồ sơ trên ProfileHealthHeader vào thẳng /prof
   await expect(page.getByRole('searchbox')).toBeVisible();
 });
 
-test('SPEC-081: trang Chuỗi đơn thuốc (/profiles/:id/prescriptions) active đúng tab Thuốc', async ({
+test('SPEC-081: trang Lịch sử đơn thuốc (/profiles/:id/prescriptions) active đúng tab Thuốc', async ({
   page,
 }) => {
   await setupProfileHeaderFixture(page, 1965);

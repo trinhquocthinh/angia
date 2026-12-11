@@ -40,6 +40,9 @@ const course = {
   endDate: null,
   source: 'prescription',
   prescriptionIssuedDate: '2026-10-01',
+  prescriptionId: '00000000-0000-4000-8000-000000000010',
+  prescriptionDiagnosis: 'Tăng huyết áp',
+  prescriptionFacility: 'Bệnh viện Tim',
 };
 function render(session: typeof linked | typeof unlinked, seed: Partial<SelfProfile> | null = {}) {
   const client = new QueryClient();

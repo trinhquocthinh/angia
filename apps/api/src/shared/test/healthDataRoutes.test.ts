@@ -87,6 +87,7 @@ describe('Kiểm kê route cho NFR-4', () => {
       'GET /api/me/profile/pain-issues/:issueId',
       'GET /api/me/profile/pain-issues/:issueId/context',
       'GET /api/me/profile/pain-issues/:issueId/deletion-impact',
+      'GET /api/me/profile/prescriptions/:prescriptionId',
       'GET /api/me/profile/reminders',
       'GET /api/me/profile/revisits',
       'GET /api/me/profile/temperatures',

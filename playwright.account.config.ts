@@ -27,6 +27,7 @@ export default defineConfig({
     '**/profileHeaderNav.spec.ts',
     '**/newProfileCreation.spec.ts',
     '**/reusePrescription.spec.ts',
+    '**/selfPrescriptionSheet.spec.ts',
     '**/measurementEntryDefaults.spec.ts',
     '**/reminders.spec.ts',
     '**/postSaveReminderSheet.spec.ts',

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ProfileListItem, ProfileSession } from '@src/features/profiles/application/ports';
 import { chain, detail, item, profileId, firstId } from '../test/fixtures.test-helper';
 import { PrescriptionChain } from './PrescriptionChain';
+import { PrescriptionChainLink } from './PrescriptionChainLink';
 import { PrescriptionComparison } from './PrescriptionComparison';
 import { PrescriptionDetailView } from './PrescriptionDetailView';
 import { PrescriptionLoadState } from './PrescriptionLoadState';
@@ -196,7 +197,11 @@ describe('TC-481/482/483 — trình bày chuỗi và so sánh trung tính', () =
       </QueryClientProvider>,
     );
     client.clear();
+    expect(html).toContain('Lịch sử đơn thuốc');
     expect(html).toMatch(/<a[^>]*aria-current="page"[^>]*>Thuốc/);
     expect(html).not.toMatch(/<a[^>]*aria-current="page"[^>]*>Giấy tờ/);
+    expect(renderToStaticMarkup(<PrescriptionChainLink profileId={profileId} />)).toContain(
+      'Lịch sử đơn thuốc',
+    );
   });
 });

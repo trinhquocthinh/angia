@@ -22,7 +22,7 @@ const PROFILE_FEATURES: readonly GuideHighlight[] = [
   { label: '7. Dòng thời gian', detail: 'Tổng hợp các mốc sự kiện sức khỏe theo ngày' },
   { label: '8. Lịch tái khám', detail: 'Ngày hẹn trên đơn, nhắc trước 2 ngày & đúng ngày hẹn' },
   { label: '9. Giấy tờ khám', detail: 'Tra cứu bản ảnh đã che & xoá chứng từ gốc khi cần' },
-  { label: '10. Chuỗi đơn thuốc', detail: 'Xem lịch sử đơn & đối chiếu thuốc thêm, bỏ, đổi liều' },
+  { label: '10. Lịch sử đơn thuốc', detail: 'Xem lịch sử đơn & đối chiếu thuốc thêm, bỏ, đổi liều' },
   { label: '11. Nhập tay trực tiếp', detail: 'Tự ghi đơn thuốc, xét nghiệm hoặc số đo không qua ảnh' },
   { label: '12. Người giám hộ', detail: 'Quản lý 1–2 người giám hộ cho hồ sơ dưới 18 tuổi chưa liên kết' },
 ];

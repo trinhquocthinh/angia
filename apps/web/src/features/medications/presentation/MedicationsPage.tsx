@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import type { Prescription } from '@angia/contracts';
 import { ProfileDayReminders } from '@src/features/doseConfirmations/presentation/ProfileDayReminders';
 import { AsNeededDoseActions } from '@src/features/asNeededDoses/presentation/AsNeededDoseActions';
 import { ProfileHealthHeader } from '@src/features/measurements/presentation/components/ProfileHealthHeader';
@@ -8,12 +10,13 @@ import { ProfileSectionPage } from '@src/features/profiles/presentation/componen
 import { useCurrentMedications } from '../application/useCurrentMedications';
 import { createMedicationCatalogRepository } from '../infrastructure/createMedicationCatalogRepository';
 import { MedicationCatalog } from './MedicationCatalog';
+import { MedicationPrescriptionSheets } from './MedicationPrescriptionSheets';
 import { SelfReportedCourseAction } from './SelfReportedCourseAction';
 import { StopCourseAction } from './StopCourseAction';
 
 const catalogRepository = createMedicationCatalogRepository();
 
-// Tab "Thuốc điều trị" (E4-S4-T1): danh mục thuốc đang dùng hôm nay theo buổi (SPEC-018).
+// Tab "Thuốc điều trị" (E4-S4-T1, E37-S4-T5): danh mục thuốc đang dùng hôm nay theo buổi (SPEC-018).
 export function MedicationsPage({ profileId }: { profileId: string }) {
   return (
     <ProfileSectionPage profileId={profileId}>
@@ -24,7 +27,13 @@ export function MedicationsPage({ profileId }: { profileId: string }) {
 
 function MedicationsContent({ profile, session }: { profile: ProfileListItem; session: ProfileSession }) {
   const medications = useCurrentMedications(catalogRepository, session, profile);
+  const [prescriptionId, setPrescriptionId] = useState<string | null>(null);
+  const [reusing, setReusing] = useState<Prescription | null>(null);
   const count = medications.data?.courses.length;
+  const startReuse = (prescription: Prescription) => {
+    setPrescriptionId(null);
+    setReusing(prescription);
+  };
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <ProfileHealthHeader
@@ -61,9 +70,16 @@ function MedicationsContent({ profile, session }: { profile: ProfileListItem; se
             loading={medications.isPending}
             error={medications.isError}
             retry={() => void medications.refetch()}
+            onOpenPrescription={setPrescriptionId}
             renderCourseActions={(course) => <AsNeededDoseActions course={course} session={session} />}
           />
           <ProfileDayReminders profile={profile} session={session} />
+          <MedicationPrescriptionSheets
+            {...{ profile, session, prescriptionId, reusing }}
+            onCloseDetail={() => setPrescriptionId(null)}
+            onStartReuse={startReuse}
+            onCloseReuse={() => setReusing(null)}
+          />
         </>
       )}
     </div>

@@ -4,7 +4,7 @@ type Props = { profileId: string; previousId: string | null; nextId: string | nu
 export function PrescriptionNavigation({ profileId, previousId, nextId }: Props) {
   if (!previousId && !nextId) return null;
   return (
-    <nav aria-label="Điều hướng chuỗi đơn" className="flex flex-wrap items-center justify-between gap-3">
+    <nav aria-label="Điều hướng lịch sử đơn" className="flex flex-wrap items-center justify-between gap-3">
       {previousId ? (
         <Link
           to="/profiles/$profileId/prescriptions/$prescriptionId"

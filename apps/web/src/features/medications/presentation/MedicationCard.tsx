@@ -5,22 +5,27 @@ import { medicationSourceLabel } from '../application/medicationSourceLabel';
 import { remainingDaysLabel } from '../application/remainingDaysLabel';
 import { doseLabel } from '../application/doseLabel';
 
-// Thẻ thuốc theo Stitch 8bafc41f / 1c851b03 (owner bỏ icon hộp thuốc 2026-12-06), liều dạng pill gọn, giữ trung lập (BR-033).
+// Thẻ thuốc theo Stitch 446ffb55: nguồn đơn bấm được mở PrescriptionDetailSheet, giữ trung lập (BR-033).
 export function MedicationCard({
   course,
   today,
   actions,
+  onOpenPrescription,
 }: {
   course: CurrentMedicationCourse;
   today: string;
   actions?: ReactNode;
+  onOpenPrescription?: ((prescriptionId: string) => void) | undefined;
 }) {
   const longTerm = course.endDate === null;
   const dose = doseLabel(course.quantityPerDose, course.doseUnit);
+  const sourceLabel = medicationSourceLabel(course);
+  const canOpenPrescription =
+    course.source === 'prescription' && Boolean(course.prescriptionId) && Boolean(onOpenPrescription);
   return (
     <article className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-border bg-bg p-4">
       <div className="min-w-0">
-        <h4 className="flex flex-wrap items-center gap-1.5 break-words text-body font-semibold text-text-primary">
+        <h4 className="flex flex-wrap items-center gap-1.5 text-body font-semibold break-words text-text-primary">
           <span className="break-words">{course.name}</span>
           {course.strength && (
             <span className="rounded-lg border border-border bg-surface px-2 py-0.5 text-caption font-semibold text-accent">
@@ -28,7 +33,22 @@ export function MedicationCard({
             </span>
           )}
         </h4>
-        <p className="mt-0.5 text-caption text-text-secondary">{medicationSourceLabel(course)}</p>
+        {canOpenPrescription ? (
+          <button
+            type="button"
+            onClick={() => onOpenPrescription?.(course.prescriptionId!)}
+            className="mt-1.5 inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-2xl bg-accent-soft/70 px-3.5 py-2 text-left text-caption font-semibold break-words text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            <span>{sourceLabel}</span>
+            <span aria-hidden="true" className="shrink-0">
+              →
+            </span>
+          </button>
+        ) : (
+          <p className="mt-1.5 inline-block max-w-full rounded-2xl bg-surface-container px-3.5 py-1.5 text-caption font-medium break-words text-text-secondary">
+            {sourceLabel}
+          </p>
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="max-w-full rounded-xl border border-border bg-surface px-2.5 py-1 text-caption font-semibold break-words text-accent tabular-nums">

@@ -58,6 +58,9 @@ function makeSeed(profileId: string, issuedDate: string) {
     endDate: null,
     status: 'active',
     prescriptionIssuedDate: issuedDate,
+    prescriptionId: RX_ID,
+    prescriptionDiagnosis: 'Theo dõi tăng huyết áp',
+    prescriptionFacility: 'Bệnh viện Đại học Y Dược',
     lastDoseAt: null,
     interval: null,
   };

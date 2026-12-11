@@ -101,6 +101,9 @@ function buildAsNeededCourse(profileId: string) {
     endDate: null,
     status: 'active',
     prescriptionIssuedDate: '2026-11-20',
+    prescriptionId: null,
+    prescriptionDiagnosis: null,
+    prescriptionFacility: null,
     lastDoseAt: '2026-11-26T04:00:00Z',
     interval: { text: '4–6 giờ', source: 'prescription' },
   };

@@ -101,7 +101,7 @@ export function PrescriptionChain({
       </div>
     );
   return (
-    <ol aria-label="Chuỗi đơn thuốc theo thời gian" className="flex flex-col gap-3.5">
+    <ol aria-label="Lịch sử đơn thuốc theo thời gian" className="flex flex-col gap-3.5">
       {data.map((entry, index) => (
         <PrescriptionChainRow
           key={entry.id}

@@ -9186,6 +9186,89 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/me/profile/prescriptions/{prescriptionId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Chi tiết đơn thuốc đã lưu của hồ sơ liên kết, chỉ xem không kèm ảnh gốc (SPEC-042, SPEC-045) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          prescriptionId: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Chi tiết đơn thuốc không lộ ảnh chứng từ gốc */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['SelfPrescriptionDetail'];
+          };
+        };
+        /** @description ERR_UNAUTHENTICATED */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_FORBIDDEN: tài khoản chưa thuộc gia đình */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_NOT_FOUND: tài khoản không liên kết hồ sơ */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_CONSENT_REQUIRED: hồ sơ chưa đồng thuận hoặc đã rút */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+        /** @description ERR_VALIDATION */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorResponse'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/me/profile/revisits': {
     parameters: {
       query?: never;
@@ -15526,6 +15609,10 @@ export interface components {
       status: 'active' | 'ended' | 'stopped' | 'replaced';
       /** Format: date */
       prescriptionIssuedDate: string | null;
+      /** Format: uuid */
+      prescriptionId: string | null;
+      prescriptionDiagnosis: string | null;
+      prescriptionFacility: string | null;
       /** Format: date-time */
       lastDoseAt: string | null;
       interval: components['schemas']['DoseInterval'];
@@ -16027,6 +16114,36 @@ export interface components {
       /** Format: date-time */
       confirmedAt: string;
     } | null;
+    SelfPrescriptionDetail: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      healthProfileId: string;
+      /** Format: date */
+      issuedDate: string;
+      /** Format: date */
+      revisitDate: string | null;
+      facility: string | null;
+      diagnosis: string | null;
+      manualWithoutSource: boolean;
+      /** Format: date-time */
+      createdAt: string;
+      items: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+        strength: string | null;
+        quantityPerDose: number | null;
+        externalUse: boolean;
+        doseUnit: string | null;
+        slots: ('morning' | 'noon' | 'afternoon' | 'evening' | 'as_needed')[];
+        durationDays: number | null;
+        longTerm: boolean;
+        note: string | null;
+        totalQuantity: number | null;
+        minIntervalText: string | null;
+      }[];
+    };
     TemperatureList: {
       readings: components['schemas']['TemperatureReading'][];
     };

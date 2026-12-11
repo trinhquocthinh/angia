@@ -86,8 +86,8 @@ export {
   courseConflictErrorResponseSchema,
 } from './medications/courseConflictSchemas.js';
 export type { CourseConflict } from './medications/courseConflictSchemas.js';
-export { prescriptionSchema } from './prescriptions/prescriptionSchema.js';
-export type { Prescription } from './prescriptions/prescriptionSchema.js';
+export { prescriptionSchema, selfPrescriptionDetailSchema } from './prescriptions/prescriptionSchema.js';
+export type { Prescription, SelfPrescriptionDetail } from './prescriptions/prescriptionSchema.js';
 export { labResultSchema, type LabResult } from './labResults/labResultSchema.js';
 export {
   labSeriesQuerySchema,

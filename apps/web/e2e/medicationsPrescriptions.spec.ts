@@ -77,6 +77,9 @@ function makeCourses(profileId: string) {
       endDate: null,
       status: 'active',
       prescriptionIssuedDate: '2026-11-01',
+      prescriptionId: RX_2,
+      prescriptionDiagnosis: 'Theo dõi huyết áp định kỳ',
+      prescriptionFacility: 'Bệnh viện Gia Định',
       lastDoseAt: null,
       interval: null,
     },
@@ -94,6 +97,9 @@ function makeCourses(profileId: string) {
       endDate: '2026-12-15',
       status: 'active',
       prescriptionIssuedDate: null,
+      prescriptionId: null,
+      prescriptionDiagnosis: null,
+      prescriptionFacility: null,
       lastDoseAt: null,
       interval: null,
     },
@@ -178,6 +184,18 @@ for (const width of [360, 1440]) {
       await page.goto(`/profiles/${state.profile.id}/medications`);
       await expect(page.getByRole('heading', { name: 'Thuốc đang dùng hôm nay' })).toBeVisible();
       await expect(page.getByText('Amlodipin')).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Lịch sử đơn thuốc', exact: true })).toBeVisible();
+      const sourceBtn = page.getByRole('button', { name: /Đơn 01\/11\/2026 · Theo dõi huyết áp định kỳ/ });
+      await expect(sourceBtn).toBeVisible();
+      if (theme === 'light') {
+        await sourceBtn.click();
+        const sheet = page.getByRole('dialog', { name: 'Đơn thuốc ngày 01/11/2026' });
+        await expect(sheet).toBeVisible();
+        await expect(sheet.getByRole('link', { name: 'Xem ảnh đơn gốc' })).toBeVisible();
+        await expect(sheet.getByRole('button', { name: 'Dùng lại đơn này' })).toBeVisible();
+        await sheet.getByRole('button', { name: 'Đóng chi tiết đơn thuốc' }).click();
+        await expect(sheet).toHaveCount(0);
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       if (theme === 'light') {
         const axe = await new AxeBuilder({ page }).include('main').exclude('.account-menu-trigger').analyze();
@@ -204,7 +222,7 @@ for (const width of [360, 1440]) {
         localStorage.setItem('angia-theme', t);
       }, theme);
       await page.goto(`/profiles/${state.profile.id}/prescriptions`);
-      await expect(page.getByRole('heading', { name: 'Chuỗi đơn thuốc' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Lịch sử đơn thuốc' })).toBeVisible();
       await expect(page.getByText('Đơn ngày 01/11/2026')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.getByRole('link', { name: 'Đơn ngày 01/11/2026' }).click();

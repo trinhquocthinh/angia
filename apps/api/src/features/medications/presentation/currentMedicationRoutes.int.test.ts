@@ -9,8 +9,8 @@ const prescription = (name: string, durationDays: number | null) => ({
   data: {
     type: 'prescription',
     issuedDate: '2026-10-01',
-    facility: null,
-    diagnosis: null,
+    facility: 'Bệnh viện Tim',
+    diagnosis: 'Tăng huyết áp',
     items: [
       {
         name,
@@ -70,10 +70,18 @@ describe('API danh mục thuốc đang dùng + RLS (SPEC-018, E4-S4-T1)', () => 
       endDate: null,
       slots: ['morning', 'evening'],
       prescriptionIssuedDate: '2026-10-01',
+      prescriptionDiagnosis: 'Tăng huyết áp',
+      prescriptionFacility: 'Bệnh viện Tim',
     });
+    expect(data.courses.find((course) => course.name === 'Amlodipin')?.prescriptionId).toMatch(
+      /^[0-9a-f-]{36}$/,
+    );
     expect(data.courses.find((course) => course.name === 'Vitamin D')).toMatchObject({
       source: 'self_reported',
       prescriptionIssuedDate: null,
+      prescriptionId: null,
+      prescriptionDiagnosis: null,
+      prescriptionFacility: null,
     });
     expect(
       (await t.pool.query('SELECT rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows[0]

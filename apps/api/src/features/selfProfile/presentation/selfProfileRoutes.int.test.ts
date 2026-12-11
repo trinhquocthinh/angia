@@ -13,31 +13,13 @@ import {
 import { seedAccount, seedSession } from '@src/shared/test/seedAuthFixtures.js';
 import {
   linkAccount,
-  SELF_REMINDER_DATE,
+  SELF_BASE_PATH as BASE,
   SELF_EXTRA_QUERY,
-  SELF_SERIES_QUERY,
+  SELF_ROUTE_PATHS as PATHS,
   seedSelfProfileData,
 } from '@src/shared/test/seedSelfProfileData.js';
 import { startProfileTestApp, type ProfileTestApp } from '@src/shared/test/startProfileTestApp.js';
 
-const BASE = '/api/me/profile';
-const PATHS: Record<RouteOfKind<'self'>, string> = {
-  'GET /api/me/profile/pain-issues': `${BASE}/pain-issues`,
-  'GET /api/me/profile/pain-issues/:issueId': `${BASE}/pain-issues/:issueId`,
-  'GET /api/me/profile/pain-issues/:issueId/context': `${BASE}/pain-issues/:issueId/context`,
-  'GET /api/me/profile/pain-issues/:issueId/deletion-impact': `${BASE}/pain-issues/:issueId/deletion-impact`,
-  'GET /api/me/profile': BASE,
-  'GET /api/me/profile/dose-slots': `${BASE}/dose-slots`,
-  'GET /api/me/profile/medications/current': `${BASE}/medications/current`,
-  'GET /api/me/profile/reminders': `${BASE}/reminders?date=${SELF_REMINDER_DATE}`,
-  'GET /api/me/profile/dose-week': `${BASE}/dose-week?from=2026-10-19`,
-  'GET /api/me/profile/revisits': `${BASE}/revisits`,
-  'GET /api/me/profile/timeline': `${BASE}/timeline`,
-  'GET /api/me/profile/measurements/series': `${BASE}/measurements/series?${SELF_SERIES_QUERY}`,
-  'GET /api/me/profile/lab-result-series': `${BASE}/lab-result-series`,
-  'GET /api/me/profile/temperatures': `${BASE}/temperatures?${SELF_EXTRA_QUERY}`,
-  'GET /api/me/profile/as-needed-doses': `${BASE}/as-needed-doses?${SELF_EXTRA_QUERY}`,
-};
 const paths = Object.values(PATHS);
 
 describe('Hồ sơ của tôi: route tự xem (SPEC-042, E14-S3-T1)', () => {
@@ -65,6 +47,7 @@ describe('Hồ sơ của tôi: route tự xem (SPEC-042, E14-S3-T1)', () => {
     'GET /api/me/profile': f.mother.profile.id,
     'GET /api/me/profile/dose-slots': '07:30',
     'GET /api/me/profile/medications/current': f.mother.marker.course,
+    'GET /api/me/profile/prescriptions/:prescriptionId': f.mother.marker.facility,
     'GET /api/me/profile/reminders': f.mother.marker.reminder,
     'GET /api/me/profile/dose-week': f.mother.marker.reminder,
     'GET /api/me/profile/revisits': f.mother.marker.facility,
@@ -74,14 +57,15 @@ describe('Hồ sơ của tôi: route tự xem (SPEC-042, E14-S3-T1)', () => {
     'GET /api/me/profile/temperatures': f.mother.marker.temperature,
     'GET /api/me/profile/as-needed-doses': f.mother.marker.dose,
   });
+  const resolvePath = (path: string, f: Fixture) =>
+    path.replace(':issueId', f.mother.marker.pain).replace(':prescriptionId', f.mother.marker.prescription);
   const expectOnlyMother = async (f: Fixture) => {
     const own = ownMarkers(f);
     for (const route of Object.keys(PATHS) as RouteOfKind<'self'>[]) {
-      await expectSelfScopeDenied(
-        () => t.call(f.member, 'GET', PATHS[route].replace(':issueId', f.mother.marker.pain)),
-        own[route],
-        [f.father.profile.id, ...f.father.foreign],
-      ).catch((error: Error) => {
+      await expectSelfScopeDenied(() => t.call(f.member, 'GET', resolvePath(PATHS[route], f)), own[route], [
+        f.father.profile.id,
+        ...f.father.foreign,
+      ]).catch((error: Error) => {
         throw new Error(`${route}: ${error.message}`);
       });
     }
@@ -91,9 +75,14 @@ describe('Hồ sơ của tôi: route tự xem (SPEC-042, E14-S3-T1)', () => {
     const f = await setup();
     await expectOnlyMother(f);
     for (const path of paths) {
-      const response = await t.call(f.member, 'GET', path.replace(':issueId', f.mother.marker.pain));
+      const response = await t.call(f.member, 'GET', resolvePath(path, f));
       expect(response.headers.get('cache-control')).toBe('no-store');
     }
+    const rxRes = await t.call(f.member, 'GET', `${BASE}/prescriptions/${f.mother.marker.prescription}`);
+    expect((await rxRes.json()) as Record<string, unknown>).not.toHaveProperty('sourceDocumentId');
+    expect(
+      (await t.call(f.member, 'GET', `${BASE}/prescriptions/${f.father.marker.prescription}`)).status,
+    ).toBe(404);
     expect(await (await t.call(f.member, 'GET', BASE)).json()).toEqual({
       id: f.mother.profile.id,
       displayName: 'Mẹ',
@@ -112,8 +101,8 @@ describe('Hồ sơ của tôi: route tự xem (SPEC-042, E14-S3-T1)', () => {
     const unlinked = await t.session(otherFamily, 'member', 'Chưa liên kết');
     for (const path of paths) {
       await expectCrossFamilyDenied(
-        () => t.call(forged, 'GET', path.replace(':issueId', f.mother.marker.pain)),
-        () => t.call(unlinked, 'GET', path.replace(':issueId', f.mother.marker.pain)),
+        () => t.call(forged, 'GET', resolvePath(path, f)),
+        () => t.call(unlinked, 'GET', resolvePath(path, f)),
       );
     }
   });
@@ -122,8 +111,7 @@ describe('Hồ sơ của tôi: route tự xem (SPEC-042, E14-S3-T1)', () => {
     const f = await setup();
     const unlinked = await t.session(f.familyId, 'member', 'Chưa liên kết');
     for (const user of [unlinked, f.main]) {
-      for (const path of paths)
-        expect((await t.call(user, 'GET', path.replace(':issueId', f.mother.marker.pain))).status).toBe(404);
+      for (const path of paths) expect((await t.call(user, 'GET', resolvePath(path, f))).status).toBe(404);
     }
   });
 
@@ -134,7 +122,7 @@ describe('Hồ sơ của tôi: route tự xem (SPEC-042, E14-S3-T1)', () => {
     expect(summary.status).toBe(200);
     expect(await summary.json()).toMatchObject({ consentStatus: 'withdrawn' });
     for (const path of paths.filter((p) => p !== BASE)) {
-      const response = await t.call(f.member, 'GET', path.replace(':issueId', f.mother.marker.pain));
+      const response = await t.call(f.member, 'GET', resolvePath(path, f));
       expect(response.status).toBe(409);
       expect(await response.json()).toMatchObject({ error: { code: 'ERR_CONSENT_REQUIRED' } });
     }

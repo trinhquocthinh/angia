@@ -4405,6 +4405,25 @@
             ],
             "format": "date"
           },
+          "prescriptionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "prescriptionDiagnosis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prescriptionFacility": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "lastDoseAt": {
             "type": [
               "string",
@@ -4430,6 +4449,9 @@
           "endDate",
           "status",
           "prescriptionIssuedDate",
+          "prescriptionId",
+          "prescriptionDiagnosis",
+          "prescriptionFacility",
           "lastDoseAt",
           "interval"
         ]
@@ -6439,6 +6461,150 @@
           "slot",
           "confirmedBy",
           "confirmedAt"
+        ]
+      },
+      "SelfPrescriptionDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "healthProfileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issuedDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "revisitDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "facility": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "diagnosis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "manualWithoutSource": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "strength": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quantityPerDose": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "externalUse": {
+                  "type": "boolean"
+                },
+                "doseUnit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "morning",
+                      "noon",
+                      "afternoon",
+                      "evening",
+                      "as_needed"
+                    ]
+                  }
+                },
+                "durationDays": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "longTerm": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "totalQuantity": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "minIntervalText": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "strength",
+                "quantityPerDose",
+                "externalUse",
+                "doseUnit",
+                "slots",
+                "durationDays",
+                "longTerm",
+                "note",
+                "totalQuantity",
+                "minIntervalText"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "healthProfileId",
+          "issuedDate",
+          "revisitDate",
+          "facility",
+          "diagnosis",
+          "manualWithoutSource",
+          "createdAt",
+          "items"
         ]
       },
       "TemperatureList": {
@@ -18224,6 +18390,87 @@
           },
           "409": {
             "description": "ERR_CONSENT_REQUIRED: hồ sơ chưa đồng thuận hoặc đã rút",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/profile/prescriptions/{prescriptionId}": {
+      "get": {
+        "tags": [
+          "self-profile"
+        ],
+        "summary": "Chi tiết đơn thuốc đã lưu của hồ sơ liên kết, chỉ xem không kèm ảnh gốc (SPEC-042, SPEC-045)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "prescriptionId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chi tiết đơn thuốc không lộ ảnh chứng từ gốc",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelfPrescriptionDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ERR_UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ERR_FORBIDDEN: tài khoản chưa thuộc gia đình",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ERR_NOT_FOUND: tài khoản không liên kết hồ sơ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ERR_CONSENT_REQUIRED: hồ sơ chưa đồng thuận hoặc đã rút",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ERR_VALIDATION",
             "content": {
               "application/json": {
                 "schema": {

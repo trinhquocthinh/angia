@@ -105,6 +105,7 @@ export const HEALTH_DATA_ROUTES = {
   // SPEC-042: mọi route tự xem lấy hồ sơ từ phiên, không nhận profileId từ request.
   'GET /api/me/profile': 'self',
   'GET /api/me/profile/medications/current': 'self',
+  'GET /api/me/profile/prescriptions/:prescriptionId': 'self',
   'GET /api/me/profile/dose-slots': 'self',
   'PUT /api/me/profile/dose-slots': 'self_write',
   'GET /api/me/profile/reminders': 'self',

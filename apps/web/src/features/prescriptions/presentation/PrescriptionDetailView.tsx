@@ -92,10 +92,10 @@ function PrescriptionChainStrip({
   if (chain.length < 2) return null;
   return (
     <nav
-      aria-label="Chọn nhanh trong chuỗi đơn"
+      aria-label="Chọn nhanh trong lịch sử đơn"
       className="profile-bento-card flex flex-wrap items-center gap-2.5 p-4 sm:px-5"
     >
-      <span className="text-caption font-semibold text-text-secondary">Chuỗi đơn:</span>
+      <span className="text-caption font-semibold text-text-secondary">Lịch sử đơn:</span>
       {chain.map((entry) => {
         const current = entry.id === currentId;
         return (

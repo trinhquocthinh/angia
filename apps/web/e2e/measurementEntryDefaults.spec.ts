@@ -75,6 +75,9 @@ async function setupPrnRoutes(page: Page, profileId: string, prnCalls: Record<st
     endDate: null,
     status: 'active',
     prescriptionIssuedDate: '2026-11-01',
+    prescriptionId: null,
+    prescriptionDiagnosis: null,
+    prescriptionFacility: null,
     lastDoseAt: null,
     interval: null,
   };

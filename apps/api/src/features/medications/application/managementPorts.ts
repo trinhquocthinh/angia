@@ -6,6 +6,9 @@ import type { MedicationStore } from './ports.js';
  * thẻ "Khi cần" kèm liều gần nhất và khoảng cách có nguồn (SPEC-047), null với đợt khác. */
 export type CurrentMedicationCourse = MedicationCourse & {
   readonly prescriptionIssuedDate: string | null;
+  readonly prescriptionId: string | null;
+  readonly prescriptionDiagnosis: string | null;
+  readonly prescriptionFacility: string | null;
   readonly lastDoseAt: Date | null;
   readonly interval: DoseInterval | null;
 };
